@@ -79,7 +79,7 @@ const SND = {
   end: () => { beep(330, 0, .3, "sawtooth", .16); beep(247, .22, .6, "sawtooth", .16); }, win: () => [523, 659, 784, 1047].forEach((f, i) => beep(f, i * .13, .32))
 };
 const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
-let tt; const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600); };
+let tt; const toast = (m, alto) => { const t = $("#toast"); t.textContent = m; t.classList.toggle("alto", !!alto); t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600); };
 
 /* ---------- giro ----------
    u = cuánto mira la pantalla al techo: 1 techo, 0 vertical, -1 piso.
@@ -123,6 +123,10 @@ function bigScreen() {
 const lockLand = () => { try { const r = screen.orientation.lock("landscape-primary"); r && r.catch(() => {}); } catch {} };
 const unlock = () => { try { screen.orientation.unlock(); } catch {} };
 let wl; const stayOn = async on => { try { if (on) wl = await navigator.wakeLock.request("screen"); else if (wl) { await wl.release(); wl = null; } } catch {} };
+// En pantalla completa, algunos Android cuentan de más el alto de la barra del navegador (100dvh): se mide el alto real
+const regla = document.createElement("div"); regla.style.cssText = "position:fixed;top:0;bottom:0;width:0;visibility:hidden;pointer-events:none"; document.body.append(regla);
+const medir = () => { const h = regla.offsetHeight, r = document.documentElement.style; document.fullscreenElement && h > 200 ? r.setProperty("--alto", h + "px") : r.removeProperty("--alto"); };
+["resize", "orientationchange"].forEach(e => addEventListener(e, medir)); document.addEventListener("fullscreenchange", () => [0, 150, 500, 1200].forEach(t => setTimeout(medir, t)));
 const fitStage = () => stage.classList.toggle("rot", innerHeight > innerWidth);
 addEventListener("resize", () => { fitStage(); if (!stage.hidden) fitWord(); });
 
@@ -1490,7 +1494,7 @@ const rwake = () => { if (rurl()) fetch(rurl() + "/salud", { cache: "no-store" }
 const rme = () => S.set.rme || (S.set.rme = { n: "", c: 0 });
 const renv = o => { if (RS.ws && RS.ws.readyState === 1) { RS.ws.send(JSON.stringify(o)); return true; } return false; };
 const ract = (a, x) => { if (!renv({ t: "a", a, x })) toast("Reconectando. Prueba en un momento"); };
-const RE = { nosala: "Esa sala no existe o ya terminó", llena: "La sala está llena: máximo 30", lleno: "Hay demasiadas salas abiertas. Prueba en unos minutos", fuera: "Ya no estás en esa sala", todavia: "Aún no completas el premio que se juega", ya: "Ya ganaste este premio", jefe: "Eso solo lo hace quien administra", sincartones: "Al menos una persona necesita un cartón" };
+const RE = { nosala: "No encontramos esa sala. Revisa el código o pide que la abran de nuevo", llena: "La sala está llena: máximo 30", lleno: "Hay demasiadas salas abiertas. Prueba en unos minutos", fuera: "Ya no estás en esa sala", todavia: "Aún no completas el premio que se juega", ya: "Ya ganaste este premio", jefe: "Eso solo lo hace quien administra", sincartones: "Al menos una persona necesita un cartón" };
 function rstop() { clearTimeout(RS.tm); clearInterval(RS.pg); const w = RS.ws; RS.ws = null; if (w) { w.onclose = w.onmessage = null; try { w.close(); } catch {} } }
 function rcon(req) { // req: crear o entrar. Sin req, vuelve a la sala guardada
   if (req) { RS.req = req; RS.d = null; RS.t0 = Date.now(); RS.n = 0; } else if (!RS.t0 || RS.st === "on") RS.t0 = Date.now();
@@ -1601,7 +1605,7 @@ Object.assign(A, {
 document.addEventListener("submit", e => { if (e.target.dataset.f !== "rcod") return; const c = $("#rcod").value.toUpperCase(); if (c.length < 4) return toast("El código tiene 4 letras"); if (!rlisto()) return; const o = S.rm && S.rm.sala === c ? S.rm : null; S.rm = o; rcon(o ? { t: "entrar", sala: c, id: o.id, tok: o.tok, k: o.k, n: rme().n, c: rme().c } : { t: "entrar", sala: c, n: rme().n, c: rme().c }); go("rroom"); });
 document.addEventListener("input", e => { if (e.target.id === "rcod") e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, ""); });
 const INV = (new URLSearchParams(location.search).get("sala") || "").toUpperCase(); // link de invitación
-if (/^[A-Z]{4}$/.test(INV)) { try { history.replaceState(null, "", location.pathname); } catch {} rwake(); S.set.nrol = "sala"; if (S.rm && S.rm.sala === INV) S.scr = "rroom"; else { S.set.rtipo = "unir"; S.scr = "nset"; setTimeout(() => { const e = $("#rcod"); if (e) { e.value = INV; toast(rme().n ? "Toca Entrar para unirte a la sala" : "Dinos quién eres y toca Entrar"); (rme().n ? $("[data-f=rcod]") : $("#rnm")).scrollIntoView({ block: "center" }); } }, 60); } }
+if (/^[A-Z]{4}$/.test(INV)) { try { history.replaceState(null, "", location.pathname); } catch {} rwake(); S.set.nrol = "sala"; if (S.rm && S.rm.sala === INV) S.scr = "rroom"; else { S.set.rtipo = "unir"; S.scr = "nset"; setTimeout(() => { const e = $("#rcod"); if (e) { e.value = INV; toast(rme().n ? "Toca Entrar para unirte a la sala" : "Dinos quién eres y toca Entrar", 1); (rme().n ? $("[data-f=rcod]") : $("#rnm")).scrollIntoView({ block: "center" }); } }, 60); } }
 if (S.scr === "rroom") { if (S.rm && rurl()) { RS.t0 = Date.now(); rcon(); } else S.scr = "home"; }
 
 if (!S.vg && ["vready", "vask", "vend"].includes(S.scr)) S.scr = "home";
