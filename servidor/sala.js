@@ -10,9 +10,12 @@ const mezcla = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const
 const nombre = x => String(x ?? "").replace(/[\u0000-\u001f\u007f<>]/g, "").trim().slice(0, 14);
 
 class Sala {
-  constructor(cod, ahora) { Object.assign(this, { cod, v: 1, fase: "espera", adm: null, jug: {}, orden: [], cfg: { n: 4, prz: ["linea", "lleno"], auto: 8, sola: false }, mazo: [], ord: [], i: 0, p: 0, gan: [], sig: 0, hasta: 0, pausa: false, ronda: 0, toco: ahora }); }
+  constructor(cod, ahora) { Object.assign(this, { juego: "bingo", ido: {}, cod, v: 1, fase: "espera", adm: null, jug: {}, orden: [], cfg: { n: 4, prz: ["linea", "lleno"], auto: 8, sola: false }, mazo: [], ord: [], i: 0, p: 0, gan: [], sig: 0, hasta: 0, pausa: false, ronda: 0, toco: ahora }); }
   // Revive una sala desde su copia. Si pasó más de minuto y medio, espera en pausa a que alguien la reanude.
-  static de(o, ahora, hueco) { const s = new Sala(o.cod, ahora); Object.assign(s, o, { toco: ahora }); for (const j of Object.values(s.jug)) { j.on = false; j.fue = ahora; } if (hueco > DESCANSO && (s.fase === "juego" || s.fase === "premio")) s.pausa = true; return s; }
+  static de(o, ahora, hueco) { const s = new this(o.cod, ahora); Object.assign(s, o, { toco: ahora }); for (const j of Object.values(s.jug)) { j.on = false; j.fue = ahora; } if (hueco > DESCANSO && s.enJuego()) s.pausa = true; return s; }
+  enJuego() { return this.fase === "juego" || this.fase === "premio"; }
+  avance() { return this.ronda * 1e6 + this.p * 1e4 + this.i * 100 + this.gan.length; }
+  respiro(hasta) { this.sig = this.hasta = hasta; }
   datos() { return { ...this }; }
   vivos() { return this.orden.filter(i => this.jug[i].on); }
   // ---------- entrar y salir ----------
@@ -28,12 +31,12 @@ class Sala {
   volver(id, tok, ahora) {
     const j = this.jug[id]; if (!j || typeof tok !== "string" || tok.length !== j.tok.length || !crypto.timingSafeEqual(Buffer.from(tok), Buffer.from(j.tok))) return false;
     if (!this.vivos().length) { // vuelve el primero tras irse todos: un respiro, o pausa si fue un descanso largo
-      this.sig = this.hasta = Math.max(this.sig, ahora + 4000); if (Math.min(...this.orden.map(i => ahora - this.jug[i].fue)) > DESCANSO && (this.fase === "juego" || this.fase === "premio")) this.pausa = true;
+      const largo = Math.min(...this.orden.map(i => ahora - this.jug[i].fue)) > DESCANSO; this.respiro(Math.max(this.sig || this.hasta, ahora + 4000)); if (largo && this.enJuego()) this.pausa = true;
     }
     j.on = true; j.fue = 0; if (!this.adm || !this.jug[this.adm]) this.adm = id; this.v++; this.toco = ahora; return true;
   }
   cayo(id, ahora) { const j = this.jug[id]; if (!j || !j.on) return; j.on = false; j.fue = ahora; this.v++; }
-  salir(id) { if (!this.jug[id]) return; delete this.jug[id]; this.orden = this.orden.filter(i => i !== id); if (this.adm === id) this.adm = this.vivos()[0] || this.orden[0] || null; this.v++; }
+  salir(id) { if (!this.jug[id]) return; const { n, c } = this.jug[id]; this.ido[id] = { n, c }; delete this.jug[id]; this.orden = this.orden.filter(i => i !== id); if (this.adm === id) this.adm = this.vivos()[0] || this.orden[0] || null; this.v++; }
   // ---------- juego ----------
   repartir(id) { const j = this.jug[id], n2 = this.cfg.n ** 2; j.car = Array.from({ length: j.nc }, () => ({ id: `${this.ronda}-${azar(1e6)}`, k: mezcla([...Array(this.mazo.length).keys()]).slice(0, n2) })); }
   poner(cfg) {
@@ -86,9 +89,9 @@ class Sala {
   // Lo que ve cada uno: nunca lo que falta salir ni los cartones de otros
   vista(id, ahora) {
     const m = k => this.mazo[k], j = this.jug[id], jg = this.fase === "juego" || this.fase === "premio";
-    return { sala: this.cod, v: this.v, fase: this.fase, ronda: this.ronda, yo: id, adm: this.adm, cfg: this.cfg, tot: this.ord.length, sal: this.ord.slice(0, this.i).map(m), p: this.p, pausa: this.pausa, gan: this.gan,
+    return { juego: "bingo", sala: this.cod, v: this.v, fase: this.fase, ronda: this.ronda, yo: id, adm: this.adm, cfg: this.cfg, tot: this.ord.length, sal: this.ord.slice(0, this.i).map(m), p: this.p, pausa: this.pausa, gan: this.gan,
       resta: this.fase === "juego" ? Math.max(0, this.sig - ahora) : this.fase === "premio" ? Math.max(0, this.hasta - ahora) : 0, nc: j.nc, car: j.car.map(c => ({ id: c.id, k: c.k.map(m) })), falta: jg && j.car.length ? this.falta(id) : null,
       jug: this.orden.map(i => { const q = this.jug[i]; return { id: i, n: q.n, c: q.c, on: q.on, nc: q.nc, f: jg && q.car.length ? this.falta(i) : null }; }) };
   }
 }
-module.exports = { Sala, nombre };
+module.exports = { Sala, nombre, azar, mezcla, ESPERA_ADM };

@@ -1,5 +1,5 @@
 // Servidor de salas de Te Toca: junta celulares por WebSocket. No guarda nada en disco.
-const http = require("http"), crypto = require("crypto"), zlib = require("zlib"), { WebSocketServer } = require("ws"), { Sala } = require("./sala");
+const http = require("http"), crypto = require("crypto"), zlib = require("zlib"), { WebSocketServer } = require("ws"), { JUEGOS } = require("./juegos");
 const PUERTO = process.env.PORT || 8787, LETRAS = "BCDFGHJKLMNPQRSTVWXZ", TOPE = 400;
 if (!process.env.SECRETO) console.warn("Falta SECRETO: las partidas no sobrevivirán a un reinicio");
 const LLAVE = crypto.createHash("sha256").update(process.env.SECRETO || crypto.randomBytes(32)).digest();
@@ -12,11 +12,10 @@ const abrir = s => { try { const b = Buffer.from(s, "base64"), d = crypto.create
 const manda = (ws, o) => { if (ws.readyState === 1) ws.send(typeof o === "string" ? o : JSON.stringify(o)); };
 function avisar(s) { const m = socks.get(s.cod); if (!m || !m.size) return; const t = Date.now(), k = cifrar({ hora: t, s: s.datos() }); for (const [id, ws] of m) if (s.jug[id]) manda(ws, { t: "v", d: s.vista(id, t), k }); }
 // Tras un reinicio, la primera copia válida revive la sala. Si después llega otra donde la partida avanzó más, se usa esa.
-const avance = s => s.ronda * 1e6 + s.p * 1e4 + s.i * 100 + s.gan.length;
 function revivir(cod, s, o, t) {
-  if (!o || o.s.cod !== cod) return s;
-  if (s && avance(o.s) <= avance(s)) { if (o.s.v > s.vr) for (const i of o.s.orden) if (!s.jug[i]) { s.jug[i] = { ...o.s.jug[i], on: false, fue: t }; s.orden.push(i); } return s; }
-  const n = Sala.de(o.s, t, t - o.hora); n.revivida = true; n.vr = o.s.v; n.sig = n.hasta = t + 6000;
+  if (!o || o.s.cod !== cod) return s; const J = JUEGOS[o.s.juego || "bingo"]; if (!J) return s;
+  const n = J.de(o.s, t, t - o.hora); if (s && n.avance() <= s.avance()) { if (o.s.v > s.vr) for (const i of o.s.orden) if (!s.jug[i]) { s.jug[i] = { ...o.s.jug[i], on: false, fue: t }; s.orden.push(i); } return s; }
+  n.revivida = true; n.vr = o.s.v; n.respiro(t + 6000);
   if (s) { for (const i of s.vivos()) if (n.jug[i]) n.jug[i].on = true; if (n.jug[s.adm]) n.adm = s.adm; n.pausa = s.pausa; n.v = Math.max(n.v, s.v) + 1; }
   salas.set(cod, n); if (!socks.has(cod)) socks.set(cod, new Map()); for (const [i, w] of socks.get(cod)) n.jug[i] ? w.sala = n : w.close(4001);
   return n;
@@ -33,12 +32,12 @@ wss.on("connection", ws => {
     if (m.t === "p") return manda(ws, '{"t":"p"}');
     if (m.t === "crear") {
       if (ws.sala) return; if (salas.size >= TOPE) return manda(ws, { t: "e", e: "lleno" });
-      const s = new Sala(nuevoCod(), t); s.poner(m.cfg); salas.set(s.cod, s); socks.set(s.cod, new Map()); const r = s.entrar(m.n, m.c, t); unir(ws, s, r.id); manda(ws, { t: "yo", sala: s.cod, id: r.id, tok: r.tok }); return avisar(s);
+      const J = Object.hasOwn(JUEGOS, m.juego || "bingo") && JUEGOS[m.juego || "bingo"]; if (!J) return manda(ws, { t: "e", e: "version" }); const s = new J(nuevoCod(), t); s.poner(m.cfg); salas.set(s.cod, s); socks.set(s.cod, new Map()); const r = s.entrar(m.n, m.c, t); unir(ws, s, r.id); manda(ws, { t: "yo", sala: s.cod, id: r.id, tok: r.tok }); return avisar(s);
     }
     if (m.t === "entrar") {
       if (ws.sala) return; const cod = String(m.sala || "").toUpperCase(); let s = salas.get(cod);
       if (typeof m.k === "string" && (!s || s.revivida)) s = revivir(cod, s, abrir(m.k), t);
-      if (!s) return manda(ws, { t: "e", e: "nosala" });
+      if (!s) return manda(ws, { t: "e", e: "nosala" }); if (s.juego !== "bingo" && !(m.ver >= 2)) return manda(ws, { t: "e", e: "version" });
       if (m.id && s.volver(m.id, m.tok, t)) { unir(ws, s, m.id); manda(ws, { t: "yo", sala: cod, id: m.id, tok: m.tok }); return avisar(s); }
       if (m.id && !m.n) return manda(ws, { t: "e", e: "fuera" });
       const r = s.entrar(m.n, m.c, t); if (r.e) return manda(ws, { t: "e", e: r.e }); unir(ws, s, r.id); manda(ws, { t: "yo", sala: cod, id: r.id, tok: r.tok }); return avisar(s);
