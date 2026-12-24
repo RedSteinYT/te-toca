@@ -224,8 +224,8 @@ class Poker extends Mesa {
 }
 // ---------- La Burra: una escalera entre todos ----------
 class Burra extends Mesa {
-  constructor(c, t) { super(c, t); Object.assign(this, { juego: "burra", min: 2, cfg: { lados: true, todas: false, t: 0 }, g: null, pts: {}, tj: 0 }); }
-  poner(c) { if (!c || typeof c !== "object") return; this.cfg.lados = uno(c.lados, [true, false], this.cfg.lados); this.cfg.todas = uno(c.todas, [true, false], this.cfg.todas); this.cfg.t = uno(c.t, [0, 20, 40], this.cfg.t); }
+  constructor(c, t) { super(c, t); Object.assign(this, { juego: "burra", min: 2, cfg: { t: 0 }, g: null, pts: {}, tj: 0 }); }
+  poner(c) { if (!c || typeof c !== "object") return; this.cfg.t = uno(c.t, [0, 20, 40], this.cfg.t); }
   empezar(x, t) { if (this.orden.length > 12) return "muchosb"; this.g = BU.crear(this.orden, this.cfg, azar); this.turno(t); }
   enMesa(i) { return !!(this.g && this.g.man[i] && this.g.man[i].length); }
   // Quien ya se salvó o solo mira puede irse sin interrumpir a nadie; el mínimo se cuenta entre los que tienen cartas
