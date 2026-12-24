@@ -132,7 +132,7 @@ const fitStage = () => stage.classList.toggle("rot", innerHeight > innerWidth);
 addEventListener("resize", () => { fitStage(); if (!stage.hidden) fitWord(); });
 
 /* ---------- pantallas ---------- */
-const go = s => { $("#toast").classList.remove("on"); S.scr = s; save(); draw(); scrollTo(0, 0); };
+const go = s => { if (s === "home" && window.ttNueva) { S.scr = s; save(); return location.reload(); } $("#toast").classList.remove("on"); S.scr = s; save(); draw(); scrollTo(0, 0); };
 const theme = c => { document.body.style.background = c; $("meta[name=theme-color]").content = c; };
 function draw() { theme(MINT); (SCR[S.scr] || SCR.home)(); }
 const seg = (k, arr) => `<div class="seg">${arr.map(([v, l]) => `<button data-a="set" data-k="${k}" data-v='${JSON.stringify(v)}' aria-pressed="${S.set[k] === v}">${l}</button>`).join("")}</div>`;
@@ -1816,6 +1816,8 @@ if (!S.game && ["turn", "result", "final"].includes(S.scr)) S.scr = "home";
 if (!S.ig && ["ipass", "italk", "ivote", "ireveal", "iresult"].includes(S.scr)) S.scr = "home";
 draw();
 // Página web propia: se guarda completa en el celular para jugar sin internet
+// Versión nueva descargada: se aplica en el inicio, nunca a media partida
+if (window.TT_WEB && "serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { window.ttNueva = 1; if (S.scr === "home" && sheet.hidden) location.reload(); });
 if (window.TT_WEB && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(r => { const w = r.installing; if (w && !navigator.serviceWorker.controller) w.addEventListener("statechange", () => w.state === "activated" && toast("Listo: ya puedes jugar sin internet")); }).catch(() => {});
 if (S.reopen) { S.reopen = null; save(); setTimeout(() => { if (S.scr === "setup") { SH.tilt(); if (!G.live) askSensor(); } }, 300); }
 }
