@@ -10,7 +10,7 @@ const cifrar = o => { const iv = crypto.randomBytes(12), c = crypto.createCipher
 const abrir = s => { try { const b = Buffer.from(s, "base64"), d = crypto.createDecipheriv("aes-256-gcm", LLAVE, b.subarray(0, 12)); d.setAuthTag(b.subarray(12, 28)); const o = JSON.parse(zlib.inflateRawSync(Buffer.concat([d.update(b.subarray(28)), d.final()]), { maxOutputLength: 1e6 })); return Date.now() - o.hora < 12 * 3600e3 ? o : null; } catch { return null; } };
 
 const manda = (ws, o) => { if (ws.readyState === 1) ws.send(typeof o === "string" ? o : JSON.stringify(o)); };
-function avisar(s) { const m = socks.get(s.cod); if (!m || !m.size) return; const t = Date.now(), k = cifrar({ hora: t, s: s.datos() }); for (const [id, ws] of m) if (s.jug[id]) manda(ws, { t: "v", d: s.vista(id, t), k }); }
+function avisar(s) { const m = socks.get(s.cod); if (!m || !m.size) return; const t = Date.now(), k = cifrar({ hora: t, s: s.datos() }); for (const [id, ws] of m) if (s.jug[id]) manda(ws, { t: "v", d: { ...s.vista(id, t), ...s.extra(id, t) }, k }); }
 // Tras un reinicio, la primera copia válida revive la sala. Si después llega otra donde la partida avanzó más, se usa esa.
 function revivir(cod, s, o, t) {
   if (!o || o.s.cod !== cod) return s; const J = JUEGOS[o.s.juego || "bingo"]; if (!J) return s;
@@ -38,18 +38,18 @@ wss.on("connection", ws => {
       if (ws.sala) return; const cod = String(m.sala || "").toUpperCase(); let s = salas.get(cod);
       if (typeof m.k === "string" && (!s || s.revivida)) s = revivir(cod, s, abrir(m.k), t);
       if (!s) return manda(ws, { t: "e", e: "nosala" }); if (s.juego !== "bingo" && !(m.ver >= 2)) return manda(ws, { t: "e", e: "version" });
-      if (m.id && s.volver(m.id, m.tok, t)) { unir(ws, s, m.id); manda(ws, { t: "yo", sala: cod, id: m.id, tok: m.tok }); return avisar(s); }
+      if (m.id && s.regresa(m.id, m.tok, t)) { unir(ws, s, m.id); manda(ws, { t: "yo", sala: cod, id: m.id, tok: m.tok }); return avisar(s); }
       if (m.id && !m.n) return manda(ws, { t: "e", e: "fuera" });
       const r = s.entrar(m.n, m.c, t); if (r.e) return manda(ws, { t: "e", e: r.e }); unir(ws, s, r.id); manda(ws, { t: "yo", sala: cod, id: r.id, tok: r.tok }); return avisar(s);
     }
     const s = ws.sala; if (!s) return;
-    if (m.t === "salir") { socks.get(s.cod).delete(ws.id); s.salir(ws.id); ws.sala = null; manda(ws, { t: "adios" }); return s.orden.length ? avisar(s) : cerrar(s); }
-    if (m.t === "a") { const e = s.accion(ws.id, m.a, m.x, t); if (e) return manda(ws, { t: "no", a: m.a, e }); if (s.revivida && m.a !== "bingo") s.revivida = false; if (m.a === "sacar") { const w = socks.get(s.cod).get(m.x); if (w) { socks.get(s.cod).delete(m.x); w.sala = null; manda(w, { t: "e", e: "fuera" }); } } avisar(s); }
+    if (m.t === "salir") { socks.get(s.cod).delete(ws.id); s.irse(ws.id, t); ws.sala = null; manda(ws, { t: "adios" }); return s.orden.length ? avisar(s) : cerrar(s); }
+    if (m.t === "a") { const e = s.hacer(ws.id, m.a, m.x, t); if (e) return manda(ws, { t: "no", a: m.a, e }); if (s.revivida && m.a !== "bingo") s.revivida = false; if (m.a === "sacar") { const w = socks.get(s.cod).get(m.x); if (w) { socks.get(s.cod).delete(m.x); w.sala = null; manda(w, { t: "e", e: "fuera" }); } } avisar(s); }
   });
   ws.on("close", () => { const s = ws.sala; if (!s) return; const k = socks.get(s.cod); if (!k || k.get(ws.id) !== ws) return; k.delete(ws.id); s.cayo(ws.id, Date.now()); avisar(s); });
 });
 function cerrar(s) { salas.delete(s.cod); socks.delete(s.cod); }
-setInterval(() => { const t = Date.now(); for (const s of salas.values()) { if (s.tic(t)) { if (s.revivida && s.v > s.vr + 6) s.revivida = false; avisar(s); } if (!s.vivos().length && t - s.toco > 45 * 60e3) cerrar(s); } }, 200);
+setInterval(() => { const t = Date.now(); for (const s of salas.values()) { if (s.latido(t)) { if (s.revivida && s.v > s.vr + 6) s.revivida = false; avisar(s); } if (!s.vivos().length && t - s.toco > 45 * 60e3) cerrar(s); } }, 200);
 setInterval(() => { for (const w of wss.clients) w.cupo = Math.min(40, w.cupo + 10); }, 1000);
 setInterval(() => { for (const w of wss.clients) { if (!w.vivo) { w.terminate(); continue; } w.vivo = false; w.ping(); } }, 12000);
 web.listen(PUERTO, () => console.log("Salas de Te Toca en el puerto " + PUERTO));

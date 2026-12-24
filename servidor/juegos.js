@@ -11,6 +11,9 @@ class Mesa extends Sala {
   avance() { return this.ronda * 1e6 + this.paso; }
   respiro(h) { if (this.hasta && !this.pausa) this.hasta = Math.max(this.hasta, h); }
   repartir(id) { this.nuevo(id); }
+  congela(t) { if (!this.pausa) this.queda = this.hasta ? Math.max(0, this.hasta - t) : 0; this.paso++; }
+  descongela(t) { if (!this.pausa && this.hasta) this.hasta = t + Math.max(4000, this.queda); this.paso++; }
+  cortar(t) { this.a("espera", 0, t); }
   nuevo() {} // alguien entra con el juego empezado
   poner() {}
   a(fase, ms, ahora) { this.fase = fase; this.lim = ms || 0; this.hasta = ms ? ahora + ms : 0; this.paso++; }
@@ -68,6 +71,7 @@ class Probable extends Mesa {
     if (a === "terminar") { if (!this.hits.length) { this.a("espera", 0, t); return; } this.a("fin", 0, t); return; }
     return "mal";
   }
+  cortar(t) { this.a(this.hits.length ? "fin" : "espera", 0, t); }
   seFue(id) { delete this.votos[id]; for (const k in this.votos) if (this.votos[k] === id) delete this.votos[k]; }
   deCada(i) { return { ya: this.fase === "voto" && !!this.votos[i] }; }
   ver(id) { const f = this.enJuego() ? this.fr[this.n] : null; return { n: this.n + 1, tot: this.total(), inf: !this.cfg.max, t: f && f[0], mio: this.votos[id] || null, hits: this.fase === "fin" ? this.hits : this.fase === "res" ? this.hits.slice(-1) : [], hay: this.hits.length }; }
@@ -155,6 +159,7 @@ class Trivia extends Mesa {
     if (a === "terminar") { this.a(this.i || this.fase === "respuesta" ? "fin" : "espera", 0, t); return; }
     return "mal";
   }
+  cortar(t) { this.a(this.pr.some(p => p.r) ? "fin" : "espera", 0, t); }
   deCada(i) { const b = this.tabla[i]; return { ya: this.fase === "pregunta" && !!this.res[i], ...(b ? { p: b.p, ok: b.ok, bad: b.bad, pass: b.pass, ms: b.ms } : {}) }; }
   ver(id) {
     const q = this.pr[this.i], f = this.fase; if (!q || !this.enJuego()) return { log: f === "fin" ? this.pr.filter(p => p.r && !p.nul).map(p => ({ t: p.t, a: p.a, v: p.r[id] && p.r[id].k != null ? p.o[p.r[id].k] : null, ok: !!(p.r[id] && p.r[id].ok) })) : [] };
@@ -204,10 +209,12 @@ class Poker extends Mesa {
     if (!jefe) return "jefe";
     if (a === "otra") { if (this.fase !== "res") return "no"; if (this.listos().length < 3) return "pocosdinero"; if (g.rounds && g.n >= g.rounds) return "no"; this.dar(t); return; }
     if (a === "mas") { if (this.fase !== "res") return "no"; g.rounds = x ? g.n + 5 : null; return; }
-    if (a === "anular") { if (this.fase !== "mano") return "no"; this.g = JSON.parse(this.pre); for (const i of Object.keys(this.g.info)) if (!this.jug[i]) this.g.info[i].retired = true; for (const i of this.orden) if (!this.g.info[i]) this.nuevo(i); this.g.anulada = true; this.a("res", 0, t); return; }
+    if (a === "anular") { if (this.fase !== "mano") return "no"; this.anular(); this.a("res", 0, t); return; }
     if (a === "terminar") { if (this.fase === "mano") { if (!JSON.parse(this.pre).n) { this.g = null; this.a("espera", 0, t); return; } return "no"; } if (!g.n) { this.g = null; this.a("espera", 0, t); return; } this.a("fin", 0, t); return; }
     return "mal";
   }
+  anular() { this.g = JSON.parse(this.pre); for (const i of Object.keys(this.g.info)) if (!this.jug[i]) this.g.info[i].retired = true; for (const i of this.orden) if (!this.g.info[i]) this.nuevo(i); this.g.anulada = true; }
+  cortar(t) { if (this.fase === "mano") this.anular(); if (this.g.n) return this.a("fin", 0, t); this.g = null; this.a("espera", 0, t); } // las apuestas de una ronda a medias se devuelven
   nuevo(id) { PK.join(this.g, id, this.jug[id].n, this.g.pozo); this.g.info[id].added = 0; }
   seFue(id, t) { const g = this.g, f = g && g.info[id], R = g && g.round; if (!f) return; f.retired = true; if (this.fase !== "mano" || !R || !R.p[id] || R.p[id].fold || PK.done(g)) return; if (R.turn === id) PK.act(g, "fold"); else { R.p[id].fold = true; if (PK.done(g)) R.turn = null; else return; } this.turno(t); }
   ver(id) {
