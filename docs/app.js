@@ -13,9 +13,11 @@ const TEAMS = [["Equipo rojo", RED, "#fff"], ["Equipo azul", BLUE, "#fff"], ["Eq
 const KEY = "tetoca.v1";
 const S = {
   ig: null, ipts: {}, iused: {}, players: [], nid: 1, used: {}, mine: [], scr: "home", teams: [], game: null,
-  set: { mode: "equipos", nt: 2, time: 60, laps: 1, cats: ["ninos", "animales", "acciones"], icats: ["animales", "casa", "deportes", "comida"], imps: 1, ihint: true, itime: 180, clue: "hablar", inv: false, sens: 1, sound: true, tap: false, bmode: "cat", blevel: "todos", blives: 3, bfuse: "normal", xn: 5, xtime: 90, xlaps: 1, xcats: ["ninos", "animales", "casa", "oficios"], qcats: ["familia", "navidad", "quepasa"], qmax: 20, vcats: ["geo", "his", "cie", "art", "cin", "dep", "per"], vmode: "uno", vn: 10, vtime: 20, ladm: 0, lcfg: null, lver: true, ltime: 180, nrol: "sala", nsize: 4, nprz: ["linea", "lleno"], nauto: 0, nvoz: true, rtipo: "crear", rvoz: null, rcfg: { n: 4, prz: ["linea", "lleno"], auto: 8, sola: false }, modos: {}, rcfgs: { probable: { max: 10, t: 30 }, impostor: { imps: 0, hint: true, t: 180 }, trivia: { n: 10, t: 20 }, poker: { pozo: 10, sb: .1, rounds: 10, t: 0, casa: null } } }
+  set: { mode: "equipos", nt: 2, time: 60, laps: 1, cats: ["ninos", "animales", "acciones"], icats: ["animales", "casa", "deportes", "comida"], imps: 1, ihint: true, itime: 180, clue: "hablar", inv: false, sens: 1, sound: true, tap: false, bmode: "cat", blevel: "todos", blives: 3, bfuse: "normal", xn: 5, xtime: 90, xlaps: 1, xcats: ["ninos", "animales", "casa", "oficios"], qcats: ["familia", "navidad", "quepasa"], qmax: 20, vcats: ["geo", "his", "cie", "art", "cin", "dep", "per"], vmode: "uno", vn: 10, vtime: 20, ladm: 0, lcfg: null, lver: true, ltime: 180, nrol: "sala", nsize: 4, nprz: ["linea", "lleno"], nauto: 0, nvoz: true, rtipo: "crear", rvoz: null, rcfg: { n: 4, prz: ["linea", "lleno"], auto: 8, sola: false }, modos: {}, rcfgs: { probable: { max: 10, t: 30 }, impostor: { imps: 0, hint: true, t: 180 }, trivia: { n: 10, t: 20 }, poker: { pozo: 10, sb: .1, rounds: 10, t: 0, casa: null }, burra: { lados: true, todas: false, t: 0 } }, umodo: "app", uriv: 3 }
 };
+const RCF = S.set.rcfgs;
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { Object.assign(S, o, { set: { ...S.set, ...o.set } }); } } catch {}
+S.set.rcfgs = { ...RCF, ...S.set.rcfgs }; // juegos nuevos en celulares que ya tenían ajustes guardados
 if (!S.x90) { S.set.xtime = 90; S.x90 = 1; } // 60 s quedaba corto: 90 pasa a ser lo normal
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch { return false; } };
 const here = () => S.players.filter(p => p.on);
@@ -170,7 +172,8 @@ const SCR = {
         <button class="gamecard pro" data-a="probable"><div><h3>¿Quién es más probable?</h3><p>${n < 3 ? "Desde 3 jugadores" : "Todos señalan"}</p></div>${DEDO("#fff")}</button>
         <button class="gamecard tri" data-a="trivia"><div><h3>Trivia</h3><p>Solo o en grupo</p></div>${T(BLUE, "side", { hat: "birrete" })}</button>
         <button class="gamecard lob" data-a="lobo"><div><h3>Lobo</h3><p>${n < 6 ? "Desde 6 personas" : "Duerme con un ojo abierto"}</p></div>${T("#8A93B8", "lobo", { hat: "lobo" })}</button>
-        <button class="gamecard bin" data-a="bingo"><div><h3>Bingo</h3><p>Un cartón en cada celular</p></div>${T(SUN, "yay", { hat: "bingo", arms: "up" })}</button></div>
+        <button class="gamecard bin" data-a="bingo"><div><h3>Bingo</h3><p>Un cartón en cada celular</p></div>${T(SUN, "yay", { hat: "bingo", arms: "up" })}</button>
+        <button class="gamecard bur" data-a="burra"><div><h3>La Burra</h3><p>El último en salvarse pierde</p></div>${BURRA({ arms: "wave" })}</button></div>
         <button class="debt" data-a="khist">${I(CLK, 28)}<span><b>Historial de poker</b><em>${owed() ? `${owed() === 1 ? "Falta 1 pago" : `Faltan ${owed()} pagos`}` : past().length ? "Todo está pagado" : "Aún no hay partidas"}</em></span>${I("M9 5l7 7-7 7")}</button>
       </div></div>`;
   },
@@ -485,7 +488,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) pause
 
 /* ---------- acciones ---------- */
 const A = {
-  home: () => { S.game = S.ig = S.bg = S.xg = S.qg = S.vg = S.lg = S.bn = null; stayOn(false); go("home"); }, sound: () => { S.set.sound = !S.set.sound; save(); wake(); SND.ok(); draw(); },
+  home: () => { upara(); S.game = S.ig = S.bg = S.xg = S.qg = S.vg = S.lg = S.bn = S.ug = null; stayOn(false); go("home"); }, sound: () => { S.set.sound = !S.set.sound; save(); wake(); SND.ok(); draw(); },
   toggle: v => { const p = P(+v); p.on = !p.on; save(); draw(); },
   people: () => { SH.people(); $("#pname").focus(); }, mine: () => SH.mine(), how: () => SH.how(), tilt: () => { wake(); S.set.tap = false; SH.tilt(); }, close,
   charadas: () => { if (here().length < 2) { toast(S.players.length > 1 ? "Marca al menos 2 jugadores" : "Agrega al menos 2 jugadores"); if (S.players.length < 2) A.people(); return; } fixTeams(); go("setup"); },
@@ -1506,7 +1509,7 @@ const rwake = () => { if (rurl()) fetch(rurl() + "/salud", { cache: "no-store" }
 const rme = () => S.set.rme || (S.set.rme = { n: "", c: 0 });
 const renv = o => { if (RS.ws && RS.ws.readyState === 1) { RS.ws.send(JSON.stringify(o)); return true; } return false; };
 const ract = (a, x) => { if (!renv({ t: "a", a, x })) toast("Reconectando. Prueba en un momento"); };
-const RE = { nosala: "No encontramos esa sala. Revisa el código o pide que la abran de nuevo", llena: "La sala está llena: máximo 30", lleno: "Hay demasiadas salas abiertas. Prueba en unos minutos", fuera: "Ya no estás en esa sala", todavia: "Aún no completas el premio que se juega", ya: "Ya ganaste este premio", jefe: "Eso solo lo hace quien administra", sincartones: "Al menos una persona necesita un cartón", version: "Cierra la app y ábrela de nuevo para actualizarla", pocos: "Todavía faltan jugadores", muchos: "Una baraja alcanza para 22 personas", mazo: "No se pudo preparar la partida. Prueba de nuevo", tarde: "Ya se cerró", sinvotos: "Todavía no vota nadie", sinfrases: "No quedan más frases", miras: "Esta ronda solo miras", pausa: "La partida está en pausa", consulta: "Primero decidan si siguen jugando", noturno: "Todavía no es tu turno", monto: "Revisa el monto", pocosdinero: "Se necesitan 3 con dinero", entrerondas: "Espera a que termine la ronda" };
+const RE = { nosala: "No encontramos esa sala. Revisa el código o pide que la abran de nuevo", llena: "La sala está llena: máximo 30", lleno: "Hay demasiadas salas abiertas. Prueba en unos minutos", fuera: "Ya no estás en esa sala", todavia: "Aún no completas el premio que se juega", ya: "Ya ganaste este premio", jefe: "Eso solo lo hace quien administra", sincartones: "Al menos una persona necesita un cartón", version: "Cierra la app y ábrela de nuevo para actualizarla", pocos: "Todavía faltan jugadores", muchos: "Una baraja alcanza para 22 personas", muchosb: "La Burra se juega hasta con 12 personas", noentra: "Esa no entra en la escalera", tienes: "Tienes una carta que entra", mazo: "No se pudo preparar la partida. Prueba de nuevo", tarde: "Ya se cerró", sinvotos: "Todavía no vota nadie", sinfrases: "No quedan más frases", miras: "Esta ronda solo miras", pausa: "La partida está en pausa", consulta: "Primero decidan si siguen jugando", noturno: "Todavía no es tu turno", monto: "Revisa el monto", pocosdinero: "Se necesitan 3 con dinero", entrerondas: "Espera a que termine la ronda" };
 function rstop() { clearTimeout(RS.tm); clearInterval(RS.pg); const w = RS.ws; RS.ws = null; if (w) { w.onclose = w.onmessage = null; try { w.close(); } catch {} } }
 function rcon(req) { // req: crear o entrar. Sin req, vuelve a la sala guardada
   if (req) { RS.req = req; RS.d = null; RS.t0 = Date.now(); RS.n = 0; } else if (!RS.t0 || RS.st === "on") RS.t0 = Date.now();
@@ -1539,7 +1542,7 @@ function rview(d, k) {
   const f = !a || a.fase !== d.fase || a.ronda !== d.ronda || a.pausa !== d.pausa || a.n !== d.n || a.i !== d.i || rck(a) !== rck(d) || !a.faltan !== !d.faltan; RS.fresco = f && !!a; if (f) RS.hold = false;
   if (d.juego === "bingo") rbview(d, a); else rcambio(d, a); if (!d.consulta) RS.sig2 = null; rgente(d, a); save(); if (!a && ["espera"].includes(d.fase)) SND.ok(); if (f && sheet.dataset.k && a && (rck(a) !== rck(d) && d.consulta || !a.faltan && d.faltan || !["rjug", "rset"].includes(sheet.dataset.k) && a.fase !== d.fase)) shutSheet();
   const ck = d.cierre ? d.cierre.k : 0, cv = S.rm.ck; S.rm.ck = ck; if (cv != null && ck > cv) { RS.verCierre = 1; SND.end(); buzz([200, 80, 200]); }
-  if (S.scr !== "rroom") return; if (f && d.juego !== "bingo" && !(d.juego === "poker" && d.fase === "mano" && a && a.fase === "mano")) scrollTo(0, 0); rdraw(); RS.pop = 0; RS.fresco = false; rtick(); if (RS.verCierre) { RS.verCierre = 0; $("#toast").classList.remove("on"); SH.rcierre(); }
+  if (S.scr !== "rroom") return; if (f && d.juego !== "bingo" && !(["poker", "burra"].includes(d.juego) && a && a.fase === d.fase)) scrollTo(0, 0); rdraw(); RS.pop = 0; RS.fresco = false; rtick(); if (RS.verCierre) { RS.verCierre = 0; $("#toast").classList.remove("on"); SH.rcierre(); }
 }
 // Quién entró, salió, se quedó sin señal o volvió
 function rgente(d, a) {
@@ -1611,7 +1614,7 @@ const rcfg = (c, a) => `<div><span class="lb">Cartones</span>${rseg(a, "n", c.n,
   <div><span class="lb">Sale un dibujo</span>${rseg(a, "auto", c.auto, [[0, "A mano"], [5, "5 s"], [8, "8 s"], [12, "12 s"]])}</div><div><span class="lb">Los cartones</span>${rseg(a, "sola", c.sola, [[false, "Cada uno marca"], [true, "Se marcan solos"]])}</div>`;
 const rcfgset = (c, k, v) => { v = JSON.parse(v); if (k !== "prz") return { ...c, [k]: v }; const p = c.prz.includes(v) ? c.prz.filter(x => x !== v) : [...c.prz, v]; return p.length ? { ...c, prz: Object.keys(NPR).filter(x => p.includes(x)) } : (toast("Deja al menos una forma de ganar"), c); };
 const rforma = () => { const m = rme(), l = S.players; return `<section class="sec"><h2>¿Quién eres?</h2>${l.length ? `<div class="chips lch">${l.map(p => `<button class="chip" data-a="rwho" data-v="${p.id}" aria-pressed="${m.n === p.name}">${av(p)}<span>${esc(p.name)}</span></button>`).join("")}</div>` : ""}<input class="rnm" id="rnm" maxlength="14" placeholder="${l.length ? "O escribe tu nombre" : "Escribe tu nombre"}" value="${esc(m.n)}" autocomplete="off" autocapitalize="words" aria-label="Tu nombre"></section>`; };
-const rlisto = () => { const e = $("#rnm"); if (e) rme().n = e.value.trim(); if (!rme().n) { toast("Dinos quién eres"); if (e) e.focus(); return false; } if (!rurl()) { toast(SINSALA); return false; } if (navigator.onLine === false) { toast("No hay internet. Usa el modo Sin internet"); return false; } save(); wake(); bigScreen(); return true; };
+const rlisto = () => { const e = $("#rnm"); if (e) rme().n = e.value.trim(); if (!rme().n) { toast("Dinos quién eres"); if (e) e.focus(); return false; } if (!rurl()) { toast(SINSALA); return false; } if (navigator.onLine === false) { toast(PANT.bingo === S.scr ? "No hay internet. Usa el modo Sin internet" : "No hay internet. Puedes jugar con Un celular"); return false; } save(); wake(); bigScreen(); return true; };
 const rlink = () => `${window.TT_PAGINA || location.href.split(/[?#]/)[0]}?sala=${RS.d.sala}`;
 const compartir = async (t, u) => { try { if (navigator.share) return await navigator.share({ title: "Te Toca", text: t, url: u }); await navigator.clipboard.writeText(u); toast("Link copiado"); } catch (e) { if (e && e.name !== "AbortError") toast("No se pudo compartir. Dicta el código"); } };
 Object.assign(A, {
@@ -1629,7 +1632,7 @@ Object.assign(A, {
   rall: () => { const d = RS.d; open("rall", `Ya salieron ${d.sal.length}`, `${d.sal.length ? `<div class="nall">${d.sal.slice().reverse().map(k => `<div>${rfoto(k)}<b>${rnom(k)}</b></div>`).join("")}</div>` : "<p>Todavía no sale ninguno.</p>"}<button class="btn ink" data-a="close">Cerrar</button>`); },
   rvoz: v => { if (v === "1" && !nvoice()) return toast("Este celular no tiene voz en español"); S.set.rvoz = v === "1"; save(); SH.rjug(); },
   rmas: v => { const j = RS.d.jug.find(x => x.id === v); if (!j) return; open("rmas", esc(j.n), `<div style="display:grid;gap:14px;margin-top:14px"><button class="btn sun" data-a="rced" data-v="${v}">Que administre</button>${RS.d.juego === "poker" && ["espera", "fin"].includes(RS.d.fase) ? `<div class="row"><button class="btn white sm" data-a="rmov" data-v="${v}" data-d="-1">Sentar antes</button><button class="btn white sm" data-a="rmov" data-v="${v}" data-d="1">Sentar después</button></div>` : ""}<button class="btn white" style="box-shadow:inset 0 0 0 3px ${INK}" data-a="rkick" data-v="${v}">Sacar de la sala</button><button class="btn ink" data-a="rjug">Volver</button></div>`); }, rced: v => { ract("ceder", v); shutSheet(); }, rkick: v => { ract("sacar", v); shutSheet(); },
-  rexit: () => open("rexit", "¿Salir de la sala?", `<p>Si solo quieres mirar otra cosa, puedes dejar la app abierta y volver: tu lugar se guarda.${RS.d.juego === "poker" && RS.d.g ? " Tus cuentas quedan en la sala." : ""}</p>${!["espera", "fin"].includes(RS.d.fase) && RS.d.jug.length > 1 ? `<p style="margin-top:8px"><b>${RS.d.jug.length - 1 < RS.d.min ? `Si sales, la partida termina para todos: se necesitan ${RS.d.min} jugadores.` : "Si sales, los demás votarán si siguen sin ti."}</b></p>` : ""}<div style="display:grid;gap:16px;margin-top:16px"><button class="btn" data-a="rbye">Salir de la sala</button><button class="btn white" style="box-shadow:inset 0 0 0 3px ${INK}" data-a="close">Quedarme</button></div>`),
+  rexit: () => open("rexit", "¿Salir de la sala?", `<p>Si solo quieres mirar otra cosa, puedes dejar la app abierta y volver: tu lugar se guarda.${RS.d.juego === "poker" && RS.d.g ? " Tus cuentas quedan en la sala." : ""}</p>${RS.d.b && RS.d.fase === "juego" && !(RS.d.b.cu[RS.d.yo] > 0) ? `<p style="margin-top:8px"><b>Los demás siguen jugando sin problema.</b></p>` : !["espera", "fin"].includes(RS.d.fase) && RS.d.jug.length > 1 ? `<p style="margin-top:8px"><b>${RS.d.jug.length - 1 < RS.d.min ? `Si sales, la partida termina para todos: se necesitan ${RS.d.min} jugadores.` : "Si sales, los demás votarán si siguen sin ti."}</b></p>` : ""}<div style="display:grid;gap:16px;margin-top:16px"><button class="btn" data-a="rbye">Salir de la sala</button><button class="btn white" style="box-shadow:inset 0 0 0 3px ${INK}" data-a="close">Quedarme</button></div>`),
   rbye: () => { renv({ t: "salir" }); const w = RS.ws; RS.ws = null; if (w) { w.onclose = null; setTimeout(() => { try { w.close(); } catch {} }, 300); } clearInterval(RS.pg); rfuera(); }
 });
 /* ---------- lector de QR ---------- */
@@ -1809,7 +1812,8 @@ function rcambio(d, a) {
     if (R && R.turn === d.yo && !d.pausa && (!B || B.turn !== d.yo || B.street !== R.street || B.n !== R.n)) { setTimeout(() => { beep(784, 0, .12); beep(988, .12, .2); }, 250); buzz([60, 60, 60]); } if (sheet.dataset.k && /^(kraise|rallin)$/.test(sheet.dataset.k) && !(R && R.turn === d.yo)) shutSheet();
     if (f && d.fase === "res" && a && d.g.res) { SND.win(); buzz([80, 60, 200]); } if (d.fase === "fin") rguarda(d);
   }
-  if (f && a && d.fase === "fin") SND.win(); if (f || !a || a.n !== d.n && d.juego === "probable" || a.i !== d.i) RS.voto = null;
+  if (d.juego === "burra" && d.b) { RS.unue2 = d.b.ev && (!a || !a.b || !a.b.ev || a.b.ev.n !== d.b.ev.n) ? 1 : 0; if (a && !d.pausa) usonido({ ...d.b, yo: d.yo }, a.b && a.b.ev ? a.b.ev.n : d.b.ev ? -1 : null); if (f && d.fase === "fin") { SND.end(); buzz([300, 100, 300]); } }
+  if (f && a && d.fase === "fin" && d.juego !== "burra") SND.win(); if (f || !a || a.n !== d.n && d.juego === "probable" || a.i !== d.i) RS.voto = null;
 }
 // Las cuentas de una sala de poker quedan en el historial de cada celular
 function rguarda(d) {
@@ -1852,6 +1856,95 @@ document.addEventListener("input", e => { if (e.target.id === "rcod") RS.pre = e
 const INV = (new URLSearchParams(location.search).get("sala") || "").toUpperCase(); // link de invitación
 if (/^[A-Z]{4}$/.test(INV)) { try { history.replaceState(null, "", location.pathname); } catch {} rwake(); S.set.nrol = "sala"; if (S.rm && S.rm.sala === INV) S.scr = "rroom"; else { S.scr = "runir"; setTimeout(() => { const e = $("#rcod"); if (e) { e.value = INV; toast(rme().n ? "Toca Entrar para unirte a la sala" : "Dinos quién eres y toca Entrar", 1); (rme().n ? $("[data-f=rcod]") : $("#rnm")).scrollIntoView({ block: "center" }); } }, 60); } }
 if (S.scr === "rroom") { if (S.rm && rurl()) { RS.t0 = Date.now(); rcon(); } else S.scr = "home"; }
+
+/* ================= LA BURRA ================= */
+HAT.burra = `<g stroke-linejoin="round"><path d="M30 36Q8 14 20-22Q40-12 46 30z" fill="#8C6A52"/><path d="M31 28Q20 10 24-10Q35 0 39 27z" fill="#F7A8C4"/><path d="M90 36Q112 14 100-22Q80-12 74 30z" fill="#8C6A52"/><path d="M89 28Q100 10 96-10Q85 0 81 27z" fill="#F7A8C4"/><path d="M48 34Q50 8 60 6T72 34z" fill="#4A3527"/></g>`;
+FACE.burra = () => `<circle cx="36" cy="52" r="10.500" fill="#fff"/><circle cx="84" cy="52" r="10.500" fill="#fff"/><circle cx="39" cy="53" r="5.500" fill="#141A40"/><circle cx="81" cy="53" r="5.500" fill="#141A40"/><rect x="31" y="66" width="58" height="34" rx="17" fill="#E9D3BF"/><circle cx="49" cy="78" r="4" fill="#6B4A36"/><circle cx="71" cy="78" r="4" fill="#6B4A36"/><path d="M48 89Q60 96 72 89" fill="none" stroke="#6B4A36" stroke-width="4.500" stroke-linecap="round"/>`;
+const CAFE = "#8C6A52", UBG = "#5B3A8C", BURRA = (o = {}) => T(CAFE, "burra", { hat: "burra", ...o });
+const UBOT = [["Pepa", 1], ["Toño", 2], ["Chela", 3], ["Beto", 4], ["Mechita", 5]]; // compañeros de mesa cuando se juega contra la app
+const uxp = () => { UBOT.forEach(([n, c], i) => XP["u" + i] = { name: n, c: (c + 1) % AV.length }); XP.uyo = { name: "Tú", c: 0 }; }; uxp();
+const UP = { h: "corazones", s: "espadas", d: "diamantes", c: "tréboles" }, UN = { A: "as", J: "jota", Q: "reina", K: "rey" };
+const unom = c => c === "As" ? "La Burra" : `${/^[JQ]/.test(c) ? "la" : "el"} ${UN[c.slice(0, -1)] || c.slice(0, -1)} de ${UP[c.slice(-1)]}`, uaz = n => BJ.pick(n);
+const usvg = (s, w = 22) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" aria-hidden="true"><path fill="${s === "h" || s === "d" ? RED : "#141A40"}" d="${SUIT[s]}"/></svg>`;
+const ucard = (c, cls = "") => c === "As" ? `<span class="pc uas ${cls}"><b>A</b>${usvg("s")}<i>${BURRA()}</i></span>` : big(c, cls);
+const uregla = c => `${c.lados !== false ? "Crece por los dos lados" : "Del as al rey"}, ${c.todas ? "varias cartas por turno" : "una carta por turno"}`;
+const uconf = (c, a) => ropt(a, "La escalera", "lados", c.lados, [[true, "Por los dos lados"], [false, "Del as al rey"]]) + ropt(a, "En cada turno", "todas", c.todas, [[false, "Una carta"], [true, "Todas las que entren"]]);
+PANT.burra = "uset";
+RJ.burra = { n: "La Burra", min: 2, bg: UBG, hat: "burra", ayuda: "uhow", conf: (c, a) => uconf(c, a) + ropt(a, "Tiempo para cada turno", "t", c.t, [[0, "Libre"], [20, "20 s"], [40, "40 s"]]), res: c => `${uregla(c)}${c.t ? `, ${c.t} s por turno` : ""}`, falta: () => "", mazo: () => null,
+  nota: (j, d) => d.fase === "espera" || d.fase === "fin" ? j.p ? `${j.p} ${j.p === 1 ? "burra" : "burras"}` : "" : j.k == null ? "mira esta ronda" : j.k ? `${j.k} ${j.k === 1 ? "carta" : "cartas"}` : "ya se salvó" };
+
+// La mesa: la misma en sala, contra la app y pasando el celular. v es lo que puede ver quien tiene este celular
+function uevento(v) {
+  const e = v.ev; if (!e) return "Se repartieron todas las cartas"; const yo = e.id === v.yo, q = yo ? "Tú" : esc(P(e.id).name), sal = (e.sal || []).map(i => i === v.yo ? "¡te salvaste!" : `¡${esc(P(i).name)} se salvó!`).join(" ");
+  const t = e.k === "pone" ? `${q} ${yo ? "pusiste" : "puso"} ${unom(e.c)}` : e.k === "sale" ? `${esc(P(e.id).name)} salió. Se repartieron sus cartas` : `${q} ${yo ? "le robaste" : "le robó"} ${e.ok ? `${unom(e.c)} a ${e.de === v.yo ? "ti" : esc(P(e.de).name)} y entró` : e.c ? `${e.c === "As" ? "<b>La Burra</b>" : unom(e.c)} a ${e.de === v.yo ? "ti" : esc(P(e.de).name)}` : `una carta a ${esc(P(e.de).name)}`}`;
+  return `${t}${e.comp ? `. ¡Escalera de ${UP[e.comp]} completa!` : ""}${sal ? `. ${sal[0].toUpperCase() + sal.slice(1)}` : ""}`;
+}
+function umesaIn(v) {
+  const mi = v.turno === v.yo && v.burra == null, E = v.esc, L = v.orden, k = L.indexOf(v.yo), otros = k < 0 ? L : [...L.slice(k + 1), ...L.slice(0, k)], nue = RS.unue, e = v.ev, M = v.mano || [], n = M.length;
+  const casillas = E ? BU.R.map((r, i) => { const c = r + E.s, en = i >= E.lo && i <= E.hi, sg = !en && (i === E.hi + 1 || v.lados && i === E.lo - 1) && i >= BU.ini(E.s); return c === "As" ? `<i class="ub" aria-label="La Burra no entra">${BURRA()}</i>` : en ? big(c, nue && e && e.c === c ? "in" : "") : `<i class="${sg ? "sg" : ""}">${r}</i>`; }).join("") : "";
+  const mesa = `<div class="felt uf"><div class="uh"><b>${E ? `Escalera de ${UP[E.s]}` : "Nueva escalera"}</b><span>${BU.S.map(s => `<i class="${v.hechos.includes(s) ? "ok" : E && E.s === s ? "va" : ""}">${usvg(s, 19)}</i>`).join("")}</span></div>${E ? `<div class="ue">${casillas}</div>` : `<div class="ue0">${T(SUN, "side", { arms: "wave" })}<p>${mi ? "Empieza la que quieras: tú eliges el palo." : `${esc(P(v.turno).name)} elige con qué palo empezar.`}</p></div>`}</div>`;
+  const gente = `<div class="ksl us">${otros.map(i => { const c = v.cu[i], s = v.sal.indexOf(i) + 1, off = v.off && v.off.includes(i); return `<div class="${s ? "out" : ""} ${i === v.turno ? "now" : ""}">${rcara(i, s ? "yay" : "side", { cls: "av" })}<div><b>${esc(P(i).name)}</b><span>${s ? "Se salvó" : `${c} ${c === 1 ? "carta" : "cartas"}`}${off ? ", ausente" : ""}</span></div></div>`; }).join("")}</div>`;
+  const cartas = `<div class="um ${n > 14 ? "mu" : ""}">${BU.S.map(s => { const l = M.filter(c => BU.palo(c) === s); return l.length ? `<div>${l.map(c => `<button data-a="upone" data-v="${c}" class="${v.puede.includes(c) ? "si" : ""} ${nue && e && e.k === "roba" && e.id === v.yo && e.c === c ? "nu" : ""}" aria-label="${unom(c)}">${ucard(c)}</button>`).join("")}</div>` : ""; }).join("")}</div>`;
+  let panel; if (v.mano == null) panel = `<p class="say">Miras esta ronda. Juegas en la próxima.</p>`; else if (!n) panel = `<div class="usal">${rcara(v.yo, "yay", { arms: "up" })}<div><b>¡Te salvaste!</b><span>${v.sal.indexOf(v.yo) + 1 === 1 ? "Saliste primero." : `Saliste en el puesto ${v.sal.indexOf(v.yo) + 1}.`} Mira quién se queda con La Burra.</span></div></div>`;
+  else if (mi && !v.puede.length) { const q = v.cu[v.de]; panel = `<p class="ut"><b>No tienes la que sigue</b><span>Róbale una a ${esc(P(v.de).name)}: toca cualquiera</span></p><div class="ur" style="--n:${q}">${Array.from({ length: q }, (_, i) => `<button data-a="uroba" data-v="${i}" aria-label="Robar carta ${i + 1}"><i class="dorso">${rcara(v.de, "side")}</i></button>`).join("")}</div><p class="uy">Tus cartas</p>${cartas}`; }
+  else panel = `<p class="ut"><b>${mi ? E ? "¡Te toca! Pon la que sigue" : "¡Te toca! Empieza la escalera" : `Le toca a ${esc(P(v.turno).name)}`}</b><span>${mi ? "Las que puedes poner están resaltadas" : `Tienes ${n} ${n === 1 ? "carta" : "cartas"}`}</span></p>${cartas}`;
+  return `${mesa}<p class="uev ${nue ? "pop" : ""}" role="status">${uevento(v)}</p>${gente}<div class="kpanel up">${v.lim ? rbarra(1) : ""}${panel}</div>`;
+}
+function usonido(v, a) { // a: número del suceso anterior
+  const e = v.ev; if (!e || e.n === a) return; const yo = i => i === v.yo; if (e.k === "pone" || e.ok) { SND.n(); buzz(15); } else if (e.k === "roba") { SND.skip(); if (e.c === "As" && yo(e.id)) { setTimeout(() => SND.bad(), 200); buzz([200, 80, 200]); toast("¡Te llegó La Burra!", 1); } else if (e.c === "As" && yo(e.de)) { setTimeout(() => SND.ok(), 200); toast("¡Se llevaron La Burra!", 1); } else buzz(15); }
+  if (e.comp) SND.ok(); if ((e.sal || []).some(yo)) { SND.win(); buzz([60, 40, 60, 40, 160]); }
+  if (v.turno === v.yo && v.burra == null) setTimeout(() => { beep(784, 0, .1); beep(988, .1, .16); buzz(40); }, 260);
+}
+const ufinIn = (id, sal, yo) => `<div class="turn" style="flex:none;padding:6px 0 0"><div class="uburra pop">${rcara(id, "burra", { hat: "burra" })}<span class="pc uas"><b>A</b>${usvg("s", 26)}<i>${BURRA()}</i></span></div><h1 class="big" style="font-size:clamp(34px,10vw,52px)">${id === yo ? "¡Te quedaste con La Burra!" : `¡${esc(P(id).name)} es La Burra!`}</h1><p class="te">Todos los demás se salvaron</p></div>`;
+const utabla = (sal, id, pts) => `<div class="rows lt" style="margin-top:16px">${[...sal, id].map((i, k) => `<div><strong style="width:1.3em;text-align:center">${i === id ? "" : k + 1}</strong>${rcara(i, i === id ? "meh" : k ? "side" : "yay", { cls: "av" })}<div class="nm"><b>${esc(P(i).name)}</b><span>${i === id ? "Se quedó con La Burra" : k ? "Se salvó" : "Se salvó primero"}</span></div><strong style="color:var(--ink);font-size:17px">${pts[i] || 0} ${pts[i] === 1 ? "burra" : "burras"}</strong></div>`).join("")}</div>`;
+
+// ---- en un solo celular
+const uapp = () => S.set.umodo !== "pasa", ug = () => S.ug;
+let ubt; const upara = () => clearTimeout(ubt);
+const uvista = (id = uapp2() ? "uyo" : ug().ve) => ({ ...BU.ver(ug().g, id), yo: id, lados: ug().g.cfg.lados }), uapp2 = () => ug() && ug().app;
+function uluego() { // tras cada jugada: turno de la app, pasar el celular o final
+  const u = ug(); upara(); if (!u) return; if (u.g.burra !== null) { save(); ubt = setTimeout(() => { if (ug() !== u || u.fin) return; u.fin = 1; const p = S.upts = S.upts || {}, k = u.app ? "a" : "p"; p[k] = p[k] || {}; p[k][u.g.burra] = (p[k][u.g.burra] || 0) + 1; SND.end(); buzz([300, 100, 300]); go("ufin"); }, 1500); return; }
+  if (!u.app) { if (u.g.turno !== u.ve) ubt = setTimeout(() => { if (ug() === u && S.scr === "umesa") go("upasa"); }, 1700); return; } if (u.g.turno === "uyo") return;
+  const listo = u.g.man.uyo && !u.g.man.uyo.length; ubt = setTimeout(() => { if (ug() !== u || S.scr !== "umesa") return; const n = u.g.ev && u.g.ev.n; BU.solo(u.g, u.g.turno, uaz); RS.unue = 1; usonido(uvista(), n); save(); keep(); RS.unue = 0; uluego(); }, listo ? 520 : 1250);
+}
+function ujugada(f) { const u = ug(), n = u.g.ev && u.g.ev.n, e = f(u.g, u.app ? "uyo" : u.ve); if (e) return e === "noturno" ? toast("Todavía no te toca") : e === "tienes" ? toast("Tienes una carta que entra") : toast("Esa no entra en la escalera"); RS.unue = 1; usonido(uvista(), n); save(); keep(); RS.unue = 0; uluego(); }
+Object.assign(SCR, {
+  uset() {
+    const s = S.set, ap = uapp(), n = here().length, f = Math.max(0, 2 - n);
+    app.innerHTML = `<div class="scr"><div class="top"><button class="ico" data-a="home" aria-label="Volver">${I(IC.back)}</button><h1>La Burra</h1></div>${helpBtn("uhow")}${modoSeg("burra", ap ? "Juegas contra la app." : "El celular pasa de mano en mano.")}
+      ${enSala("burra") ? rpanel("burra", "burra", `<section class="sec opts">${RJ.burra.conf(rcget("burra"), "rcs0")}</section>`) : `<section class="sec opts"><div><span class="lb">Se juega</span><div class="seg"><button data-a="set" data-k="umodo" data-v='"app"' aria-pressed="${ap}">Contra la app</button><button data-a="set" data-k="umodo" data-v='"pasa"' aria-pressed="${!ap}">Entre nosotros</button></div></div>
+        ${ap ? `<div><span class="lb">Rivales</span>${seg("uriv", [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5]])}</div>` : `<p>${f ? "Marca al menos 2 jugadores en el inicio." : `Juegan ${n}: ${ly(here().map(p => esc(p.name)))}.`}${n > 4 ? " Son muchos para pasarse el celular. En una sala es más rápido." : ""}</p>`}
+        ${uconf(rcget("burra"), "rcs0")}</section><div class="foot"><button class="btn" data-a="ustart">${!ap && f ? `Falta${f > 1 ? "n" : ""} ${f} ${f > 1 ? "jugadores" : "jugador"}: agregar` : "Repartir"}</button></div>`}</div>`;
+  },
+  upasa() {
+    const g = ug().g, id = g.turno, bg = AV[P(id).c % AV.length], fg = lightBg(bg) ? INK : "#fff", v = { ...BU.ver(g, null), yo: null }; theme(bg); stayOn(true);
+    app.innerHTML = `<div class="full" style="--bg:${bg};--fg:${fg}"><div class="top"><button class="ico dk" data-a="uquit" aria-label="Salir">${I(IC.x)}</button></div><div class="turn"><div class="pop">${T(lightBg(bg) ? INK : SUN, "side", { arms: "wave" })}</div><p class="te">Pasen el celular a</p><h1 class="big">${esc(P(id).name)}</h1><p>${g.ev ? uevento(v) + "." : "Empieza la ronda."} Que nadie más mire las cartas.</p></div><button class="btn ${bg === SUN ? "ink" : "sun"}" data-a="uver">Ver mis cartas</button></div>`;
+  },
+  umesa() { const v = uvista(); theme(UBG); stayOn(true); app.innerHTML = `<div class="full ktab rkt ums" style="--bg:${UBG};--fg:#fff"><div class="top"><button class="ico dk" data-a="uquit" aria-label="Salir">${I(IC.x)}</button><div class="vh"><b>La Burra</b><span>${uapp2() ? "Contra la app" : `Juega ${esc(P(v.yo).name)}`}</span></div></div>${umesaIn(v)}</div>`; },
+  ufin() { const u = ug(), g = u.g, p = (S.upts || {})[u.app ? "a" : "p"] || {}; theme(SUN); stayOn(false); app.innerHTML = `<div class="full" style="--bg:${SUN};--fg:${INK}">${ufinIn(g.burra, g.sal, u.app ? "uyo" : null)}${utabla(g.sal, g.burra, p)}${endBtns("ustart", "Otra ronda", "uset")}</div>`; }
+});
+// ---- en sala
+RV.burra = d => { const v = { ...d.b, yo: d.yo, lados: d.cfg.lados, lim: d.lim, off: d.jug.filter(j => !j.on).map(j => j.id) }; theme(UBG); RS.unue = RS.unue2; app.innerHTML = `<div class="full ktab rkt ums" style="--bg:${UBG};--fg:#fff">${rcabe("La Burra", v.turno === d.yo ? "¡Te toca!" : `Quedan ${v.orden.filter(i => v.cu[i]).length} con cartas`)}${rpill()}${umesaIn(v)}</div>`; RS.unue = RS.unue2 = 0; };
+RV.burraFin = d => { const p = Object.fromEntries(d.jug.map(j => [j.id, j.p])); rfull(SUN, INK, `${rcabe("Fin de la ronda", "La Burra")}${rpill()}${ufinIn(d.b.burra, d.b.sal, d.yo)}${utabla(d.b.sal, d.b.burra, p)}`, rpie("Otra ronda")); };
+SH.uhow = () => open("uhow", "Cómo se juega", `<div class="how vhw">
+    <section>${BURRA()}<div><h3>De qué trata</h3><p>La Burra es el <b>as de espadas</b>. Nadie gana: quien se queda sin cartas <b>se salva</b>, y el último, con La Burra en la mano, <b>pierde</b>.</p></div></section>
+    <section>${T(SUN, "side", { arms: "wave" })}<div><h3>La escalera</h3><p>Se reparten todas las cartas. Entre todos arman <b>una sola escalera, de un palo a la vez</b>. Al completarla, el siguiente jugador empieza otra. La de espadas va del 2 al rey, porque La Burra no entra.</p></div></section>
+    <section>${T(GREEN, "wink")}<div><h3>Tu turno</h3><p>Si tienes una carta que entra, <b>la pones</b>. Si no, <b>le robas una</b> al jugador anterior, sin verla. Si justo entra, se pone sola.</p></div></section>
+    <section><h3>Reglas que pueden elegir</h3><p><b>Por los dos lados:</b> empieza con cualquier carta y crece hacia arriba y hacia abajo. <b>Del as al rey:</b> siempre en orden y el palo sale al azar. En cada turno se pone <b>una carta</b> o <b>todas las que entren</b>.</p></section>
+    <section>${T(BLUE, "side", { phone: GREEN })}<div><h3>Un celular</h3><p>Sin internet. Juegas <b>contra la app</b>, o <b>entre ustedes</b> pasando el celular: antes de cada turno se tapan las cartas.</p></div></section>
+    <section>${T(PURP, "yay", { arms: "up" })}<div><h3>Varios celulares</h3><p>De 2 a 12 personas, cada una con sus cartas. Si alguien pierde la conexión, la app juega por esa persona. Si alguien se va, los demás votan si siguen y sus cartas se reparten; el empate termina la partida.</p></div></section></div><button class="btn ink" data-a="close">Entendido</button>`);
+Object.assign(A, {
+  burra: () => { if (enSala("burra")) rwake(); go("uset"); }, uset: () => { upara(); S.ug = null; go("uset"); }, uhow: () => SH.uhow(),
+  ustart: () => {
+    const ap = uapp(), h = here(); if (!ap && h.length < 2) { A.people(); return toast(S.players.length > 1 ? "Marca al menos 2 jugadores en el inicio" : "Agrega al menos 2 jugadores", 1); } if (!ap && h.length > 12) return toast("La Burra se juega hasta con 12 personas");
+    wake(); bigScreen(); upara(); const ids = ap ? ["uyo", ...UBOT.slice(0, S.set.uriv).map((_, i) => "u" + i)] : h.map(p => p.id); S.ug = { app: ap, g: BU.crear(ids, rcget("burra"), uaz), ve: null }; SND.go(); if (!ap) return go("upasa"); go("umesa"); uluego();
+  },
+  uver: () => { const u = ug(); u.ve = u.g.turno; wake(); SND.n(); go("umesa"); },
+  upone: v => { if (S.scr === "rroom") { const b = RS.d.b; return b.turno !== RS.d.yo ? toast("Todavía no te toca") : !b.puede.includes(v) ? toast(v === "As" ? "La Burra no entra en ninguna escalera" : b.puede.length ? "Esa no entra en la escalera" : "No tienes la que sigue: roba una") : ract("poner", v); } if (v === "As") return toast("La Burra no entra en ninguna escalera"); const u = ug(); if (u.g.turno === (u.app ? "uyo" : u.ve) && !BU.puede(u.g, u.g.turno).length) return toast("No tienes la que sigue: roba una"); ujugada((g, id) => BU.poner(g, id, v)); },
+  uroba: () => { if (S.scr === "rroom") return ract("robar"); ujugada((g, id) => BU.robar(g, id, uaz)); },
+  uquit: () => { upara(); open("uquit", "¿Terminar la partida?", `<p>Se pierde esta ronda. Las burras acumuladas se quedan.</p><div style="display:grid;gap:16px;margin-top:16px"><button class="btn" data-a="ubye">Terminar</button><button class="btn white" style="box-shadow:inset 0 0 0 3px ${INK}" data-a="usigue">Seguir jugando</button></div>`); }, usigue: () => { close(); uluego(); }, ubye: () => { shutSheet(); stayOn(false); A.uset(); }
+});
+if (["umesa", "upasa", "ufin"].includes(S.scr) && !S.ug) S.scr = "home"; if (S.scr === "umesa") { if (!S.ug.app) S.scr = "upasa"; setTimeout(uluego, 600); }
 
 if (!S.vg && ["vready", "vask", "vend"].includes(S.scr)) S.scr = "home";
 if (!S.qg && ["qask", "qcount", "qpick", "qhit", "qend"].includes(S.scr)) S.scr = "home";

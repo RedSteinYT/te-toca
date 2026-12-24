@@ -4,7 +4,7 @@ Nueve juegos para reuniones familiares en un solo celular, o en varios a la vez.
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Charadas, Impostor, Poker, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Lobo y Bingo.
+Charadas, Impostor, Poker, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Lobo, Bingo y La Burra.
 
 ## Sin internet
 
@@ -12,7 +12,7 @@ La página se guarda completa en el celular la primera vez que se abre. Desde en
 
 ## Salas con varios celulares
 
-Bingo, ¿Quién es más probable?, Impostor, Trivia y Poker se pueden jugar en una sala: cada persona usa su celular y entra con un QR o un código de 4 letras.
+Bingo, ¿Quién es más probable?, Impostor, Trivia, Poker y La Burra se pueden jugar en una sala: cada persona usa su celular y entra con un QR o un código de 4 letras.
 
 - **La partida no depende del celular de nadie.** Si quien creó la sala cierra la app, el juego sigue y otra persona pasa a administrar.
 - **El servidor decide.** Reparte, saca los dibujos y valida al ganador. Cada celular recibe solo sus propios cartones.

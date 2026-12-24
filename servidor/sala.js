@@ -42,10 +42,13 @@ class Sala {
   // Si aún alcanzan, los que quedan votan si siguen (el empate es no). Si no alcanzan, la partida termina.
   irse(id, t, echado) {
     const j = this.jug[id]; if (!j) return; const q = { id, n: j.n, c: j.c, m: "salio" };
-    if (this.enJuego() && this.orden.length - 1 < this.min) { Sala.prototype.salir.call(this, id); if (this.orden.length) this.cerrarPor("minimo", [...(this.consulta ? this.consulta.q : []), q], t); return; }
+    if (this.ajeno(id)) { this.salir(id, t); if (this.consulta) delete this.consulta.v[id]; return; }
+    if (this.enJuego() && !this.alcanza([id])) { Sala.prototype.salir.call(this, id); if (this.orden.length) this.cerrarPor("minimo", [...(this.consulta ? this.consulta.q : []), q], t); return; }
     this.salir(id, t); delete this.sin[id]; if (this.consulta) { delete this.consulta.v[id]; this.consulta.q = this.consulta.q.filter(x => x.id !== id); }
     if (!this.enJuego()) { this.consulta = this.faltan = null; return; } if (!echado) this.consultar([q], t); else if (this.consulta && !this.consulta.q.length) { this.consulta = null; this.descongela(t); }
   }
+  ajeno() { return false; } // alguien cuya salida no afecta la partida
+  alcanza(idos) { return this.orden.length - idos.length >= this.min; }
   consultar(q, t) { if (!this.consulta) { if (!this.faltan) this.congela(t); this.faltan = null; this.consulta = { q: [] }; } const c = this.consulta; c.q = [...c.q.filter(x => !q.some(y => y.id === x.id)), ...q]; c.v = {}; c.hasta = t + CONSULTA; this.v++; }
   decidir(t) { const c = this.consulta, V = Object.entries(c.v).filter(([i]) => this.jug[i]).map(e => e[1]), si = V.filter(Boolean).length, no = V.length - si; if (si > no) { c.q.forEach(x => { if (this.jug[x.id]) this.sin[x.id] = 1; }); this.consulta = null; this.descongela(t); this.v++; } else this.cerrarPor("votos", c.q, t, { si, no }); }
   cerrarPor(m, q, t, mas = {}) { this.cierre = { k: (this.cierre ? this.cierre.k : 0) + 1, m, q: q.map(x => ({ n: x.n, m: x.m })), min: this.min, ...mas }; this.consulta = this.faltan = null; this.sin = {}; this.pausa = false; this.cortar(t); this.v++; }
@@ -68,8 +71,8 @@ class Sala {
   latido(t) {
     const v = this.v, on = this.vivos(); if (!on.length) return false; this.mando(t);
     if (this.enJuego() && !this.pausa) {
-      const ido = this.orden.filter(i => !this.jug[i].on && t - this.jug[i].fue > AUSENTE), q = l => l.map(i => ({ id: i, n: this.jug[i].n, c: this.jug[i].c, m: "ausente" }));
-      if (this.orden.length - ido.length < this.min) { if (!this.faltan) { if (!this.consulta) this.congela(t); this.consulta = null; this.faltan = { q: q(ido), hasta: t + AGUANTA }; this.v++; } }
+      const ido = this.orden.filter(i => !this.jug[i].on && !this.ajeno(i) && t - this.jug[i].fue > AUSENTE), q = l => l.map(i => ({ id: i, n: this.jug[i].n, c: this.jug[i].c, m: "ausente" }));
+      if (!this.alcanza(ido)) { if (!this.faltan) { if (!this.consulta) this.congela(t); this.consulta = null; this.faltan = { q: q(ido), hasta: t + AGUANTA }; this.v++; } }
       else { if (this.faltan) { this.faltan = null; this.descongela(t); this.v++; } const nue = ido.filter(i => !this.sin[i] && !(this.consulta && this.consulta.q.some(x => x.id === i))); if (nue.length) this.consultar(q(nue), t); }
     }
     if (this.consulta) { if (t >= this.consulta.hasta || on.every(i => i in this.consulta.v)) this.decidir(t); }

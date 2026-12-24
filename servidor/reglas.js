@@ -1,6 +1,6 @@
 // Reglas cuando alguien se va: aviso, votación (empate es no), mínimo de jugadores y personas sin señal
 const { JUEGOS } = require("./juegos"), A = require("assert"), PK = require("./poker-motor");
-const mazo = { bingo: () => Array.from({ length: 36 }, (_, i) => "d" + i), probable: () => Array.from({ length: 40 }, (_, i) => ["f" + i, "r"]), impostor: () => Array.from({ length: 9 }, (_, i) => ({ w: "P" + i, c: "c", cn: "C", bg: "#123456" })), trivia: () => Array.from({ length: 5 }, (_, i) => ({ c: "geo", d: 1, t: "p" + i, o: ["a", "b", "c", "d"], a: "a", img: null })), poker: () => null };
+const mazo = { bingo: () => Array.from({ length: 36 }, (_, i) => "d" + i), probable: () => Array.from({ length: 40 }, (_, i) => ["f" + i, "r"]), impostor: () => Array.from({ length: 9 }, (_, i) => ({ w: "P" + i, c: "c", cn: "C", bg: "#123456" })), trivia: () => Array.from({ length: 5 }, (_, i) => ({ c: "geo", d: 1, t: "p" + i, o: ["a", "b", "c", "d"], a: "a", img: null })), poker: () => null, burra: () => null };
 const arma = (k, n) => { let t = 1e6; const s = new JUEGOS[k]("ABCD", t), u = Array.from({ length: n }, (_, i) => ({ ...s.entrar("J" + i, i, t) })); s.poner({ n: k === "trivia" ? 5 : 3, auto: 5, t: k === "trivia" ? 20 : 0 }); const e = s.hacer(u[0].id, "empezar", mazo[k](), t); A(!e, k + e); return { s, u, t }; };
 const corre = (s, t, ms) => { for (const f = t + ms; t < f; t += 200) s.latido(t); return t; };
 for (const k in JUEGOS) {
