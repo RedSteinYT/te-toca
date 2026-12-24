@@ -568,3 +568,4 @@ claude-share{max-height:48px}
 @media(max-height:660px){.rsl .turn>svg,.rsl .turn>div>svg{width:min(25vw,15dvh)!important}.rsl .turn h1.big{font-size:clamp(30px,10vw,40px)}.rsl .turn .te{font-size:19px}.rsl .turn{padding:4px 0}.hold2{min-height:52px;font-size:15px}.hold2 .front b{font-size:21px;line-height:1}.hold2 .front span{font-size:13px}.rsl .clock{font-size:46px;margin-top:2px}.rsl .turn p{font-size:16px}.rsl .rbs>div{padding:3px 10px}}
 .rows>div>strong.neg{color:var(--red)}
 .hold2 .back{padding:0}
+.qcam{position:relative;width:min(100%,46dvh);aspect-ratio:1;margin:6px auto 0;border-radius:28px;overflow:hidden;background:var(--ink)}.qcam video{width:100%;height:100%;object-fit:cover;display:block}.qcam i{position:absolute;inset:14%;border-radius:26px;box-shadow:0 0 0 5px var(--sun),0 0 0 400px rgba(15,23,68,.35)}.qcam.no{aspect-ratio:auto;height:0;margin:0}
