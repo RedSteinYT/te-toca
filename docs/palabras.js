@@ -25,7 +25,7 @@ const CATS = [
     "Pachamanca","Chicharrón","Pan con chicharrón","Tamal","Juane","Tacacho con cecina","Arroz chaufa","Tallarines verdes","Carapulcra",
     "Papa rellena","Chupe de camarones","Leche de tigre","Choritos a la chalaca","Cuy chactado","Olluquito","Butifarra",
     "Picarones","Mazamorra morada","Arroz con leche","Suspiro a la limeña","Turrón de Doña Pepa","Alfajor","Chicha morada","Emoliente","Lúcuma","Cancha"] },
-  { id: "navidad", name: "Navidad", bg: "#027246", ink: "#FFFFFF", t: "#D93A30", words: [
+  { id: "navidad", name: "Navidad", bg: "#027246", ink: "#FFFFFF", t: "#FFC531", words: [
     "Papá Noel","Reno","Trineo","Duende","Árbol de Navidad","Nacimiento","Reyes Magos","Ángel","Estrella de Belén",
     "Panetón","Chocolate caliente","Pavo","Puré de manzana","Ensalada rusa","Lechón","Galletas de jengibre","Bastón de caramelo","Villancico",
     "Regalo","Medias en la chimenea","Chimenea","Corona navideña","Luces navideñas","Muérdago","Campanas","Vela","Bola de nieve","Carta a Papá Noel",

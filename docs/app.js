@@ -51,10 +51,11 @@ const FACE = {
   pelis: () => `<rect x="18" y="42" width="84" height="27" rx="8" fill="#fff"/><rect x="24" y="47" width="32" height="17" rx="4" fill="#D93A30"/><rect x="64" y="47" width="32" height="17" rx="4" fill="#2F5BEA"/>`
 };
 // T: color, cara, sombrero, brazos ("up", "wave"), celular en la frente
+const CLAROS = [SUN, "#FF9A3D", "#F7A8C4", MINT, "#fff"];
 const T = (c, face = "side", o = {}) => {
   const arm = d => `<path d="${d}" fill="none" stroke="${c}" stroke-width="13" stroke-linecap="round"/>`;
   const arms = { up: arm("M42 100Q14 100 6 70") + arm("M78 100Q106 100 114 70"), wave: arm("M42 104Q20 116 12 104") + arm("M78 100Q106 100 112 68"), hold: arm("M42 104Q0 96 8 34") + arm("M78 104Q120 96 112 34") }[o.arms] || "";
-  return `<svg class="${o.cls || ""}" viewBox="0 -8 120 144" aria-hidden="true">${o.under || ""}${arms}<rect x="40" y="40" width="40" height="92" rx="16" fill="${c}"/><rect x="8" y="30" width="104" height="54" rx="21" fill="${c}"/>${FACE[face]()}${o.hat ? HAT[o.hat] || "" : ""}${o.phone ? `<rect x="14" y="-2" width="92" height="42" rx="9" fill="#fff"/><rect x="21" y="4" width="78" height="30" rx="4" fill="${o.phone}"/><path d="M45 19l10 9 20-19" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>` : ""}</svg>`;
+  return `<svg class="${o.cls || ""}" viewBox="0 -8 120 144" aria-hidden="true" style="--tl:${CLAROS.includes(c) ? INK : "#E3E8FA"}">${o.under || ""}${arms}<rect x="40" y="40" width="40" height="92" rx="16" fill="${c}"/><rect x="8" y="30" width="104" height="54" rx="21" fill="${c}"/>${FACE[face]()}${o.hat ? HAT[o.hat] || "" : ""}${o.phone ? `<rect x="14" y="-2" width="92" height="42" rx="9" fill="#fff"/><rect x="21" y="4" width="78" height="30" rx="4" fill="${o.phone}"/><path d="M45 19l10 9 20-19" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>` : ""}</svg>`;
 };
 const av = p => T(AV[p.c % AV.length], "side", { cls: "av" });
 const catFace = c => T(c.t, c.id === "pelis" ? "pelis" : "side", { hat: c.id });
@@ -65,6 +66,13 @@ const IC = { back: "M15 5l-7 7 7 7", x: "M6 6l12 12M18 6L6 18", ok: "M5 13l5 5L2
 const helpBtn = (a, extra = "") => `<div class="help">${extra}<button class="btn white sm" data-a="${a}">${I(IC.help, 24)}Cómo se juega</button></div>`;
 // Cierre igual en todos los juegos: jugar de nuevo, ajustes e inicio
 const endBtns = (again, label, setup) => `<div class="ends3"><button class="btn" data-a="${again}">${label}</button><div><button class="btn white sm" data-a="${setup}">Ajustes</button><button class="btn white sm" data-a="home">${I(IC.home, 24)}Inicio</button></div></div>`;
+
+/* ---------- que ningún personaje se pierda en el fondo ---------- */
+const lumi = c => { const f = c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; }, aRGB = h => h.length === 4 ? [1, 2, 3].map(i => parseInt(h[i] + h[i], 16)) : [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const contorno = raiz => { for (const s of raiz.querySelectorAll('svg[style*="--tl"]:not(.av):not([data-ct])')) {
+  s.dataset.ct = ""; const q = s.querySelectorAll(":scope > rect")[1], c = q && q.getAttribute("fill"); if (!c || c[0] !== "#") continue; const P = []; let n = s; for (; n && n.nodeType === 1; n = n.parentElement) { const z = getComputedStyle(n), b = (z.backgroundColor.match(/[\d.]+/g) || []).map(Number); if (z.backgroundImage !== "none") break; if (b.length === 3 || b[3] > 0) { P.push(b); if (b.length === 3 || b[3] > .98) break; } }
+  let f = [255, 255, 255]; for (const b of P.reverse()) { const a = b[3] == null ? 1 : b[3]; f = f.map((v, i) => b[i] * a + v * (1 - a)); } const x = lumi(aRGB(c)), y = lumi(f), k = (Math.max(x, y) + .05) / (Math.min(x, y) + .05); if (k < 1.95) s.dataset.ct = x > .36 && y > .2 ? "i" : "b"; } };
+new MutationObserver(() => contorno(app)).observe(app, { childList: true, subtree: true }); new MutationObserver(() => contorno(sheet)).observe(sheet, { childList: true, subtree: true });
 
 /* ---------- sonido y vibración ---------- */
 let ac;
@@ -82,7 +90,7 @@ const SND = {
   end: () => { beep(330, 0, .3, "sawtooth", .16); beep(247, .22, .6, "sawtooth", .16); }, win: () => [523, 659, 784, 1047].forEach((f, i) => beep(f, i * .13, .32))
 };
 const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
-let tt; const toast = (m, alto) => { const t = $("#toast"); t.textContent = m; t.classList.toggle("alto", !!alto); t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600); };
+let tt; const toast = (m, alto) => { const t = $("#toast"); t.textContent = m; t.classList.add("alto"); t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600); };
 
 /* ---------- giro ----------
    u = cuánto mira la pantalla al techo: 1 techo, 0 vertical, -1 piso.
@@ -155,7 +163,7 @@ const catGrid = key => { const on = key === "cats" ? picked() : ipicked(); retur
 const CARD = { // tarjetas del inicio
   charadas: n => `<button class="gamecard" data-a="charadas"><div><h3>Charadas</h3><p>${n < 2 ? (n ? "Falta 1 jugador" : "Desde 2 jugadores") : "Celular en la frente"}</p></div>${T(RED, "up", { arms: "hold", phone: GREEN })}</button>`,
   impostor: n => `<button class="gamecard imp" data-a="impostor"><div><h3>Impostor</h3><p>${n < 3 ? (n ? `Falta${n === 2 ? " 1 jugador" : "n 2 jugadores"}` : "Desde 3 jugadores") : "Uno no sabe la palabra"}</p></div>${T(SUN, "mask", { arms: "wave" })}</button>`,
-  poker: n => `<button class="gamecard pok" data-a="poker"><div><h3>Poker</h3><p>${S.pk && S.pk.g ? "Hay una partida en curso" : n < 3 ? "Desde 3 jugadores" : "Con o sin baraja"}</p></div>${T(RED, "wink", { hat: "poker", arms: "up" })}</button>`,
+  poker: n => `<button class="gamecard pok" data-a="poker"><div><h3>Poker</h3><p>${S.pk && S.pk.g ? "Hay una partida en curso" : n < 3 ? "Desde 3 jugadores" : "Con o sin baraja"}</p></div>${T("#FF9A3D", "wink", { hat: "poker", arms: "up" })}</button>`,
   bomba: n => `<button class="gamecard bom" data-a="bomba"><div><h3>Bomba</h3><p>${n < 3 ? "Desde 3 jugadores" : "Que no te explote"}</p></div>${BOMB("#141A40", "up")}</button>`,
   tabu: n => `<button class="gamecard tab" data-a="tabu"><div><h3>Palabra prohibida</h3><p>${n < 4 ? "Desde 4 jugadores" : "Descríbela sin decir lo obvio"}</p></div>${T(SUN, "shh")}</button>`,
   probable: n => `<button class="gamecard pro" data-a="probable"><div><h3>¿Quién es más probable?</h3><p>${n < 3 ? "Desde 3 jugadores" : "Todos señalan"}</p></div>${DEDO("#fff")}</button>`,
@@ -255,7 +263,7 @@ const SCR = {
       <div class="turn">${T(onInk(first), "yay", { arms: "wave" })}<p class="te">Empieza</p><h1 class="big">${esc(first.name)}</h1>
         <p>Cada uno dice una palabra relacionada con la secreta, sin delatarla. Luego conversen y voten.</p>
         ${S.set.itime ? `<div class="clock" id="clk">${mmss(g.left)}</div>` : ""}</div>
-      <div style="padding-top:16px"><p style="text-align:center;margin-bottom:14px">${left2(live.length, g.imp.filter(i => !g.out.includes(i)).length)}</p><button class="btn sun" data-a="ivote">Votar</button></div></div>`;
+      <div class="stick" style="background:linear-gradient(transparent,${INK} 26%)"><p style="text-align:center;margin-bottom:14px">${left2(live.length, g.imp.filter(i => !g.out.includes(i)).length)}</p><button class="btn sun" data-a="ivote">Votar</button></div></div>`;
     iclock();
   },
   ivote() {
@@ -387,7 +395,7 @@ const SH = {
       : `<div class="tilt">${T(INK, "wink")}<span style="font-size:22px;padding:0 20px">${askMsg || "Falta tu permiso para leer el movimiento"}</span></div><button class="btn" data-a="ask">${askMsg ? "Intentar de nuevo" : "Activar giro"}</button><div style="margin-top:16px"><button class="btn white sm" data-a="close">Jugar tocando</button></div>`);
     if (!on) return;
     let hold = 0;
-    G.cb = k => { hold = performance.now() + 900; SND[k === "ok" ? "ok" : "skip"](); buzz(k === "ok" ? 80 : [40, 60, 40]); const b = $("#tl"); if (b) { b.style.background = k === "ok" ? GREEN : SUN; b.style.color = k === "ok" ? "#fff" : INK; b.innerHTML = T(k === "ok" ? "#0B5E41" : INK, k === "ok" ? "yay" : "meh") + `<span>${k === "ok" ? "¡Acertada!" : "Paso"}</span>`; } };
+    G.cb = k => { hold = performance.now() + 900; SND[k === "ok" ? "ok" : "skip"](); buzz(k === "ok" ? 80 : [40, 60, 40]); const b = $("#tl"); if (b) { b.style.background = k === "ok" ? GREEN : SUN; b.style.color = k === "ok" ? "#fff" : INK; b.innerHTML = T(k === "ok" ? SUN : INK, k === "ok" ? "yay" : "meh") + `<span>${k === "ok" ? "¡Acertada!" : "Paso"}</span>`; } };
     G.view = u => { const b = $("#tl"); if (b && performance.now() > hold && Math.abs(u) < .28 && b.dataset.s !== "" + hold) { b.dataset.s = "" + hold; b.style.background = MINT; b.style.color = INK; b.innerHTML = T(INK, "side") + "<span>Derecho</span>"; } };
   }
 };
@@ -463,7 +471,7 @@ function answer(k) {
   if (!R || R.st !== "play" || R.busy) return; R.busy = true; const me = R;
   R.words.push({ w: R.cur.w, s: k }); SND[k === "ok" ? "ok" : "skip"](); buzz(k === "ok" ? 90 : [40, 60, 40]);
   const d = document.createElement("div"); d.className = "fb"; d.style.cssText = k === "ok" ? `--fbg:${GREEN};--ffg:#fff` : `--fbg:${SUN};--ffg:${INK}`;
-  d.innerHTML = T(k === "ok" ? "#0B5E41" : INK, k === "ok" ? "yay" : "meh", { arms: k === "ok" ? "up" : "" }) + `<span>${k === "ok" ? "¡Bien!" : "Paso"}</span>`;
+  d.innerHTML = T(k === "ok" ? SUN : INK, k === "ok" ? "yay" : "meh", { arms: k === "ok" ? "up" : "" }) + `<span>${k === "ok" ? "¡Bien!" : "Paso"}</span>`;
   land.append(d); const t = performance.now();
   (function w() { if (R !== me || R.st === "over") return; if (R.st !== "play") return setTimeout(w, 100); if (performance.now() - t > 550 && (!R.sensor || G.armed)) { R.busy = false; nextWord(); } else setTimeout(w, 60); })();
 }
@@ -608,7 +616,7 @@ const AY = ["Te ganaron los nervios.", "La valentía también se entrena.", "Esa
 // Sus 2 cartas y las de la mesa que le sirvieron; en amarillo, las que forman la mano
 const kcombo = (h, X) => { const mesa = X.board.filter(c => h.five.includes(c)), one = c => cardF(c).replace('class="pc ', `class="pc ${h.core.includes(c) ? "hot" : h.five.includes(c) ? "" : "off"} `); return `<div class="combo"><div><small>Suyas</small><div>${h.hole.map(one).join("")}</div></div><div><small>De la mesa</small><div>${mesa.map(one).join("")}</div></div></div>`; };
 const numPick = (k, arr, lab, last) => `<div><span class="lb">${lab}</span><div class="seg">${arr.map(v => `<button data-a="kset" data-k="${k}" data-v="${v}" aria-pressed="${K.cfg[k] === v}">${v ? (k === "rounds" ? v : soles(v)) : "Sin límite"}</button>`).join("")}</div>
-  <label class="other"><span>${last}</span><input type="number" inputmode="decimal" min="0" step="any" id="k_${k}" data-kn="${k}" value="${arr.includes(K.cfg[k]) ? "" : K.cfg[k]}" placeholder="Otro"></label></div>`;
+  <label class="other"><span>${last}</span><input aria-label="Otro monto" type="number" inputmode="decimal" min="0" step="any" id="k_${k}" data-kn="${k}" value="${arr.includes(K.cfg[k]) ? "" : K.cfg[k]}" placeholder="Otro"></label></div>`;
 
 Object.assign(SCR, {
   ksetup() {
@@ -1004,7 +1012,7 @@ if (S.xg) S.xg.on = false;
 
 /* ================= ¿QUIÉN ES MÁS PROBABLE? ================= */
 const ORANGE = "#FF9A3D", PURP = "#7A4BD8", QBG = [PURP, ORANGE, BLUE, RED, GREEN];
-const QT = [["familia", "Familia", ORANGE, INK, () => T(INK, "yay")], ["navidad", "Fiestas", "#027246", "#fff", () => T(RED, "side", { hat: "navidad" })], ["picantes", "Picantes", "#D02E25", "#fff", () => T(SUN, "wink")], ["quepasa", "¿Y si pasara?", PURP, "#fff", () => T(MINT, "up")], ["ninos", "Niños", "#FDBF1E", INK, () => T(RED, "side", { hat: "ninos" })], ["mias", "Nuestras", "#C3D3FF", INK, () => T(BLUE, "side", { hat: "mias" })]];
+const QT = [["familia", "Familia", ORANGE, INK, () => T(INK, "yay")], ["navidad", "Fiestas", "#027246", "#fff", () => T(SUN, "side", { hat: "navidad" })], ["picantes", "Picantes", "#D02E25", "#fff", () => T(SUN, "wink")], ["quepasa", "¿Y si pasara?", PURP, "#fff", () => T(MINT, "up")], ["ninos", "Niños", "#FDBF1E", INK, () => T(RED, "side", { hat: "ninos" })], ["mias", "Nuestras", "#C3D3FF", INK, () => T(BLUE, "side", { hat: "mias" })]];
 const DEDO = (c = SUN) => `<svg class="dedo" viewBox="0 0 120 150" aria-hidden="true"><rect x="44" y="4" width="30" height="92" rx="15" fill="${c}"/><rect x="20" y="62" width="82" height="66" rx="26" fill="${c}"/><path d="M50 74h22M76 74h18M76 92h18M76 109h14" stroke="${INK}" stroke-opacity=".28" stroke-width="5" stroke-linecap="round"/><path d="M26 92q18-14 34-4 8 8-4 14l-16 6" fill="${c}" stroke="${INK}" stroke-opacity=".28" stroke-width="5" stroke-linecap="round"/><rect x="26" y="122" width="70" height="24" rx="8" fill="#fff"/></svg>`;
 const qown = () => S.qmine || (S.qmine = []), qlist = k => k === "mias" ? qown().map(x => [x, "suya"]) : PROB[k], qon = () => QT.map(t => t[0]).filter(k => S.set.qcats.includes(k) && qlist(k).length);
 const qnames = a => { const n = a.map(i => esc(P(i).name)); return n.length > 1 ? n.slice(0, -1).join(", ") + " y " + n.at(-1) : n[0] || ""; };
@@ -1181,7 +1189,7 @@ SH.vhow = () => open("vhow", "Cómo se juega", `<div class="how vhw">
     <section><h3>En todos los modos</h3><p>Elige la respuesta correcta entre cuatro antes de que se acabe el tiempo. <b>Paso</b> no cuenta como error, pero gasta el tiempo completo. Si sales de la app a media pregunta, te toca otra.</p></section>
     <section>${T(MINT, "side", { hat: "birrete" })}<div><h3>Solo</h3><p>Las preguntas salen una tras otra y juegas contra <b>tu récord</b>. Hay uno por cada cantidad de preguntas y tiempo.</p></div></section>
     <section>${T(BLUE, "side", { arms: "wave" })}<div><h3>Cada uno</h3><p>Responden <b>por turnos</b>. En cada vuelta, a todos les toca la misma categoría y dificultad, con preguntas distintas.</p></div></section>
-    <section><span class="vduo">${T(RED, "side")}${T("#B57A00", "wink")}</span><div><h3>Equipos</h3><p>Igual que Cada uno, pero por equipo. En cada vuelta responde <b>alguien distinto</b> y su equipo puede ayudar.</p></div></section>
+    <section><span class="vduo">${T(RED, "side")}${T(BLUE, "wink")}</span><div><h3>Equipos</h3><p>Igual que Cada uno, pero por equipo. En cada vuelta responde <b>alguien distinto</b> y su equipo puede ayudar.</p></div></section>
     <section>${T(PURP, "yay", { arms: "wave" })}<div><h3>Varios celulares</h3><p>Todos responden <b>la misma pregunta a la vez</b>. Acertar da entre 500 y 1000 puntos: mientras más rápido, más. Gana quien suma más puntos. Si alguien se va, los demás votan si siguen: el empate termina la partida, y también si no llegan al mínimo.</p></div></section>
     <section>${T(GREEN, "up", { arms: "up" })}<div><h3>Quién gana en un solo celular</h3><p>Más <b>aciertos</b>. Si empatan, menos <b>errores</b>. Si siguen igual, menos <b>tiempo</b>. El récord se decide igual.</p></div></section>
     <section><h3>¿Pregunta discutida?</h3><p>En Cada uno y Equipos, <b>Anular y cambiar</b> la reemplaza por otra.</p></section></div><button class="btn ink" data-a="close">Entendido</button>`);
@@ -1413,7 +1421,7 @@ Object.assign(SCR, {
     const s = S.set, sala = s.nrol === "sala", cant = s.nrol === "cantar", pz = nprz(), cr = s.rtipo !== "unir"; theme(MINT);
     app.innerHTML = `<div class="scr"><div class="top"><button class="ico" data-a="home" aria-label="Volver">${I(IC.back)}</button><h1>Bingo</h1></div>${helpBtn("nhow")}
       <section class="sec" style="margin-top:18px"><div class="seg"><button data-a="nrol" data-v="sala" aria-pressed="${sala}">Con internet</button><button data-a="nrol" data-v="${s.nrol === "carton" ? "carton" : "cantar"}" aria-pressed="${!sala}">Sin internet</button></div><p style="margin-top:9px">${sala ? "Todos en una sala: los dibujos salen en cada celular y el ganador se revisa solo." : "Un celular canta y los demás marcan. Los une un código."}</p></section>
-      ${sala ? `<section class="sec" style="margin-top:14px"><div class="nrol"><button data-a="rtipo" data-v="crear" aria-pressed="${cr}">${T(SUN, "yay", { arms: "wave" })}<b>Crear sala</b><span>Recibes un código para invitar</span></button><button data-a="rtipo" data-v="unir" aria-pressed="${!cr}">${T(RED, "side", { hat: "bingo" })}<b>Unirme</b><span>Escribes el código de la sala</span></button></div></section>${rforma()}
+      ${sala ? `<section class="sec" style="margin-top:14px"><div class="nrol"><button data-a="rtipo" data-v="crear" aria-pressed="${cr}">${T(BLUE, "yay", { arms: "wave" })}<b>Crear sala</b><span>Recibes un código para invitar</span></button><button data-a="rtipo" data-v="unir" aria-pressed="${!cr}">${T(RED, "side", { hat: "bingo" })}<b>Unirme</b><span>Escribes el código de la sala</span></button></div></section>${rforma()}
         ${cr ? `<section class="sec opts">${rcfg(s.rcfg, "rcs0")}</section><div class="foot"><button class="btn" data-a="rcrear">Crear sala</button></div>` : `<section class="sec ncode"><h2>Código de la sala</h2><form data-f="rcod"><input id="rcod" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" aria-label="Código de la sala" value="${RS.pre || ""}"><button class="btn" style="margin-top:14px">Entrar</button></form><button type="button" class="btn white" style="margin-top:14px" data-a="rqr">${I(QRI, 26)}Escanear QR</button></section>`}
         <button class="btn white sm" style="margin:16px 0 20px" data-a="rvolver">${S.rm ? `Volver a la sala ${S.rm.sala}` : "Volver a mi última sala"}</button>` : `<section class="sec" style="margin-top:14px"><h2>¿Qué hará este celular?</h2><div class="nrol"><button data-a="nrol" data-v="cantar" aria-pressed="${cant}">${T(SUN, "yay", { arms: "wave" })}<b>Cantar</b><span>Muestra y dice los dibujos</span></button><button data-a="nrol" data-v="carton" aria-pressed="${!cant}">${T(RED, "side", { hat: "bingo" })}<b>Jugar</b><span>Tiene un cartón para marcar</span></button></div></section>`}
       ${sala ? "" : cant ? `<section class="sec opts"><div><span class="lb">Cartones</span>${seg("nsize", [[3, "3 × 3, rápido"], [4, "4 × 4, clásico"]])}</div>
@@ -1457,7 +1465,7 @@ Object.assign(SCR, {
     app.innerHTML = `<div class="scr nmy"><div class="top"><button class="ico" data-a="nleave" aria-label="Salir">${I(IC.x)}</button><div class="vh"><b>Cartón ${nnum(c.num)}</b><span>Código ${b.code}</span></div><button class="ico" data-a="nmenu" aria-label="Opciones del cartón">${I("M5 12h.01M12 12h.01M19 12h.01", 28)}</button></div>
       ${b.cards.length > 1 ? `<div class="seg" style="margin-top:12px">${b.cards.map((x, i) => `<button data-a="ntab" data-v="${i}" aria-pressed="${i === b.k}">${nnum(x.num)}${nhave(x).length ? " ★" : ""}</button>`).join("")}</div>` : ""}
       ${ngrid(cs, n, "my", (x, i) => `<button data-a="nmark" data-v="${i}" aria-pressed="${c.m.includes(i)}" class="${w.includes(i) ? "win" : ""}"><i class="ph">${nfoto(x)}</i><b>${esc(NW[x])}</b>${c.m.includes(i) ? `<u>${T(AV[(b.k * 3) % AV.length], w.includes(i) ? "yay" : "wink")}</u>` : ""}</button>`)}
-      <p class="nmsg ${h.length ? "yes" : ""}">${h.length ? `¡Tienes ${NPR[h[0]][0].toLowerCase()}! Grita ¡bingo! si se juega por eso.` : "Toca cada dibujo cuando lo canten."}</p>
+      <p class="nmsg ${h.length ? "yes" : ""}">${h.length ? `¡Tienes ${NPR[h[0]][0].toLowerCase()}! Si vale, grita ¡bingo!` : "Toca cada dibujo cuando lo canten."}</p>
       <div class="foot"><button class="btn" data-a="nshout">¡Bingo!</button></div></div>`;
   }
 });
@@ -1675,9 +1683,9 @@ const modoSeg = (j, uno) => `<section class="sec" style="margin-top:18px"><div c
 const rcodigo = () => `<section class="sec ncode"><h2>Código de la sala</h2><form data-f="rcod"><input id="rcod" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" aria-label="Código de la sala" value="${RS.pre || ""}"><button class="btn" style="margin-top:14px">Entrar</button></form><button type="button" class="btn white" style="margin-top:14px" data-a="rqr">${I(QRI, 26)}Escanear QR</button></section>`;
 const rvolv = () => `<button class="btn white sm" style="margin:16px 0 20px" data-a="rvolver">${S.rm ? `Volver a la sala ${S.rm.sala}` : "Volver a mi última sala"}</button>`;
 // Crear o unirse: igual en todos los juegos
-const rpanel = (j, hat, conf, falta) => { const cr = S.set.rtipo !== "unir"; return `<section class="sec" style="margin-top:14px"><div class="nrol"><button data-a="rtipo" data-v="crear" aria-pressed="${cr}">${T(SUN, "yay", { arms: "wave" })}<b>Crear sala</b><span>Recibes un código para invitar</span></button><button data-a="rtipo" data-v="unir" aria-pressed="${!cr}">${T(RED, "side", { hat })}<b>Unirme</b><span>Escribes el código de la sala</span></button></div></section>${rforma()}${cr ? `${conf}${rvolv()}<div class="foot"><button class="btn" data-a="rcrear" ${falta ? 'aria-disabled="true"' : ""}>${falta || "Crear sala"}</button></div>` : rcodigo() + rvolv()}`; };
+const rpanel = (j, hat, conf, falta) => { const cr = S.set.rtipo !== "unir"; return `<section class="sec" style="margin-top:14px"><div class="nrol"><button data-a="rtipo" data-v="crear" aria-pressed="${cr}">${T(BLUE, "yay", { arms: "wave" })}<b>Crear sala</b><span>Recibes un código para invitar</span></button><button data-a="rtipo" data-v="unir" aria-pressed="${!cr}">${T(RED, "side", { hat })}<b>Unirme</b><span>Escribes el código de la sala</span></button></div></section>${rforma()}${cr ? `${conf}${rvolv()}<div class="foot"><button class="btn" data-a="rcrear" ${falta ? 'aria-disabled="true"' : ""}>${falta || "Crear sala"}</button></div>` : rcodigo() + rvolv()}`; };
 const ropt = (a, l, k, v, arr) => `<div><span class="lb">${l}</span>${rseg(a, k, v, arr)}</div>`;
-const rotro = (k, v, arr, l) => `<label class="other"><span>${l}</span><input type="number" inputmode="decimal" min="0" step="any" data-rn="${k}" value="${arr.includes(v) ? "" : v}" placeholder="Otro" aria-label="${l}"></label>`;
+const rotro = (k, v, arr, l) => `<label class="other"><span>${l}</span><input aria-label="Otro monto" type="number" inputmode="decimal" min="0" step="any" data-rn="${k}" value="${arr.includes(v) ? "" : v}" placeholder="Otro" aria-label="${l}"></label>`;
 const rsegs = t => t ? `${t} s para votar` : "sin límite para votar", rmin = t => t ? `${t / 60} min para conversar` : "conversación libre";
 const qcatG = () => { const on = qon(); return `<div class="cats">${QT.map(([k, n, bg, fg, f]) => `<button class="cat" style="--bg:${bg};--fg:${fg}" data-a="qcat" data-v="${k}" aria-pressed="${on.includes(k)}">${f()}<b>${n}</b><i>${I(IC.ok, 18, INK)}</i></button>`).join("")}</div>`; };
 const vcatG = () => { const on = von(); return `<div class="cats">${Object.entries(VC).map(([k, [nm, bg, fg, f]]) => `<button class="cat" style="--bg:${bg};--fg:${fg}" data-a="vcat" data-v="${k}" aria-pressed="${on.includes(k)}">${f()}<b>${nm}</b><i>${I(IC.ok, 18, INK)}</i></button>`).join("")}</div>`; };
