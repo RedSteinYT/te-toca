@@ -51,11 +51,10 @@ const FACE = {
   pelis: () => `<rect x="18" y="42" width="84" height="27" rx="8" fill="#fff"/><rect x="24" y="47" width="32" height="17" rx="4" fill="#D93A30"/><rect x="64" y="47" width="32" height="17" rx="4" fill="#2F5BEA"/>`
 };
 // T: color, cara, sombrero, brazos ("up", "wave"), celular en la frente
-const CLAROS = [SUN, "#FF9A3D", "#F7A8C4", MINT, "#fff"];
 const T = (c, face = "side", o = {}) => {
   const arm = d => `<path d="${d}" fill="none" stroke="${c}" stroke-width="13" stroke-linecap="round"/>`;
   const arms = { up: arm("M42 100Q14 100 6 70") + arm("M78 100Q106 100 114 70"), wave: arm("M42 104Q20 116 12 104") + arm("M78 100Q106 100 112 68"), hold: arm("M42 104Q0 96 8 34") + arm("M78 104Q120 96 112 34") }[o.arms] || "";
-  return `<svg class="${o.cls || ""}" viewBox="0 -8 120 144" aria-hidden="true" style="--tl:${CLAROS.includes(c) ? INK : "#E3E8FA"}">${o.under || ""}${arms}<rect x="40" y="40" width="40" height="92" rx="16" fill="${c}"/><rect x="8" y="30" width="104" height="54" rx="21" fill="${c}"/>${FACE[face]()}${o.hat ? HAT[o.hat] || "" : ""}${o.phone ? `<rect x="14" y="-2" width="92" height="42" rx="9" fill="#fff"/><rect x="21" y="4" width="78" height="30" rx="4" fill="${o.phone}"/><path d="M45 19l10 9 20-19" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>` : ""}</svg>`;
+  return `<svg class="${o.cls || ""}" ${o.cls === "av" ? 'viewBox="-20 -1 160 160" aria-hidden="true"' : 'viewBox="0 -8 120 144" aria-hidden="true" data-t'}>${o.under || ""}${arms}<rect x="40" y="40" width="40" height="92" rx="16" fill="${c}"/><rect x="8" y="30" width="104" height="54" rx="21" fill="${c}"/>${FACE[face]()}${o.hat ? HAT[o.hat] || "" : ""}${o.phone ? `<rect x="14" y="-2" width="92" height="42" rx="9" fill="#fff"/><rect x="21" y="4" width="78" height="30" rx="4" fill="${o.phone}"/><path d="M45 19l10 9 20-19" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>` : ""}</svg>`;
 };
 const av = p => T(AV[p.c % AV.length], "side", { cls: "av" });
 const catFace = c => T(c.t, c.id === "pelis" ? "pelis" : "side", { hat: c.id });
@@ -69,9 +68,9 @@ const endBtns = (again, label, setup) => `<div class="ends3"><button class="btn"
 
 /* ---------- que ningún personaje se pierda en el fondo ---------- */
 const lumi = c => { const f = c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; }, aRGB = h => h.length === 4 ? [1, 2, 3].map(i => parseInt(h[i] + h[i], 16)) : [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-const contorno = raiz => { for (const s of raiz.querySelectorAll('svg[style*="--tl"]:not([data-ct])')) {
-  s.dataset.ct = ""; const av = s.classList.contains("av"), q = s.querySelectorAll(":scope > rect")[1], c = q && q.getAttribute("fill"); if (!c || c[0] !== "#") continue; const P = []; let n = av ? s.parentElement : s; for (; n && n.nodeType === 1; n = n.parentElement) { const z = getComputedStyle(n), b = (z.backgroundColor.match(/[\d.]+/g) || []).map(Number); if (z.backgroundImage !== "none") break; if (b.length === 3 || b[3] > 0) { P.push(b); if (b.length === 3 || b[3] > .98) break; } }
-  let f = [255, 255, 255]; for (const b of P.reverse()) { const a = b[3] == null ? 1 : b[3]; f = f.map((v, i) => b[i] * a + v * (1 - a)); } if (av) { const cl = CLAROS.includes(c), a = lumi(aRGB(cl ? INK : "#E3E8FA")), z = lumi(f); if ((Math.max(a, z) + .05) / (Math.min(a, z) + .05) < 1.16) s.style.setProperty("--tl", cl ? "#4657B5" : "#fff"); continue; } const x = lumi(aRGB(c)), y = lumi(f), k = (Math.max(x, y) + .05) / (Math.min(x, y) + .05); if (k < 1.95) s.dataset.ct = x > .36 && y > .2 ? "i" : "b"; } };
+const contorno = raiz => { for (const s of raiz.querySelectorAll('svg[data-t]:not([data-ct])')) {
+  s.dataset.ct = ""; if (s.matches(".how section>svg,.how li>svg")) { const b = s.getBBox(); if (b.width) { const l = Math.hypot(b.width, b.height) * 1.1; s.setAttribute("viewBox", [b.x + b.width / 2 - l / 2, b.y + b.height / 2 - l / 2, l, l].map(n => n.toFixed(1)).join(" ")); } continue; } /* en la ayuda va centrado en su círculo */ const q = s.querySelectorAll(":scope > rect")[1], c = q && q.getAttribute("fill"); if (!c || c[0] !== "#") continue; const P = []; let n = s; for (; n && n.nodeType === 1; n = n.parentElement) { const z = getComputedStyle(n), b = (z.backgroundColor.match(/[\d.]+/g) || []).map(Number); if (z.backgroundImage !== "none") break; if (b.length === 3 || b[3] > 0) { P.push(b); if (b.length === 3 || b[3] > .98) break; } }
+  let f = [255, 255, 255]; for (const b of P.reverse()) { const a = b[3] == null ? 1 : b[3]; f = f.map((v, i) => b[i] * a + v * (1 - a)); } const x = lumi(aRGB(c)), y = lumi(f), k = (Math.max(x, y) + .05) / (Math.min(x, y) + .05); if (k < 1.95) s.dataset.ct = x > .36 && y > .2 ? "i" : "b"; } };
 new MutationObserver(() => contorno(app)).observe(app, { childList: true, subtree: true }); new MutationObserver(() => contorno(sheet)).observe(sheet, { childList: true, subtree: true });
 
 /* ---------- sonido y vibración ---------- */
@@ -1036,7 +1035,7 @@ Object.assign(SCR, {
   qpick() {
     const g = S.qg, [bg, fg] = qcol(), sel = S.qsel || []; theme(bg);
     app.innerHTML = `<div class="full" style="--bg:${bg};--fg:${fg}">${qtop(g)}<h1 style="font-size:30px;margin-top:16px">¿Quién recibió más dedos?</h1><p style="margin:6px 0 16px">Si hubo empate, marca a todos los empatados.</p>
-      <div class="vote">${here().map(p => `<button data-a="qsel" data-v="${p.id}" aria-pressed="${sel.includes(p.id)}" style="--bg:#fff;--fg:${INK}">${T(AV[p.c % AV.length], sel.includes(p.id) ? "meh" : "side")}<b>${esc(p.name)}</b></button>`).join("")}</div>
+      <div class="vote">${here().map(p => `<button data-a="qsel" data-v="${p.id}" aria-pressed="${sel.includes(p.id)}" style="--bg:#fff;--fg:${INK}">${T(AV[p.c % AV.length], sel.includes(p.id) ? "meh" : "side", { cls: "av" })}<b>${esc(p.name)}</b></button>`).join("")}</div>
       <div class="stick qs" style="--mk:${bg};display:grid;gap:12px"><button class="btn ${bg === ORANGE ? "ink" : "sun"}" data-a="qhit" aria-disabled="${!sel.length}">${sel.length ? `Fue${sel.length > 1 ? "ron" : ""} ${qnames(sel)}` : "Toca al más señalado"}</button><button class="btn white sm" data-a="qgo">Contar otra vez</button></div></div>`;
   },
   qhit() {
@@ -1120,7 +1119,7 @@ function vanswer(v, late) {
 // Si salen de la app a media pregunta, se cambia por otra: ni castigo ni ayuda de internet
 const vswap = () => { const g = S.vg; if (!g || S.scr !== "vask" || g.ans) return; clearInterval(vt); vdraw(); S.scr = "vready"; g.swap = 1; save(); };
 document.addEventListener("visibilitychange", () => { if (document.hidden && S.scr === "vask") { vswap(); draw(); } });
-const vmini = () => { const r = [...S.vg.parts].sort(vsort).slice(0, 4); return `<div class="rank small">${r.map(p => `<div>${T(vcol(p), "side")}<span>${esc(vname(p).replace("Equipo ", "").replace(/^./, x => x.toUpperCase()))}</span><strong>${p.ok}</strong></div>`).join("")}</div>`; };
+const vmini = () => { const r = [...S.vg.parts].sort(vsort).slice(0, 4); return `<div class="rank small">${r.map(p => `<div>${T(vcol(p), "side", { cls: "av" })}<span>${esc(vname(p).replace("Equipo ", "").replace(/^./, x => x.toUpperCase()))}</span><strong>${p.ok}</strong></div>`).join("")}</div>`; };
 
 function vsolo() {
   const g = S.vg, p = g.parts[0], n = g.plan.length, b = g.best, x = p.ok / n; theme(MINT); stayOn(false);
