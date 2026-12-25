@@ -4,6 +4,8 @@ Veinte juegos para reuniones familiares en un solo celular, o en varios a la vez
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
+Versión actual: **1.0**
+
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Lobo, y Dibuja y adivina.
 - **De cartas:** Poker, La Burra, 8 locos y Blackjack.
 - **De mesa:** Misterio en la mansión, Ludo, Dados mentirosos, Bingo, Cuatro en línea, Batalla naval, Damas y Ajedrez.
@@ -12,7 +14,11 @@ Los juegos de mesa y de cartas también se pueden jugar contra la app.
 
 ## Sin internet
 
-La página se guarda completa en el celular la primera vez que se abre. Desde entonces, todo lo que se juega con un solo celular funciona sin conexión. Se puede instalar desde el menú del navegador.
+La página se guarda completa en el celular la primera vez que se abre. Desde entonces, todo lo que se juega con un solo celular funciona sin conexión.
+
+## Instalar
+
+El botón **Instalar** del inicio deja Te Toca entre las apps del celular, en Android (Chrome) y en iPhone (Safari). Es la misma página: se abre desde su ícono, a pantalla completa, y se actualiza sola. En Android, el gesto de volver funciona como en cualquier app.
 
 ## Salas con varios celulares
 

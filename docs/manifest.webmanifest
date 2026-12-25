@@ -6,6 +6,9 @@
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
+ "categories": [
+  "games"
+ ],
  "background_color": "#8FE3C4",
  "theme_color": "#8FE3C4",
  "icons": [
@@ -24,6 +27,36 @@
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "iconos/foto-1.webp",
+   "sizes": "1080x2160",
+   "type": "image/webp",
+   "form_factor": "narrow",
+   "label": "Veinte juegos para la familia"
+  },
+  {
+   "src": "iconos/foto-2.webp",
+   "sizes": "1080x2160",
+   "type": "image/webp",
+   "form_factor": "narrow",
+   "label": "Misterio en la mansión"
+  },
+  {
+   "src": "iconos/foto-3.webp",
+   "sizes": "1080x2160",
+   "type": "image/webp",
+   "form_factor": "narrow",
+   "label": "La Burra"
+  },
+  {
+   "src": "iconos/foto-4.webp",
+   "sizes": "1080x2160",
+   "type": "image/webp",
+   "form_factor": "narrow",
+   "label": "Ludo"
   }
  ]
 }

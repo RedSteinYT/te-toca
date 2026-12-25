@@ -166,7 +166,7 @@ const SCR = {
   home() {
     const n = here().length;
     app.innerHTML = `<div class="scr home">
-      <div class="top" style="justify-content:flex-end">${window.TT_PAGINA ? `<button class="btn white sm shr" data-a="share">${I("M12 15V4M8 7.500L12 3.500l4 4M6 12H5v8h14v-8h-1", 24)}Compartir</button>` : "<claude-share></claude-share>"}<button class="ico" data-a="sound" aria-label="${S.set.sound ? "Silenciar" : "Activar sonido"}">${I(S.set.sound ? IC.snd : IC.mute)}</button></div>
+      <div class="top htp">${window.TT_WEB ? `<button class="btn white sm shr ins" data-a="insta">${I("M7 2.500h10a1.500 1.500 0 0 1 1.500 1.500v16a1.500 1.500 0 0 1-1.500 1.500H7A1.500 1.500 0 0 1 5.500 20V4A1.500 1.500 0 0 1 7 2.500M12 7v7M9 11.500l3 3 3-3", 24)}Instalar</button>` : ""}${window.TT_PAGINA ? `<button class="btn white sm shr" data-a="share">${I("M12 15V4M8 7.500L12 3.500l4 4M6 12H5v8h14v-8h-1", 24)}Compartir</button>` : "<claude-share></claude-share>"}<button class="ico" data-a="sound" aria-label="${S.set.sound ? "Silenciar" : "Activar sonido"}">${I(S.set.sound ? IC.snd : IC.mute)}</button></div>
       <div class="hero"><h1 class="word">Te Toca</h1><div class="duo">${T(INK, "side", { arms: "wave" })}${T(RED, "wink", { arms: "up" })}</div></div>
       <div class="panel">
         <h2>¿Quiénes juegan hoy?</h2>
@@ -175,7 +175,7 @@ const SCR = {
         <button class="debt unir" data-a="runir">${I("M10 4H5v16h5M10 12h10M16 8l4 4-4 4", 28)}<span><b>Unirme a una sala</b><em>Con el código de otro celular</em></span>${I("M9 5l7 7-7 7")}</button>
         <h2>Elige un juego</h2><div class="gtab">${TJ.GRU.map(([k, t]) => `<button data-a="gru" data-v="${k}">${t.replace(/^De (.)/, (_, c) => c.toUpperCase())}</button>`).join("")}</div>${TJ.GRU.map(([k, t, L]) => `<h2 id="gru-${k}">${t}</h2><div class="games">${L.map(j => CARD[j] ? CARD[j](n) : TJ.tarjeta(j)).join("")}</div>`).join("")}
         <button class="debt" data-a="khist">${I(CLK, 28)}<span><b>Historial de poker</b><em>${owed() ? `${owed() === 1 ? "Falta 1 pago" : `Faltan ${owed()} pagos`}` : past().length ? "Todo está pagado" : "Aún no hay partidas"}</em></span>${I("M9 5l7 7-7 7")}</button>
-        ${window.TT_WEB ? `<button class="nver" data-a="nvbusca">${I("M20 11a8 8 0 1 0-2.500 6.500M20 5v6h-6", 22)}<span>Versión del ${window.TT_VER}</span><b id="nver">Buscar versión nueva</b></button>` : ""}
+        ${window.TT_WEB ? `<button class="nver" data-a="nvbusca">${I("M20 11a8 8 0 1 0-2.500 6.500M20 5v6h-6", 22)}<span>Versión ${window.TT_NUM}, ${window.TT_VER}</span><b id="nver">Buscar versión nueva</b></button>` : ""}
       </div></div>`;
   },
   setup() {
@@ -550,8 +550,9 @@ document.addEventListener("change", async e => {
   } catch { toast("No se pudo abrir esa foto. Prueba con otra."); }
   SH.mine(); $("#mword").value = w;
 });
+const VOLVER = /Android/i.test(navigator.userAgent);
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") { if (!sheet.hidden) close(); else pause(); }
+  if (e.key === "Escape" && !VOLVER) { if (!sheet.hidden) close(); else pause(); }
   if (R && R.st === "play") { if (e.key === "ArrowUp" || e.key === "ArrowRight") answer("ok"); if (e.key === "ArrowDown" || e.key === "ArrowLeft") answer("paso"); }
 });
 document.addEventListener("contextmenu", e => e.target.tagName !== "INPUT" && e.preventDefault());
@@ -2014,6 +2015,35 @@ if (!S.xg && ["xready", "xplay", "xresult", "xfinal"].includes(S.scr)) S.scr = "
 if (!S.bg && ["bready", "bplay", "bboom", "bend"].includes(S.scr)) S.scr = "home";
 if (!S.game && ["turn", "result", "final"].includes(S.scr)) S.scr = "home";
 if (!S.ig && ["ipass", "italk", "ivote", "ireveal", "iresult"].includes(S.scr)) S.scr = "home";
+// ---------- Volver: el gesto o botón de atrás de Android hace lo mismo que el botón de arriba a la izquierda. En el inicio, sale de la app
+const vuelve = () => {
+  if (!sheet.hidden) { const b = sheet.querySelector('.top [data-a="close"]'); return b ? b.click() : 0; } if (!stage.hidden) return pause(); if (S.scr === "home") return;
+  const b = app.querySelector(".top>button.ico:first-child") || app.querySelector('.ends3 [data-a="home"]'); b ? b.click() : toast("Sigue con los botones de la pantalla");
+};
+const ATR = { w: null, h: !!(history.state && history.state.tt) }, hayAtras = () => S.scr !== "home" || !sheet.hidden || !stage.hidden;
+function atras() { if (!VOLVER || !window.CloseWatcher) return; if (!hayAtras()) { if (ATR.w) { ATR.w.destroy(); ATR.w = null; } return; } if (ATR.w) return; const w = ATR.w = new CloseWatcher(); w.onclose = () => { if (ATR.w === w) ATR.w = null; vuelve(); setTimeout(atras, 0); }; }
+if (VOLVER) {
+  if (window.CloseWatcher) { const o = new MutationObserver(atras); o.observe(app, { childList: true }); o.observe(sheet, { attributes: true, attributeFilter: ["hidden"] }); o.observe(stage, { attributes: true, attributeFilter: ["hidden"] }); }
+  else { // navegadores sin CloseWatcher: una parada en el historial que se gasta al volver
+    addEventListener("click", () => setTimeout(() => { if (!ATR.h && hayAtras()) try { history.pushState({ tt: 1 }, ""); ATR.h = true; } catch {} }, 0), true);
+    addEventListener("popstate", () => { ATR.h = false; vuelve(); });
+  }
+}
+// ---------- Instalar: Te Toca entre las apps del celular. Es la misma página, abierta desde su ícono
+const INST = matchMedia("(display-mode:standalone)").matches || navigator.standalone === true, MANZ = /iPhone|iPad|iPod/i.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1; let pideI = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); pideI = e; }); addEventListener("appinstalled", () => { pideI = null; if (sheet.dataset.k === "insta") close(); gana(.6); toast("Listo: Te Toca ya está entre tus apps", 1); });
+if (INST && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); // que el celular no borre jugadores ni historial por falta de espacio
+SH.insta = () => { const n = (k, t) => `<li><b>${k}</b><span>${t}</span></li>`, ic = d => `<i class="iic">${I(d, 20)}</i>`; open("insta", "Instalar Te Toca", `<div class="itel" aria-hidden="true"><div><i style="--c:${GREEN}"></i><span><img src="iconos/192.png" alt=""><b>Te Toca</b></span>${["#FF9A3D", BLUE, "#F7A8C4", "#7A4BD8", SUN, "#0FA3B1"].map(c => `<i style="--c:${c}"></i>`).join("")}</div></div>
+    <p class="iti">Ábrelo desde su ícono, sin buscar el enlace. Es el mismo Te Toca: funciona sin internet y se actualiza solo.</p><button class="btn" data-a="instya">Instalar ahora</button>
+    <section class="ips" id="ip-a"><h3>En Android, con Chrome</h3><ol>${n(1, `Toca los tres puntos ${ic("M12 5.500v.01M12 12v.01M12 18.500v.01")} de arriba`)}${n(2, "Elige <b>Agregar a la pantalla principal</b>")}${n(3, "Toca <b>Instalar</b>")}</ol><p>Si abriste el enlace desde WhatsApp, elige primero <b>Abrir en Chrome</b> en esos tres puntos.</p></section>
+    <section class="ips" id="ip-i"><h3>En iPhone, con Safari</h3><ol>${n(1, `Toca <b>Compartir</b> ${ic("M12 14.500V4M8.500 7L12 3.500 15.500 7M7 10.500H5.500v9.500h13v-9.500H17")}. Si no lo ves, está en el menú de la página`)}${n(2, "Elige <b>Agregar a Inicio</b>")}${n(3, "Deja encendido <b>Abrir como app web</b> y toca <b>Agregar</b>")}</ol></section>
+    <p class="iti ch">La primera vez, ábrelo con internet y espera un minuto a que se guarde completo.</p>`); };
+A.insta = () => SH.insta();
+A.instya = async () => {
+  if (INST) return toast("Ya lo tienes: estás usando la app instalada", 1);
+  if (pideI) { const e = pideI; pideI = null; try { await e.prompt(); } catch { } return; }
+  toast("En este celular se hace con los pasos de abajo", 1); const c = $(MANZ ? "#ip-i" : "#ip-a"); if (!c) return; c.scrollIntoView({ block: "center", behavior: AN.si() ? "smooth" : "auto" }); if (AN.si()) c.animate([{ scale: 1 }, { scale: 1.035, offset: .3 }, { scale: 1, offset: .6 }, { scale: 1.02, offset: .8 }, { scale: 1 }], { duration: 700, delay: 250 });
+};
 draw();
 // Página web propia: se guarda completa en el celular para jugar sin internet
 // Versión nueva descargada: se aplica en el inicio, nunca a media partida
