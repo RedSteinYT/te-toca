@@ -717,3 +717,5 @@ svg[data-ct=b]{filter:drop-shadow(2.500px 0 0 #fff) drop-shadow(-2.500px 0 0 #ff
 .jac{margin-top:14px}.vote.jqc{margin-top:14px;gap:12px}.vote.jqc button{border-radius:22px;padding:12px 8px 10px;font-size:18px}.vote.jqc svg{width:46px;height:54px}
 .jcv{max-width:min(520px,calc(100dvh - 404px))!important}
 @media(max-height:660px){.jac{margin-top:10px}.jcv{max-width:calc(100dvh - 318px)!important}}
+@media(max-height:680px){.vote.jqc{margin-top:10px;gap:8px}.vote.jqc button{padding:7px 6px 6px;font-size:17px;border-radius:18px;min-height:0}.vote.jqc svg{width:34px;height:40px}}
+@media(max-width:359px){.jco button svg{width:17px;height:17px}}
