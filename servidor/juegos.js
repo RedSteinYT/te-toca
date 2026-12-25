@@ -248,7 +248,7 @@ class Burra extends Mesa {
 const motor = k => { const M = MO[k]; return class extends Mesa {
   constructor(c, t) { super(c, t); Object.assign(this, { juego: k, min: M.min, cfg: { t: 0, ...M.cfg }, g: null, pts: {}, cola: [], per: {}, tj: 0, ck: null, casi: null }); this.tr = []; }
   datos() { const { tr, ...o } = this; return o; }
-  static de(o, t, hueco) { const s = super.de(o, t, hueco); if (k === "misterio" && s.g && s.g.tb !== 2) { s.g = null; s.pausa = false; s.a("espera", 0, t); } return s; } // partida del tablero anterior: vuelve a la sala de espera
+  static de(o, t, hueco) { const s = super.de(o, t, hueco); if (k === "misterio" && s.g && s.g.tb !== 3) { s.g = null; s.pausa = false; s.a("espera", 0, t); } return s; } // partida del tablero anterior: vuelve a la sala de espera
   poner(c) { if (!c || typeof c !== "object") return; this.cfg.t = uno(c.t, [0, 20, 40, 60, 90], this.cfg.t); for (const q in M.ops) this.cfg[q] = uno(c[q], M.ops[q], this.cfg[q]); }
   // Si hay más gente que lugares, los demás miran y entran en la siguiente: sale quien perdió
   empezar(x, t) { if (M.conMazo && !M.mazoOk(x)) return "mazo"; this.cola = [...this.cola.filter(i => this.jug[i]), ...this.orden.filter(i => !this.cola.includes(i))]; const s = this.cola.slice(0, M.max); this.g = M.crear(this.orden.length > M.max ? M.max === 2 && this.ronda ? [...s].reverse() : s : this.orden.filter(i => s.includes(i)), { ...this.cfg, per: this.per }, azar, x); if (M.max === 2 && this.ronda % 2 && this.orden.length === 2) this.g = M.crear([...this.orden].reverse(), this.cfg, azar); this.tr = []; this.ck = null; this.turno(t); }
