@@ -20,6 +20,7 @@ function revivir(cod, s, o, t) {
   salas.set(cod, n); if (!socks.has(cod)) socks.set(cod, new Map()); for (const [i, w] of socks.get(cod)) n.jug[i] ? w.sala = n : w.close(4001);
   return n;
 }
+const dibujo = (ws, s) => { if (s.tr && s.tr.length) manda(ws, { t: "tr0", k: s.g.k, l: s.tr }); };
 const nuevoCod = () => { let c; do c = Array.from({ length: 4 }, () => LETRAS[crypto.randomInt(LETRAS.length)]).join(""); while (salas.has(c) || /WTF|FCK|SXS|PT[A-Z]?$|^PT|CLT|MRD|VRG|PND|KK|NZ|SS/.test(c)); return c; };
 function unir(ws, s, id) { const m = socks.get(s.cod), v = m.get(id); m.set(id, ws); ws.sala = s; ws.id = id; if (v && v !== ws) { v.sala = null; manda(v, { t: "otro" }); v.close(4000); } }
 
@@ -38,12 +39,13 @@ wss.on("connection", ws => {
       if (ws.sala) return; const cod = String(m.sala || "").toUpperCase(); let s = salas.get(cod);
       if (typeof m.k === "string" && (!s || s.revivida)) s = revivir(cod, s, abrir(m.k), t);
       if (!s) return manda(ws, { t: "e", e: "nosala" }); if (s.juego !== "bingo" && !(m.ver >= 2)) return manda(ws, { t: "e", e: "version" });
-      if (m.id && s.regresa(m.id, m.tok, t)) { unir(ws, s, m.id); manda(ws, { t: "yo", sala: cod, id: m.id, tok: m.tok }); return avisar(s); }
+      if (m.id && s.regresa(m.id, m.tok, t)) { unir(ws, s, m.id); manda(ws, { t: "yo", sala: cod, id: m.id, tok: m.tok }); avisar(s); return dibujo(ws, s); }
       if (m.id && !m.n) return manda(ws, { t: "e", e: "fuera" });
-      const r = s.entrar(m.n, m.c, t); if (r.e) return manda(ws, { t: "e", e: r.e }); unir(ws, s, r.id); manda(ws, { t: "yo", sala: cod, id: r.id, tok: r.tok }); return avisar(s);
+      const r = s.entrar(m.n, m.c, t); if (r.e) return manda(ws, { t: "e", e: r.e }); unir(ws, s, r.id); manda(ws, { t: "yo", sala: cod, id: r.id, tok: r.tok }); avisar(s); return dibujo(ws, s);
     }
     const s = ws.sala; if (!s) return;
     if (m.t === "salir") { socks.get(s.cod).delete(ws.id); s.irse(ws.id, t); ws.sala = null; manda(ws, { t: "adios" }); return s.orden.length ? avisar(s) : cerrar(s); }
+    if (m.t === "tr") { const q = s.trazo && s.trazo(ws.id, m.s); if (q) { const o = JSON.stringify({ t: "tr", k: s.g.k, s: q }); for (const [i, w] of socks.get(s.cod)) if (i !== ws.id) manda(w, o); } return; }
     if (m.t === "a") { const e = s.hacer(ws.id, m.a, m.x, t); if (e) return manda(ws, { t: "no", a: m.a, e }); if (s.revivida && m.a !== "bingo") s.revivida = false; if (m.a === "sacar") { const w = socks.get(s.cod).get(m.x); if (w) { socks.get(s.cod).delete(m.x); w.sala = null; manda(w, { t: "e", e: "fuera" }); } } avisar(s); }
   });
   ws.on("close", () => { const s = ws.sala; if (!s) return; const k = socks.get(s.cod); if (!k || k.get(ws.id) !== ws) return; k.delete(ws.id); s.cayo(ws.id, Date.now()); avisar(s); });

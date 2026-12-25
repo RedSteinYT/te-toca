@@ -1,9 +1,9 @@
 // Reglas cuando alguien se va: aviso, votación (empate es no), mínimo de jugadores y personas sin señal
 const { JUEGOS } = require("./juegos"), A = require("assert"), PK = require("./poker-motor");
-const mazo = { bingo: () => Array.from({ length: 36 }, (_, i) => "d" + i), probable: () => Array.from({ length: 40 }, (_, i) => ["f" + i, "r"]), impostor: () => Array.from({ length: 9 }, (_, i) => ({ w: "P" + i, c: "c", cn: "C", bg: "#123456" })), trivia: () => Array.from({ length: 5 }, (_, i) => ({ c: "geo", d: 1, t: "p" + i, o: ["a", "b", "c", "d"], a: "a", img: null })), poker: () => null, burra: () => null };
+const mazo = { bingo: () => Array.from({ length: 36 }, (_, i) => "d" + i), probable: () => Array.from({ length: 40 }, (_, i) => ["f" + i, "r"]), impostor: () => Array.from({ length: 9 }, (_, i) => ({ w: "P" + i, c: "c", cn: "C", bg: "#123456" })), trivia: () => Array.from({ length: 5 }, (_, i) => ({ c: "geo", d: 1, t: "p" + i, o: ["a", "b", "c", "d"], a: "a", img: null })), poker: () => null, locos: () => null, dados: () => null, ludo: () => null, misterio: () => null, burra: () => null };
 const arma = (k, n) => { let t = 1e6; const s = new JUEGOS[k]("ABCD", t), u = Array.from({ length: n }, (_, i) => ({ ...s.entrar("J" + i, i, t) })); s.poner({ n: k === "trivia" ? 5 : 3, auto: 5, t: k === "trivia" ? 20 : 0 }); const e = s.hacer(u[0].id, "empezar", mazo[k](), t); A(!e, k + e); return { s, u, t }; };
 const corre = (s, t, ms) => { for (const f = t + ms; t < f; t += 200) s.latido(t); return t; };
-for (const k in JUEGOS) {
+for (const k of ["bingo", "probable", "impostor", "trivia", "poker", "burra", "locos", "dados", "ludo", "misterio"]) {
   const min = new JUEGOS[k]("A", 0).min; { const s = new JUEGOS[k]("ABCD", 1); s.poner({ n: 3 }); if (k === "trivia") s.poner({ n: 5 }); for (let i = 1; i < min; i++) s.entrar("a" + i, 0, 1); A.equal(s.hacer(s.adm, "empezar", mazo[k](), 1), "pocos"); }
   // 1. Se va el anfitrión y no alcanzan: termina sin votar, y todos saben por qué
   let { s, u, t } = arma(k, min); t = corre(s, t, 1000); s.irse(u[0].id, t); A(!s.enJuego()); A.equal(s.cierre.m, "minimo"); A.equal(s.cierre.q[0].n, "J0"); A.equal(s.extra(u[1].id, t).cierre.min, min); A.equal(s.adm, u[1].id);

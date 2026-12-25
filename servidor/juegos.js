@@ -1,5 +1,5 @@
 // Los demás juegos de las salas. Comparten entrar, volver, pausa y administrador; cada uno pone sus reglas.
-const { Sala, azar, mezcla, ESPERA_ADM } = require("./sala"), PK = require("./poker-motor"), BJ = require("./baraja"), BU = require("./burra-motor");
+const { Sala, azar, mezcla, ESPERA_ADM } = require("./sala"), PK = require("./poker-motor"), BJ = require("./baraja"), BU = require("./burra-motor"), MO = require("./motores");
 const uno = (v, op, x) => op.includes(v) ? v : x, txt = (x, n) => typeof x === "string" && x.length > 0 && x.length <= n, slug = x => x == null || (typeof x === "string" && /^[a-z0-9-]{1,40}$/.test(x));
 const llano = x => String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/^\s*(el|la|los|las|un|una|unos|unas)\s+/, "").replace(/\s+/g, " ").trim();
 
@@ -244,4 +244,33 @@ class Burra extends Mesa {
   deCada(i) { const g = this.g; return { k: g && g.man[i] ? g.man[i].length : null, p: this.pts[i] || 0 }; }
   ver(id) { return this.g && this.fase !== "espera" ? { b: BU.ver(this.g, id) } : {}; }
 }
-module.exports = { JUEGOS: { burra: Burra, bingo: Sala, probable: Probable, impostor: Impostor, trivia: Trivia, poker: Poker }, llano };
+// Juegos de motores.js: esta clase pone la sala, el reloj y los turnos; el motor pone las reglas
+const motor = k => { const M = MO[k]; return class extends Mesa {
+  constructor(c, t) { super(c, t); Object.assign(this, { juego: k, min: M.min, cfg: { t: 0, ...M.cfg }, g: null, pts: {}, cola: [], per: {}, tj: 0, ck: null, casi: null }); this.tr = []; }
+  datos() { const { tr, ...o } = this; return o; }
+  poner(c) { if (!c || typeof c !== "object") return; this.cfg.t = uno(c.t, [0, 20, 40, 60, 90], this.cfg.t); for (const q in M.ops) this.cfg[q] = uno(c[q], M.ops[q], this.cfg[q]); }
+  // Si hay más gente que lugares, los demás miran y entran en la siguiente: sale quien perdió
+  empezar(x, t) { if (M.conMazo && !M.mazoOk(x)) return "mazo"; this.cola = [...this.cola.filter(i => this.jug[i]), ...this.orden.filter(i => !this.cola.includes(i))]; const s = this.cola.slice(0, M.max); this.g = M.crear(this.orden.length > M.max ? M.max === 2 && this.ronda ? [...s].reverse() : s : this.orden.filter(i => s.includes(i)), { ...this.cfg, per: this.per }, azar, x); if (M.max === 2 && this.ronda % 2 && this.orden.length === 2) this.g = M.crear([...this.orden].reverse(), this.cfg, azar); this.tr = []; this.ck = null; this.turno(t); }
+  ajeno(i) { return this.enJuego() && (this.fase !== "juego" || !this.g || !M.vivos(this.g).includes(i)); }
+  alcanza(idos) { return this.fase !== "juego" || M.vivos(this.g).filter(i => !idos.includes(i)).length >= M.min; }
+  turno(t) { const g = this.g; this.tj = t; if (g.fin) { this.ck = null; return this.a("final", k === "misterio" ? 1500 : 2800, t); } const c = M.clave(g); if (c === this.ck) return; if (k === "pinta" && g.fase === "elige") this.tr = []; this.ck = c; this.a("juego", M.auto(g) || (M.quien(g).length ? this.cfg.t * 1000 : 0), t); }
+  vence(t) {
+    if (this.fase === "final") { const w = this.g.fin.g; w.forEach(i => this.pts[i] = (this.pts[i] || 0) + 1); const j = this.g.orden, lib = i => !j.includes(i) && !w.includes(i); this.cola = [...w, ...this.cola.filter(lib), ...this.orden.filter(i => !this.cola.includes(i) && lib(i)), ...j.filter(i => !w.includes(i))]; return this.a("fin", 0, t); }
+    if (M.auto(this.g)) M.tic(this.g, azar); else for (const i of M.quien(this.g)) M.solo(this.g, i, azar); this.ck = null; this.turno(t);
+  }
+  reloj(t) { if (this.fase !== "juego") return false; const L = M.quien(this.g).filter(i => { const j = this.jug[i]; return !j || !j.on && t - Math.max(j.fue + 15000, this.tj + 1500) > 0; }); if (!L.length) return false; M.solo(this.g, L[0], azar); this.turno(t); return true; }
+  jugada(id, a, x, t, jefe) {
+    if (a === "per") { if (this.enJuego()) return "empezada"; if (!Number.isInteger(x) || x < 0 || x > 5) return "mal"; if (this.orden.some(i => i !== id && this.per[i] === x)) return "pertomado"; this.per[id] = x; return; }
+    if (a === "j") { if (this.fase !== "juego") return "tarde"; if (!x || typeof x !== "object") return "mal"; if (!this.g.orden.includes(id)) return "miras"; if (x.a === "seguir" && !jefe) return "jefe"; const e = M.mover(this.g, id, x, azar); if (e && e !== "casi") return e; this.casi = e ? { id, n: this.g.ev.n } : null; this.turno(t); return; }
+    if (!jefe) return "jefe"; if (a === "terminar") { this.g = null; this.a("espera", 0, t); return; } return "mal";
+  }
+  salir(id, t) { super.salir(id, t); delete this.per[id]; }
+  seFue(id, t) { if (!this.g || this.fase !== "juego" || !this.g.orden.includes(id)) return; M.salir(this.g, id, azar); this.ck = null; this.turno(t); }
+  cortar(t) { this.g = null; this.a("espera", 0, t); }
+  deCada(i) { return { p: this.pts[i] || 0, m: this.g && this.g.orden.includes(i) ? 1 : 0 }; }
+  // Dibujo en vivo: los trazos viajan aparte para no repetir todo en cada cambio
+  trazo(id, s) { const g = this.g; if (k !== "pinta" || this.fase !== "juego" || this.pausa || !g || g.fase !== "dibuja" || g.turno !== id || this.tr.length > 1600) return null; if (s === "borra") { this.tr = []; return s; } if (s === "atras") { let i = this.tr.length - 1; while (i > 0 && this.tr[i][0] !== 1) i--; this.tr = this.tr.slice(0, Math.max(0, i)); return s; } if (!Array.isArray(s) || s.length < 5 || s.length > 404 || !s.every(n => Number.isInteger(n) && n >= -50 && n <= 1100)) return null; this.tr.push(s); return s; }
+  ver(id) { return this.g && this.fase !== "espera" ? { b: M.ver(this.g, id), libre: this.ajeno(id), nt: this.tr.length, casi: this.casi && this.casi.id === id ? this.casi.n : 0 } : { per: this.per }; }
+}; };
+const NUEVOS = Object.fromEntries(["locos", "dados", "cuatro", "damas", "ajedrez", "naval", "ludo", "bj", "pinta", "misterio"].map(k => [k, motor(k)]));
+module.exports = { JUEGOS: { ...NUEVOS, burra: Burra, bingo: Sala, probable: Probable, impostor: Impostor, trivia: Trivia, poker: Poker }, llano };

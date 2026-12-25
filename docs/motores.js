@@ -1,0 +1,341 @@
+// Reglas de los juegos de mesa de Te Toca. El mismo archivo manda en el celular y en el servidor de las salas.
+// Cada juego: crear, mover (devuelve un error o nada), solo (lo que haría la app), ver (lo que puede ver cada quien), salir, quien (a quién se espera), auto y tic (pasos con reloj).
+const MO = (() => {
+  const mez = (a, az) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = az(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const uno = (a, az) => a[az(a.length)], quita = (a, x) => { const i = a.indexOf(x); return i < 0 ? a : [...a.slice(0, i), ...a.slice(i + 1)]; };
+  const sig = (L, id, ok = () => true) => { let k = L.indexOf(id); for (let q = 0; q < L.length; q++) { k = (k + 1) % L.length; if (ok(L[k])) return L[k]; } return null; };
+  const ev = (g, k, id, o) => g.ev = { n: (g.ev ? g.ev.n : 0) + 1, k, id, ...o };
+  const base = { cfg: {}, ops: {}, quien: g => g.turno == null || g.fin ? [] : [g.turno], auto: () => 0, tic() {}, clave: g => String(g.ev.n), vivos: g => g.orden, abierto: false };
+  const R = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"], S = ["h", "s", "d", "c"], num = c => R.indexOf(c.slice(0, -1)), palo = c => c.slice(-1), val = c => c.slice(0, -1), baraja = () => S.flatMap(s => R.map(r => r + s));
+
+  /* ================= 8 locos ================= */
+  const locos = { ...base, min: 2, max: 8,
+    crear(ids, cfg, az) {
+      const g = { orden: [...ids], man: {}, turno: null, pend: 0, robo: null, fin: null }; let m = mez(ids.length > 5 ? [...baraja(), ...baraja()] : baraja(), az); ids.forEach(i => g.man[i] = m.splice(0, 7));
+      const k = m.findIndex(c => !["2", "8", "J", "Q", "K"].includes(val(c))); g.pila = m.splice(k, 1); g.mazo = m; g.palo = palo(g.pila[0]); g.turno = uno(ids, az); ev(g, "abre", g.turno, { c: g.pila[0] }); return g;
+    },
+    top: g => g.pila.at(-1),
+    vale(g, c) { const v = val(c), t = val(this.top(g)); return g.pend ? v === "Q" || v === "K" : v === "8" || palo(c) === g.palo || v === t; },
+    puede(g, id) { return g.turno === id && !g.fin ? [...new Set(g.man[id])].filter(c => this.vale(g, c) && (!g.robo || c === g.robo)) : []; },
+    saca(g, id, n, az) { const l = []; for (let i = 0; i < n; i++) { if (!g.mazo.length && g.pila.length > 1) { const t = g.pila.pop(); g.mazo = mez(g.pila, az); g.pila = [t]; } if (!g.mazo.length) break; const c = g.mazo.pop(); g.man[id].push(c); l.push(c); } return l; },
+    mover(g, id, x, az) {
+      if (g.fin) return "tarde"; if (g.turno !== id) return "noturno"; const P = this.puede(g, id);
+      if (x.a === "tirar") {
+        if (!g.man[id].includes(x.c)) return "mal"; if (!P.includes(x.c)) return g.pend ? "defiende" : "novale"; const v = val(x.c); if (v === "8" && !S.includes(x.p)) return "palo";
+        g.man[id] = quita(g.man[id], x.c); g.pila.push(x.c); g.palo = v === "8" ? x.p : palo(x.c); g.robo = null; const e = ev(g, "tira", id, { c: x.c }); if (v === "8") e.p = x.p;
+        if (!g.man[id].length) { g.fin = { g: [id] }; g.turno = null; return; }
+        if (v === "J") { e.otra = 1; return; } let s = sig(g.orden, id); if (v === "2") { e.bloq = s; s = sig(g.orden, s); } if (v === "Q" || v === "K") { g.pend += v === "Q" ? 2 : 3; e.pend = g.pend; } g.turno = s; return;
+      }
+      if (x.a === "robar") {
+        if (g.pend) { const l = this.saca(g, id, g.pend, az); ev(g, "castigo", id, { q: l.length, l }); g.pend = 0; g.turno = sig(g.orden, id); return; }
+        if (g.robo) return "yarobo"; if (P.length) return "tienes"; const l = this.saca(g, id, 1, az), c = l[0]; ev(g, "roba", id, { l, q: l.length }); if (c && this.vale(g, c)) { g.robo = c; g.ev.sirve = 1; } else g.turno = sig(g.orden, id); return;
+      }
+      if (x.a === "pasar") { if (!g.robo) return "mal"; g.robo = null; ev(g, "pasa", id); g.turno = sig(g.orden, id); return; }
+      return "mal";
+    },
+    solo(g, id, az) {
+      const P = this.puede(g, id); if (!P.length) return this.mover(g, id, { a: "robar" }, az); const n = {}; g.man[id].forEach(c => { if (val(c) !== "8") n[palo(c)] = (n[palo(c)] || 0) + 1; });
+      const s = sig(g.orden, id), peligro = g.man[s].length < 3, nota = c => { const v = val(c); return (v === "8" ? -6 : 0) + (v === "J" ? g.man[id].some(o => o !== c && palo(o) === palo(c)) ? 5 : 1 : 0) + ("QK2".includes(v) ? peligro ? 8 : 1 : 0) + (n[palo(c)] || 0) * .5 + (v === "K" ? .3 : 0); };
+      const c = P.sort((a, b) => nota(b) - nota(a))[0]; return this.mover(g, id, { a: "tirar", c, p: Object.keys(n).sort((a, b) => n[b] - n[a])[0] || uno(S, az) }, az);
+    },
+    salir(g, id, az) { const m = g.man[id], t = g.turno === id ? sig(g.orden, id) : g.turno; if (g.turno === id) g.robo = null; delete g.man[id]; g.orden = g.orden.filter(i => i !== id); g.mazo = [...mez(m, az), ...g.mazo]; g.turno = t; ev(g, "sale", id); },
+    ver(g, id) { const { l, ...e } = g.ev, yo = e.id === id, m = g.man[id]; return { turno: g.turno, orden: g.orden, mano: m ? [...m].sort((a, b) => S.indexOf(palo(a)) - S.indexOf(palo(b)) || num(a) - num(b)) : null, cu: Object.fromEntries(g.orden.map(i => [i, g.man[i].length])), top: this.top(g), palo: g.palo, pend: g.pend, robo: g.turno === id ? g.robo : null, mz: g.mazo.length, ev: yo && l ? { ...e, l } : e, puede: m ? this.puede(g, id) : [], fin: g.fin }; }
+  };
+
+  /* ================= Dados mentirosos ================= */
+  const bin = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; }, exac = (n, k) => k < 0 || k > n ? 0 : bin(n, k) * (1 / 6) ** k * (5 / 6) ** (n - k), alMenos = (n, k) => { let s = 0; for (let i = Math.max(0, k); i <= n; i++) s += exac(n, i); return s; };
+  const dados = { ...base, min: 2, max: 8,
+    crear(ids, cfg, az) { const g = { orden: [...ids], q: Object.fromEntries(ids.map(i => [i, 5])), d: {}, ap: null, fase: "apuesta", fin: null, turno: uno(ids, az), r: 0 }; this.tira(g, az); return g; },
+    vivos: g => g.orden.filter(i => g.q[i]), total: g => Object.values(g.q).reduce((a, b) => a + b, 0),
+    tira(g, az) { g.r++; g.ap = null; g.res = null; g.fase = "apuesta"; for (const i of g.orden) g.d[i] = Array.from({ length: g.q[i] }, () => az(6) + 1).sort((a, b) => a - b); ev(g, "tiran", g.turno); },
+    sube: (g, x) => !g.ap || x.n > g.ap.n || x.n === g.ap.n && x.c > g.ap.c,
+    quien: g => g.fin || g.fase !== "apuesta" ? [] : [g.turno], auto: g => g.fin ? 0 : g.fase === "muestra" ? 7500 : 0,
+    tic(g, az) { if (g.fase === "muestra") this.tira(g, az); },
+    mover(g, id, x, az) {
+      if (g.fin) return "tarde"; if (x.a === "seguir") { if (g.fase !== "muestra") return "mal"; this.tira(g, az); return; } if (g.fase !== "apuesta") return "tarde"; if (g.turno !== id) return "noturno";
+      if (x.a === "apuesta") { if (!Number.isInteger(x.n) || !Number.isInteger(x.c) || x.n < 1 || x.n > this.total(g) || x.c < 1 || x.c > 6) return "mal"; if (!this.sube(g, x)) return "sube"; g.ap = { n: x.n, c: x.c, id }; ev(g, "apuesta", id, { ap: g.ap }); g.turno = sig(g.orden, id, i => g.q[i]); return; }
+      if (x.a !== "mentira" && x.a !== "exacto") return "mal"; if (!g.ap) return "sinap";
+      const hay = Object.values(g.d).flat().filter(d => d === g.ap.c).length, ok = x.a === "mentira" ? hay < g.ap.n : hay === g.ap.n, V = this.vivos(g), p = x.a === "mentira" ? [ok ? g.ap.id : id] : ok ? V.filter(i => i !== id) : [id];
+      p.forEach(i => g.q[i]--); g.res = { k: x.a, id, ap: g.ap, hay, ok, p, f: p.filter(i => !g.q[i]) }; g.fase = "muestra"; ev(g, "res", id); const q = this.vivos(g); if (q.length === 1) { g.fin = { g: q }; g.turno = null; return; }
+      const e = x.a === "exacto" && ok ? id : p[0]; g.turno = g.q[e] ? e : sig(g.orden, e, i => g.q[i]);
+    },
+    solo(g, id, az) {
+      const T = this.total(g), m = g.d[id], o = T - m.length, mio = c => m.filter(d => d === c).length, prob = (n, c) => alMenos(o, n - mio(c)), a = g.ap, azr = () => az(1000) / 1000;
+      if (a) { const pv = prob(a.n, a.c), pe = exac(o, a.n - mio(a.c)); if (pe > .34 && azr() < .5) return this.mover(g, id, { a: "exacto" }, az); if (pv < .3 || a.n >= T && a.c === 6) return this.mover(g, id, { a: "mentira" }, az); }
+      const L = []; for (let c = 1; c < 7; c++) for (let n = 1; n <= T; n++) if (this.sube(g, { n, c })) { L.push({ n, c, p: prob(n, c) + mio(c) * .05 }); if (a || n > T / 4) break; }
+      if (!L.length) return this.mover(g, id, { a: "mentira" }, az); L.sort((x, y) => y.p - x.p); if (a && L[0].p < .33 && prob(a.n, a.c) < .5) return this.mover(g, id, { a: "mentira" }, az); const k = azr() < .2 && L[1] && L[1].p > .3 ? L[1] : L[0]; return this.mover(g, id, { a: "apuesta", n: k.n, c: k.c }, az);
+    },
+    salir(g, id) { const t = g.turno === id ? sig(g.orden, id, i => g.q[i]) : g.turno; g.orden = g.orden.filter(i => i !== id); delete g.q[id]; delete g.d[id]; if (g.ap && g.ap.id === id) g.ap = null; g.turno = t; ev(g, "sale", id); },
+    ver(g, id) { return { turno: g.turno, orden: g.orden, q: g.q, mis: g.d[id] || null, d: g.fase === "muestra" ? g.d : null, ap: g.ap, fase: g.fase, res: g.res, ev: g.ev, r: g.r, tot: g.res ? Object.values(g.d).flat().length : this.total(g), fin: g.fin }; }
+  };
+
+  /* ================= Cuatro en línea ================= */
+  const L4 = []; for (let r = 0; r < 6; r++) for (let c = 0; c < 7; c++) for (const [a, b] of [[0, 1], [1, 0], [1, 1], [1, -1]]) { const l = [0, 1, 2, 3].map(k => [r + a * k, c + b * k]); if (l.every(([y, x]) => y >= 0 && y < 6 && x >= 0 && x < 7)) L4.push(l.map(([y, x]) => y * 7 + x)); }
+  const cae = (t, c) => { for (let r = 5; r >= 0; r--) if (t[r * 7 + c] == null) return r * 7 + c; return -1; }, gana4 = (t, i) => L4.find(l => l.includes(i) && l.every(k => t[k] === t[i]));
+  const nota4 = (t, y) => { let s = 0; for (const l of L4) { let a = 0, b = 0; for (const k of l) if (t[k] != null) t[k] === y ? a++ : b++; if (a && !b) s += [0, 1, 6, 30][a]; if (b && !a) s -= [0, 1, 6, 34][b]; } for (let r = 0; r < 6; r++) if (t[r * 7 + 3] != null) s += t[r * 7 + 3] === y ? 4 : -4; return s; };
+  const bus4 = (t, y, q, d, al, be) => { let hay = 0; for (const c of [3, 2, 4, 1, 5, 0, 6]) { const i = cae(t, c); if (i < 0) continue; hay = 1; t[i] = q; const v = gana4(t, i) ? 1e5 + d : d ? -bus4(t, y, 1 - q, d - 1, -be, -al) : (q === y ? 1 : -1) * nota4(t, y); t[i] = null; if (v > al) al = v; if (al >= be) break; } return hay ? al : 0; };
+  const dos = { ...base, min: 2, max: 2, abierto: true, rinde(g, id) { g.fin = { g: g.orden.filter(i => i !== id), k: "rinde", id }; g.turno = null; ev(g, "rinde", id); }, salir(g, id) { g.fin = { g: g.orden.filter(i => i !== id), k: "sale" }; g.turno = null; ev(g, "sale", id); } };
+  const cuatro = { ...dos,
+    crear(ids) { return { orden: [...ids], t: Array(42).fill(null), turno: ids[0], ult: null, fin: null, ev: { n: 1, k: "abre", id: ids[0] } }; },
+    mover(g, id, x) {
+      if (g.fin) return "tarde"; if (x.a === "rendir") return this.rinde(g, id); if (g.turno !== id) return "noturno"; if (x.a !== "cae" || !Number.isInteger(x.c) || x.c < 0 || x.c > 6) return "mal"; const i = cae(g.t, x.c); if (i < 0) return "llenac"; g.t[i] = g.orden.indexOf(id); g.ult = i; ev(g, "cae", id, { i });
+      const l = gana4(g.t, i); if (l) { g.fin = { g: [id], l: [...new Set(L4.filter(q => q.includes(i) && q.every(k => g.t[k] === g.t[i])).flat())] }; g.turno = null; } else if (g.t.every(v => v != null)) { g.fin = { g: [], k: "empate" }; g.turno = null; } else g.turno = sig(g.orden, id);
+    },
+    solo(g, id, az, niv = 2) {
+      const y = g.orden.indexOf(id), t = [...g.t], C = [3, 2, 4, 1, 5, 0, 6].filter(c => cae(t, c) >= 0), n = C.map(c => { const i = cae(t, c); t[i] = y; const v = gana4(t, i) ? 1e6 : -bus4(t, y, 1 - y, [0, 3, 7][niv - 1], -1e9, 1e9); t[i] = null; return [c, v + (niv < 2 ? az(3) ? az(24) : az(2e5) : az(2))]; });
+      return this.mover(g, id, { a: "cae", c: n.sort((a, b) => b[1] - a[1])[0][0] });
+    },
+    ver: g => ({ ...g })
+  };
+
+  /* ================= Damas (reglas españolas: dama voladora, captura obligatoria y la mayor posible) ================= */
+  const dam = { col: p => p === "b" || p === "B" ? 0 : 1, rey: p => p === "B" || p === "N",
+    caps(t, f, q) { // todas las capturas completas desde f
+      const p = t[f], k = this.rey(p), S = []; t[f] = "";
+      const ir = (i, ruta, x) => {
+        let sigue = 0; const y = i >> 3, z = i & 7;
+        for (const [a, b] of k ? [[1, 1], [1, -1], [-1, 1], [-1, -1]] : q ? [[1, 1], [1, -1]] : [[-1, 1], [-1, -1]]) {
+          let r = y + a, c = z + b; if (k) while (r >= 0 && r < 8 && c >= 0 && c < 8 && !t[r * 8 + c]) { r += a; c += b; } if (r < 0 || r > 7 || c < 0 || c > 7) continue; const e = r * 8 + c; if (!t[e] || this.col(t[e]) === q || x.includes(e)) continue;
+          r += a; c += b; while (r >= 0 && r < 8 && c >= 0 && c < 8 && !t[r * 8 + c]) { sigue = 1; ir(r * 8 + c, [...ruta, r * 8 + c], [...x, e]); if (!k) break; r += a; c += b; }
+        } if (!sigue && x.length) S.push({ p: ruta, x });
+      }; ir(f, [f], []); t[f] = p; return S;
+    },
+    movs(t, q) {
+      let C = []; for (let i = 0; i < 64; i++) if (t[i] && this.col(t[i]) === q) C.push(...this.caps(t, i, q));
+      if (C.length) { const m = Math.max(...C.map(c => c.x.length)); C = C.filter(c => c.x.length === m); const d = c => c.x.filter(i => this.rey(t[i])).length, n = Math.max(...C.map(d)); return C.filter(c => d(c) === n); }
+      const M = []; for (let i = 0; i < 64; i++) if (t[i] && this.col(t[i]) === q) for (const [a, b] of this.rey(t[i]) ? [[1, 1], [1, -1], [-1, 1], [-1, -1]] : q ? [[1, 1], [1, -1]] : [[-1, 1], [-1, -1]]) { let r = (i >> 3) + a, c = (i & 7) + b; while (r >= 0 && r < 8 && c >= 0 && c < 8 && !t[r * 8 + c]) { M.push({ p: [i, r * 8 + c], x: [] }); if (!this.rey(t[i])) break; r += a; c += b; } } return M;
+    },
+    haz(t, m) { t = [...t]; const f = m.p[0], h = m.p.at(-1), p = t[f]; t[f] = ""; for (const i of m.x) t[i] = ""; t[h] = p === "b" && h < 8 ? "B" : p === "n" && h > 55 ? "N" : p; return t; },
+    nota(t, q) { let s = 0; for (let i = 0; i < 64; i++) if (t[i]) { const c = this.col(t[i]), v = this.rey(t[i]) ? 330 : 100 + (c ? i >> 3 : 7 - (i >> 3)) * 3 + ((i & 7) > 1 && (i & 7) < 6 ? 2 : 0) + ((c ? i < 8 : i > 55) ? 6 : 0); s += c === q ? v : -v; } return s; },
+    bus(t, q, d, al, be) { const M = this.movs(t, q); if (!M.length) return -1e5 - d; if (d <= 0 && !M[0].x.length || d < -6) return this.nota(t, q); for (const m of M) { const v = -this.bus(this.haz(t, m), 1 - q, d - 1, -be, -al); if (v > al) al = v; if (al >= be) break; } return al; } };
+  const damas = { ...dos,
+    crear(ids) { const t = Array(64).fill(""); for (let i = 0; i < 64; i++) if (((i >> 3) + (i & 7)) % 2 === 0) t[i] = i < 24 ? "n" : i > 39 ? "b" : ""; return { orden: [...ids], t, turno: ids[0], ult: null, q: 0, rep: {}, fin: null, ev: { n: 1, k: "abre", id: ids[0] } }; },
+    mover(g, id, x) {
+      if (g.fin) return "tarde"; if (x.a === "rendir") return this.rinde(g, id); if (g.turno !== id) return "noturno"; if (x.a !== "mueve" || !Array.isArray(x.p)) return "mal"; const q = g.orden.indexOf(id), M = dam.movs(g.t, q), m = M.find(o => o.p.join() === x.p.join() && (!x.x || o.x.join() === String(x.x))); if (!m) return M[0] && M[0].x.length ? "come" : "nopuede";
+      const p = g.t[m.p[0]]; g.t = dam.haz(g.t, m); const cor = g.t[m.p.at(-1)] !== p; g.ult = m.p; ev(g, "mueve", id, { p: m.p, x: m.x, cor }); g.turno = sig(g.orden, id); g.q = m.x.length || !dam.rey(p) ? 0 : g.q + 1; const k = g.t.join(",") + q; g.rep = g.q ? { ...g.rep, [k]: (g.rep[k] || 0) + 1 } : {};
+      if (!dam.movs(g.t, 1 - q).length) { g.fin = { g: [id], k: g.t.some(o => o && dam.col(o) !== q) ? "encierro" : "todas" }; g.turno = null; } else if (g.q >= 50 || g.rep[k] >= 3) { g.fin = { g: [], k: g.q >= 50 ? "sincomer" : "repite" }; g.turno = null; }
+    },
+    solo(g, id, az, niv = 2) { const q = g.orden.indexOf(id), M = mez(dam.movs(g.t, q), az); if (!M.length) return "mal"; const n = M.map(m => [m, -dam.bus(dam.haz(g.t, m), 1 - q, [0, 3, 5][niv - 1], -1e9, 1e9) + (niv < 2 ? az(90) : 0)]).sort((a, b) => b[1] - a[1])[0][0]; return this.mover(g, id, { a: "mueve", p: n.p, x: n.x.join() }); },
+    ver(g, id) { const { rep, ...o } = g, q = g.orden.indexOf(id); return { ...o, movs: g.turno === id ? dam.movs(g.t, q) : [], obliga: g.turno && dam.movs(g.t, g.orden.indexOf(g.turno))[0].x.length > 0 }; }
+  };
+
+  /* ================= Ajedrez ================= */
+  const aj = (() => {
+    const N = [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]], D = [[1, 1], [1, -1], [-1, 1], [-1, -1]], O = [[1, 0], [-1, 0], [0, 1], [0, -1]], T8 = [...D, ...O], w = p => p < "a", V = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+    const hecho = L => Array.from({ length: 64 }, (_, i) => L.map(([a, b]) => { const r = (i >> 3) + a, c = (i & 7) + b; return r < 0 || r > 7 || c < 0 || c > 7 ? -1 : r * 8 + c; }).filter(x => x >= 0)), CN = hecho(N), CK = hecho(T8), RA = L => Array.from({ length: 64 }, (_, i) => L.map(([a, b]) => { const o = []; let r = (i >> 3) + a, c = (i & 7) + b; while (r >= 0 && r < 8 && c >= 0 && c < 8) { o.push(r * 8 + c); r += a; c += b; } return o; })), RD = RA(D), RO = RA(O);
+    const ini = () => ({ b: [..."rnbqkbnrpppppppp", ...Array(32).fill(""), ..."PPPPPPPPRNBQKBNR"], t: 0, c: "KQkq", e: -1, h: 0 });
+    const ataca = (b, i, por) => { // ¿el color "por" (0 blancas) ataca la casilla i?
+      const P = x => por ? x : x.toUpperCase(), r = i >> 3, c = i & 7, f = por ? r - 1 : r + 1; if (f >= 0 && f < 8) { if (c && b[f * 8 + c - 1] === P("p")) return true; if (c < 7 && b[f * 8 + c + 1] === P("p")) return true; }
+      for (const j of CN[i]) if (b[j] === P("n")) return true; for (const j of CK[i]) if (b[j] === P("k")) return true;
+      for (const l of RD[i]) for (const j of l) if (b[j]) { if (b[j] === P("b") || b[j] === P("q")) return true; break; } for (const l of RO[i]) for (const j of l) if (b[j]) { if (b[j] === P("r") || b[j] === P("q")) return true; break; } return false;
+    };
+    const jaque = (s, t = s.t) => ataca(s.b, s.b.indexOf(t ? "k" : "K"), 1 - t);
+    const pseudo = (s, cap) => {
+      const { b, t } = s, M = [], mio = p => p && (w(p) ? 0 : 1) === t, pon = (f, h) => { if (mio(b[h])) return; if (!cap || b[h]) M.push({ f, h }); };
+      for (let i = 0; i < 64; i++) { const p = b[i]; if (!mio(p)) continue; const k = p.toLowerCase();
+        if (k === "p") { const d = t ? 8 : -8, r = i >> 3, c = i & 7, ult = t ? 6 : 1, add = h => { if (r === ult) for (const q of cap ? ["q"] : ["q", "r", "b", "n"]) M.push({ f: i, h, q }); else M.push({ f: i, h }); }; if (!b[i + d]) { if (!cap || r === ult) add(i + d); if (!cap && r === (t ? 1 : 6) && !b[i + 2 * d]) M.push({ f: i, h: i + 2 * d }); } for (const z of [-1, 1]) if (c + z >= 0 && c + z < 8) { const h = i + d + z; if (b[h] && !mio(b[h]) || h === s.e) add(h); } }
+        else if (k === "n") CN[i].forEach(h => pon(i, h)); else if (k === "k") { CK[i].forEach(h => pon(i, h)); if (!cap) { const f = t ? 4 : 60; if (i === f && !ataca(b, f, 1 - t)) { if (s.c.includes(t ? "k" : "K") && !b[f + 1] && !b[f + 2] && !ataca(b, f + 1, 1 - t)) M.push({ f, h: f + 2 }); if (s.c.includes(t ? "q" : "Q") && !b[f - 1] && !b[f - 2] && !b[f - 3] && !ataca(b, f - 1, 1 - t)) M.push({ f, h: f - 2 }); } } }
+        else for (const l of [...k !== "r" ? RD[i] : [], ...k !== "b" ? RO[i] : []]) for (const h of l) { if (b[h]) { if (!mio(b[h])) M.push({ f: i, h }); break; } if (!cap) M.push({ f: i, h }); } } return M;
+    };
+    const QC = { 0: "q", 7: "k", 4: "kq", 56: "Q", 63: "K", 60: "KQ" };
+    const haz = (s, m) => { const b = s.b.slice(), p = b[m.f], k = p.toLowerCase(); let x = b[m.h], c = s.c, e = -1; b[m.f] = ""; b[m.h] = m.q ? s.t ? m.q : m.q.toUpperCase() : p; if (k === "p") { if (m.h === s.e) { const z = m.h + (s.t ? -8 : 8); x = b[z]; b[z] = ""; } if (Math.abs(m.h - m.f) === 16) e = (m.h + m.f) / 2; } if (k === "k" && Math.abs(m.h - m.f) === 2) { const a = m.h > m.f; b[a ? m.f + 1 : m.f - 1] = b[a ? m.f + 3 : m.f - 4]; b[a ? m.f + 3 : m.f - 4] = ""; }
+      if (c) for (const i of [m.f, m.h]) if (QC[i]) for (const q of QC[i]) c = c.replace(q, ""); return { b, t: 1 - s.t, c, e, h: k === "p" || x ? 0 : s.h + 1, x }; };
+    const legales = (s, cap) => pseudo(s, cap).filter(m => !jaque(haz(s, m), s.t));
+    const cen = i => 3.5 - Math.max(Math.abs((i >> 3) - 3.5), Math.abs((i & 7) - 3.5));
+    const nota = s => { let v = 0, fin = 0; for (const p of s.b) if (p && !"pPkK".includes(p)) fin += V[p.toLowerCase()]; for (let i = 0; i < 64; i++) { const p = s.b[i]; if (!p) continue; const k = p.toLowerCase(), b = w(p), r = b ? 7 - (i >> 3) : i >> 3, c = i & 7; let q = V[k]; if (k === "p") q += r * r * (fin < 2600 ? 3 : 1) + (c > 1 && c < 6 && r > 1 ? r * 4 : 0); else if (k === "n") q += cen(i) * 12 - (r ? 0 : 12); else if (k === "b") q += cen(i) * 6 - (r ? 0 : 12); else if (k === "r") q += r === 6 ? 20 : c === 3 || c === 4 ? 6 : 0; else if (k === "q") q += cen(i) * 2; else q += fin < 2600 ? cen(i) * 12 : (r ? -r * 14 : 0) + (c === 6 || c === 2 || c === 1 ? 26 : c === 3 || c === 5 ? -12 : 0); v += b ? q : -q; } return s.t ? -v : v; };
+    let tope = 0, nodos = 0; const ord = (s, M) => M.map(m => { const x = s.b[m.h]; return [m, (x ? V[x.toLowerCase()] * 10 - V[s.b[m.f].toLowerCase()] + 5000 : 0) + (m.q === "q" ? 6000 : 0)]; }).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+    const calma = (s, al, be, d) => { if (!(++nodos & 255) && Date.now() > tope) throw "t"; const v = nota(s); if (v >= be) return be; if (v > al) al = v; if (d < 1) return al; for (const m of ord(s, pseudo(s, true))) { const n = haz(s, m); if (jaque(n, s.t)) continue; const q = -calma(n, -be, -al, d - 1); if (q >= be) return be; if (q > al) al = q; } return al; };
+    const bus = (s, d, al, be) => { if (d <= 0) return calma(s, al, be, 5); if (!(++nodos & 255) && Date.now() > tope) throw "t"; let hay = 0; for (const m of ord(s, pseudo(s))) { const n = haz(s, m); if (jaque(n, s.t)) continue; hay = 1; const v = -bus(n, d - 1, -be, -al); if (v >= be) return be; if (v > al) al = v; } return hay ? al : jaque(s) ? -50000 - d : 0; };
+    const piensa = (s, niv, az) => { let L = mez(legales(s), az).map(m => [m, 0]); const D = [1, 2, 5][niv - 1]; tope = Date.now() + [300, 700, 1300][niv - 1]; nodos = 0; try { for (let d = 1; d <= D; d++) { let al = -1e9; const n = []; for (const [m] of L) { const v = -bus(haz(s, m), d - 1, -1e9, niv < 3 ? 1e9 : -al + 1); n.push([m, v]); if (v > al) al = v; } L = n.sort((a, b) => b[1] - a[1]); } } catch (e) { if (e !== "t") throw e; } if (niv < 2) { L = L.map(([m, v]) => [m, v + az(130)]).sort((a, b) => b[1] - a[1]); } else { const k = L.filter(x => x[1] >= L[0][1] - (niv < 3 ? 14 : 0)); return uno(k, az)[0]; } return L[0][0]; };
+    const poco = b => { const l = b.map((p, i) => [p, i]).filter(([p]) => p && !"kK".includes(p)); return !l.length || l.length === 1 && "nNbB".includes(l[0][0]) || l.every(([p]) => "bB".includes(p)) && new Set(l.map(([, i]) => ((i >> 3) + i) % 2)).size === 1; };
+    const llave = s => s.b.map(p => p || ".").join("") + s.t + s.c + (s.e >= 0 && pseudo(s).some(m => m.h === s.e && s.b[m.f].toLowerCase() === "p") ? s.e : "");
+    return { ini, legales, haz, jaque, piensa, poco, llave };
+  })();
+  const ajedrez = { ...dos,
+    crear(ids) { const s = aj.ini(); return { orden: [...ids], s, rep: { [aj.llave(s)]: 1 }, turno: ids[0], ult: null, com: [], fin: null, ev: { n: 1, k: "abre", id: ids[0] } }; },
+    mover(g, id, x) {
+      if (g.fin) return "tarde"; if (x.a === "rendir") return this.rinde(g, id); if (g.turno !== id) return "noturno"; if (x.a !== "mueve") return "mal"; const L = aj.legales(g.s), m = L.find(o => o.f === x.f && o.h === x.h && (o.q || "") === (x.q || "")); if (!m) return aj.jaque(g.s) ? "enjaque" : "nopuede";
+      const p = g.s.b[m.f], n = aj.haz(g.s, m); if (n.x) g.com = [...g.com, n.x]; const x0 = n.x; delete n.x; g.s = n; g.ult = [m.f, m.h]; const k = aj.llave(n); g.rep = n.h ? { ...g.rep, [k]: (g.rep[k] || 0) + 1 } : { [k]: 1 }; const jq = aj.jaque(n), hay = aj.legales(n).length; ev(g, "mueve", id, { f: m.f, h: m.h, p, x: x0 || "", q: m.q || "", jq, en: p.toLowerCase() === "k" && Math.abs(m.h - m.f) === 2 }); g.turno = sig(g.orden, id);
+      const f = !hay ? jq ? [[id], "mate"] : [[], "ahogado"] : g.rep[k] >= 3 ? [[], "repite"] : n.h >= 100 ? [[], "cincuenta"] : aj.poco(n.b) ? [[], "poco"] : null; if (f) { g.fin = { g: f[0], k: f[1] }; g.turno = null; }
+    },
+    solo(g, id, az, niv = 1) { const m = aj.piensa(g.s, niv, az); return this.mover(g, id, { a: "mueve", ...m }); },
+    ver(g, id) { return { orden: g.orden, t: g.s.b, turno: g.turno, ult: g.ult, com: g.com, ev: g.ev, fin: g.fin, jq: aj.jaque(g.s), movs: g.turno === id ? aj.legales(g.s) : [] }; }
+  };
+
+  /* ================= Batalla naval ================= */
+  const BAR = [5, 4, 3, 3, 2], celdas = (b, l) => Array.from({ length: l }, (_, k) => b.h ? b.y * 10 + b.x + k : (b.y + k) * 10 + b.x), cabe = (b, l) => Number.isInteger(b.x) && Number.isInteger(b.y) && b.x >= 0 && b.y >= 0 && (b.h ? b.x + l <= 10 && b.y < 10 : b.y + l <= 10 && b.x < 10);
+  const flota = az => { for (;;) { const F = [], u = new Set(); for (const l of BAR) { for (let q = 0; q < 99; q++) { const b = { x: az(10), y: az(10), h: az(2) }; if (cabe(b, l) && celdas(b, l).every(c => !u.has(c))) { celdas(b, l).forEach(c => u.add(c)); F.push(b); break; } } } if (F.length === 5) return F; } };
+  const naval = { ...dos, abierto: false,
+    crear(ids, cfg, az) { const g = { orden: [...ids], f: {}, ti: {}, listo: {}, turno: null, fase: "arma", ult: null, pri: uno(ids, az), fin: null }; ids.forEach(i => { g.f[i] = flota(az); g.ti[i] = []; }); ev(g, "abre", null); return g; },
+    quien: g => g.fin ? [] : g.fase === "arma" ? g.orden.filter(i => !g.listo[i]) : [g.turno], clave: g => g.fase === "arma" ? "arma" : String(g.ev.n),
+    hund(g, id) { return g.f[id].map((b, k) => celdas(b, BAR[k])).map(c => c.every(i => g.ti[id].includes(i))); }, // barcos de id ya hundidos. ti[id]: tiros que recibió
+    mover(g, id, x, az) {
+      if (g.fin) return "tarde"; if (x.a === "rendir") return this.rinde(g, id);
+      if (g.fase === "arma") {
+        if (g.listo[id]) return "yalisto"; if (x.a === "mezcla") { g.f[id] = flota(az); ev(g, "arma", id); return; }
+        if (x.a === "flota") { const F = x.f; if (!Array.isArray(F) || F.length !== 5 || !F.every((b, k) => b && cabe(b, BAR[k]))) return "nocabe"; const c = F.flatMap((b, k) => celdas(b, BAR[k])); if (new Set(c).size !== 17) return "nocabe"; g.f[id] = F.map(b => ({ x: b.x, y: b.y, h: b.h ? 1 : 0 })); ev(g, "arma", id); return; }
+        if (x.a === "listo") { g.listo[id] = 1; ev(g, "listo", id); if (g.orden.every(i => g.listo[i])) { g.fase = "tiros"; g.turno = g.pri; ev(g, "empieza", g.pri); } return; } return "mal";
+      }
+      if (g.turno !== id) return "noturno"; if (x.a !== "tiro" || !Number.isInteger(x.i) || x.i < 0 || x.i > 99) return "mal"; const o = sig(g.orden, id); if (g.ti[o].includes(x.i)) return "yatiro"; const a = this.hund(g, o); g.ti[o] = [...g.ti[o], x.i]; const h = this.hund(g, o), k = h.findIndex((v, q) => v && !a[q]), da = g.f[o].some((b, q) => celdas(b, BAR[q]).includes(x.i)); ev(g, "tiro", id, { i: x.i, da, ...k >= 0 ? { hu: k } : {} }); if (h.every(Boolean)) { g.fin = { g: [id] }; g.turno = null; } else g.turno = o;
+    },
+    solo(g, id, az, niv = 2) {
+      if (g.fase === "arma") return this.mover(g, id, { a: "listo" }, az); const o = sig(g.orden, id), T = new Set(g.ti[o]), h = this.hund(g, o), F = g.f[o].map((b, k) => celdas(b, BAR[k])), hun = new Set(F.filter((_, k) => h[k]).flat()), toc = new Set(F.flat().filter(c => T.has(c) && !hun.has(c))), p = Array(100).fill(0);
+      if (niv < 2 && !toc.size) { let i; do i = az(100); while (T.has(i)); return this.mover(g, id, { a: "tiro", i }, az); }
+      BAR.forEach((l, k) => { if (h[k]) return; for (let y = 0; y < 10; y++) for (let x = 0; x < 10; x++) for (const q of [0, 1]) { const b = { x, y, h: q }; if (!cabe(b, l)) continue; const c = celdas(b, l); if (c.some(i => T.has(i) && !toc.has(i))) continue; const t = c.filter(i => toc.has(i)).length; if (toc.size && !t) continue; for (const i of c) if (!T.has(i)) p[i] += t ? 40 ** t : 1; } });
+      let L = p.map((v, i) => [v, i]).filter(([v, i]) => !T.has(i)), m = Math.max(...L.map(x => x[0])); L = L.filter(x => x[0] >= m * (niv < 2 ? .3 : .999)); return this.mover(g, id, { a: "tiro", i: uno(L, az)[1] }, az);
+    },
+    ver(g, id) { const yo = g.f[id] ? id : null, o = yo ? sig(g.orden, id) : null, lado = i => { const h = this.hund(g, i), F = g.f[i].map((b, k) => celdas(b, BAR[k])), oc = new Set(F.flat()); return { ti: g.ti[i].map(c => [c, oc.has(c) ? 1 : 0]), hu: h.map((v, k) => v ? { k, ...g.f[i][k] } : null).filter(Boolean), qu: h.filter(v => !v).length }; };
+      return { orden: g.orden, turno: g.turno, fase: g.fase, listo: g.listo, ev: g.ev, fin: g.fin, l: Object.fromEntries(g.orden.map(i => [i, lado(i)])), mia: yo ? g.f[yo] : null, o, todo: g.fin ? g.f : null }; }
+  };
+
+  /* ================= Ludo ================= */
+  // Cada ficha: -1 en casa, 0 a 50 en la pista (contada desde su salida), 51 a 55 en su recta y 56 en la meta
+  const SEG = [0, 8, 13, 21, 26, 34, 39, 47], abs = (k, p) => (p + k * 13) % 52;
+  const ludo = { ...base, min: 2, max: 4, abierto: true,
+    crear(ids, cfg, az) { const K = ids.length === 2 ? [0, 2] : [0, 1, 2, 3], g = { orden: [...ids], k: {}, f: {}, turno: uno(ids, az), dado: null, seis: 0, fin: null }; ids.forEach((i, q) => { g.k[i] = K[q]; g.f[i] = [-1, -1, -1, -1]; }); ev(g, "abre", g.turno); return g; },
+    barrera(g, id, a) { return g.orden.some(i => i !== id && g.f[i].filter(p => p >= 0 && p < 51 && abs(g.k[i], p) === a).length > 1); }, // dos fichas juntas de otro color cierran el paso
+    puede(g, id) { const d = g.dado; if (!d || g.turno !== id) return []; const L = []; g.f[id].forEach((p, q) => { if (p === 56) return; if (p < 0) { if (d === 6 && !this.barrera(g, id, abs(g.k[id], 0))) L.push(q); return; } if (p + d > 56) return; for (let s = p + 1; s <= Math.min(50, p + d); s++) if (this.barrera(g, id, abs(g.k[id], s))) return; L.push(q); }); return L; },
+    auto: g => g.fin || !g.dado || g.libre ? 0 : 1300, // sin jugada posible, el turno pasa solo
+    tic(g) { if (g.dado && !g.libre) { ev(g, "nada", g.turno, { d: g.dado }); this.pasa(g); } },
+    pasa(g) { g.dado = null; g.seis = 0; g.turno = sig(g.orden, g.turno); },
+    quien: g => g.fin ? [] : g.dado && !g.libre ? [] : [g.turno],
+    mover(g, id, x, az) {
+      if (g.fin) return "tarde"; if (g.turno !== id) return "noturno";
+      if (x.a === "dado") { if (g.dado) return "yatiraste"; const d = az(6) + 1; if (d === 6 && ++g.seis === 3) { ev(g, "tres", id, { d }); this.pasa(g); return; } if (d !== 6) g.seis = 0; g.dado = d; g.libre = this.puede(g, id).length > 0; ev(g, "dado", id, { d }); return; }
+      if (x.a !== "ficha") return "mal"; if (!g.dado) return "tiradado"; if (!this.puede(g, id).includes(x.q)) return "nopuede"; const d = g.dado, p = g.f[id][x.q], h = p < 0 ? 0 : p + d; g.f[id][x.q] = h; const e = ev(g, "ficha", id, { q: x.q, de: p, a: h, d }); let otra = d === 6;
+      if (h < 51) { const a = abs(g.k[id], h); if (!SEG.includes(a)) for (const i of g.orden) if (i !== id) g.f[i] = g.f[i].map((o, z) => { if (o >= 0 && o < 51 && abs(g.k[i], o) === a) { e.come = { id: i, q: z, de: o }; otra = true; return -1; } return o; }); }
+      if (h === 56) { e.meta = 1; otra = true; if (g.f[id].every(o => o === 56)) { g.fin = { g: [id] }; g.turno = null; g.dado = null; return; } } g.dado = null; if (otra) e.otra = 1; else this.pasa(g);
+    },
+    solo(g, id, az) {
+      if (!g.dado) return this.mover(g, id, { a: "dado" }, az); const L = this.puede(g, id); if (!L.length) return this.tic(g); const k = g.k[id], ries = a => SEG.includes(a) ? 0 : g.orden.reduce((s, i) => s + (i === id ? 0 : g.f[i].filter(o => { if (o < 0 || o > 50) return false; const z = (a - abs(g.k[i], o) + 52) % 52; return z > 0 && z < 7 && o + z < 51; }).length), 0);
+      const n = q => { const p = g.f[id][q], h = p < 0 ? 0 : p + g.dado; let v = h; if (p < 0) v += 45; if (h === 56) v += 60; if (h > 50) v += 25; else { const a = abs(k, h); if (SEG.includes(a)) v += 22; else for (const i of g.orden) if (i !== id) for (const o of g.f[i]) if (o >= 0 && o < 51 && abs(g.k[i], o) === a) v += 60 + o; if (g.f[id].some((o, z) => z !== q && o === h)) v += 18; else v -= ries(a) * (12 + h / 3); } if (p >= 0 && p < 51) v += ries(abs(k, p)) * (10 + p / 3); return v; };
+      return this.mover(g, id, { a: "ficha", q: L.sort((a, b) => n(b) - n(a))[0] }, az);
+    },
+    salir(g, id) { const t = g.turno === id; if (t) { this.pasa(g); } g.orden = g.orden.filter(i => i !== id); delete g.f[id]; ev(g, "sale", id); },
+    ver(g, id) { return { orden: g.orden, k: g.k, f: g.f, turno: g.turno, dado: g.dado, libre: g.libre, ev: g.ev, fin: g.fin, puede: this.puede(g, id) }; }
+  };
+
+  /* ================= Blackjack ================= */
+  const bv = c => { const v = val(c); return v === "A" ? 11 : "JQK".includes(v) ? 10 : +v; }, suma = m => { let s = m.reduce((a, c) => a + bv(c), 0), a = m.filter(c => val(c) === "A").length; while (s > 21 && a) { s -= 10; a--; } return { s, blanda: a > 0 }; }, esBJ = m => m.length === 2 && suma(m).s === 21;
+  const bj = { ...base, min: 1, max: 7, abierto: true, cfg: { r: 10 }, ops: { r: [5, 10, 20] },
+    crear(ids, cfg, az) { const g = { orden: [...ids], fi: Object.fromEntries(ids.map(i => [i, 500])), ap: {}, m: {}, casa: [], fase: "apuesta", turno: null, r: 1, tr: cfg.r || 10, mazo: [], fin: null, ult: {} }; ev(g, "abre", null); return g; },
+    vivos: g => g.orden.filter(i => g.fi[i] > 0 || g.ap[i]), quien(g) { return g.fin ? [] : g.fase === "apuesta" ? g.orden.filter(i => g.fi[i] >= 10 && !g.ap[i]) : g.fase === "juego" ? [g.turno] : []; }, clave: g => g.fase === "apuesta" ? "a" + g.r : String(g.ev.n),
+    auto: g => g.fin ? 0 : g.fase === "casa" ? 1100 : g.fase === "pago" ? 7000 : 0,
+    da(g, az) { if (!g.mazo.length) g.mazo = mez(Array.from({ length: 6 }, baraja).flat(), az); return g.mazo.pop(); },
+    mover(g, id, x, az) {
+      if (g.fin) return "tarde"; if (x.a === "seguir") { if (g.fase !== "pago") return "mal"; this.tic(g, az); return; }
+      if (g.fase === "apuesta") { if (g.ap[id]) return "yaaposto"; if (x.a !== "apuesta" || !Number.isInteger(x.n) || x.n < 10 || x.n % 10 || x.n > g.fi[id]) return "monto"; g.ap[id] = x.n; g.fi[id] -= x.n; ev(g, "apuesta", id, { m: x.n }); if (!this.quien(g).length) this.reparte(g, az); return; }
+      if (g.fase !== "juego") return "tarde"; if (g.turno !== id) return "noturno"; const h = g.m[id][g.h];
+      if (x.a === "pedir") { const c = this.da(g, az); h.c.push(c); ev(g, "pide", id, { c }); if (suma(h.c).s >= 21) this.sigue(g, az); return; }
+      if (x.a === "plantar") { ev(g, "planta", id); this.sigue(g, az); return; }
+      if (x.a === "doblar") { if (h.c.length !== 2 || g.fi[id] < h.a) return "nodobla"; g.fi[id] -= h.a; h.a *= 2; h.d = 1; const c = this.da(g, az); h.c.push(c); ev(g, "dobla", id, { c }); this.sigue(g, az); return; }
+      if (x.a === "separar") { if (!this.separa(g, id)) return "nosepara"; g.fi[id] -= h.a; const [a, b] = h.c, as = val(a) === "A"; g.m[id].splice(g.h, 1, { c: [a, this.da(g, az)], a: h.a, s: 1 }, { c: [b, this.da(g, az)], a: h.a, s: 1 }); ev(g, "separa", id); if (as) { g.h++; this.sigue(g, az); } else if (suma(g.m[id][g.h].c).s === 21) this.sigue(g, az); return; }
+      return "mal";
+    },
+    separa(g, id) { const h = g.m[id] && g.m[id][g.h]; return !!h && h.c.length === 2 && bv(h.c[0]) === bv(h.c[1]) && g.m[id].length < 4 && g.fi[id] >= h.a && !(h.s && val(h.c[0]) === "A"); },
+    reparte(g, az) { if (g.mazo.length < 80) g.mazo = mez(Array.from({ length: 6 }, baraja).flat(), az); g.m = {}; for (const i of g.orden) if (g.ap[i]) g.m[i] = [{ c: [this.da(g, az), this.da(g, az)], a: g.ap[i] }]; g.casa = [this.da(g, az), this.da(g, az)]; g.oculta = true; ev(g, "reparte", null); g.fase = "juego"; g.turno = null; g.h = 0; if (esBJ(g.casa)) { g.turno = null; g.oculta = false; g.fase = "casa"; return; } this.sigue(g, az, true); },
+    sigue(g, az, ini) { // siguiente mano por jugar
+      const L = g.orden.filter(i => g.m[i]); let k = ini ? 0 : L.indexOf(g.turno), h = ini ? 0 : g.h + 1; for (; k < L.length; k++, h = 0) for (; h < g.m[L[k]].length; h++) { const c = g.m[L[k]][h].c; if (suma(c).s < 21) { g.turno = L[k]; g.h = h; return; } } g.turno = null; g.fase = "casa";
+    },
+    tic(g, az) {
+      if (g.fase === "casa") { if (g.oculta) { g.oculta = false; ev(g, "voltea", null); return; } const vivo = Object.values(g.m).flat().some(h => suma(h.c).s <= 21 && !(esBJ(h.c) && !h.s)); if (vivo && suma(g.casa).s < 17) { const c = this.da(g, az); g.casa.push(c); ev(g, "casa", null, { c }); return; } this.paga(g); return; }
+      if (g.fase === "pago") { if (g.r >= g.tr || !g.orden.some(i => g.fi[i] >= 10)) { const m = Math.max(...g.orden.map(i => g.fi[i])); g.fin = { g: m ? g.orden.filter(i => g.fi[i] === m) : [] }; return; } g.r++; g.ap = {}; g.m = {}; g.casa = []; g.fase = "apuesta"; ev(g, "ronda", null); }
+    },
+    paga(g) { const C = suma(g.casa).s, cb = esBJ(g.casa); g.ult = {}; for (const i in g.m) { let n = 0; for (const h of g.m[i]) { const s = suma(h.c).s, b = esBJ(h.c) && !h.s; h.r = s > 21 ? "pasa" : b && !cb ? "bj" : cb && !b ? "pierde" : C > 21 || s > C ? "gana" : s === C ? "empata" : "pierde"; const v = { pasa: 0, pierde: 0, empata: 1, gana: 2, bj: 2.5 }[h.r] * h.a; g.fi[i] += v; n += v - h.a; } g.ult[i] = n; } g.fase = "pago"; ev(g, "pago", null); },
+    solo(g, id, az) {
+      if (g.fase === "apuesta") { const f = g.fi[id], n = Math.max(10, Math.min(f, uno([10, 20, 20, 30, 50], az) * (f > 700 ? 2 : 1))); return this.mover(g, id, { a: "apuesta", n: Math.floor(Math.min(n, f) / 10) * 10 }, az); }
+      const h = g.m[id][g.h], { s, blanda } = suma(h.c), d = bv(g.casa[0]), v = val(h.c[0]), dobla = h.c.length === 2 && g.fi[id] >= h.a; if (this.separa(g, id) && (v === "A" || v === "8" || "2379".includes(v) && d < 8 && v !== "9" || v === "9" && ![7, 10, 11].includes(d) || v === "6" && d < 7)) return this.mover(g, id, { a: "separar" }, az);
+      if (dobla && !blanda && (s === 11 && d < 11 || s === 10 && d < 10 || s === 9 && d > 2 && d < 7)) return this.mover(g, id, { a: "doblar" }, az); const pide = blanda ? s < 18 || s === 18 && d > 8 : s < 12 || s === 12 && (d < 4 || d > 6) || s < 17 && d > 6; return this.mover(g, id, { a: pide ? "pedir" : "plantar" }, az);
+    },
+    salir(g, id, az) { const t = g.turno === id; if (t) { g.h = 99; this.sigue(g, az); } g.orden = g.orden.filter(i => i !== id); delete g.m[id]; delete g.ap[id]; delete g.fi[id]; ev(g, "sale", id); if (g.fase === "apuesta" && g.orden.some(i => g.ap[i]) && !this.quien(g).length) this.reparte(g, az); },
+    ver(g, id) { const M = {}; for (const i in g.m) M[i] = g.m[i].map(h => ({ ...h, t: suma(h.c).s, bl: suma(h.c).blanda, bj: esBJ(h.c) && !h.s })); const mi = g.turno === id && g.fase === "juego" ? g.m[id][g.h] : null, cs = g.oculta ? g.casa.slice(0, 1) : g.casa;
+      return { orden: g.orden, fi: g.fi, ap: g.ap, m: M, casa: cs, oc: !!g.oculta && g.casa.length > 0, ct: cs.length ? suma(cs).s : 0, cbj: !g.oculta && esBJ(g.casa), fase: g.fase, turno: g.turno, h: g.h, r: g.r, tr: g.tr, ult: g.ult, ev: g.ev, fin: g.fin, op: mi ? { d: mi.c.length === 2 && g.fi[id] >= mi.a, s: this.separa(g, id) } : null, falta: this.quien(g) }; }
+  };
+
+  /* ================= Dibuja y adivina ================= */
+  const llano = x => String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/^\s*(el|la|los|las|un|una|unos|unas)\s+/, "").replace(/\s+/g, " ").trim();
+  const dist = (a, b) => { let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = q; } return p[b.length]; };
+  const pinta = { ...base, min: 3, max: 12, cfg: { v: 1, s: 80 }, ops: { v: [1, 2, 3], s: [60, 80, 100] }, conMazo: true,
+    mazoOk: x => Array.isArray(x) && x.length >= 60 && x.length <= 400 && x.every(w => typeof w === "string" && w.length > 1 && w.length < 40),
+    crear(ids, cfg, az, mazo) { const g = { orden: [...ids], pt: Object.fromEntries(ids.map(i => [i, 0])), cola: Array.from({ length: cfg.v || 1 }, () => ids).flat(), mazo: mez([...new Set(mazo)], az).slice(0, 3 * ids.length * (cfg.v || 1)), k: 0, seg: cfg.s || 80, uno: !!cfg.uno, fin: null, turno: null }; this.ronda(g); return g; },
+    ronda(g) { g.turno = g.cola.shift(); g.k++; g.fase = "elige"; g.op = g.mazo.splice(0, 3); g.w = null; g.ac = []; g.chat = []; ev(g, "ronda", g.turno); },
+    quien: g => g.fin ? [] : g.fase === "elige" ? [g.turno] : [], clave: g => g.fase + g.k,
+    auto: g => g.fin ? 0 : g.fase === "elige" ? g.uno ? 0 : 15000 : g.fase === "dibuja" ? g.seg * 1000 : g.uno ? 0 : 7000,
+    tic(g, az) { if (g.fase === "elige") { g.w = g.op[0]; g.fase = "dibuja"; ev(g, "dibuja", g.turno); } else if (g.fase === "dibuja") this.cierra(g); else if (g.cola.length) this.ronda(g); else { const m = Math.max(...Object.values(g.pt)); g.fin = { g: g.orden.filter(i => g.pt[i] === m && m) }; g.turno = null; } },
+    cierra(g) { g.fase = "muestra"; ev(g, "muestra", g.turno); },
+    mover(g, id, x, az) {
+      if (g.fin) return "tarde"; if (!g.orden.includes(id)) return "miras";
+      if (x.a === "elige") { if (g.fase !== "elige" || g.turno !== id) return "noturno"; if (!g.op.includes(x.w)) return "mal"; g.w = x.w; g.fase = "dibuja"; ev(g, "dibuja", id); return; }
+      if (g.uno && x.a === "seguir") { if (g.fase !== "muestra") return "mal"; return this.tic(g, az); }
+      if (g.uno && x.a === "acerto") { if (g.fase !== "dibuja") return "tarde"; if (x.id != null) { if (!g.orden.includes(x.id) || x.id === g.turno) return "mal"; g.pt[x.id]++; g.pt[g.turno]++; g.ac = [x.id]; } this.cierra(g); return; }
+      if (x.a !== "prueba" || g.uno) return "mal"; if (g.fase !== "dibuja") return "tarde"; if (id === g.turno) return "dibujas"; if (g.ac.includes(id)) return "yaacerto"; const t = typeof x.t === "string" ? x.t.replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 40) : ""; if (!t) return "mal"; const a = llano(t), b = llano(g.w);
+      if (a === b || a.replace(/ /g, "") === b.replace(/ /g, "")) { g.ac.push(id); g.pt[id] += [5, 4, 3][g.ac.length - 1] || 2; g.pt[g.turno] += 2; ev(g, "acierta", id); g.chat = [...g.chat, { id, ok: 1 }].slice(-20); if (g.ac.length >= g.orden.length - 1) this.cierra(g); return; }
+      ev(g, "prueba", id); g.chat = [...g.chat, { id, t }].slice(-20); if (b.length > 3 && dist(a, b) === 1) return "casi";
+    },
+    solo(g, id, az) { if (g.fase === "elige") this.tic(g, az); },
+    salir(g, id) { const t = g.turno === id; g.orden = g.orden.filter(i => i !== id); g.cola = g.cola.filter(i => i !== id); g.ac = g.ac.filter(i => i !== id); delete g.pt[id]; ev(g, "sale", id); if (t) { if (g.w) g.fase = "muestra"; else { g.fase = "muestra"; g.w = g.op[0]; } } else if (g.fase === "dibuja" && g.ac.length >= g.orden.length - 1) this.cierra(g); },
+    ver(g, id) { const sabe = id === g.turno || g.fase === "muestra" || g.fin || g.ac.includes(id); return { orden: g.orden, turno: g.turno, fase: g.fase, k: g.k, tk: g.k + g.cola.length, pt: g.pt, ac: g.ac, chat: g.chat, ev: g.ev, fin: g.fin, op: g.fase === "elige" && id === g.turno ? g.op : null, w: g.w && sabe ? g.w : null, hue: g.w ? g.w.replace(/[^\s\-.,'’]/g, "_") : null, seg: g.seg }; }
+  };
+
+  /* ================= Misterio en la mansión ================= */
+  // Tablero de 11 x 11: nueve habitaciones de 3 x 3 y pasillos. Una posición es una casilla (0 a 120) o una habitación (-1 a -9)
+  const PTA = [[34], [14, 38], [42], [58], [39, 81], [62], [78], [82, 106], [86]], INI = [3, 7, 43, 87, 113, 77], PAS = { 0: 8, 8: 0, 2: 6, 6: 2 }, esPas = c => c % 11 === 3 || c % 11 === 7 || (c / 11 | 0) === 3 || (c / 11 | 0) === 7;
+  const TODAS = [...[0, 1, 2, 3, 4, 5].map(i => "s" + i), ...[0, 1, 2, 3, 4, 5].map(i => "a" + i), ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => "l" + i)];
+  const alcance = (pos, n, occ) => { // casillas y habitaciones a las que se llega con n pasos, sin cruzar fichas ni moverse en diagonal
+    const d = {}, H = {}; let F = pos < 0 ? PTA[-1 - pos].filter(c => !occ.has(c)) : [pos]; let k = pos < 0 ? 1 : 0; F.forEach(c => d[c] = k); while (F.length) { const G = []; for (const c of F) { PTA.forEach((P, r) => { if (P.includes(c) && -1 - r !== pos && H[r] == null) H[r] = k + 1; }); const x = c % 11, y = c / 11 | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = x + a, v = y + b, q = v * 11 + u; if (u < 0 || v < 0 || u > 10 || v > 10 || !esPas(q) || occ.has(q) || d[q] != null) continue; d[q] = k + 1; G.push(q); } } F = G; k++; }
+    const L = Object.keys(d).map(Number).filter(c => c !== pos && d[c] <= n), R2 = Object.keys(H).filter(r => H[r] <= n).map(r => -1 - r); return { L: [...R2, ...L], H, d };
+  };
+  const misterio = { ...base, min: 2, max: 6,
+    crear(ids, cfg, az) {
+      const s = "s" + az(6), a = "a" + az(6), l = "l" + az(9), g = { orden: [...ids], sol: { s, a, l }, man: {}, per: {}, pos: [...INI], vis: {}, log: [], pub: [], fuera: [], occ4: null, uno: !!cfg.uno, turno: null, fase: "inicio", dado: null, fin: null }; let m = mez(TODAS.filter(c => ![s, a, l].includes(c)), az);
+      const K = cfg.per || {}; const us = new Set(); ids.forEach(i => { if (Number.isInteger(K[i]) && K[i] >= 0 && K[i] < 6 && !us.has(K[i])) { g.per[i] = K[i]; us.add(K[i]); } }); const li = mez([0, 1, 2, 3, 4, 5].filter(k => !us.has(k)), az); ids.forEach(i => { if (g.per[i] == null) g.per[i] = li.pop(); });
+      if (ids.length === 2) { g.occ4 = {}; [0, 2, 6, 8].forEach(r => g.occ4[r] = m.pop()); } ids.forEach(i => { g.man[i] = []; g.vis[i] = {}; }); const k0 = az(ids.length); m.forEach((c, i) => g.man[ids[(i + k0) % ids.length]].push(c));
+      g.mz = mez([...Array(5).fill("izq"), ...Array(5).fill("der"), ...Array(9).fill("rumor"), ...Array(5).fill("atajo"), ...Array(5).fill("prisa")], az); g.turno = [...ids].sort((x, y) => g.per[x] - g.per[y])[0]; ev(g, "abre", g.turno); return g;
+    },
+    vivos: g => g.orden.filter(i => !g.fuera.includes(i)), hab: (g, id) => { const p = g.pos[g.per[id]]; return p < 0 ? -1 - p : null; }, occ: (g, id) => new Set(g.pos.filter((p, k) => p >= 0 && k !== g.per[id])),
+    quien: g => g.fin ? [] : g.fase === "muestra" ? [g.pre.de] : [g.turno],
+    pasa(g) { g.turno = sig(g.orden, g.turno, i => !g.fuera.includes(i)); g.fase = "inicio"; g.dado = null; g.al = null; g.pista = null; },
+    entra(g, id, r) { g.pos[g.per[id]] = -1 - r; g.fase = "sugiere"; if (g.occ4 && g.occ4[r] && !g.vis[id][g.occ4[r]]) { g.vis[id][g.occ4[r]] = "mesa"; g.ev.ve = { id, c: g.occ4[r] }; } },
+    publica(g, c, de) { if (!g.pub.includes(c)) g.pub.push(c); for (const i of g.orden) if (!(g.man[i] || []).includes(c)) g.vis[i][c] = de; },
+    mover(g, id, x, az) {
+      if (g.fin) return "tarde"; if (g.fase === "muestra") { if (id !== g.pre.de) return "noturno"; if (x.a !== "mostrar" || !g.pre.c.includes(x.c)) return "mal"; return this.ensena(g, x.c); }
+      if (g.turno !== id) return "noturno"; const h = this.hab(g, id);
+      if (x.a === "tirar") {
+        if (g.fase !== "inicio") return "yatiraste"; const d = [az(6) + 1, az(6) + 1]; g.dado = d; let n = d[0] + d[1]; ev(g, "dado", id, { d }); g.fase = "mueve"; let atajo = false;
+        if (d.includes(1)) { const p = g.mz.shift(); g.mz.push(p); g.pista = { k: p }; g.ev.pista = p; if (p === "prisa") n += 6; else if (p === "atajo") atajo = true; else if (p === "rumor") { const l = g.orden.flatMap(i => g.man[i].map(c => [c, i])).filter(([c]) => !g.pub.includes(c)); if (l.length) { const [c, de] = uno(l, az); this.publica(g, c, de); g.pista.c = c; g.pista.de = de; } } else { const L = g.orden, k = L.indexOf(id), de = L[(k + (p === "izq" ? 1 : L.length - 1)) % L.length], c = uno(g.man[de].length ? g.man[de] : [null], az); if (c) { g.vis[id][c] = de; g.pista.de = de; g.pista.sec = c; } } }
+        g.al = atajo ? [0, 1, 2, 3, 4, 5, 6, 7, 8].filter(r => r !== h).map(r => -1 - r) : alcance(g.pos[g.per[id]], n, this.occ(g, id)).L; g.np = n; if (!g.al.length) { ev(g, "atrapado", id, { d }); if (h != null) g.fase = "sugiere"; else this.pasa(g); } return;
+      }
+      if (x.a === "pasadizo") { if (g.fase !== "inicio" || h == null || PAS[h] == null) return "mal"; ev(g, "pasadizo", id, { r: PAS[h] }); this.entra(g, id, PAS[h]); return; }
+      if (x.a === "ir") { if (g.fase !== "mueve") return "tiradado"; if (!g.al.includes(x.p)) return "nollega"; const pi = g.pista; ev(g, "ir", id, { p: x.p, pi }); g.al = null; if (x.p < 0) this.entra(g, id, -1 - x.p); else { g.pos[g.per[id]] = x.p; this.pasa(g); } return; }
+      if (x.a === "sugerir") {
+        if (h == null || !["inicio", "sugiere"].includes(g.fase)) return "enhab"; if (!/^s[0-5]$/.test(x.s) || !/^a[0-5]$/.test(x.arma)) return "elige3"; const T = [x.s, x.arma, "l" + h], no = []; g.pos[+x.s[1]] = -1 - h; let de = null, i = sig(g.orden, id); while (i !== id) { if (g.man[i].some(c => T.includes(c))) { de = i; break; } no.push(i); i = sig(g.orden, i); }
+        g.pre = { id, t: T, no, de, c: de ? g.man[de].filter(c => T.includes(c)) : [] }; g.log = [...g.log, { id, t: T, no, de }].slice(-60); ev(g, "sugiere", id, { t: T, no, de }); if (!de) { g.fase = "cierra"; return; } g.fase = "muestra"; if (g.uno || g.pre.c.length === 1) this.ensena(g, uno(g.pre.c, az)); return;
+      }
+      if (x.a === "acusar") {
+        if (h == null) return "enhab"; if (!["inicio", "sugiere", "cierra"].includes(g.fase)) return "mal"; if (![x.s, x.arma, x.l].every(c => TODAS.includes(c)) || x.s[0] !== "s" || x.arma[0] !== "a" || x.l[0] !== "l") return "elige3"; const ok = x.s === g.sol.s && x.arma === g.sol.a && x.l === g.sol.l; ev(g, "acusa", id, { t: [x.s, x.arma, x.l], ok }); if (ok) { g.fin = { g: [id], sol: g.sol }; g.turno = null; return; }
+        g.fuera.push(id); if (!this.vivos(g).length) { g.fin = { g: [], sol: g.sol }; g.turno = null; return; } this.pasa(g); return;
+      }
+      if (x.a === "fin") { if (!["sugiere", "cierra"].includes(g.fase)) return "mal"; ev(g, "acaba", id); this.pasa(g); return; } return "mal";
+    },
+    ensena(g, c) { const { id, de, t, no } = g.pre; g.vis[id][c] = de; g.mos = { id, de, c }; g.fase = "cierra"; ev(g, "muestra", id, { t, no, de }); },
+    sabe(g, id) { // lo que se puede deducir solo con lo que vio este jugador
+      const no = {}, due = {}, J = g.orden, tapada = !!g.occ4 && Object.values(g.occ4).some(c => !g.vis[id][c]); for (const c of TODAS) no[c] = new Set(); const es = (c, p) => { if (due[c]) return false; due[c] = p; return true; }; g.man[id].forEach(c => es(c, id)); for (const c in g.vis[id]) es(c, g.vis[id][c]); for (const c of TODAS) if (due[c] !== id) no[c].add(id);
+      const N = Object.fromEntries(J.map(i => [i, g.man[i].length])); let k = 1; while (k) { k = 0; for (const L of g.log) { for (const p of L.no) for (const c of L.t) if (!no[c].has(p)) { no[c].add(p); k = 1; } if (L.de && g.man[L.de]) { const q = L.t.filter(c => !no[c].has(L.de) && (!due[c] || due[c] === L.de)); if (q.length === 1 && es(q[0], L.de)) k = 1; } } for (const p of J) { const l = TODAS.filter(c => due[c] === p).length; if (l === N[p]) for (const c of TODAS) if (due[c] !== p && !no[c].has(p)) { no[c].add(p); k = 1; } }
+        for (const t of "sal") { const C = TODAS.filter(c => c[0] === t), l = C.filter(c => !due[c]); if (!C.some(c => due[c] === "sol")) { const s = l.length === 1 ? l[0] : !tapada && l.find(c => J.every(p => no[c].has(p))); if (s) { due[s] = "sol"; k = 1; for (const c of C) if (c !== s) no[c].add("sol"); } } } }
+      const sol = t => TODAS.find(c => c[0] === t && due[c] === "sol"); return { due, sol: { s: sol("s"), a: sol("a"), l: sol("l") }, libres: t => sol(t) ? [sol(t)] : TODAS.filter(c => c[0] === t && !due[c]) };
+    },
+    solo(g, id, az) {
+      if (g.fase === "muestra") { const k = g.pre.c.find(c => g.vis[g.pre.id][c]) || uno(g.pre.c, az); return this.ensena(g, k); } const K = this.sabe(g, id), h = this.hab(g, id), S1 = K.sol;
+      if (h != null && S1.s && S1.a && S1.l && ["inicio", "sugiere", "cierra"].includes(g.fase)) return this.mover(g, id, { a: "acusar", s: S1.s, arma: S1.a, l: S1.l }, az); if (g.fase === "cierra") return this.mover(g, id, { a: "fin" }, az);
+      const L = K.libres("l"), porver = r => !!(g.occ4 && g.occ4[r] && !g.vis[id][g.occ4[r]]), buena = r => L.includes("l" + r) && !S1.l && !(g.occ4 && g.log.some(l => l.id === id && l.t[2] === "l" + r)) || porver(r), pide = () => { const f = t => { const l = K.libres(t); return l.length === 1 && g.man[id].some(c => c[0] === t) && az(3) === 0 ? uno(g.man[id].filter(c => c[0] === t), az) : uno(l, az); }; return this.mover(g, id, { a: "sugerir", s: f("s"), arma: f("a") }, az); };
+      if (g.fase === "sugiere") return pide(); if (g.fase === "inicio") { if (h != null && (buena(h) || ![0, 2, 6, 8].some(porver) && S1.l && (!S1.s || !S1.a) && (S1.l === "l" + h || g.man[id].includes("l" + h)))) return pide(); if (h != null && PAS[h] != null && buena(PAS[h])) return this.mover(g, id, { a: "pasadizo" }, az); return this.mover(g, id, { a: "tirar" }, az); }
+      const hs = g.al.filter(p => p < 0), q = hs.filter(p => buena(-1 - p)); if (q.length) return this.mover(g, id, { a: "ir", p: uno(q, az) }, az); if (S1.l && hs.length || hs.length && az(3) === 0) return this.mover(g, id, { a: "ir", p: uno(hs, az) }, az);
+      const lejos = p => { const H = alcance(p, 99, this.occ(g, id)).H, algo = Object.keys(H).some(r => buena(+r)); return Math.min(99, ...Object.keys(H).filter(r => !algo || buena(+r)).map(r => H[r])); }, C = g.al.filter(p => p >= 0).map(p => [p, lejos(p)]).sort((a, b) => a[1] - b[1]); return this.mover(g, id, { a: "ir", p: C.length ? C[0][0] : g.al[0] }, az);
+    },
+    salir(g, id) { const m = g.man[id], t = g.turno === id; if (g.fase === "muestra" && g.pre.de === id) { this.ensena(g, g.pre.c[0]); } if (t) this.pasa(g); g.orden = g.orden.filter(i => i !== id); g.fuera = g.fuera.filter(i => i !== id); delete g.man[id]; delete g.vis[id]; m.forEach(c => this.publica(g, c, "pub")); g.log = g.log.map(l => ({ ...l, no: l.no.filter(i => i !== id), de: l.de === id ? null : l.de })).filter(l => l.id !== id && l.de); if (!this.vivos(g).length) { g.fin = { g: [], sol: g.sol }; g.turno = null; } ev(g, "sale", id, { n: m.length }); },
+    ver(g, id) { const yo = !!g.man[id], { ve, ...e } = g.ev, pi = g.pista && { k: g.pista.k, c: g.pista.c, de: g.pista.de, sec: id === g.turno ? g.pista.sec : null }; if (ve && ve.id === id) e.ve = ve.c; if (e.pi) e.pi = { ...e.pi, sec: e.id === id ? e.pi.sec : null }; const h = yo ? this.hab(g, id) : null;
+      return { orden: g.orden, per: g.per, pos: g.pos, turno: g.turno, fase: g.fase, dado: g.dado, al: g.turno === id ? g.al : null, np: g.np, pista: pi, man: yo ? [...g.man[id]].sort() : null, vis: yo ? g.vis[id] : {}, pub: g.pub, cu: Object.fromEntries(g.orden.map(i => [i, g.man[i].length])), fuera: g.fuera, log: g.log, ev: e, fin: g.fin, hab: h, pas: h != null && PAS[h] != null ? PAS[h] : null, pre: g.fase === "muestra" ? { id: g.pre.id, de: g.pre.de, t: g.pre.t, c: g.pre.de === id ? g.pre.c : null } : null, mos: g.mos && (g.mos.id === id || g.mos.de === id) ? g.mos : null, dosj: !!g.occ4 }; }
+  };
+  return { locos, dados, cuatro, damas, ajedrez, naval, ludo, bj, pinta, misterio, U: { R, S, val, palo, num, BAR, celdas, cabe, SEG, abs, PTA, PAS, INI, esPas, TODAS, aj, dam, llano, suma } };
+})();
+if (typeof module !== "undefined") module.exports = MO;

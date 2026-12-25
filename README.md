@@ -1,10 +1,14 @@
 # Te Toca
 
-Nueve juegos para reuniones familiares en un solo celular, o en varios a la vez.
+Veinte juegos para reuniones familiares en un solo celular, o en varios a la vez.
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Charadas, Impostor, Poker, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Lobo, Bingo y La Burra.
+- **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Lobo, y Dibuja y adivina.
+- **De cartas:** Poker, La Burra, 8 locos y Blackjack.
+- **De mesa:** Misterio en la mansión, Ludo, Dados mentirosos, Bingo, Cuatro en línea, Batalla naval, Damas y Ajedrez.
+
+Los juegos de mesa y de cartas también se pueden jugar contra la app.
 
 ## Sin internet
 
@@ -12,7 +16,7 @@ La página se guarda completa en el celular la primera vez que se abre. Desde en
 
 ## Salas con varios celulares
 
-Bingo, ¿Quién es más probable?, Impostor, Trivia, Poker y La Burra se pueden jugar en una sala: cada persona usa su celular y entra con un QR o un código de 4 letras.
+Dieciséis de los veinte juegos se pueden jugar en una sala: cada persona usa su celular y entra con un QR o un código de 4 letras.
 
 - **La partida no depende del celular de nadie.** Si quien creó la sala cierra la app, el juego sigue y otra persona pasa a administrar.
 - **El servidor decide.** Reparte, saca los dibujos y valida al ganador. Cada celular recibe solo sus propios cartones.
@@ -25,6 +29,8 @@ Bingo, ¿Quién es más probable?, Impostor, Trivia, Poker y La Burra se pueden 
 |---|---|
 | `docs/` | Página web, publicada con GitHub Pages. HTML, CSS y JavaScript, sin framework |
 | `servidor/` | Servidor de salas en Node.js con WebSocket |
+
+Las reglas de los juegos de mesa están en `motores.js`, un solo archivo que usan igual el celular y el servidor.
 
 ## Probar el servidor
 

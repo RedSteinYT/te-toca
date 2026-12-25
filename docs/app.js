@@ -152,6 +152,18 @@ const picked = () => libres().filter(c => S.set.cats.includes(c.id));
 const ipicked = () => allCats().filter(c => S.set.icats.includes(c.id));
 const catGrid = key => { const on = key === "cats" ? picked() : ipicked(); return `<div class="cats">${allCats().map(c => `<button class="cat" style="--bg:${c.id === "animales" ? "#4FC79B" : c.bg};--fg:${c.ink}" data-a="cat" data-k="${key}" data-v="${c.id}" aria-pressed="${on.some(k => k.id === c.id)}" ${key === "cats" && mimo() && HABLA.includes(c.id) ? 'aria-disabled="true"' : ""}>${catFace(c)}<b>${c.name}</b><i>${I(IC.ok, 18, INK)}</i></button>`).join("")}<button class="cat new ${S.mine.length ? "" : "wide"}" data-a="mine">${I(IC.plus, 44)}<b>${S.mine.length ? "Editar mis palabras" : "Crear mis palabras"}</b></button></div>`; };
 
+const CARD = { // tarjetas del inicio
+  charadas: n => `<button class="gamecard" data-a="charadas"><div><h3>Charadas</h3><p>${n < 2 ? (n ? "Falta 1 jugador" : "Desde 2 jugadores") : "Celular en la frente"}</p></div>${T(RED, "up", { arms: "hold", phone: GREEN })}</button>`,
+  impostor: n => `<button class="gamecard imp" data-a="impostor"><div><h3>Impostor</h3><p>${n < 3 ? (n ? `Falta${n === 2 ? " 1 jugador" : "n 2 jugadores"}` : "Desde 3 jugadores") : "Uno no sabe la palabra"}</p></div>${T(SUN, "mask", { arms: "wave" })}</button>`,
+  poker: n => `<button class="gamecard pok" data-a="poker"><div><h3>Poker</h3><p>${S.pk && S.pk.g ? "Hay una partida en curso" : n < 3 ? "Desde 3 jugadores" : "Con o sin baraja"}</p></div>${T(RED, "wink", { hat: "poker", arms: "up" })}</button>`,
+  bomba: n => `<button class="gamecard bom" data-a="bomba"><div><h3>Bomba</h3><p>${n < 3 ? "Desde 3 jugadores" : "Que no te explote"}</p></div>${BOMB("#141A40", "up")}</button>`,
+  tabu: n => `<button class="gamecard tab" data-a="tabu"><div><h3>Palabra prohibida</h3><p>${n < 4 ? "Desde 4 jugadores" : "Descríbela sin decir lo obvio"}</p></div>${T(SUN, "shh")}</button>`,
+  probable: n => `<button class="gamecard pro" data-a="probable"><div><h3>¿Quién es más probable?</h3><p>${n < 3 ? "Desde 3 jugadores" : "Todos señalan"}</p></div>${DEDO("#fff")}</button>`,
+  trivia: n => `<button class="gamecard tri" data-a="trivia"><div><h3>Trivia</h3><p>Solo o en grupo</p></div>${T(BLUE, "side", { hat: "birrete" })}</button>`,
+  lobo: n => `<button class="gamecard lob" data-a="lobo"><div><h3>Lobo</h3><p>${n < 6 ? "Desde 6 personas" : "Duerme con un ojo abierto"}</p></div>${T("#8A93B8", "lobo", { hat: "lobo" })}</button>`,
+  bingo: n => `<button class="gamecard bin" data-a="bingo"><div><h3>Bingo</h3><p>Un cartón en cada celular</p></div>${T(SUN, "yay", { hat: "bingo", arms: "up" })}</button>`,
+  burra: n => `<button class="gamecard bur" data-a="burra"><div><h3>La Burra</h3><p>El último en salvarse pierde</p></div>${BURRA({ arms: "wave" })}</button>`
+};
 const SCR = {
   home() {
     const n = here().length;
@@ -163,17 +175,7 @@ const SCR = {
         <div class="chips">${S.players.map(p => `<button class="chip" data-a="toggle" data-v="${p.id}" aria-pressed="${!!p.on}">${av(p)}<span>${esc(p.name)}</span></button>`).join("")}
           <button class="chip add" data-a="people">${I(IC.plus, 22)}<span>${S.players.length ? "Editar lista" : "Agregar jugadores"}</span></button></div>
         <button class="debt unir" data-a="runir">${I("M10 4H5v16h5M10 12h10M16 8l4 4-4 4", 28)}<span><b>Unirme a una sala</b><em>Con el código de otro celular</em></span>${I("M9 5l7 7-7 7")}</button>
-        <h2>Elige un juego</h2>
-        <div class="games"><button class="gamecard" data-a="charadas"><div><h3>Charadas</h3><p>${n < 2 ? (n ? "Falta 1 jugador" : "Desde 2 jugadores") : "Celular en la frente"}</p></div>${T(RED, "up", { arms: "hold", phone: GREEN })}</button>
-        <button class="gamecard imp" data-a="impostor"><div><h3>Impostor</h3><p>${n < 3 ? (n ? `Falta${n === 2 ? " 1 jugador" : "n 2 jugadores"}` : "Desde 3 jugadores") : "Uno no sabe la palabra"}</p></div>${T(SUN, "mask", { arms: "wave" })}</button>
-        <button class="gamecard pok" data-a="poker"><div><h3>Poker</h3><p>${S.pk && S.pk.g ? "Hay una partida en curso" : n < 3 ? "Desde 3 jugadores" : "Con o sin baraja"}</p></div>${T(RED, "wink", { hat: "poker", arms: "up" })}</button>
-        <button class="gamecard bom" data-a="bomba"><div><h3>Bomba</h3><p>${n < 3 ? "Desde 3 jugadores" : "Que no te explote"}</p></div>${BOMB("#141A40", "up")}</button>
-        <button class="gamecard tab" data-a="tabu"><div><h3>Palabra prohibida</h3><p>${n < 4 ? "Desde 4 jugadores" : "Descríbela sin decir lo obvio"}</p></div>${T(SUN, "shh")}</button>
-        <button class="gamecard pro" data-a="probable"><div><h3>¿Quién es más probable?</h3><p>${n < 3 ? "Desde 3 jugadores" : "Todos señalan"}</p></div>${DEDO("#fff")}</button>
-        <button class="gamecard tri" data-a="trivia"><div><h3>Trivia</h3><p>Solo o en grupo</p></div>${T(BLUE, "side", { hat: "birrete" })}</button>
-        <button class="gamecard lob" data-a="lobo"><div><h3>Lobo</h3><p>${n < 6 ? "Desde 6 personas" : "Duerme con un ojo abierto"}</p></div>${T("#8A93B8", "lobo", { hat: "lobo" })}</button>
-        <button class="gamecard bin" data-a="bingo"><div><h3>Bingo</h3><p>Un cartón en cada celular</p></div>${T(SUN, "yay", { hat: "bingo", arms: "up" })}</button>
-        <button class="gamecard bur" data-a="burra"><div><h3>La Burra</h3><p>El último en salvarse pierde</p></div>${BURRA({ arms: "wave" })}</button></div>
+        <h2>Elige un juego</h2><div class="gtab">${TJ.GRU.map(([k, t]) => `<button data-a="gru" data-v="${k}">${t.replace(/^De (.)/, (_, c) => c.toUpperCase())}</button>`).join("")}</div>${TJ.GRU.map(([k, t, L]) => `<h2 id="gru-${k}">${t}</h2><div class="games">${L.map(j => CARD[j] ? CARD[j](n) : TJ.tarjeta(j)).join("")}</div>`).join("")}
         <button class="debt" data-a="khist">${I(CLK, 28)}<span><b>Historial de poker</b><em>${owed() ? `${owed() === 1 ? "Falta 1 pago" : `Faltan ${owed()} pagos`}` : past().length ? "Todo está pagado" : "Aún no hay partidas"}</em></span>${I("M9 5l7 7-7 7")}</button>
       </div></div>`;
   },
@@ -1525,14 +1527,16 @@ function rback() { // reintenta sola: rápido al inicio y luego cada 4 s
   clearInterval(RS.pg); if (!S.rm && !RS.req) return; RS.st = "con"; RS.n++; clearTimeout(RS.tm); RS.tm = setTimeout(() => rcon(), Math.min(4000, 350 * RS.n)); rdraw();
 }
 const rfuera = msg => { rstop(); RS.st = "off"; RS.d = RS.req = null; S.rm = null; S.set.nrol = "sala"; shutSheet(); stayOn(false); go(PANT[RS.j] || "runir"); if (msg) toast(msg); };
+// Con el dedo en la pantalla no se redibuja: si no, el toque se perdería
+const YEMA = { on: 0 }; addEventListener("pointerdown", () => { clearTimeout(YEMA.t); YEMA.on = 1; }, true); ["pointerup", "pointercancel"].forEach(e => addEventListener(e, () => { clearTimeout(YEMA.t); YEMA.t = setTimeout(() => { YEMA.on = 0; if (RS.sucio && !RS.hold) rdraw(); }, 60); }, true));
 const rsets = () => { const q = $(".sh"), y = q ? q.scrollTop : 0; SH.rset(); if ($(".sh")) $(".sh").scrollTop = y; };
 const rdraw = () => { // redibuja sin perder lo que alguien está escribiendo ni la palabra que está mirando
-  if (S.scr !== "rroom") return; if (RS.hold) { RS.sucio = 1; return; } RS.sucio = 0; const y = scrollY, e = document.activeElement, t = e && e.id === "rgu" ? [e.value, e.selectionStart] : null; draw(); scrollTo(0, y);
+  if (S.scr !== "rroom") return; if (RS.hold || YEMA.on) { RS.sucio = 1; return; } RS.sucio = 0; const y = scrollY, e = document.activeElement, t = e && e.id === "rgu" ? [e.value, e.selectionStart] : null; draw(); scrollTo(0, y);
   if (t && $("#rgu")) { const n = $("#rgu"); n.value = t[0]; n.focus({ preventScroll: true }); n.setSelectionRange(t[1], t[1]); } if (sheet.dataset.k === "rjug") SH.rjug(); if (sheet.dataset.k === "rset" && !/INPUT/.test((document.activeElement || {}).tagName)) rsets();
 };
 function rmsg(m) {
-  if (m.t === "yo") { const o = S.rm; S.rm = { sala: m.sala, id: m.id, tok: m.tok, k: o && o.sala === m.sala ? o.k : null, ck: o && o.sala === m.sala && o.id === m.id ? o.ck : null, m: o && o.sala === m.sala && o.id === m.id ? o.m : {} }; RS.req = null; RS.st = "on"; RS.n = 0; save(); return; }
-  if (m.t === "v") return rview(m.d, m.k);
+  if (m.t === "yo") { const o = S.rm; S.rm = { sala: m.sala, id: m.id, tok: m.tok, k: o && o.sala === m.sala ? o.k : null, ck: o && o.sala === m.sala && o.id === m.id ? o.ck : null, nb: o && o.sala === m.sala && o.id === m.id ? o.nb : null, m: o && o.sala === m.sala && o.id === m.id ? o.m : {} }; RS.req = null; RS.st = "on"; RS.n = 0; RS.vol = 1; save(); return; }
+  if (m.t === "v") return rview(m.d, m.k); if (m.t === "tr" || m.t === "tr0") return TJ.traza(m);
   if (m.t === "no") return m.e === "ya" || RE[m.e] ? toast(RE[m.e]) : 0;
   if (m.t === "otro") return rfuera("Abriste esta sala en otra pantalla");
   if (m.t === "e") { if (m.e === "nosala" && S.rm && !RS.req) return rfuera("Esa sala ya terminó"); return rfuera(RE[m.e] || "No se pudo entrar"); }
@@ -1542,7 +1546,7 @@ function rview(d, k) {
   const f = !a || a.fase !== d.fase || a.ronda !== d.ronda || a.pausa !== d.pausa || a.n !== d.n || a.i !== d.i || rck(a) !== rck(d) || !a.faltan !== !d.faltan; RS.fresco = f && !!a; if (f) RS.hold = false;
   if (d.juego === "bingo") rbview(d, a); else rcambio(d, a); if (!d.consulta) RS.sig2 = null; rgente(d, a); save(); if (!a && ["espera"].includes(d.fase)) SND.ok(); if (f && sheet.dataset.k && a && (rck(a) !== rck(d) && d.consulta || !a.faltan && d.faltan || !["rjug", "rset"].includes(sheet.dataset.k) && a.fase !== d.fase)) shutSheet();
   const ck = d.cierre ? d.cierre.k : 0, cv = S.rm.ck; S.rm.ck = ck; if (cv != null && ck > cv) { RS.verCierre = 1; SND.end(); buzz([200, 80, 200]); }
-  if (S.scr !== "rroom") return; if (f && d.juego !== "bingo" && !(["poker", "burra"].includes(d.juego) && a && a.fase === d.fase)) scrollTo(0, 0); rdraw(); RS.pop = 0; RS.fresco = false; rtick(); if (RS.verCierre) { RS.verCierre = 0; $("#toast").classList.remove("on"); SH.rcierre(); }
+  if (S.scr !== "rroom") return; if (f && d.juego !== "bingo" && !((RJ[d.juego].mo || ["poker", "burra"].includes(d.juego)) && a && a.fase === d.fase)) scrollTo(0, 0); rdraw(); RS.pop = 0; RS.fresco = false; rtick(); if (RS.verCierre) { RS.verCierre = 0; $("#toast").classList.remove("on"); SH.rcierre(); }
 }
 // Quién entró, salió, se quedó sin señal o volvió
 function rgente(d, a) {
@@ -1585,7 +1589,7 @@ Object.assign(SCR, {
         ${fin ? `<div class="turn" style="flex:none;padding:10px 0"><div class="pop">${T(RED, "yay", { arms: "up", hat: "bingo" })}</div><h1 class="big" style="font-size:clamp(36px,11vw,54px)">${d.gan.length ? "¡Bingo!" : "Nadie cantó"}</h1></div><div class="rows lt">${d.gan.map(g => `<div>${rT(g, "yay", { cls: "av" })}<div class="nm"><b>${esc(g.n)}</b><span>${NPR[c.prz[g.p]][0]}, con ${g.i} dibujos</span></div></div>`).join("")}</div>`
           : `<div class="rcod"><span>Código de la sala</span><b>${d.sala}</b><p>En sus celulares: Te Toca, Unirme a una sala, y escriben este código.</p><button class="btn white sm" data-a="rinv">Invitar con QR</button></div>`}
         <div class="rpl">${d.jug.map(j => `<span class="${j.on ? "" : "off"}">${rT(j, j.on ? "side" : "meh", { cls: "av" })}${esc(j.n)}${j.id === d.adm ? "<b>Administra</b>" : ""}${bin && j.nc !== 1 ? `<i>${j.nc ? `${j.nc} cartones` : "solo mira"}</i>` : ""}</span>`).join("")}</div>
-        <div class="rcfg">${bin ? `<p class="lb">Mis cartones</p><div class="seg">${[0, 1, 2, 3, 4].map(v => `<button data-a="rnc" data-v="${v}" aria-pressed="${d.nc === v}">${v || "Solo miro"}</button>`).join("")}</div>` : ""}<button class="link" data-a="rset">${J.res(c)}</button></div>
+        ${!fin && J.espera ? J.espera(d) : ""}<div class="rcfg">${bin ? `<p class="lb">Mis cartones</p><div class="seg">${[0, 1, 2, 3, 4].map(v => `<button data-a="rnc" data-v="${v}" aria-pressed="${d.nc === v}">${v || "Solo miro"}</button>`).join("")}</div>` : ""}<button class="link" data-a="rset">${J.res(c)}</button></div>
         <div class="stick" style="background:linear-gradient(transparent,${bg} 34%)">${jefe ? `<button class="btn ${fin ? "" : "sun"}" data-a="rgo" aria-disabled="${!!nf}">${nf ? `Falta${nf > 1 ? "n" : ""} ${nf} ${nf > 1 ? "jugadores" : "jugador"}` : fin ? "Otra ronda" : "Empezar"}</button>` : `<div class="rwtg">${T(fin ? BLUE : SUN, "side", { cls: "av" })}<p>${esc(rjefe(d).n)} ${fin ? "puede iniciar otra ronda" : "inicia cuando estén todos"}</p></div>`}</div></div>`;
       return;
     }
@@ -1618,6 +1622,7 @@ const rlisto = () => { const e = $("#rnm"); if (e) rme().n = e.value.trim(); if 
 const rlink = () => `${window.TT_PAGINA || location.href.split(/[?#]/)[0]}?sala=${RS.d.sala}`;
 const compartir = async (t, u) => { try { if (navigator.share) return await navigator.share({ title: "Te Toca", text: t, url: u }); await navigator.clipboard.writeText(u); toast("Link copiado"); } catch (e) { if (e && e.name !== "AbortError") toast("No se pudo compartir. Dicta el código"); } };
 Object.assign(A, {
+  gru: v => { const e = $("#gru-" + v); scrollTo({ top: e.getBoundingClientRect().top + scrollY - 14, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); },
   share: () => compartir("Juguemos Te Toca", window.TT_PAGINA), rshare: () => compartir(`Entra a mi sala de ${RS.d.juego === "probable" ? "¿Quién es más probable?" : RJ[RS.d.juego].n} en Te Toca: ${RS.d.sala}`, rlink()),
   rinv: () => { const q = qrcode(0, "M"); q.addData(rlink()); q.make(); open("rinv", `Sala ${RS.d.sala}`, `<p>En Te Toca: Unirme a una sala, y Escanear QR. También sirve la cámara normal del celular.</p><div class="qr">${q.createSvgTag({ cellSize: 8, margin: 0, scalable: true })}</div><div style="display:grid;gap:14px"><button class="btn" data-a="rshare">Enviar el link</button><button class="btn ink" data-a="close">Volver a la sala</button></div>`); },
   rwho: v => { const p = P(+v); S.set.rme = { n: p.name, c: p.c % 8 }; keep(); }, rtipo: v => { rnomb(); S.set.rtipo = v; keep(); }, rcs0: (v, b) => { rnomb(); const j = rj(); rcput(j, rcmod(j, rcget(j), b.dataset.k, v)); keep(); },
@@ -1632,7 +1637,7 @@ Object.assign(A, {
   rall: () => { const d = RS.d; open("rall", `Ya salieron ${d.sal.length}`, `${d.sal.length ? `<div class="nall">${d.sal.slice().reverse().map(k => `<div>${rfoto(k)}<b>${rnom(k)}</b></div>`).join("")}</div>` : "<p>Todavía no sale ninguno.</p>"}<button class="btn ink" data-a="close">Cerrar</button>`); },
   rvoz: v => { if (v === "1" && !nvoice()) return toast("Este celular no tiene voz en español"); S.set.rvoz = v === "1"; save(); SH.rjug(); },
   rmas: v => { const j = RS.d.jug.find(x => x.id === v); if (!j) return; open("rmas", esc(j.n), `<div style="display:grid;gap:14px;margin-top:14px"><button class="btn sun" data-a="rced" data-v="${v}">Que administre</button>${RS.d.juego === "poker" && ["espera", "fin"].includes(RS.d.fase) ? `<div class="row"><button class="btn white sm" data-a="rmov" data-v="${v}" data-d="-1">Sentar antes</button><button class="btn white sm" data-a="rmov" data-v="${v}" data-d="1">Sentar después</button></div>` : ""}<button class="btn white" style="box-shadow:inset 0 0 0 3px ${INK}" data-a="rkick" data-v="${v}">Sacar de la sala</button><button class="btn ink" data-a="rjug">Volver</button></div>`); }, rced: v => { ract("ceder", v); shutSheet(); }, rkick: v => { ract("sacar", v); shutSheet(); },
-  rexit: () => open("rexit", "¿Salir de la sala?", `<p>Si solo quieres mirar otra cosa, puedes dejar la app abierta y volver: tu lugar se guarda.${RS.d.juego === "poker" && RS.d.g ? " Tus cuentas quedan en la sala." : ""}</p>${RS.d.b && RS.d.fase === "juego" && !(RS.d.b.cu[RS.d.yo] > 0) ? `<p style="margin-top:8px"><b>Los demás siguen jugando sin problema.</b></p>` : !["espera", "fin"].includes(RS.d.fase) && RS.d.jug.length > 1 ? `<p style="margin-top:8px"><b>${RS.d.jug.length - 1 < RS.d.min ? `Si sales, la partida termina para todos: se necesitan ${RS.d.min} jugadores.` : "Si sales, los demás votarán si siguen sin ti."}</b></p>` : ""}<div style="display:grid;gap:16px;margin-top:16px"><button class="btn" data-a="rbye">Salir de la sala</button><button class="btn white" style="box-shadow:inset 0 0 0 3px ${INK}" data-a="close">Quedarme</button></div>`),
+  rexit: () => open("rexit", "¿Salir de la sala?", `<p>Si solo quieres mirar otra cosa, puedes dejar la app abierta y volver: tu lugar se guarda.${RS.d.juego === "poker" && RS.d.g ? " Tus cuentas quedan en la sala." : ""}</p>${RS.d.b && RS.d.fase === "juego" && (RJ[RS.d.juego].mo ? RS.d.libre : !(RS.d.b.cu[RS.d.yo] > 0)) ? `<p style="margin-top:8px"><b>Los demás siguen jugando sin problema.</b></p>` : !["espera", "fin"].includes(RS.d.fase) && RS.d.jug.length > 1 ? `<p style="margin-top:8px"><b>${RS.d.jug.length - 1 < RS.d.min ? `Si sales, la partida termina para todos: se necesitan ${RS.d.min} jugadores.` : "Si sales, los demás votarán si siguen sin ti."}</b></p>` : ""}<div style="display:grid;gap:16px;margin-top:16px"><button class="btn" data-a="rbye">Salir de la sala</button><button class="btn white" style="box-shadow:inset 0 0 0 3px ${INK}" data-a="close">Quedarme</button></div>`),
   rbye: () => { renv({ t: "salir" }); const w = RS.ws; RS.ws = null; if (w) { w.onclose = null; setTimeout(() => { try { w.close(); } catch {} }, 300); } clearInterval(RS.pg); rfuera(); }
 });
 /* ---------- lector de QR ---------- */
@@ -1813,7 +1818,7 @@ function rcambio(d, a) {
     if (f && d.fase === "res" && a && d.g.res) { SND.win(); buzz([80, 60, 200]); } if (d.fase === "fin") rguarda(d);
   }
   if (d.juego === "burra" && d.b) { RS.unue2 = d.b.ev && (!a || !a.b || !a.b.ev || a.b.ev.n !== d.b.ev.n) ? 1 : 0; if (a && !d.pausa) usonido({ ...d.b, yo: d.yo }, a.b && a.b.ev ? a.b.ev.n : d.b.ev ? -1 : null); if (f && d.fase === "fin") { SND.end(); buzz([300, 100, 300]); } }
-  if (f && a && d.fase === "fin" && d.juego !== "burra") SND.win(); if (f || !a || a.n !== d.n && d.juego === "probable" || a.i !== d.i) RS.voto = null;
+  if (RJ[d.juego].mo) TJ.cambio(d, a); else if (f && a && d.fase === "fin" && d.juego !== "burra") SND.win(); if (f || !a || a.n !== d.n && d.juego === "probable" || a.i !== d.i) RS.voto = null;
 }
 // Las cuentas de una sala de poker quedan en el historial de cada celular
 function rguarda(d) {
@@ -1944,6 +1949,9 @@ Object.assign(A, {
 });
 if (["umesa", "upasa", "ufin"].includes(S.scr) && !S.ug) S.scr = "home"; if (S.scr === "umesa") { if (!S.ug.app) S.scr = "upasa"; setTimeout(uluego, 600); }
 
+/* ================= JUEGOS DE MESA (juegos.js) ================= */
+const FORMAS = {}; document.addEventListener("submit", e => { const f = FORMAS[e.target.dataset.f]; if (f) { e.preventDefault(); f(e.target); } });
+const TJ = window.TTJ({ $, app, S, A, SH, SCR, RV, RJ, RE, PANT, RS, T, I, IC, HAT, FACE, AV, INK, RED, SUN, MINT, BLUE, GREEN, P, XP, UBOT, esc, big, usvg, rcara, go, save, keep, open, close, shutSheet, theme, stayOn, wake, bigScreen, helpBtn, endBtns, modoSeg, enSala, rpanel, rcget, rcput, rcmod, ropt, rcabe, rpill, rfull, rpie, rbarra, ract, toast, SND, buzz, beep, here, ly, lightBg, rwake, renv, CATS, sheet, shuffle, formas: FORMAS, dedo: () => YEMA.on });
 if (!S.vg && ["vready", "vask", "vend"].includes(S.scr)) S.scr = "home";
 if (!S.qg && ["qask", "qcount", "qpick", "qhit", "qend"].includes(S.scr)) S.scr = "home";
 if (S.scr === "qcount") S.scr = "qask";
