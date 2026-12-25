@@ -69,7 +69,7 @@ window.TTJ = K => {
   Object.assign(A, {
     gs: (v, b) => { cf(b.dataset.j)[b.dataset.k] = JSON.parse(v); keep(); },
     gstart: () => {
-      const j = gm() ? gm().j : Object.keys(J).find(k => PANT[k] === S.scr), o = J[j], M = MO[j], c = cf(j), ap = c.modo === "app" && !o.solo2, h = here(), mn = Math.max(o.minp || 2, M.min);
+      const j = Object.keys(J).find(k => PANT[k] === S.scr) || gm().j, o = J[j], M = MO[j], c = cf(j), ap = c.modo === "app" && !o.solo2, h = here(), mn = Math.max(o.minp || 2, M.min);
       if (!ap && h.length < mn) { A.people(); return toast(`Marca al menos ${mn} jugadores en el inicio`, 1); } if (!ap && h.length > M.max) return toast(M.max === 2 ? "Es de a dos: deja marcados solo 2 jugadores en el inicio" : `Se juega hasta con ${M.max} personas`, 1);
       wake(); bigScreen(); para(); const cfg = { ...rcget(j), uno: !ap, per: ap ? { uyo: c.per || 0 } : {} }; let ids = ap ? ["uyo", ...UBOT.slice(0, M.max === 2 ? 1 : c.riv).map((_, i) => "u" + i)] : h.map(p => p.id); const r = S.grev = (S.grev || 0) + 1; if (M.max === 2 && r % 2 === 0) ids = [...ids].reverse();
       for (const k in D) delete D[k]; S.gm = { j, app: ap, niv: c.niv, cfg, g: M.crear(ids, cfg, az, o.mazo ? o.mazo() : null), ve: null, nb: {} }; SND.go(); if (!ap && !M.abierto) return go("gpasa"); S.gm.nue = 1; go("gmesa"); S.gm.nue = 0; sigue();
@@ -83,6 +83,7 @@ window.TTJ = K => {
     grinde: () => open("grinde", "¿Rendirte?", `<p>Tu rival gana esta partida.</p><div style="display:grid;gap:16px;margin-top:16px"><button class="btn" data-a="grinde2">Rendirme</button><button class="btn white" style="box-shadow:inset 0 0 0 3px ${INK}" data-a="close">Seguir jugando</button></div>`), grinde2: () => { shutSheet(); mover({ a: "rendir" }); }
   });
   const como = j => open("ghow", "Cómo se juega", `<div class="how vhw">${J[j].how.map(([f, h, p]) => `<section>${f}<div><h3>${h}</h3><p>${p}</p></div></section>`).join("")}</div><button class="btn ink" data-a="close">Entendido</button>`);
+  const olvida = () => { para(); S.gm = null; for (const k in D) delete D[k]; }; // al cambiar de juego no queda nada del anterior
   const alta = (j, o) => { // registra un juego en el inicio, los ajustes, la mesa y las salas
     J[j] = o; const M = MO[j], sc = "g_" + j; PANT[j] = sc; const Dcf = { t: 0, ...M.cfg }; sx.rcfgs[j] = { ...Dcf, ...sx.rcfgs[j] };
     if (!o.cel) o.cel = M.abierto ? "Sin internet. Juegas <b>contra la app</b>, o <b>entre ustedes</b> con el celular al centro." : "Sin internet. Juegas <b>contra la app</b>, o <b>entre ustedes</b> pasando el celular: antes de cada turno se tapa la pantalla.";
@@ -95,7 +96,7 @@ window.TTJ = K => {
           ${ap && M.max === 2 ? `<div><span class="lb">Nivel de la app</span>${seg2(j, "niv", c.niv, [[1, "Fácil"], [2, "Normal"], [3, "Difícil"]])}</div>` : ""}${ap && o.riv ? `<div><span class="lb">Rivales</span>${seg2(j, "riv", c.riv, o.riv.map(r => [r, r]))}</div>` : ""}${o.conf ? o.conf(rcget(j), "rcs0") : ""}${o.previa ? o.previa(c, ap) : ""}
           ${ap ? "" : `<p>${f ? `Marca al menos ${mn} jugadores en el inicio.` : so ? `Hay ${n} marcados y se juega ${M.max === 2 ? "de a dos" : `hasta con ${M.max}`}. Cambia quiénes juegan en el inicio.` : `Juegan ${n}: ${ly(here().map(p => esc(p.name)))}.`}</p>`}</section><div class="foot"><button class="btn" data-a="gstart" ${so ? 'aria-disabled="true"' : ""}>${!ap && f ? `Falta${f > 1 ? "n" : ""} ${pl(f, "jugador", "jugadores")}: agregar` : o.empieza || "Empezar"}</button></div>`}</div>`;
     };
-    A[j] = () => { if (enSala(j)) rwake(); go(sc); }; A[sc] = () => { para(); S.gm = null; go(sc); };
+    A[j] = () => { if (enSala(j)) rwake(); olvida(); go(sc); }; A[sc] = () => { olvida(); go(sc); };
     const vr = d => [d.b, { yo: d.yo, lim: d.lim, off: d.jug.filter(q => !q.on).map(q => q.id), nue: RS.gnue, cfg: d.cfg, d }];
     RV[j] = d => { const [v, x] = vr(d); pinta(j, v, x, `${rcabe(o.corto || o.n, o.sub ? o.sub(v, x) : v.turno === d.yo ? "¡Te toca!" : v.turno ? `Le toca a ${NOM(v.turno)}` : "En juego")}${rpill()}`); RS.gnue = 0; };
     RV[j + "Fin"] = d => { const [v, x] = vr(d); rfull(SUN, INK, `${rcabe("Fin de la partida", o.n)}${rpill()}${final(j, v, x)}${tabla(v.orden, Object.fromEntries(d.jug.map(q => [q.id, q.p])), v, x, j)}`, rpie(M.max === 2 ? "Revancha" : "Otra partida")); };
@@ -338,5 +339,5 @@ window.TTJ = K => {
   // Al abrir la app a media partida se sigue donde estaba
   if (["gmesa", "gpasa", "gfin"].includes(S.scr) && (!S.gm || !J[S.gm.j])) S.scr = "home"; if (S.scr === "gmesa") { const m = S.gm; if (!m.app && !MO[m.j].abierto && MO[m.j].quien(m.g)[0]) S.scr = "gpasa"; else setTimeout(() => { m.ck = null; sigue(); }, 700); }
   const GRU = [["fiesta", "De fiesta", ["charadas", "impostor", "bomba", "tabu", "probable", "trivia", "lobo", "pinta"]], ["cartas", "De cartas", ["poker", "burra", "locos", "bj"]], ["mesa", "De mesa", ["misterio", "ludo", "dados", "bingo", "cuatro", "naval", "damas", "ajedrez"]]];
-  return { J, GRU, cambio, traza, tarjeta: j => { const o = J[j], [b, s, c] = o.card; return `<button class="gamecard nu nu-${j}" style="--gb:${b};--gs:${s};--gc:${c}" data-a="${j}"><div><h3>${o.n}</h3><p>${o.lema}</p></div>${o.fig()}</button>`; } };
+  return { J, GRU, cambio, traza, olvida, tarjeta: j => { const o = J[j], [b, s, c] = o.card; return `<button class="gamecard nu nu-${j}" style="--gb:${b};--gs:${s};--gc:${c}" data-a="${j}"><div><h3>${o.n}</h3><p>${o.lema}</p></div>${o.fig()}</button>`; } };
 };
