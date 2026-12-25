@@ -76,6 +76,7 @@ new MutationObserver(() => contorno(app)).observe(app, { childList: true, subtre
 /* ---------- sonido y vibración ---------- */
 const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
 const { SND, wake, gana, fiesta, corta } = window.TTF({ on: () => S.set.sound, T, buzz, cols: ["#D93A30", "#2F5BEA", "#FFC531", "#12805A", "#7A4BD8", "#FF9A3D", "#F7A8C4", "#8FE3C4", "#1F2A6B"] }); // fiesta.js
+const AN = window.TTAN({ app, sheet }); // movimiento
 let tt; const toast = (m, alto) => { const t = $("#toast"); t.textContent = m; t.classList.add("alto"); t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600); };
 
 /* ---------- giro ----------
@@ -129,9 +130,11 @@ addEventListener("resize", () => { fitStage(); if (!stage.hidden) fitWord(); });
 
 /* ---------- pantallas ---------- */
 const quieta = s => ["home", "runir", ...Object.values(PANT)].includes(s); // pantallas donde se puede poner la versión nueva sin cortar nada
-const go = s => { if (window.ttNueva && quieta(s)) { S.scr = s; save(); return location.reload(); } $("#toast").classList.remove("on"); corta(); S.scr = s; save(); draw(); scrollTo(0, 0); };
+const go = s => { if (window.ttNueva && quieta(s)) { S.scr = s; save(); return location.reload(); } $("#toast").classList.remove("on"); corta(); if (s !== S.scr) AN.limpia(); S.scr = s; save(); draw(); scrollTo(0, 0); };
 const theme = c => { document.body.style.background = c; $("meta[name=theme-color]").content = c; };
-function draw() { theme(MINT); (SCR[S.scr] || SCR.home)(); }
+// clave: cambia cuando lo que se ve es otra pantalla, y no solo la misma con algo distinto. LL: lo que se mueve al llegar a cada una
+const LL = {}, clave = () => { const d = RS.d, v = S.vg, l = S.lg; return S.scr !== "rroom" ? S.scr + (S.scr === "vask" && v ? `|${v.r}.${v.i}` : S.scr === "lnight" && l ? `|${l.n}.${l.s}` : S.scr === "qask" && S.qg ? `|${S.qg.n}` : S.scr === "ipass" && S.ig ? `|${S.ig.i}` : S.scr === "kgame" ? `|${K.open}` : S.scr === "lpass" && l ? `|${l.i}` : S.scr === "kpass" && K.g && K.g.round ? `|${K.g.round.n}.${K.g.round.pass}` : "") : !d ? "rcon" : ["r", d.juego, d.consulta ? "c" : d.faltan ? "f" : d.pausa ? "p" : d.fase, d.ronda, d.juego === "probable" ? d.n : d.juego === "trivia" ? d.i : ""].join(":"); };
+function draw() { AN.antes(); theme(MINT); (SCR[S.scr] || SCR.home)(); const k = clave(); if (AN.despues(k)) { const f = LL[k.split("|")[0]] || LL[k.split(":").slice(0, 3).join(":")]; if (f) f(); } }
 const seg = (k, arr) => `<div class="seg">${arr.map(([v, l]) => `<button data-a="set" data-k="${k}" data-v='${JSON.stringify(v)}' aria-pressed="${S.set[k] === v}">${l}</button>`).join("")}</div>`;
 const allCats = () => S.mine.length ? [...CATS, { id: "mias", name: "Mis palabras", bg: "#FFFFFF", ink: INK, t: INK, words: S.mine.map(m => m.w) }] : CATS;
 // Mímica: una palabra sale solo si no se confunde con otra de NUESTRA lista.
@@ -326,7 +329,7 @@ function iclock() {
 function ifinish(win) {
   const g = S.ig; g.win = win; const good = win === "inocentes";
   g.ord.forEach(id => { const im = g.imp.includes(id); if (good && !im) S.ipts[id] = (S.ipts[id] || 0) + 1; if (!good && im) S.ipts[id] = (S.ipts[id] || 0) + 2; S.ipts[id] = S.ipts[id] || 0; });
-  go("iresult"); gana();
+  go("iresult"); gana(); SND.en(60, "platillo");
 }
 
 function paintSensor() {
@@ -342,7 +345,7 @@ const open = (k, title, html) => {
   const anim = sheet.dataset.k === k; sheet.dataset.k = k; sheet.hidden = false;
   sheet.innerHTML = `<div class="sh" role="dialog" aria-modal="true" aria-label="${title}" ${anim ? 'style="animation:none"' : ""}><div class="top"><h2>${title}</h2><button class="ico" data-a="close" aria-label="Cerrar">${I(IC.x)}</button></div>${html}</div>`;
 };
-const close = () => { if (sheet.dataset.k === "rqr") rqstop(); sheet.hidden = true; sheet.dataset.k = ""; sheet.innerHTML = ""; G.view = null; if (stage.hidden) G.cb = null; draw(); };
+const close = () => { if (sheet.dataset.k === "rqr") rqstop(); AN.baja(); sheet.hidden = true; sheet.dataset.k = ""; sheet.innerHTML = ""; G.view = null; if (stage.hidden) G.cb = null; draw(); };
 let newImg = "";
 const SH = {
   people() {
@@ -452,14 +455,14 @@ function nextWord() {
   land.innerHTML = `<div class="card ${f ? "ph" : ""} ${R.sensor ? "" : "tap"}">${f}<div class="tx"><div class="w">${esc(x.w)}</div>${x.h ? `<div class="h">${esc(x.h)}</div>` : ""}</div></div>
     ${R.sensor ? "" : `<div class="taps"><button data-a="paso"><span>Paso</span></button><button data-a="ok"><span>Acertada</span></button></div>`}
     <div class="hud"><button data-a="pause" aria-label="Pausa">${I(IC.pause)}</button><span class="tm"></span><span class="hits">${I(IC.ok, 28)}${hits}</span></div><div class="bar"></div>`;
-  R.sec = 99; fitWord(); tick();
+  R.sec = 99; fitWord(); tick(); const n = R.words.length, e = $(".card", land); if (AN.si() && e) e.animate(n ? [{ translate: "0 46%", rotate: "3deg", opacity: 0 }, { translate: "0 0", rotate: "0deg", opacity: 1 }] : [{ scale: .7, opacity: 0 }, { scale: 1, opacity: 1 }], { duration: 260, easing: AN.SALE });
 }
 function answer(k) {
   if (!R || R.st !== "play" || R.busy) return; R.busy = true; const me = R;
   R.words.push({ w: R.cur.w, s: k }); SND[k === "ok" ? "ok" : "skip"](); buzz(k === "ok" ? 90 : [40, 60, 40]);
   const d = document.createElement("div"); d.className = "fb"; d.style.cssText = k === "ok" ? `--fbg:${GREEN};--ffg:#fff` : `--fbg:${SUN};--ffg:${INK}`;
   d.innerHTML = T(k === "ok" ? SUN : INK, k === "ok" ? "yay" : "meh", { arms: k === "ok" ? "up" : "" }) + `<span>${k === "ok" ? "¡Bien!" : "Paso"}</span>`;
-  land.append(d); const t = performance.now();
+  land.append(d); if (AN.si()) { d.animate([{ clipPath: `circle(0 at ${k === "ok" ? 75 : 25}% 60%)` }, { clipPath: "circle(120% at 50% 50%)" }], { duration: 220, easing: "ease-out" }); if (k === "ok") SND.en(120, "corcho"); } const t = performance.now();
   (function w() { if (R !== me || R.st === "over") return; if (R.st !== "play") return setTimeout(w, 100); if (performance.now() - t > 550 && (!R.sensor || G.armed)) { R.busy = false; nextWord(); } else setTimeout(w, 60); })();
 }
 const leftNow = () => R.st === "play" ? R.left - (performance.now() - R.t0) : R.left;
@@ -511,9 +514,9 @@ const A = {
   iseen: () => { const g = S.ig; if (++g.i < g.ord.length) go("ipass"); else { SND.go(); go("italk"); } },
   ihold: () => { S.ig.on = !S.ig.on; save(); draw(); }, ivote: () => go("ivote"),
   iback: () => { if (S.set.itime && S.ig.left <= 0) S.ig.left = 60000; S.ig.on = true; go("italk"); },
-  ipick: v => { const g = S.ig, id = +v; app.innerHTML = `<div class="full" style="--bg:${INK};--fg:#fff"><div class="turn">${T(onInk(P(id)), "side", { arms: "up" })}<h1 class="big">${esc(P(id).name)}</h1><p class="te">era…</p></div></div>`; theme(INK); SND.misterio();
+  ipick: v => { const g = S.ig, id = +v; app.innerHTML = `<div class="full" style="--bg:${INK};--fg:#fff"><div class="turn">${T(onInk(P(id)), "side", { arms: "up" })}<h1 class="big">${esc(P(id).name)}</h1><p class="te">era…</p></div></div>`; theme(INK); SND.redoble(1.45); AN.mueve(".turn>svg", Array.from({ length: 25 }, (_, i) => ({ translate: `${(i % 2 ? 1 : -1) * i * .32}px 0`, rotate: `${(i % 2 ? 1 : -1) * i * .16}deg` })), { d: 1480, e: "linear" }); AN.late(".turn .big", 0, 1.1, 1400);
     setTimeout(() => { if (S.ig !== g) return; g.last = id; g.out.push(id); const im = g.imp.filter(i => !g.out.includes(i)).length, ino = alive().length - im; const was = g.imp.includes(id);
-      if (!was && im >= ino) { save(); return ifinish("impostor"); } SND[was ? "ok" : "drama"](); buzz(was ? 90 : [200, 80, 200]); go("ireveal"); }, 1500); },
+      if (!was && im >= ino) { save(); return ifinish("impostor"); } SND.platillo(); SND.en(120, was ? "tachan" : "drama"); buzz(was ? 90 : [200, 80, 200]); go("ireveal"); was ? AN.chispas(AN.rect(".turn svg"), [SUN, MINT, "#fff"], { n: 18, at: 120 }) : AN.tiembla(".turn", 100, 9, 480); }, 1500); },
   iagain: () => { const g = S.ig; g.first = shuffle(alive())[0]; g.left = S.set.itime * 1000; g.on = true; go("italk"); },
   iend: v => ifinish(v),
   fix: v => { const w = S.game.turns[S.game.i].words[+v]; w.s = w.s === "ok" ? "paso" : "ok"; keep(); },
@@ -530,7 +533,7 @@ document.addEventListener("submit", e => {
   if (f === "player") {
     const n = $("#pname").value.trim(); if (!n) return;
     if (S.players.some(p => p.name.toLowerCase() === n.toLowerCase())) return toast("Ese nombre ya está");
-    S.players.push({ id: S.nid++, name: n, on: true, c: S.players.length ? (S.players[S.players.length - 1].c + 1) % AV.length : 0 }); save(); SH.people(); $("#pname").focus();
+    S.players.push({ id: S.nid++, name: n, on: true, c: S.players.length ? (S.players[S.players.length - 1].c + 1) % AV.length : 0 }); save(); SH.people(); $("#pname").focus(); if (AN.si()) { const e = sheet.querySelector(".people>div:last-child"), t = e && e.querySelector("svg"); if (e) { e.scrollIntoView({ block: "nearest" }); e.animate([{ scale: .8, opacity: 0 }, { scale: 1.03, opacity: 1, offset: .6 }, { scale: 1 }], { duration: 300 }); } if (t) t.animate([{ translate: "0 -22px", rotate: "-20deg" }, { translate: "0 0", rotate: "8deg", offset: .6 }, { rotate: "0deg" }], { duration: 420, easing: "ease-in-out" }); }
   } else if (f === "word") {
     const n = $("#mword").value.trim(); if (!n) return toast("Escribe la palabra");
     if (allCats().some(c => c.words.some(w => w.split("|")[0].toLowerCase() === n.toLowerCase()))) return toast("Esa palabra ya está");
@@ -613,7 +616,7 @@ Object.assign(SCR, {
       ${enSala("poker") ? rpanel("poker", "poker", `<section class="sec opts">${RJ.poker.conf(rcget("poker"), "rcs0")}</section>`) : `<section class="sec" style="margin-top:16px"><h2>¿Con qué cartas juegan?</h2><div class="modes">${[["real", "Cartas reales", "Ustedes reparten", `<div class="fan">${["As", "Kh"].map(x => cardF(x)).join("")}</div>`], ["cel", "En el celular", "La app reparte", `<div class="cel"><div>${["Ah", "As"].map(x => cardF(x)).join("")}</div></div>`]].map(m => `<button data-a="kdeck" data-v="${m[0]}" aria-pressed="${c.deck === m[0]}"><b>${m[1]}</b><span>${m[2]}</span><i>${m[3]}</i></button>`).join("")}</div>
         <p style="margin-top:12px">${c.deck === "cel" ? "Baraja completa de 52 cartas. El celular pasa de mano en mano para que cada uno vea las suyas en secreto, y al final la app dice quién ganó." : "La app lleva turnos, apuestas, botes y cuentas."}</p></section>
       <section class="sec"><h2>Orden en la mesa</h2><p style="margin:-6px 0 12px">Como están sentados, hacia la izquierda.</p>
-        <div class="seats">${c.order.map((id, i) => `<div>${kav(id)}<span>${esc(P(id).name)}</span><button data-a="kmove" data-v="${i}" data-d="-1" aria-label="Subir" ${i ? "" : "disabled"}>${I("M6 15l6-6 6 6", 24)}</button><button data-a="kmove" data-v="${i}" data-d="1" aria-label="Bajar" ${i < c.order.length - 1 ? "" : "disabled"}>${I("M6 9l6 6 6-6", 24)}</button></div>`).join("")}</div></section>
+        <div class="seats">${c.order.map((id, i) => `<div data-fl="s:o${id}">${kav(id)}<span>${esc(P(id).name)}</span><button data-a="kmove" data-v="${i}" data-d="-1" aria-label="Subir" ${i ? "" : "disabled"}>${I("M6 15l6-6 6 6", 24)}</button><button data-a="kmove" data-v="${i}" data-d="1" aria-label="Bajar" ${i < c.order.length - 1 ? "" : "disabled"}>${I("M6 9l6 6 6-6", 24)}</button></div>`).join("")}</div></section>
       <section class="sec"><h2>La Casa</h2><p style="margin:-6px 0 12px">Al final cobra y reparte el dinero de todos.</p><div class="chips">${c.order.map(id => `<button class="chip" data-a="kcasa" data-v="${id}" aria-pressed="${c.casa === id}">${kav(id)}<span>${esc(P(id).name)}</span></button>`).join("")}</div></section>
       <section class="sec opts">${numPick("pozo", [5, 10, 20, 50], "Con cuánto empieza cada uno", "Otro monto")}${numPick("sb", [.1, .2, .5, 1], "Ciega chica", `La grande será ${soles(PK.r2(c.sb * 2))}`)}${numPick("rounds", [5, 10, 20, 0], "Rondas", "Otra cantidad")}</section>
       
@@ -640,10 +643,10 @@ Object.assign(SCR, {
     const fresh = R.street === 0 && !K.undo.length;
     app.innerHTML = `<div class="full ktab" style="--bg:${FELT};--fg:#fff">
       <div class="top"><button class="ico dk" data-a="kstop" aria-label="Detener">${I(IC.x)}</button><b style="flex:1;font-size:19px">Ronda ${R.n}${g.rounds ? " de " + g.rounds : ""}</b><button class="ico dk" data-a="kundo" aria-label="Deshacer" ${K.undo.length ? "" : "disabled"}>${I("M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4")}</button><button class="ico dk" data-a="khands" aria-label="Qué mano gana">${I("M5 7l8-3 5 13-8 3zM13 4l6 1-1 9")}</button></div>
-      <div class="felt"><div class="potn"><span>Bote</span><b>${soles(PK.pot(g))}</b></div><div class="board ${V ? "v" : ""}" aria-label="${up} cartas en la mesa">${[0, 1, 2, 3, 4].map(i => V && i < up ? big(R.cards.board[i], K.flip != null && i >= K.flip ? "in" : "") : `<i class="${i < up ? "up" : ""}">${i < up ? T(i % 2 ? RED : INK, "side") : ""}</i>`).join("")}</div><p>${fresh && V ? "Las ciegas ya están puestas" : fresh ? `Reparte <b>${kname(R.dealer)}</b>: 2 cartas a cada uno` : PK.STREETS[R.street]}</p>${V ? `<button class="see" data-a="ksee">${I("M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", 24)}Ver mis cartas</button>` : ""}</div>
-      <div class="rows">${rot.map(id => { const p = R.p[id], f = g.info[id]; return `<div class="${p.fold ? "out" : ""} ${id === R.turn && !end ? "now" : ""}">${kav(id, p.fold ? "meh" : "side")}<div class="nm"><b>${kname(id)}</b><span>${[id === R.dealer && (V ? "Botón" : "Reparte"), id === R.cc && "Ciega chica", id === R.cg && "Ciega grande", p.fold && "Se retiró", p.allin && !p.fold && "All-in"].filter(Boolean).join(", ").replace(/, S/, ", s")}</span></div>${p.bet ? `<em>${soles(p.bet)}</em>` : ""}<strong>${soles(f.stack)}</strong></div>`; }).join("")}</div>
+      <div class="felt"><div class="potn"><span>Bote</span><b>${soles(PK.pot(g))}</b></div><div class="board ${V ? "v" : ""}" aria-label="${up} cartas en la mesa">${[0, 1, 2, 3, 4].map(i => V && i < up ? big(R.cards.board[i]) : `<i class="${i < up ? "up" : ""}">${i < up ? T(i % 2 ? RED : INK, "side") : ""}</i>`).join("")}</div><p>${fresh && V ? "Las ciegas ya están puestas" : fresh ? `Reparte <b>${kname(R.dealer)}</b>: 2 cartas a cada uno` : PK.STREETS[R.street]}</p>${V ? `<button class="see" data-a="ksee">${I("M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", 24)}Ver mis cartas</button>` : ""}</div>
+      <div class="rows">${rot.map(id => { const p = R.p[id], f = g.info[id]; return `<div data-q="${id}" data-fl="s:k${id}" class="${p.fold ? "out" : ""} ${id === R.turn && !end ? "now" : ""}">${kav(id, p.fold ? "meh" : "side")}<div class="nm"><b>${kname(id)}</b><span>${[id === R.dealer && (V ? "Botón" : "Reparte"), id === R.cc && "Ciega chica", id === R.cg && "Ciega grande", p.fold && "Se retiró", p.allin && !p.fold && "All-in"].filter(Boolean).join(", ").replace(/, S/, ", s")}</span></div>${p.bet ? `<em>${soles(p.bet)}</em>` : ""}<strong>${soles(f.stack)}</strong></div>`; }).join("")}</div>
       <div class="kpanel">${panel}</div></div>`;
-    K.flip = null; scrollTo(0, 0);
+    K.flip = null; scrollTo(0, 0); kmueve(g, "uno", up);
   },
   kwin() {
     const g = K.g, r = PK.resolve(g, K.picks).ask; if (!r) return kfinish(); theme(SUN);
@@ -708,8 +711,8 @@ function kresIn(g) { // resultado de una ronda: ganador, mano y cartas de cada u
       <p class="te">${one ? `Se lleva ${soles(kwon(r))}` : w.map(kname).join(" y ") + " se reparten el bote"}</p>${X ? `<div class="wincards">${X.early ? `<b>Todos los demás se retiraron</b><p style="margin:4px 0 10px">${X.up < 5 ? "Así habría quedado la mesa:" : "Así quedó la mesa:"}</p><div class="pcs">${X.board.map((c, i) => big(c, i < X.up ? "" : "ghost")).join("")}</div>` : `<b>${X.name}</b><div class="pcs">${X.five.map(cardF).join("")}</div>${X.tie ? `<p>Decidió la carta más alta: ${X.tie}.</p>` : ""}`}</div>` : ""}${side.map(q => `<p>Bote aparte de ${soles(q.amt)}: ${q.w.map(kname).join(" y ")}.</p>`).join("")}</div>
       ${X && X.rank ? `<h2 style="font-size:22px;margin-top:22px">La mejor mano de cada uno</h2><p style="margin-bottom:4px">En amarillo, las cartas que la forman.</p>` : ""}<div class="rows lt ${X && X.rank ? "full5" : ""}">${(X && X.rank ? X.rank.map(id => r.rows.find(x => x.id === id)) : [...r.rows].sort((a, b) => b.net - a.net)).map(x => { const h = X && X.rank && X.hands[x.id], won = w.includes(x.id); return `<div class="${won && h ? "won" : ""}"><div class="line">${kav(x.id, won ? "yay" : h && h.could ? "meh" : "side")}<div class="nm"><b>${kname(x.id)}</b><span>${h ? `${h.name}${x.fold ? ", se retiró" : ""}` : `Le queda ${soles(x.stack)}${x.fold ? ", se retiró" : ""}`}</span></div><strong class="${x.net > 0 ? "pos" : x.net < 0 ? "neg" : ""}">${plus(x.net)}</strong></div>${h ? kcombo(h, X) + (h.could ? `<div class="could"><b>¡Pudiste haber ${h.could}!</b><span>${AY[(r.n + (parseInt(x.id, 16) || 0)) % AY.length]}</span></div>` : "") + `<span class="left">Le queda ${soles(x.stack)}</span>` : ""}</div>`; }).join("")}</div>`;
 }
-function kfinish() { snap(); PK.settle(K.g, K.picks); K.picks = []; K.sel = []; go("kres"); SND.paga(); gana(.6); }
-function kdeal() { K.pre = JSON.stringify(K.g); K.undo = []; K.picks = []; K.sel = []; PK.deal(K.g); const R = K.g.round; if (K.g.virtual) { R.cards = BJ.deal(kturns(R)); R.pass = 0; } SND.reparte(); go(K.g.virtual ? "kpass" : "ktable"); }
+function kfinish() { snap(); PK.settle(K.g, K.picks); K.picks = []; K.sel = []; go("kres"); SND.caja(); gana(.6); }
+function kdeal() { K.pre = JSON.stringify(K.g); K.undo = []; K.picks = []; K.sel = []; PK.deal(K.g); const R = K.g.round; if (K.g.virtual) { R.cards = BJ.deal(kturns(R)); R.pass = 0; } SND.baraja(); go(K.g.virtual ? "kpass" : "ktable"); }
 // Con baraja virtual la app compara las manos, bote por bote, y guarda la mejor combinación de cada uno (también de quien se retiró)
 function kauto() {
   const g = K.g, R = g.round, live = PK.inHand(g), C = R.cards, picks = []; let q;
@@ -721,6 +724,17 @@ function kauto() {
   show.rank = [...R.order].sort((a, b) => W.includes(b) - W.includes(a) || live.includes(b) - live.includes(a) || BJ.cmp(B[b].v, B[a].v));
   K.picks = picks; kfinish(); g.res.show = show; save(); draw();
 }
+// Lo que cambió en la mesa de poker desde la última vez: fichas al bote, cartas que se voltean, manos que se botan
+const DORSO = `<span class="dorso">${T(SUN, "side")}</span>`, FICHA = (c = RED) => `<svg class="fvu" viewBox="0 0 100 100"><circle cx="50" cy="54" r="45" fill="rgba(15,23,68,.55)"/><circle cx="50" cy="48" r="45" fill="${c}"/><circle cx="50" cy="48" r="37" fill="none" stroke="#fff" stroke-width="11" stroke-dasharray="15 14"/><circle cx="50" cy="48" r="24" fill="#fff"/></svg>`, mini = (r, w, h = w) => r && { left: r.left + r.width / 2 - w / 2, top: r.top + r.height / 2 - h / 2, width: w, height: h };
+const monedas = (de, a, n, at = 0, C = [RED, BLUE, SUN, GREEN]) => { let t = 0; if (de && a) for (let i = 0; i < n; i++) t = AN.vuela({ h: FICHA(C[i % C.length]), de: mini(de, 24), a: mini({ left: a.left + (i % 3 - 1) * 9, top: a.top + (i % 2) * 6, width: a.width, height: a.height }, 24), at: at + i * 55, d: 380, giro: 180, meng: 1 }); return t; };
+let KP = null; function kmueve(g, sala, up, yo) {
+  const R = g.round; if (!R) return KP = null; const a = KP, z = KP = { k: `${sala}|${R.n}`, st: R.street, up, pot: Math.round(PK.pot(g) * 100), b: Object.fromEntries(R.order.map(i => [i, [R.p[i].bet || 0, !!R.p[i].fold, !!R.p[i].allin]])) }; if (!AN.si()) return; const q = i => AN.rect(`[data-q="${i}"] .av`) || i === yo && AN.rect(".pcs2"), bo = AN.rect(".potn b"), fe = AN.rect(".board"); if (!bo || !fe) return;
+  if (!a || a.k !== z.k) { if (R.street) return; const n = R.order.length; let t = 120; if (g.virtual || yo != null) R.order.forEach((i, k) => [0, 1].forEach(c => { if (q(i)) t = AN.vuela({ h: DORSO, de: mini(fe, 34, 48), a: mini(q(i), 26, 37), at: (c * n + k) * Math.min(80, 760 / n), d: 300, giro: 200, llega: c * 14 - 7, meng: 1 }) - 120; })); R.order.forEach(i => z.b[i][0] && monedas(q(i), bo, 2, t)); SND.en(t + 200, "fichas", 3); return; }
+  let at = 0; R.order.forEach(i => { const [b, f, t] = z.b[i], [b0, f0, t0] = a.b[i] || [0, false, false]; if (t && !t0) { SND.en(260, "latido"); SND.en(860, "latido"); AN.late(`[data-q="${i}"]`, 60, 1.05, 520); AN.tiembla(".potn", 380, 5); } if (b > (a.st === z.st ? b0 : 0) + .001) at = Math.max(at, monedas(q(i), bo, Math.min(5, 1 + Math.ceil((b - b0) / (g.sb * 2))))); if (f && !f0 && q(i)) [0, 1].forEach(c => AN.vuela({ h: DORSO, de: mini(q(i), 26, 37), a: mini(fe, 34, 48), d: 420, at: c * 60, llega: 60 + c * 70, meng: 1 })); });
+  if (z.pot > a.pot) AN.sube(".potn b", a.pot, z.pot, 420, c => soles(c / 100), Math.max(0, at - 320));
+  for (let i = a.up; i < z.up; i++) { const s = `.board>*:nth-child(${i + 1})`, r = AN.rect(s), k = i - a.up; if (r && g) { AN.tapa("", r, 490 + k * 190, `<i class="hue"></i>`); AN.vuela({ h: app.querySelector(s).outerHTML, volteo: DORSO, de: { left: innerWidth - 20, top: r.top - 90, width: r.width * .8, height: r.height * .8 }, a: r, at: 60 + k * 190, d: 430, giro: 40, oculta: s }); SND.en(400 + k * 190, "baja"); } }
+}
+LL.kres = LL["r:poker:res"] = () => { const g = KG(); if (!g || !g.res) return; app.querySelectorAll(".wincards .pcs .pc").forEach((e, i) => { e.id = "wc" + i; AN.mueve("#wc" + i, [{ rotate: "y 90deg", translate: "0 -14px" }, { rotate: "y 0deg", translate: "0 0" }], { d: 260, at: 320 + i * 110, e: AN.SALE, libre: 1 }); }); AN.chispas(AN.rect(".turn svg"), [SUN, "#E0A40F", "#fff", RED], { n: 22, r: 130, at: 200 }); };
 const ganadas = n => `${n} ${n === 1 ? "ronda ganada" : "rondas ganadas"}`;
 // Lo que se lleva el ganador, sin contar lo suyo que nadie igualó
 const kwon = r => { const w = r.winners[0], sum = a => a.reduce((x, y) => PK.r2(x + y), 0); if (r.pots.length === 1 && r.pots[0].elig.length === 1) { const lost = r.rows.filter(x => x.id !== w).map(x => -x.net); return PK.r2(sum(lost) + Math.max(...lost)); } return sum(r.pots.filter(q => q.w.includes(w) && q.elig.length > 1).map(q => q.amt / q.w.length)); };
@@ -768,7 +782,7 @@ async function kshare() {
   let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch { const a = document.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;opacity:0"; document.body.append(a); a.select(); try { ok = document.execCommand("copy"); } catch { } a.remove(); }
   toast(ok ? "Cuentas copiadas. Pégalas en WhatsApp." : "Este navegador no deja copiar. Toma una captura.");
 }
-const shutSheet = () => { sheet.hidden = true; sheet.dataset.k = ""; sheet.innerHTML = ""; };
+const shutSheet = () => { AN.baja(); sheet.hidden = true; sheet.dataset.k = ""; sheet.innerHTML = ""; };
 Object.assign(A, {
   poker: () => { if (K.g) return go(!K.g.round ? "kbreak" : K.g.virtual && K.g.round.pass < K.g.round.order.length ? "kpass" : "ktable"); if (enSala("poker")) rwake(); go("ksetup"); },
   khow: () => SH.khow(), khands: () => SH.khands(), khist: () => go("khist"), kraise: () => SH.kraise(), kallin: () => SH.kallin(), kstop: () => SH.kstop(), kadd: () => SH.kadd(), kman: v => SH.kman(+v),
@@ -782,7 +796,7 @@ Object.assign(A, {
     const names = {}; c.order.forEach(i => names[i] = P(i).name); wake(); bigScreen(); K.g = PK.create({ seating: c.order, names, casa: c.casa, sb: c.sb, pozo: c.pozo, rounds: c.rounds }); K.g.virtual = c.deck === "cel"; K.paid = {}; kdeal(); },
   kact: v => { if (sheet.dataset.k) shutSheet(); snap(); PK.act(K.g, v); v === "fold" ? SND.skip() : SND.ficha(); buzz(25); save(); draw(); },
   kamt: v => kamt(+v), kstep: v => kamt(PK.r2(kv + v * KG().sb)), kdoraise: () => { const o = PK.options(KG()); if (kv < o.min || kv > o.max) return toast(kv < o.min ? `El mínimo es ${soles(o.min)}` : `Solo tiene ${soles(o.max)}`); shutSheet(); if (S.scr === "rroom") { const R = KG().round; SND.ok(); buzz(40); return ract("apostar", { n: R.n, s: R.street, k: "raise", to: kv }); } snap(); PK.act(K.g, "raise", kv); SND.ok(); buzz(40); save(); draw(); },
-  kstreet: () => { snap(); K.flip = [0, 3, 4][K.g.round.street]; PK.street(K.g); SND.carta(); go("ktable"); }, kundo: () => { if (!K.undo.length) return; K.g = JSON.parse(K.undo.pop()); K.picks = []; K.sel = []; go("ktable"); },
+  kstreet: () => { snap(); K.flip = [0, 3, 4][K.g.round.street]; PK.street(K.g); SND.desliza(); go("ktable"); }, kundo: () => { if (!K.undo.length) return; K.g = JSON.parse(K.undo.pop()); K.picks = []; K.sel = []; go("ktable"); },
   kshow: () => { if (K.g.virtual) return kauto(); K.picks = []; K.sel = []; PK.resolve(K.g, []).ask ? go("kwin") : kfinish(); }, kback: () => { K.picks = []; K.sel = []; go("ktable"); },
   ksel: v => { const i = +v; K.sel = K.sel.includes(i) ? K.sel.filter(x => x !== i) : [...K.sel, i]; keep(); }, kpick: () => { if (!K.sel.length) return toast("Toca al ganador"); K.picks.push(K.sel); K.sel = []; PK.resolve(K.g, K.picks).ask ? go("kwin") : kfinish(); },
   kbreak: () => { K.undo = []; go("kbreak"); }, kdeal: () => { const g = K.g, a = PK.active(g), b = a.filter(i => !g.info[i].stack); if (b.length) return toast(`${g.info[b[0]].name} no tiene dinero: súmale o retíralo`); if (a.length < 3) return toast("Se necesitan al menos 3 en la mesa"); if (g.virtual && a.length > 22) return toast("Una baraja alcanza para 22 personas"); kdeal(); },
@@ -804,7 +818,7 @@ if (!K.g && ["kpass", "ktable", "kwin", "kres", "kbreak", "kend"].includes(S.scr
 /* ================= BOMBA ================= */
 const FUSE = { corta: [12, 30], normal: [22, 55], larga: [40, 90] };
 const seatOrder = () => { const ids = here().map(p => p.id), c = K.cfg; return c.order = [...c.order.filter(i => ids.includes(i)), ...ids.filter(i => !c.order.includes(i))]; };
-const seatList = () => { const o = seatOrder(); return `<div class="seats">${o.map((id, i) => `<div>${av(P(id))}<span>${esc(P(id).name)}</span><button data-a="kmove" data-v="${i}" data-d="-1" aria-label="Subir" ${i ? "" : "disabled"}>${I("M6 15l6-6 6 6", 24)}</button><button data-a="kmove" data-v="${i}" data-d="1" aria-label="Bajar" ${i < o.length - 1 ? "" : "disabled"}>${I("M6 9l6 6 6-6", 24)}</button></div>`).join("")}</div>`; };
+const seatList = () => { const o = seatOrder(); return `<div class="seats">${o.map((id, i) => `<div data-fl="s:o${id}">${av(P(id))}<span>${esc(P(id).name)}</span><button data-a="kmove" data-v="${i}" data-d="-1" aria-label="Subir" ${i ? "" : "disabled"}>${I("M6 15l6-6 6 6", 24)}</button><button data-a="kmove" data-v="${i}" data-d="1" aria-label="Bajar" ${i < o.length - 1 ? "" : "disabled"}>${I("M6 9l6 6 6-6", 24)}</button></div>`).join("")}</div>`; };
 const BOMB = (body = "#141A40", face = "side", lit = true, sp = SUN) => `<svg class="bomb" viewBox="0 -26 140 172" aria-hidden="true"><path d="M92 30Q98 2 118 4" fill="none" stroke="#B98A4A" stroke-width="7" stroke-linecap="round"/><rect x="74" y="22" width="34" height="20" rx="6" transform="rotate(24 91 32)" fill="${body}"/><circle cx="62" cy="88" r="55" fill="${body}"/><path d="M24 72q6-20 24-27" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="7" stroke-linecap="round"/><g transform="translate(2 34)">${FACE[face]()}</g>${lit ? `<g class="spark"><path d="M118-20l5 14 14-5-8 13 12 8-15 2 1 15-10-11-12 9 4-14-14-5 14-5-4-14 11 9z" fill="${sp}"/><circle cx="118" cy="4" r="6" fill="#fff"/></g>` : ""}</svg>`;
 const BURST = `<svg class="burst" viewBox="-100 -100 200 200" aria-hidden="true">${[[96, 62, SUN], [74, 46, "#fff"]].map(([a, b, c], k) => `<path fill="${c}" d="M${Array.from({ length: 28 }, (_, i) => { const r = i % 2 ? b : a - (i % 4 ? 0 : 14), t = i * Math.PI / 14 + k * .1; return `${(r * Math.cos(t)).toFixed(1)} ${(r * Math.sin(t)).toFixed(1)}`; }).join("L")}z"/>`).join("")}</svg>`;
 const HEART = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" ${on ? "" : 'opacity=".25"'} d="${SUIT.h}"/></svg>`;
@@ -872,6 +886,8 @@ Object.assign(SCR, {
       ${endBtns("bstart", "Revancha", "bsetup")}</div>`;
   }
 });
+const bvuela = l => { AN.mueve(".hot .bomb", [{ translate: `${l * 70}vw -30px`, rotate: `${l * 70}deg` }, { translate: `${l * -10}px 0`, rotate: `${l * -7}deg`, offset: .7 }, { translate: "0 0", rotate: "0deg" }], { d: 330, e: AN.SALE }); AN.late(".hot b", 160, 1.15); }; // la bomba llega volando de las manos del otro
+LL.bboom = () => { const n = bafter(S.bg.hit); AN.late(".bl>div:first-child .hearts", 620, 1.4, 460); if (AN.si()) SND.en(700, n ? "ay" : "pierde"); };
 const onRed = id => { const c = AV[P(id).c % AV.length]; return c; };
 Object.assign(SH, {
   bhow() { open("bhow", "Cómo se juega", `<ul class="how">
@@ -887,8 +903,8 @@ Object.assign(A, {
   bsetup: () => { S.bg = null; go("bsetup"); }, bhow: () => SH.bhow(), bset: (v, b) => { const k = b.dataset.k; S.set[k] = k === "blives" ? +v : v; keep(); },
   bstart: () => { if (here().length < 3) return go("home"); wake(); bigScreen(); const o = [...seatOrder()], n = S.set.blives; S.bg = { order: o, max: n, lives: Object.fromEntries(o.map(i => [i, n])), out: [], fell: {}, n: 0, mode: S.set.bmode, level: S.set.blevel, turn: o[Math.floor(Math.random() * o.length)] }; bround(); },
   bswap: () => { bdraw(); keep(); }, blight: () => { wake(); S.bg.on = true; SND.go(); go("bplay"); }, bgo: () => { wake(); S.bg.on = true; go("bplay"); }, bpause: () => { S.bg.on = false; save(); draw(); },
-  bpass: () => { const n = performance.now(), g = S.bg; if (!g.on || n - blast < 600) return; blast = n; g.h.push(g.turn); g.turn = bnextOf(g.turn); SND.n(); buzz(35); save(); draw(); },
-  bback: () => { const g = S.bg; if (!g.h.length) return; blast = performance.now(); g.turn = g.h.pop(); SND.skip(); save(); draw(); },
+  bpass: () => { const n = performance.now(), g = S.bg; if (!g.on || n - blast < 600) return; blast = n; g.h.push(g.turn); g.turn = bnextOf(g.turn); SND.vuelo(2); SND.en(120, "n"); buzz(35); save(); draw(); bvuela(1); },
+  bback: () => { const g = S.bg; if (!g.h.length) return; blast = performance.now(); g.turn = g.h.pop(); SND.boing(); save(); draw(); bvuela(-1); },
   bwho: () => SH.bwho(), bhit: v => { S.bg.hit = +v; close(); save(); },
   bnext: () => { const g = S.bg, id = g.hit; g.lives[id]--; if (!g.lives[id]) { g.out.push(id); g.fell[id] = g.n; } g.hit = null; if (blive().length < 2) { go("bend"); return gana(); } g.turn = g.lives[id] ? id : bnextOf(id); bround(); },
   bquit: () => { S.bg.on = false; clearInterval(bt); save(); if (S.scr === "bplay") draw(); open("bquit", "¿Terminar la partida?", `<div style="display:grid;gap:16px;margin-top:16px"><button class="btn" data-a="bsetup2">Terminar</button><button class="btn white" style="box-shadow:inset 0 0 0 3px ${INK}" data-a="close">Seguir jugando</button></div>`); },
@@ -943,7 +959,7 @@ Object.assign(SCR, {
   xplay() {
     const g = S.xg, t = g.turns[g.i], [, bg, fg] = xteam(t.t), c = CATS.find(k => k.id === g.cur.c), s = Math.max(0, Math.ceil(g.left / 1000)); theme(bg); stayOn(true);
     app.innerHTML = `<div class="full xplay" style="--bg:${bg};--fg:${fg}"><div class="top"><button class="ico dk" data-a="xquit" aria-label="Salir">${I(IC.x)}</button><b class="xc ${s <= 10 ? "low" : ""}" id="xc">${s}</b><span class="xp" aria-label="Puntos del turno">${xsign(xpts(t))}</span></div>
-      ${g.on ? `<div class="taboo pop2"><div class="tile" style="--t:${c.bg}">${tileIn(g.cur.w, c.id)}</div><h1>${esc(g.cur.w)}</h1><p>No puedes decir</p><ul>${TABU[g.cur.w].split("|").slice(0, g.k).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      ${g.on ? `<div class="taboo pop2" data-fl="carta"><div class="tile" style="--t:${c.bg}">${tileIn(g.cur.w, c.id)}</div><h1>${esc(g.cur.w)}</h1><p>No puedes decir</p><ul>${TABU[g.cur.w].split("|").slice(0, g.k).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
       <div class="xb"><button class="btn white" data-a="xans" data-v="paso" ${g.pass ? "" : "disabled"}>Pasar<small>${g.pass ? `Quedan ${g.pass}` : "Ya no quedan"}</small></button><button class="btn ${bg === GREEN ? "sun" : "ok"}" data-a="xans" data-v="ok">¡Adivinó!</button></div>
       <button class="btn ${bg === RED ? "ink" : ""}" data-a="xans" data-v="mal">¡Dijo una prohibida!</button>`
       : `<div class="turn">${T(fg === INK ? INK : SUN, "shh")}<h1 class="big">En pausa</h1><p>La palabra está escondida y el tiempo detenido.</p></div><button class="btn ${bg === SUN ? "ink" : "sun"}" data-a="xgo2">Seguir</button>`}</div>`;
@@ -983,7 +999,7 @@ Object.assign(A, {
   xgo: () => { wake(); const g = S.xg; g.left = S.set.xtime * 1000; g.pass = 3; g.turns[g.i].words = []; xdraw(); g.on = true; SND.go(); go("xplay"); }, xgo2: () => { wake(); S.xg.on = true; go("xplay"); },
   xans: v => {
     const g = S.xg, n = performance.now(); if (!g.on || g.left <= 0 || n - xtap < 450 || v === "paso" && !g.pass) return; xtap = n; if (v === "paso") g.pass--;
-    g.turns[g.i].words.push({ ...g.cur, s: v }); v === "ok" ? SND.ok() : v === "mal" ? SND.bad() : SND.skip(); buzz(v === "mal" ? [120, 60, 120] : 35); xdraw(); save(); draw();
+    g.turns[g.i].words.push({ ...g.cur, s: v }); v === "ok" ? SND.ok() : v === "mal" ? SND.bad() : SND.skip(); buzz(v === "mal" ? [120, 60, 120] : 35); xdraw(); save(); draw(); { const p = AN.prev("carta"), W = innerWidth, a = p && { left: p.r.left + (v === "ok" ? W : v === "mal" ? 0 : -W), top: p.r.top + (v === "ok" ? -160 : v === "mal" ? innerHeight : 60), width: p.r.width, height: p.r.height }; if (p) AN.vuela({ h: p.h, de: p.r, a, d: 340, alto: 0, llega: v === "ok" ? 22 : v === "mal" ? -14 : -18, libre: 1 }); SND.vuelo(1.6); AN.late(".xp", 160, 1.4); if (v === "ok") AN.chispas(AN.rect(".xp"), [SUN, MINT, "#fff"], { at: 200, n: 10 }); else if (v === "mal") AN.tiembla(".xp", 160); }
   },
   xfix: v => { const w = S.xg.turns[S.xg.i].words[+v], o = ["ok", "mal", "paso"]; w.s = o[(o.indexOf(w.s) + 1) % 3]; keep(); },
   xnext: () => { const g = S.xg; if (++g.i < g.turns.length) go("xready"); else { go("xfinal"); gana(); } },
@@ -1072,7 +1088,7 @@ Object.assign(A, {
   qstart: () => { if (faltan3()) return; if (!qon().length) return toast("Elige al menos un tema"); wake(); bigScreen(); S.qg = { ids: here().map(p => p.id), max: S.set.qmax, n: 1, hits: [], cur: null }; qdraw(); go("qask"); },
   qskip: () => { qdraw(); SND.skip(); keep(); }, qgo: () => { wake(); go("qcount"); },
   qsel: v => { const i = +v, s = S.qsel || []; S.qsel = s.includes(i) ? s.filter(x => x !== i) : [...s, i]; keep(); },
-  qhit: () => { const g = S.qg, s = S.qsel || []; if (!s.length) return toast("Toca a quien recibió más dedos"); g.hits.push({ t: g.cur.t, r: g.cur.r, ids: s, d: Math.floor(Math.random() * QDEF.length) }); S.qsel = []; SND.ok(); buzz([60, 40, 120]); go("qhit"); },
+  qhit: () => { const g = S.qg, s = S.qsel || []; if (!s.length) return toast("Toca a quien recibió más dedos"); g.hits.push({ t: g.cur.t, r: g.cur.r, ids: s, d: Math.floor(Math.random() * QDEF.length) }); S.qsel = []; SND.chiste(); buzz([60, 40, 120]); go("qhit"); },
   qnext: () => { const g = S.qg; if (g.max && g.n >= g.max) return A.qend(); g.n++; qdraw(); go("qask"); }, qend: () => { shutSheet(); go("qend"); gana(); },
   qquit: () => { clearInterval(qt); const g = S.qg; if (S.scr === "qcount") go("qask"); open("qquit", "¿Terminar la partida?", `<div style="display:grid;gap:16px;margin-top:16px"><button class="btn ink" data-a="close">Seguir jugando</button>${g.hits.length ? `<button class="btn sun" data-a="qend">Terminar y ver títulos</button>` : ""}<button class="btn" data-a="qbye">Salir sin títulos</button></div>`); },
   qbye: () => { shutSheet(); stayOn(false); A.qsetup(); }
@@ -1114,8 +1130,10 @@ function vclock() {
 function vanswer(v, late) {
   const g = S.vg; if (g.ans) return; clearInterval(vt); if (!late) g.left -= performance.now() - vlast; const full = S.set.vtime * 1000, p = g.parts[g.i], ok = v === g.q.a, none = v == null, ms = none ? full : Math.min(full, Math.max(0, full - g.left));
   g.ans = { v, late: !!late, ok, ms }; none ? p.pass++ : ok ? p.ok++ : p.bad++; p.ms += ms; if (g.solo) { g.log.push({ t: g.q.t, a: g.q.a, v, ok }); g.run = ok ? (g.run || 0) + 1 : 0; }
-  if (late) SND.tiempo(); else none ? SND.skip() : ok ? SND.ok() : SND.bad(); buzz(ok ? 40 : [100, 50, 100]); save(); draw();
+  if (late) SND.tiempo(); else none ? SND.skip() : ok ? SND.ok() : SND.bad(); buzz(ok ? 40 : [100, 50, 100]); save(); draw(); vfesta(ok, none);
 }
+const vfesta = (ok, none) => { AN.late(".vo .si", ok ? 0 : 260, 1.06, 420); if (ok) { AN.chispas(AN.rect(".vo .si svg") || AN.rect(".vo .si"), [SUN, MINT, "#fff"], { n: 16, r: 90 }); if (S.vg && S.vg.solo && S.vg.run > 2 && S.scr === "vask") { SND.en(260, "corona"); AN.late(".run", 200, 1.35); } } else if (!none) AN.tiembla(".vo .no", 0, 8, 420); };
+LL["r:trivia:respuesta"] = () => { const y = RS.d.yoR; vfesta(y && y.ok && !RS.d.nul, !y || y.k == null); };
 // Si salen de la app a media pregunta, se cambia por otra: ni castigo ni ayuda de internet
 const vswap = () => { const g = S.vg; if (!g || S.scr !== "vask" || g.ans) return; clearInterval(vt); vdraw(); S.scr = "vready"; g.swap = 1; save(); };
 document.addEventListener("visibilitychange", () => { if (document.hidden && S.scr === "vask") { vswap(); draw(); } });
@@ -1366,6 +1384,20 @@ Object.assign(A, {
   lquit: () => { if (S.scr === "ltalk") S.lg.on = false; open("lquit", "¿Terminar la partida?", `<p>Se perderá esta partida.</p><div style="display:grid;gap:16px;margin-top:16px"><button class="btn" data-a="lbye">Terminar</button><button class="btn white" style="box-shadow:inset 0 0 0 3px ${INK}" data-a="close">Seguir jugando</button></div>`); },
   lbye: () => { shutSheet(); clearInterval(lck); stayOn(false); A.lsetup(); }
 });
+// ---------- Cómo llega cada pantalla
+// El celular pasa de mano en mano: la carta de cada uno llega deslizándose
+const llega = () => { AN.mueve("#hold", [{ translate: "104vw 0", rotate: "8deg" }, { translate: "-8px 0", rotate: "-1.2deg", offset: .72 }, { translate: "0 0", rotate: "0deg" }], { d: 380, e: AN.SALE, libre: 1 }); if (AN.si()) SND.en(60, "desliza", .7); };
+LL.ipass = LL.lpass = LL["r:impostor:palabra"] = llega;
+LL.kpass = () => { llega(); [-60, 60].forEach((x, k) => { AN.mueve(`#hold .dorso:nth-child(${k + 1})`, [{ translate: `${x}px -70vh`, rotate: "-160deg" }, { translate: "0 0", rotate: "0deg" }], { d: 340, at: 220 + k * 120, e: AN.SALE, libre: 1 }); if (AN.si()) SND.en(470 + k * 120, "carta", .6); }); };
+// ¿Quién es más probable?: el dedo se menea al salir la frase y, con el resultado, todos señalan
+LL.qask = () => AN.mueve(".qfr>.dedo", [{ rotate: "-28deg", scale: .6 }, { rotate: "16deg", scale: 1.08, offset: .45 }, { rotate: "-7deg", scale: 1, offset: .75 }, { rotate: "0deg" }], { d: 520, libre: 1 });
+LL.qhit = () => AN.apunta(AN.rect(".qcul"), [SUN, RED, BLUE, "#FF9A3D", GREEN, "#7A4BD8"].map(c => DEDO(c)));
+LL["r:probable:res"] = () => { const h = RS.d.hits.at(-1); if (h && h.ids.length) LL.qhit(); };
+LL["r:impostor:sale"] = LL["r:impostor:adivina"] = () => { const u = RS.d.ult || {}; if (!u.id) return; u.era ? AN.chispas(AN.rect(".turn svg"), [SUN, MINT, "#fff"], { n: 18, at: 120 }) : AN.tiembla(".turn", 100, 9, 480); };
+// Lobo: de noche no hay sonidos ni cambios que delaten nada; solo se mueve la pantalla de quien administra
+LL.lnight = () => { const g = S.lg; if (g.pasos[g.s] === "dormir") { AN.estrellas(16); AN.mueve(".lmoon", [{ translate: "0 46vh", scale: .7 }, { translate: "0 -8px", scale: 1, offset: .8 }, { translate: "0 0", scale: 1 }], { d: 820, e: AN.SALE, libre: 1 }); return AN.mueve(".lmoon .lim", [{ translate: "0 34%", opacity: 0 }, { translate: "0 14%", opacity: 1, offset: .4 }, { translate: "0 -5%", offset: .75 }, { translate: "0 0" }], { d: 420, at: 560, libre: 1 }); } AN.mueve(".lwho .lim", [{ translate: "-110px 0", rotate: "-14deg" }, { translate: "5px 0", rotate: "4deg", offset: .7 }, { translate: "0 0", rotate: "0deg" }], { d: 400, e: AN.SALE, libre: 1 }); };
+LL.lfall = () => { const n = S.lg.fall.length; if (!n) { AN.brinca(".lno svg", 300, 30, 460); if (AN.si()) SND.en(420, "aplauso", 1); return; } for (let i = 0; i < n; i++) { const at = 260 + i * 240; AN.mueve(`.lfs>div:nth-child(${i + 1})>:first-child`, [{ translate: "0 -75vh", rotate: "-24deg", easing: "cubic-bezier(.5,0,.9,.6)" }, { translate: "0 0", rotate: "7deg", offset: .5 }, { translate: "0 -18px", rotate: "-4deg", offset: .7 }, { translate: "0 0", rotate: "0deg" }], { d: 560, at, libre: 1 }); if (AN.si()) SND.en(at + 270, "tumba"); } };
+LL.lend = () => AN.chispas(AN.rect(".lwin"), S.lg.win === "lobos" ? ["#FFC531", "#fff", "#8FE3C4"] : [RED, BLUE, "#fff", GREEN], { n: 20, r: 120, at: 200 });
 if (S.scr === "ltalk" && S.lg) S.lg.on = false;
 if ((!S.lg && ["lpass", "ladmin", "lnight", "lfall", "lhunt", "lmayor", "lheir", "ltalk", "lvote", "lend"].includes(S.scr)) || (S.scr === "lsetup" && here().length < 6)) S.scr = "home";
 if (S.scr[0] === "l") (pre.lobo = new Image()).src = "hojas/lobo.webp";
@@ -1458,13 +1490,15 @@ SH.nhow = () => open("nhow", "Cómo se juega", `<div class="how vhw">
     <section>${T(RED, "side", { hat: "bingo" })}<div><h3>Jugar</h3><p>Escribe el código y recibe un <b>cartón al azar</b>. Toca cada dibujo cuando lo canten. Se pueden tener hasta 4 cartones por celular.</p></div></section>
     <section><h3>Cómo se gana</h3><p><b>Línea:</b> una fila, columna o diagonal. <b>Cuatro esquinas:</b> las de las puntas. <b>Cartón lleno:</b> todo. Si eligen varios, se juegan en ese orden.</p></section>
     <section>${T(GREEN, "up", { arms: "up" })}<div><h3>¡Bingo!</h3><p>En una sala, basta con tocar <b>¡Bingo!</b>. Sin internet, tócalo y di el número de tu cartón: quien canta lo escribe y la app lo revisa.</p></div></section></div><button class="btn ink" data-a="close">Entendido</button>`);
+const nbola = (s, h) => { SND.bolillero(); AN.mueve(s, [{ translate: `0 -${h}`, rotate: "-160deg", easing: "cubic-bezier(.5,0,.9,.6)" }, { translate: "0 0", rotate: "0deg", offset: .5, easing: "cubic-bezier(.2,.6,.5,1)" }, { translate: "0 -7%", rotate: "7deg", offset: .68, easing: "cubic-bezier(.5,0,.9,.6)" }, { translate: "0 0", rotate: "0deg", offset: .84 }, { translate: "0 -2%", offset: .92 }, { translate: "0 0", rotate: "0deg" }], { d: 560, e: "linear", libre: 1 }); }; // el dibujo cae como una bolilla
+  const nsella = i => { SND.sello(); AN.mueve(`.ncart.my button:nth-child(${i + 1}) u`, [{ scale: 2.4, rotate: "-35deg", opacity: 0 }, { scale: .9, rotate: "4deg", opacity: 1, offset: .6 }, { scale: 1, rotate: "0deg" }], { d: 230, libre: 1 }); AN.mueve(`.ncart.my button:nth-child(${i + 1})`, [{ scale: 1 }, { scale: .93 }, { scale: 1 }], { d: 200, at: 90, libre: 1 }); }, nfila = l => l.forEach((i, k) => AN.brinca(`.ncart.my button:nth-child(${i + 1})`, 200 + k * 80, 14, 420)); // marcar es dar un sello; la línea completa salta en ola
 const nadd = b => { let k; do k = 1000 + Math.floor(Math.random() * 9000); while (b.cards.some(c => c.num === k)); b.cards.push({ num: k, m: [] }); };
 Object.assign(A, {
   bingo: () => { rwake(); if (S.set.nrol === "sala" && (!rurl() || navigator.onLine === false)) S.set.nrol = "cantar"; go("nset"); }, nset: () => { S.bn = null; go("nset"); }, nhow: () => SH.nhow(), nrol: v => { S.set.nrol = v; keep(); },
   nprz: k => { const s = nprz(); if (s.length === 1 && s[0] === k) return toast("Deja al menos una forma de ganar"); S.set.nprz = s.includes(k) ? s.filter(x => x !== k) : [...s, k]; keep(); },
   nlob: () => { wake(); bigScreen(); nnew(BINGO.codigo(S.set.nsize, NH, Math.random)); go("nlob"); },
   ngo: () => { wake(); if (S.set.nvoz && S.set.sound && !nvoice()) toast("Este celular no tiene voz en español. Lee tú los nombres."); S.bn.on = true; A.nnext(); },
-  nnext: () => { const g = S.bn; if (g.i >= g.ord.length) return toast("Ya salieron todos los dibujos"); g.i++; g.left = 0; const v = S.set.nvoz && S.set.sound && nvoice(); go("ncall"); if (!v) SND.n(); nsay(NW[g.ord[g.i - 1]]); },
+  nnext: () => { const g = S.bn; if (g.i >= g.ord.length) return toast("Ya salieron todos los dibujos"); g.i++; g.left = 0; const v = S.set.nvoz && S.set.sound && nvoice(); go("ncall"); nbola(".nbig .tile", "60vh"); AN.mueve(".nlast>div:first-child", [{ translate: "0 -90px", scale: 1.6, opacity: 0 }, { translate: "0 0", scale: 1, opacity: 1 }], { d: 320, libre: 1 }); [2, 3, 4].forEach(i => AN.mueve(`.nlast>div:nth-child(${i})`, [{ translate: "-112% 0" }, { translate: "0 0" }], { d: 300, libre: 1 })); nsay(NW[g.ord[g.i - 1]]); },
   nhold: () => { S.bn.on = !S.bn.on; save(); draw(); }, nseen: () => { const g = S.bn; g.on = false; save(); draw(); open("nseen", `Ya salieron ${g.i}`, `<div class="nall">${nout(g).slice().reverse().map(k => `<div>${nfoto(k)}<b>${esc(NW[k])}</b></div>`).join("")}</div><button class="btn ink" data-a="close">Cerrar</button>`); },
   nchk: () => { const g = S.bn; nstop(); try { speechSynthesis.cancel(); } catch {} g.on = false; g.chk = null; g.who = null; go("nchk"); const e = $("#nnum"); if (e) e.focus(); },
   nback: () => { const g = S.bn; g.chk = null; g.on = true; go("ncall"); }, nback2: () => { S.bn.chk = null; S.bn.who = null; go("nchk"); $("#nnum").focus(); },
@@ -1476,7 +1510,7 @@ Object.assign(A, {
   nquit: () => { if (S.scr === "ncall") { S.bn.on = false; save(); draw(); } const any = S.bn.i > 0; open("nquit", "¿Terminar la partida?", `<p>${any ? "Verán los ganadores hasta ahora." : "Se perderá este código."}</p><div style="display:grid;gap:16px;margin-top:16px"><button class="btn" data-a="nbye">Terminar</button><button class="btn white" style="box-shadow:inset 0 0 0 3px ${INK}" data-a="close">Seguir jugando</button></div>`); },
   nbye: () => { shutSheet(); nstop(); stayOn(false); try { speechSynthesis.cancel(); } catch {} if (!S.bn.i) return A.nset(); go("nend"); if (S.bn.wins.length) gana(); },
   ncont: () => { nload(S.bc.code); go("ncard"); }, ntab: v => { S.bc.k = +v; keep(); },
-  nmark: v => { const b = S.bc, c = b.cards[b.k], i = +v, a = nhave(c).length; c.m = c.m.includes(i) ? c.m.filter(x => x !== i) : [...c.m, i]; buzz(15); const z = nhave(c).length; z > a ? gana(.6) : c.m.includes(i) ? SND.n() : 0; keep(); },
+  nmark: v => { const b = S.bc, c = b.cards[b.k], i = +v, a = nhave(c).length; c.m = c.m.includes(i) ? c.m.filter(x => x !== i) : [...c.m, i]; buzz(15); const z = nhave(c).length; keep(); if (c.m.includes(i)) nsella(i); if (z > a) { gana(.6); nfila(BINGO.gana(c.m, BINGO.lado(b.code), nhave(c)[0]) || []); } },
   nshout: () => { const c = S.bc.cards[S.bc.k]; if (!nhave(c).length) return toast("Aún no completas una línea"); gana(); open("nshout", "¡Bingo!", `<p style="text-align:center">Dile este número a quien canta:</p><div class="nsh">${T(RED, "yay", { arms: "up", hat: "bingo" })}<b>${nnum(c.num)}</b><p>Tienes ${nhave(c).map(k => NPR[k][0].toLowerCase()).reverse().join(", ").replace(/, ([^,]*)$/, " y $1")}.</p></div><button class="btn ink" data-a="close">Volver a mi cartón</button>`); },
   nmenu: () => { const b = S.bc; open("nmenu", "Opciones", `<div style="display:grid;gap:14px;margin-top:14px"><button class="btn sun" data-a="nmore" ${b.cards.length > 3 ? 'aria-disabled="true"' : ""}>${b.cards.length > 3 ? "Ya tienes 4 cartones" : "Sumar otro cartón"}</button><button class="btn white" style="box-shadow:inset 0 0 0 3px ${INK}" data-a="nclean">Borrar mis marcas</button><button class="btn white" style="box-shadow:inset 0 0 0 3px ${INK}" data-a="nchange">Cambiar cartón</button>${b.cards.length > 1 ? `<button class="btn white" style="box-shadow:inset 0 0 0 3px ${INK}" data-a="ndrop">Quitar este cartón</button>` : ""}</div>`); },
   nmore: () => { const b = S.bc; if (b.cards.length > 3) return toast("Máximo 4 cartones por celular"); nadd(b); b.k = b.cards.length - 1; shutSheet(); keep(); }, nclean: () => { S.bc.cards[S.bc.k].m = []; shutSheet(); keep(); },
@@ -1502,7 +1536,7 @@ const rme = () => S.set.rme || (S.set.rme = { n: "", c: 0 });
 const renv = o => { if (RS.ws && RS.ws.readyState === 1) { RS.ws.send(JSON.stringify(o)); return true; } return false; };
 const ract = (a, x) => { if (!renv({ t: "a", a, x })) toast("Reconectando. Prueba en un momento"); };
 const RE = { nosala: "No encontramos esa sala. Revisa el código o pide que la abran de nuevo", llena: "La sala está llena: máximo 30", lleno: "Hay demasiadas salas abiertas. Prueba en unos minutos", fuera: "Ya no estás en esa sala", todavia: "Aún no completas el premio que se juega", ya: "Ya ganaste este premio", jefe: "Eso solo lo hace quien administra", sincartones: "Al menos una persona necesita un cartón", version: "Cierra la app y ábrela de nuevo para actualizarla", pocos: "Todavía faltan jugadores", muchos: "Una baraja alcanza para 22 personas", muchosb: "La Burra se juega hasta con 12 personas", noentra: "Esa no entra en la escalera", tienes: "Tienes una carta que entra", mazo: "No se pudo preparar la partida. Prueba de nuevo", tarde: "Ya se cerró", sinvotos: "Todavía no vota nadie", sinfrases: "No quedan más frases", miras: "Esta ronda solo miras", pausa: "La partida está en pausa", consulta: "Primero decidan si siguen jugando", noturno: "Todavía no es tu turno", monto: "Revisa el monto", pocosdinero: "Se necesitan 3 con dinero", entrerondas: "Espera a que termine la ronda" };
-function rstop() { clearTimeout(RS.tm); clearInterval(RS.pg); const w = RS.ws; RS.ws = null; if (w) { w.onclose = w.onmessage = null; try { w.close(); } catch {} } }
+function rstop() { clearTimeout(RS.qt); RQ0.length = 0; clearTimeout(RS.tm); clearInterval(RS.pg); const w = RS.ws; RS.ws = null; if (w) { w.onclose = w.onmessage = null; try { w.close(); } catch {} } }
 function rcon(req) { // req: crear o entrar. Sin req, vuelve a la sala guardada
   if (req) { TJ.olvida(); RS.req = req; RS.d = null; RS.t0 = Date.now(); RS.n = 0; } else if (!RS.t0 || RS.st === "on") RS.t0 = Date.now();
   rstop(); RS.st = "con"; let ws; try { ws = new WebSocket(rurl().replace(/^http/, "ws") + "/ws"); } catch { return rback(); } RS.ws = ws;
@@ -1526,17 +1560,21 @@ const rdraw = () => { // redibuja sin perder lo que alguien está escribiendo ni
 };
 function rmsg(m) {
   if (m.t === "yo") { const o = S.rm; S.rm = { sala: m.sala, id: m.id, tok: m.tok, k: o && o.sala === m.sala ? o.k : null, ck: o && o.sala === m.sala && o.id === m.id ? o.ck : null, nb: o && o.sala === m.sala && o.id === m.id ? o.nb : null, m: o && o.sala === m.sala && o.id === m.id ? o.m : {} }; RS.req = null; RS.st = "on"; RS.n = 0; RS.vol = 1; save(); return; }
-  if (m.t === "v") return rview(m.d, m.k); if (m.t === "tr" || m.t === "tr0") return TJ.traza(m);
+  if (m.t === "v") return rcola(m); if (m.t === "tr" || m.t === "tr0") return TJ.traza(m);
   if (m.t === "no") return m.e === "ya" || RE[m.e] ? toast(RE[m.e]) : 0;
   if (m.t === "otro") return rfuera("Abriste esta sala en otra pantalla");
   if (m.t === "e") { if (m.e === "nosala" && S.rm && !RS.req) return rfuera("Esa sala ya terminó"); return rfuera(RE[m.e] || "No se pudo entrar"); }
 }
-function rview(d, k) {
-  const a = RS.d && RS.d.sala === d.sala && RS.d.juego === d.juego ? RS.d : null; RS.d = d; RS.st = "on"; RS.en = Date.now(); RS.j = d.juego; S.rm.k = k; for (const j of d.jug) XP[j.id] = { name: j.n, c: j.c }; for (const i in d.ido) XP[i] = XP[i] || { name: d.ido[i].n, c: d.ido[i].c };
+// Si una ficha todavía va por el aire, la jugada siguiente espera a que caiga. Así todos ven cada paso, en orden. Nunca se juntan más de tres
+const RQ0 = [], CONCOLA = j => j === "burra" || j === "poker" || RJ[j].mo && j !== "pinta", rcola = m => { m.at = Date.now(); if (S.rm) S.rm.k = m.k; RQ0.push(m); rsuelta(); };
+function rsuelta(ya) { clearTimeout(RS.qt); while (RQ0.length) { const m = RQ0[0], w = ya || RQ0.length > 3 || S.scr !== "rroom" || !RS.d || RS.d.sala !== m.d.sala || RS.d.juego !== m.d.juego || !CONCOLA(m.d.juego) ? 0 : Math.min(2600, AN.queda()); if (w > 25) { RS.qt = setTimeout(rsuelta, w); return; } RQ0.shift(); rview(m.d, m.k, m.at); } }
+document.addEventListener("visibilitychange", () => { if (document.hidden && RQ0.length) rsuelta(1); });
+function rview(d, k, at) {
+  const a = RS.d && RS.d.sala === d.sala && RS.d.juego === d.juego ? RS.d : null; RS.d = d; RS.st = "on"; RS.en = at || Date.now(); RS.j = d.juego; S.rm.k = k; for (const j of d.jug) XP[j.id] = { name: j.n, c: j.c }; for (const i in d.ido) XP[i] = XP[i] || { name: d.ido[i].n, c: d.ido[i].c };
   const f = !a || a.fase !== d.fase || a.ronda !== d.ronda || a.pausa !== d.pausa || a.n !== d.n || a.i !== d.i || rck(a) !== rck(d) || !a.faltan !== !d.faltan; RS.fresco = f && !!a; if (f) RS.hold = false;
   if (d.juego === "bingo") rbview(d, a); else rcambio(d, a); if (!d.consulta) RS.sig2 = null; rgente(d, a); save(); if (!a && ["espera"].includes(d.fase)) SND.ok(); if (f && sheet.dataset.k && a && (rck(a) !== rck(d) && d.consulta || !a.faltan && d.faltan || !["rjug", "rset"].includes(sheet.dataset.k) && a.fase !== d.fase)) shutSheet();
   const ck = d.cierre ? d.cierre.k : 0, cv = S.rm.ck; S.rm.ck = ck; if (cv != null && ck > cv) { RS.verCierre = 1; SND.aviso(); buzz([200, 80, 200]); }
-  if (S.scr !== "rroom") return; if (f && d.juego !== "bingo" && !((RJ[d.juego].mo || ["poker", "burra"].includes(d.juego)) && a && a.fase === d.fase)) scrollTo(0, 0); rdraw(); RS.pop = 0; RS.fresco = false; rtick(); if (RS.verCierre) { RS.verCierre = 0; $("#toast").classList.remove("on"); SH.rcierre(); }
+  if (S.scr !== "rroom") return; if (f && d.juego !== "bingo" && !((RJ[d.juego].mo || ["poker", "burra"].includes(d.juego)) && a && a.fase === d.fase)) scrollTo(0, 0); const bo = RS.pop; rdraw(); if (bo && d.juego === "bingo" && !document.hidden) nbola(".rim", "150px"); RS.pop = 0; RS.fresco = false; rtick(); if (RS.verCierre) { RS.verCierre = 0; $("#toast").classList.remove("on"); SH.rcierre(); }
 }
 // Quién entró, salió, se quedó sin señal o volvió
 function rgente(d, a) {
@@ -1544,13 +1582,13 @@ function rgente(d, a) {
   const fue = a.jug.filter(j => !n(j.id)), nue = d.jug.filter(j => !m(j.id)), sin = d.jug.filter(j => !j.on && m(j.id) && m(j.id).on), con = d.jug.filter(j => j.on && m(j.id) && !m(j.id).on && j.id !== d.yo);
   if (fue.length) t.push(v(fue, "salió de la sala", "salieron de la sala")); if (nue.length) t.push(v(nue, "se unió", "se unieron")); if (sin.length) t.push(v(sin, "se quedó sin conexión", "se quedaron sin conexión")); if (con.length) t.push(v(con, "volvió", "volvieron"));
   RS.nuevoAdm = d.adm === d.yo && a.adm !== d.yo || (d.consulta || d.cierre && a.consulta) && RS.nuevoAdm; if (d.adm === d.yo && a.adm !== d.yo) t.push("Ahora administras tú"); if (a.consulta && !d.consulta && d.fase === a.fase && !(d.cierre && (!a.cierre || d.cierre.k > a.cierre.k))) t.push("La partida continúa");
-  if (d.consulta && rck(d) !== rck(a) || d.faltan && !a.faltan) { $("#toast").classList.remove("on"); SND.aviso(); buzz([120, 60, 120]); return; } if (fue.length || sin.length) buzz(40); if (t.length) toast(t.join(". "), 1);
+  if (d.consulta && rck(d) !== rck(a) || d.faltan && !a.faltan) { $("#toast").classList.remove("on"); SND.aviso(); buzz([120, 60, 120]); return; } if (nue.length && d.fase === "espera") SND.corcho(); if (fue.length || sin.length) buzz(40); if (t.length) toast(t.join(". "), 1);
 }
 function rbview(d, a) {
   const ids = d.car.map(c => c.id); for (const x of Object.keys(S.rm.m)) if (!ids.includes(x)) delete S.rm.m[x]; RS.k = Math.min(RS.k || 0, Math.max(0, d.car.length - 1));
   for (const s of [...new Set([...d.sal, ...d.car.flatMap(c => c.k)])]) { const f = FOTOS[s]; if (f && !pre[f.h]) (pre[f.h] = new Image()).src = `hojas/${f.h}.webp`; }
   if (!a) return;
-  if (d.sal.length > a.sal.length) { buzz(15); if (rvoz()) nsay(NW[d.sal.at(-1)] || d.sal.at(-1)); else SND.n(); RS.pop = 1; }
+  if (d.sal.length > a.sal.length) { buzz(15); if (rvoz()) nsay(NW[d.sal.at(-1)] || d.sal.at(-1)); RS.pop = 1; }
   if (d.fase === "premio" && a.fase !== "premio") gana(.6); if (d.fase === "fin" && a.fase !== "fin" && d.gan.length) gana(); if (d.ronda !== a.ronda) scrollTo(0, 0);
 }
 const rvoz = () => { const v = S.set.rvoz; return S.set.sound && !!nvoice() && (v == null ? RS.d && RS.d.adm === RS.d.yo : v); };
@@ -1578,7 +1616,7 @@ Object.assign(SCR, {
       app.innerHTML = `<div class="full rlb" style="--bg:${bg};--fg:${fin ? INK : "#fff"}">${cabe(fin ? "Fin de la ronda" : bin ? "Sala de Bingo" : J.n, `${d.jug.length} ${d.jug.length === 1 ? "jugador" : "jugadores"}`)}${pill}
         ${fin ? `<div class="turn" style="flex:none;padding:10px 0"><div class="pop">${T(RED, "yay", { arms: "up", hat: "bingo" })}</div><h1 class="big" style="font-size:clamp(36px,11vw,54px)">${d.gan.length ? "¡Bingo!" : "Nadie cantó"}</h1></div><div class="rows lt">${d.gan.map(g => `<div>${rT(g, "yay", { cls: "av" })}<div class="nm"><b>${esc(g.n)}</b><span>${NPR[c.prz[g.p]][0]}, con ${g.i} dibujos</span></div></div>`).join("")}</div>`
           : `<div class="rcod"><span>Código de la sala</span><b>${d.sala}</b><p>En sus celulares: Te Toca, Unirme a una sala, y escriben este código.</p><button class="btn white sm" data-a="rinv">Invitar con QR</button></div>`}
-        <div class="rpl">${d.jug.map(j => `<span class="${j.on ? "" : "off"}">${rT(j, j.on ? "side" : "meh", { cls: "av" })}${esc(j.n)}${j.id === d.adm ? "<b>Administra</b>" : ""}${bin && j.nc !== 1 ? `<i>${j.nc ? `${j.nc} cartones` : "solo mira"}</i>` : ""}</span>`).join("")}</div>
+        <div class="rpl">${d.jug.map(j => `<span data-fl="p:${j.id}" class="${j.on ? "" : "off"}">${rT(j, j.on ? "side" : "meh", { cls: "av" })}${esc(j.n)}${j.id === d.adm ? "<b>Administra</b>" : ""}${bin && j.nc !== 1 ? `<i>${j.nc ? `${j.nc} cartones` : "solo mira"}</i>` : ""}</span>`).join("")}</div>
         ${!fin && J.espera ? J.espera(d) : ""}<div class="rcfg">${bin ? `<p class="lb">Mis cartones</p><div class="seg">${[0, 1, 2, 3, 4].map(v => `<button data-a="rnc" data-v="${v}" aria-pressed="${d.nc === v}">${v || "Solo miro"}</button>`).join("")}</div>` : ""}<button class="link" data-a="rset">${J.res(c)}</button></div>
         <div class="stick" style="background:linear-gradient(transparent,${bg} 34%)">${jefe ? `<button class="btn ${fin ? "" : "sun"}" data-a="rgo" aria-disabled="${!!nf}">${nf ? `Falta${nf > 1 ? "n" : ""} ${nf} ${nf > 1 ? "jugadores" : "jugador"}` : fin ? "Otra ronda" : "Empezar"}</button>` : `<div class="rwtg">${T(fin ? BLUE : SUN, "side", { cls: "av" })}<p>${esc(rjefe(d).n)} ${fin ? "puede iniciar otra ronda" : "inicia cuando estén todos"}</p></div>`}</div></div>`;
       return;
@@ -1622,7 +1660,7 @@ Object.assign(A, {
   rcs: (v, b) => { RS.d.cfg = rcmod(RS.d.juego, RS.d.cfg, b.dataset.k, v); rcput(RS.d.juego, RS.d.cfg); save(); ract("ajustes", RS.d.cfg); rsets(); }, rset: () => SH.rset(), rjug: () => SH.rjug(), rnc: v => ract("cartones", +v),
   rgo: () => { const d = RS.d; if (d.jug.length < RJ[d.juego].min) return toast("Invita a más personas con el código o el QR"); if (d.juego !== "bingo") { const x = RJ[d.juego].falta(); if (x) { SH.rset(); return toast(x, 1); } wake(); bigScreen(); return ract("empezar", RJ[d.juego].mazo(d)); } if (!d.jug.some(j => j.nc)) return toast(RE.sincartones); const c = BINGO.codigo(d.cfg.n, NH, Math.random); ract("empezar", BINGO.mazo(c, NH)); },
   rnext: () => ract("siguiente"), rpause: () => ract("pausa", !RS.d.pausa), rpause2: () => { shutSheet(); ract("pausa", !RS.d.pausa); }, rseg: () => RS.d.adm === RS.d.yo ? ract("seguir") : toast(RS.d.pausa ? "La reanuda quien administra" : "Sigue solo en unos segundos"), rtab: v => { RS.k = +v; keep(); },
-  rmark: (v, b) => { const d = RS.d, c = d.car[RS.k || 0], i = +v, m = S.rm.m[c.id] || []; if (d.cfg.sola) return toast("Tu cartón se marca solo"); if (!d.sal.includes(c.k[i])) { b.classList.remove("nop"); void b.offsetWidth; b.classList.add("nop"); return toast("Ese dibujo aún no sale"); } const a = !!rgana(d); S.rm.m[c.id] = m.includes(i) ? m.filter(x => x !== i) : [...m, i]; buzz(15); if (!a && rgana(d)) { SND.ok(); buzz([60, 50, 120]); } else SND.n(); keep(); },
+  rmark: (v, b) => { const d = RS.d, c = d.car[RS.k || 0], i = +v, m = S.rm.m[c.id] || []; if (d.cfg.sola) return toast("Tu cartón se marca solo"); if (!d.sal.includes(c.k[i])) { b.classList.remove("nop"); void b.offsetWidth; b.classList.add("nop"); return toast("Ese dibujo aún no sale"); } const a = !!rgana(d); S.rm.m[c.id] = m.includes(i) ? m.filter(x => x !== i) : [...m, i]; buzz(15); const w = !a && rgana(d); keep(); if (!m.includes(i)) nsella(i); if (w) { SND.en(200, "tachan"); buzz([60, 50, 120]); if (w.c === c) nfila(w.w); } },
   rbingo: () => { const d = RS.d; if (d.fase === "juego" && !d.cfg.sola && !rgana(d)) return toast(d.car.length ? `Aún no marcas ${NPR[d.cfg.prz[d.p]][1]}` : "No tienes cartón en esta ronda"); ract("bingo"); },
   rall: () => { const d = RS.d; open("rall", `Ya salieron ${d.sal.length}`, `${d.sal.length ? `<div class="nall">${d.sal.slice().reverse().map(k => `<div>${rfoto(k)}<b>${rnom(k)}</b></div>`).join("")}</div>` : "<p>Todavía no sale ninguno.</p>"}<button class="btn ink" data-a="close">Cerrar</button>`); },
   rvoz: v => { if (v === "1" && !nvoice()) return toast("Este celular no tiene voz en español"); S.set.rvoz = v === "1"; save(); SH.rjug(); },
@@ -1769,9 +1807,9 @@ const RV = {
       ${mi ? `${rbarra(1)}<div class="acts">${o.check ? `<button class="btn sm ok" data-a="rap" data-v="call">Pasar</button>` : o.call ? `<button class="btn sm ok" data-a="rap" data-v="call">${yo.stack === o.need ? "All-in" : "Pagar"} ${soles(o.need)}</button>` : ""}${o.raise ? `<button class="btn sm sun" data-a="kraise">Subir</button>` : ""}${o.call && yo.stack === o.need ? "" : `<button class="btn sm ink" data-a="rallin">All-in</button>`}<button class="btn sm" data-a="rap" data-v="fold">Retirarse</button></div>`
         : `<p class="say" style="margin:10px 0 0">${end ? live.length < 2 ? `Todos se retiraron menos <b>${esc(P(live[0]).name)}</b>` : R.street === 3 ? "A mostrar las cartas…" : "Se voltean más cartas…" : `Le toca a <b>${esc(P(R.turn).name)}</b>${(d.jug.find(j => j.id === R.turn) || {}).on ? "" : ", que está sin conexión"}`}</p>${end ? "" : rbarra(1)}`}`;
     app.innerHTML = `<div class="full ktab rkt" style="--bg:${FELT};--fg:#fff">${rcabe(`Ronda ${R.n}${g.rounds ? " de " + g.rounds : ""}`, PK.STREETS[R.street], `<button class="ico dk" data-a="khands" aria-label="Qué mano gana">${I("M5 7l8-3 5 13-8 3zM13 4l6 1-1 9")}</button>`)}${rpill()}
-      <div class="felt"><div class="potn"><span>Bote</span><b>${soles(PK.pot(g))}</b></div><div class="board v">${[0, 1, 2, 3, 4].map(i => i < up ? big(d.mesa[i], RS.flip != null && i >= RS.flip ? "in" : "") : "<i></i>").join("")}</div>${g.auto ? `<p>${esc(P(g.auto.id).name)} no respondió: ${g.auto.k === "fold" ? "se retiró" : "pasó"}</p>` : ""}</div>
-      <div class="ksl">${L.map(id => { const q = R.p[id], f = g.info[id], j = d.jug.find(z => z.id === id); return `<div class="${q.fold ? "out" : ""} ${id === R.turn && !end ? "now" : ""}">${rcara(id, q.fold ? "meh" : "side", { cls: "av" })}<div><b>${esc(P(id).name)}</b><span>${q.fold ? "Se retiró" : q.allin ? "All-in" : soles(f.stack)}${j && j.on ? "" : ", ausente"}</span>${est(id) ? `<small>${est(id)}</small>` : ""}</div>${q.bet ? `<em>${soles(q.bet)}</em>` : ""}</div>`; }).join("")}</div>
-      <div class="kpanel">${panel}</div></div>`; RS.flip = null;
+      <div class="felt"><div class="potn"><span>Bote</span><b>${soles(PK.pot(g))}</b></div><div class="board v">${[0, 1, 2, 3, 4].map(i => i < up ? big(d.mesa[i]) : "<i></i>").join("")}</div>${g.auto ? `<p>${esc(P(g.auto.id).name)} no respondió: ${g.auto.k === "fold" ? "se retiró" : "pasó"}</p>` : ""}</div>
+      <div class="ksl">${L.map(id => { const q = R.p[id], f = g.info[id], j = d.jug.find(z => z.id === id); return `<div data-q="${id}" class="${q.fold ? "out" : ""} ${id === R.turn && !end ? "now" : ""}">${rcara(id, q.fold ? "meh" : "side", { cls: "av" })}<div><b>${esc(P(id).name)}</b><span>${q.fold ? "Se retiró" : q.allin ? "All-in" : soles(f.stack)}${j && j.on ? "" : ", ausente"}</span>${est(id) ? `<small>${est(id)}</small>` : ""}</div>${q.bet ? `<em>${soles(q.bet)}</em>` : ""}</div>`; }).join("")}</div>
+      <div class="kpanel">${panel}</div></div>`; RS.flip = null; kmueve(g, d.sala + d.ronda, up, d.yo);
   },
   pokerRes(d) {
     const g = d.g, r = g.res, yo = g.info[d.yo], lim = g.rounds && g.n >= g.rounds, hay = PK.active(g).filter(i => g.info[i].stack > 0).length, sig = g.n + 1;
@@ -1800,13 +1838,13 @@ function rshow(h, on) { // palabra secreta en una sala
 const rcorte = (d, a) => !!(d.cierre && (!a.cierre || d.cierre.k > a.cierre.k)); // la partida acabó porque alguien se fue: no hay fiesta
 function rcambio(d, a) {
   const f = d.fase !== (a && a.fase) || d.ronda !== (a && a.ronda); if (f && a && !["fin", "res"].includes(d.fase)) corta();
-  if (d.juego === "probable") { if (d.t && d.fase === "voto") (S.qused = S.qused || {})[d.t] = 1; if (a && d.fase === "voto" && (f || d.n !== a.n)) { SND.n(); buzz(20); } if (f && d.fase === "res") { SND.ok(); buzz([60, 40, 120]); } }
-  if (d.juego === "impostor") { if (d.fase === "voto") d.v0 = `${d.ronda}-${d.jug.filter(j => j.fuera).length}-${(RS.nv = f ? (RS.nv || 0) + 1 : RS.nv || 0)}`; if (f && a) { if (d.fase === "charla") SND.go(); if (d.fase === "voto") { SND.tiempo(); buzz([200, 80, 300]); } if (d.fase === "sale" || d.fase === "adivina") { d.ult && d.ult.era ? SND.ok() : SND.drama(); buzz([90, 60, 200]); } } if (d.fase === "fin" && d.w) S.iused[d.w.w] = 1; const w = d.w || (d.mia && !d.mia.im ? d.mia : null), F = w && FOTOS[slug(w.w)]; if (F && !pre[F.h]) (pre[F.h] = new Image()).src = `hojas/${F.h}.webp`; }
+  if (d.juego === "probable") { if (d.t && d.fase === "voto") (S.qused = S.qused || {})[d.t] = 1; if (a && d.fase === "voto" && (f || d.n !== a.n)) { SND.n(); buzz(20); } if (f && d.fase === "res") { (d.hits.at(-1) || { ids: [] }).ids.length ? SND.chiste() : SND.grillos(); buzz([60, 40, 120]); } }
+  if (d.juego === "impostor") { if (d.fase === "voto") d.v0 = `${d.ronda}-${d.jug.filter(j => j.fuera).length}-${(RS.nv = f ? (RS.nv || 0) + 1 : RS.nv || 0)}`; if (f && a) { if (d.fase === "charla") SND.go(); if (d.fase === "voto") { SND.tiempo(); buzz([200, 80, 300]); } if (d.fase === "sale" || d.fase === "adivina") { if (d.ult && d.ult.id) { SND.platillo(.7); SND.en(110, d.ult.era ? "tachan" : "drama"); } else SND.grillos(); buzz([90, 60, 200]); } } if (d.fase === "fin" && d.w) S.iused[d.w.w] = 1; const w = d.w || (d.mia && !d.mia.im ? d.mia : null), F = w && FOTOS[slug(w.w)]; if (F && !pre[F.h]) (pre[F.h] = new Image()).src = `hojas/${F.h}.webp`; }
   if (d.juego === "trivia") { if (d.img && FOTOS[d.img] && !pre[FOTOS[d.img].h]) (pre[FOTOS[d.img].h] = new Image()).src = `hojas/${FOTOS[d.img].h}.webp`; if (d.t) (S.vused = S.vused || {})[d.t] = 1; if (f && a) { if (d.fase === "previa" || d.fase === "pregunta") SND.n(); if (d.fase === "respuesta") { d.yoR && d.yoR.ok ? SND.ok() : SND.bad(); buzz(d.yoR && d.yoR.ok ? 40 : [100, 50, 100]); } } }
   if (d.juego === "poker" && d.g) {
-    const R = d.g.round, B = a && a.g && a.g.round; if (R && (!B || B.n !== R.n)) { RS.cartas = false; if (a) SND.reparte(); } if (R && B && B.n === R.n && d.mesa.length > a.mesa.length) { RS.flip = a.mesa.length; SND.carta(); buzz(15); }
+    const R = d.g.round, B = a && a.g && a.g.round; if (R && (!B || B.n !== R.n)) { RS.cartas = false; if (a) SND.reparte(); } if (R && B && B.n === R.n && d.mesa.length > a.mesa.length) { RS.flip = a.mesa.length; SND.desliza(); buzz(15); }
     if (R && R.turn === d.yo && !d.pausa && (!B || B.turn !== d.yo || B.street !== R.street || B.n !== R.n)) { setTimeout(() => SND.turno(), 250); buzz([60, 60, 60]); } if (sheet.dataset.k && /^(kraise|rallin)$/.test(sheet.dataset.k) && !(R && R.turn === d.yo)) shutSheet();
-    if (f && d.fase === "res" && a && d.g.res) { SND.paga(); gana(.6); } if (d.fase === "fin") rguarda(d);
+    if (f && d.fase === "res" && a && d.g.res) { SND.caja(); gana(.6); } if (d.fase === "fin") rguarda(d);
   }
   if (d.juego === "burra" && d.b) { RS.unue2 = d.b.ev && (!a || !a.b || !a.b.ev || a.b.ev.n !== d.b.ev.n) ? 1 : 0; if (a && !d.pausa) usonido({ ...d.b, yo: d.yo }, a.b && a.b.ev ? a.b.ev.n : d.b.ev ? -1 : null); if (f && a && d.fase === "fin" && d.b.burra != null) uburla(d.b.burra === d.yo); }
   if (RJ[d.juego].mo) TJ.cambio(d, a); else if (f && a && d.fase === "fin" && d.juego !== "burra" && !rcorte(d, a)) gana(); if (f || !a || a.n !== d.n && d.juego === "probable" || a.i !== d.i) RS.voto = null;
@@ -1838,7 +1876,7 @@ Object.assign(A, {
   rvoto: v => { const d = RS.d; RS.voto = { n: d.juego === "impostor" ? d.v0 : d.n, x: v }; buzz(20); ract("voto", v); keep(); },
   rlisto: () => { const d = RS.d, yo = d.jug.find(j => j.id === d.yo); ract("listo", d.fase === "charla" || d.fase === "sale" ? !yo.ya : true); },
   rresp: v => { const d = RS.d; if (RS.voto || d.mio != null) return; RS.voto = { n: d.i + "p" + d.ronda, x: +v }; wake(); buzz(25); SND.tick(); ract("resp", { i: d.i, k: +v }); keep(); }, rlog: () => SH.rlog(),
-  rcartas: () => { RS.cartas = !RS.cartas; keep(); }, rap: v => { const R = RS.d.g.round; shutSheet(); v === "fold" ? SND.skip() : SND.ficha(); buzz(25); ract("apostar", { n: R.n, s: R.street, k: v }); },
+  rcartas: () => { RS.cartas = !RS.cartas; keep(); SND.carta(.8); [1, 2].forEach(i => { const s = `.pcs2>*:nth-child(${i})`, c = i * 60 - 60; AN.mueve(s, [{ rotate: "y 90deg" }, { rotate: "y 0deg" }], { d: 200, at: c, libre: 1 }); }); }, rap: v => { const R = RS.d.g.round; shutSheet(); v === "fold" ? SND.skip() : SND.ficha(); buzz(25); ract("apostar", { n: R.n, s: R.street, k: v }); },
   rallin: () => open("rallin", "¿All-in?", `<p>Apuestas todo lo que tienes: <b>${soles(RS.d.g.info[RS.d.yo].stack)}</b>.</p><div style="display:grid;gap:16px;margin-top:18px"><button class="btn" data-a="rap" data-v="allin">Sí, all-in</button><button class="btn white" style="box-shadow:inset 0 0 0 3px ${INK}" data-a="close">No, volver</button></div>`),
   rsumar: () => { const g = RS.d.g; open("rsumar", `¿Sumar ${soles(g.pozo)}?`, `<p>Entra dinero tuyo a la partida. Se toma en cuenta al sacar las cuentas.</p><div style="display:grid;gap:16px;margin-top:18px"><button class="btn sun" data-a="rsumar2">Sí, sumar</button><button class="btn white" style="box-shadow:inset 0 0 0 3px ${INK}" data-a="close">No, volver</button></div>`); }, rsumar2: () => { shutSheet(); ract("sumar"); },
   rdesc: () => ract("descanso", !RS.d.g.info[RS.d.yo].retired), rmasr: v => ract("mas", v === "1"), rmov: (v, b) => ract("mover", { id: v, d: +b.dataset.d }),
@@ -1856,7 +1894,13 @@ if (S.scr === "rroom") { if (S.rm && rurl()) { RS.t0 = Date.now(); rcon(); } els
 /* ================= LA BURRA ================= */
 HAT.burra = `<g stroke-linejoin="round"><path d="M30 36Q8 14 20-22Q40-12 46 30z" fill="#8C6A52"/><path d="M31 28Q20 10 24-10Q35 0 39 27z" fill="#F7A8C4"/><path d="M90 36Q112 14 100-22Q80-12 74 30z" fill="#8C6A52"/><path d="M89 28Q100 10 96-10Q85 0 81 27z" fill="#F7A8C4"/><path d="M48 34Q50 8 60 6T72 34z" fill="#4A3527"/></g>`;
 FACE.burra = () => `<circle cx="36" cy="52" r="10.500" fill="#fff"/><circle cx="84" cy="52" r="10.500" fill="#fff"/><circle cx="39" cy="53" r="5.500" fill="#141A40"/><circle cx="81" cy="53" r="5.500" fill="#141A40"/><rect x="31" y="66" width="58" height="34" rx="17" fill="#E9D3BF"/><circle cx="49" cy="78" r="4" fill="#6B4A36"/><circle cx="71" cy="78" r="4" fill="#6B4A36"/><path d="M48 89Q60 96 72 89" fill="none" stroke="#6B4A36" stroke-width="4.500" stroke-linecap="round"/>`;
+// la misma burra con la boca apretada (hii) y abierta (haa)
+FACE.burrai = () => `<path d="M26 47q10-9 20-1M74 46q10-8 20 1" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><rect x="31" y="60" width="58" height="42" rx="18" fill="#E9D3BF"/><circle cx="50" cy="69" r="4" fill="#6B4A36"/><circle cx="70" cy="69" r="4" fill="#6B4A36"/><rect x="42" y="79" width="36" height="15" rx="6" fill="#fff" stroke="#6B4A36" stroke-width="3"/><path d="M51 80v13M60 80v13M69 80v13M43 86.500h34" stroke="#6B4A36" stroke-width="2"/>`;
+FACE.burraa = () => `<circle cx="36" cy="46" r="11.500" fill="#fff"/><circle cx="84" cy="46" r="11.500" fill="#fff"/><circle cx="38" cy="42" r="5" fill="#141A40"/><circle cx="82" cy="42" r="5" fill="#141A40"/><rect x="27" y="57" width="66" height="66" rx="24" fill="#E9D3BF"/><circle cx="50" cy="66" r="4" fill="#6B4A36"/><circle cx="70" cy="66" r="4" fill="#6B4A36"/><path d="M38 78q22-9 44 0 2 34-22 36-24-2-22-36z" fill="#7A1F2B"/><path d="M46 104q14-14 28 0-6 9-14 9t-14-9z" fill="#F58A9B"/><path d="M42 77.500q18-6 36 0v8q-18-5-36 0z" fill="#fff"/><path d="M51 76v8M60 75v8M69 76v8" stroke="#D9C6B4" stroke-width="2"/>`;
 const CAFE = "#8C6A52", UBG = "#5B3A8C", BURRA = (o = {}) => T(CAFE, "burra", { hat: "burra", ...o });
+// El burrito: tres dibujos encimados y la boca va con el sonido
+const BK = () => `<div class="bk">${BURRA()}${T(CAFE, "burrai", { hat: "burra" })}${T(CAFE, "burraa", { hat: "burra" })}</div>`, rebuzna = (raiz, n = 8, at = 0) => { if (!AN.si()) return; SND.BURRITO.slice(0, n).forEach(([t, d, a], i) => { const w = at + t * 1000; AN.luego(w, () => { const b = raiz().querySelector(".bk"); if (!b) return; b.dataset.b = a ? "a" : "i"; b.dataset.i = i; b.animate(a ? [{ rotate: "0deg", scale: "1 1" }, { rotate: "7deg", scale: "1.05 1.09", offset: .2 }, { rotate: "4deg", scale: "1.04 1.06", translate: "2px 0", offset: .4 }, { rotate: "7deg", scale: "1.05 1.08", translate: "-2px 0", offset: .6 }, { rotate: "0deg", scale: "1 1" }] : [{ rotate: "0deg" }, { rotate: "-9deg", scale: "1.04 .94" }], { duration: d * 1000 }); const r = b.getBoundingClientRect(); AN.sello({ left: r.left + r.width * (a ? .92 : .08), top: r.top + r.height * (a ? .16 : .06) - i % 3 * 12, width: 10, height: 10 }, a ? "¡HAAA!" : "¡HIII!", { w: 110, h: 40, d: 520, g: a ? 10 : -12, cls: "hi " + (a ? "ha" : "") }); }); AN.luego(w + d * 1000, () => { const b = raiz().querySelector(".bk"); if (b && b.dataset.i === String(i)) delete b.dataset.b; }); }); };
+const burrito = () => { SND.burra(4); buzz([200, 60, 320, 120, 200, 60, 320, 120, 180, 60, 500]); AN.capa.querySelectorAll(".eb").forEach(e => e.remove()); AN.escena(BK(), 4000, "eb", 1); rebuzna(() => AN.capa); };
 const UBOT = [["Pepa", 1], ["Toño", 2], ["Chela", 3], ["Beto", 4], ["Mechita", 5]]; // compañeros de mesa cuando se juega contra la app
 const uxp = () => { UBOT.forEach(([n, c], i) => XP["u" + i] = { name: n, c: (c + 1) % AV.length }); XP.uyo = { name: "Tú", c: 0 }; }; uxp();
 const UP = { h: "corazones", s: "espadas", d: "diamantes", c: "tréboles" }, UN = { A: "as", J: "jota", Q: "reina", K: "rey" };
@@ -1877,32 +1921,50 @@ function uevento(v) {
 }
 function umesaIn(v) {
   const mi = v.turno === v.yo && v.burra == null, E = v.esc, L = v.orden, k = L.indexOf(v.yo), otros = k < 0 ? L : [...L.slice(k + 1), ...L.slice(0, k)], nue = RS.unue, e = v.ev, M = v.mano || [], n = M.length;
-  const casillas = E ? BU.R.map((r, i) => { const c = r + E.s, en = i >= E.lo && i <= E.hi, sg = i === E.hi + 1; return c === "As" ? `<i class="ub" aria-label="La Burra no entra">${BURRA()}</i>` : en ? big(c, nue && e && (e.c === c || e.ab && e.ab.c === c) ? "in" : "") : `<i class="${sg ? "sg" : ""}">${r}</i>`; }).join("") : "";
+  const casillas = E ? BU.R.map((r, i) => { const c = r + E.s, en = i >= E.lo && i <= E.hi, sg = i === E.hi + 1; return c === "As" ? `<i class="ub" aria-label="La Burra no entra">${BURRA()}</i>` : en ? big(c) : `<i class="${sg ? "sg" : ""}">${r}</i>`; }).join("") : "";
   const mesa = `<div class="felt uf"><div class="uh"><b>${E ? `Escalera de ${UP[E.s]}` : "Escaleras completas"}</b><span>${BU.S.map(s => `<i class="${v.hechos.includes(s) ? "ok" : E && E.s === s ? "va" : ""}">${usvg(s, 19)}</i>`).join("")}</span></div>${E ? `<div class="ue">${casillas}</div>` : ""}</div>`;
-  const gente = `<div class="ksl us">${otros.map(i => { const c = v.cu[i], s = v.sal.indexOf(i) + 1, off = v.off && v.off.includes(i); return `<div class="${s ? "out" : ""} ${i === v.turno ? "now" : ""}">${rcara(i, s ? "yay" : "side", { cls: "av" })}<div><b>${esc(P(i).name)}</b><span>${s ? "Se salvó" : `${c} ${c === 1 ? "carta" : "cartas"}`}${off ? ", ausente" : ""}</span></div></div>`; }).join("")}</div>`;
-  const cartas = `<div class="um ${n > 14 ? "mu" : ""}">${BU.S.map(s => { const l = M.filter(c => BU.palo(c) === s); return l.length ? `<div>${l.map(c => `<button data-a="upone" data-v="${c}" class="${v.puede.includes(c) ? "si" : ""} ${nue && e && e.k === "roba" && e.id === v.yo && e.c === c ? "nu" : ""}" aria-label="${unom(c)}">${ucard(c)}</button>`).join("")}</div>` : ""; }).join("")}</div>`;
+  const gente = `<div class="ksl us">${otros.map(i => { const c = v.cu[i], s = v.sal.indexOf(i) + 1, off = v.off && v.off.includes(i); return `<div data-q="${i}" class="${s ? "out" : ""} ${i === v.turno ? "now" : ""}">${rcara(i, s ? "yay" : "side", { cls: "av" })}<div><b>${esc(P(i).name)}</b><span>${s ? "Se salvó" : `${c} ${c === 1 ? "carta" : "cartas"}`}${off ? ", ausente" : ""}</span></div></div>`; }).join("")}</div>`;
+  const cartas = `<div class="um ${n > 14 ? "mu" : ""}">${BU.S.map(s => { const l = M.filter(c => BU.palo(c) === s); return l.length ? `<div>${l.map(c => `<button data-a="upone" data-v="${c}" data-fl="${c}" class="${v.puede.includes(c) ? "si" : ""}" aria-label="${unom(c)}">${ucard(c)}</button>`).join("")}</div>` : ""; }).join("")}</div>`;
   let panel; if (v.mano == null) panel = `<p class="say">Miras esta ronda. Juegas en la próxima.</p>`; else if (!n) panel = `<div class="usal">${rcara(v.yo, "yay", { arms: "up" })}<div><b>¡Te salvaste!</b><span>${v.sal.indexOf(v.yo) + 1 === 1 ? "Saliste primero." : `Saliste en el puesto ${v.sal.indexOf(v.yo) + 1}.`} Mira quién se queda con La Burra.</span></div></div>`;
-  else if (mi && !v.puede.length) { const q = v.cu[v.de]; panel = `<p class="ut"><b>No tienes ${unom(BU.R[E.hi + 1] + E.s)}</b><span>Róbale una a ${esc(P(v.de).name)}. Si aciertas, sigues</span></p><div class="ur" style="--n:${q}">${Array.from({ length: q }, (_, i) => `<button data-a="uroba" data-v="${i}" aria-label="Robar carta ${i + 1}"><i class="dorso">${rcara(v.de, "side")}</i></button>`).join("")}</div><p class="uy">Tus cartas</p>${cartas}`; }
+  else if (mi && !v.puede.length) { const q = v.cu[v.de]; panel = `<p class="ut"><b>No tienes ${unom(BU.R[E.hi + 1] + E.s)}</b><span>Róbale una a ${esc(P(v.de).name)}. Si aciertas, sigues</span></p><div class="ur" style="--n:${q}">${Array.from({ length: q }, (_, i) => `<button data-a="uroba" data-v="${i}" data-fl="r:${i}" aria-label="Robar carta ${i + 1}"><i class="dorso">${rcara(v.de, "side")}</i></button>`).join("")}</div><p class="uy">Tus cartas</p>${cartas}`; }
   else panel = `<p class="ut"><b>${mi ? `¡Baja ${unom(v.puede[0])}!` : `Le toca a ${esc(P(v.turno).name)}`}</b><span>${mi ? "Es la que sigue. Tócala" : `Tienes ${n} ${n === 1 ? "carta" : "cartas"}`}</span></p>${cartas}`;
   return `${mesa}<p class="uev ${nue ? "pop" : ""}" role="status">${uevento(v)}</p>${gente}<div class="kpanel up">${v.lim ? rbarra(1) : ""}${panel}</div>`;
 }
-const uburla = mia => { SND.burra(2); buzz([300, 100, 300]); mia ? setTimeout(() => SND.pierde(), 1350) : setTimeout(() => gana(.8), 1150); }; // rebuzno, y fiesta para quienes se salvaron
+const uburla = mia => { SND.burra(2); buzz([300, 100, 300]); mia ? setTimeout(() => SND.pierde(), 1800) : setTimeout(() => gana(.8), 1700); }; // rebuzno, y fiesta para quienes se salvaron
+const UT = { pone: 360, mia: 300, roba: 560, acierta: 620 }, E0 = (ms, k, ...a) => AN.si() ? SND.en(ms, k, ...a) : SND[k](...a); // cuánto tarda cada carta en llegar: el sonido cae junto con ella
 function usonido(v, a) { // a: número del suceso anterior
-  const e = v.ev; if (!e || e.n === a) return; const yo = i => i === v.yo; if (e.ok) { SND.carta(); SND.ok(); buzz(30); } else if (e.k === "pone" || e.k === "abre") { SND.carta(); buzz(15); } else if (e.k === "roba") { SND.skip(); if (e.c === "As" && yo(e.id)) { setTimeout(() => SND.burra(1), 200); buzz([200, 80, 200]); toast("¡Te llegó La Burra!", 1); } else if (e.c === "As" && yo(e.de)) { setTimeout(() => SND.ok(), 200); toast("¡Se llevaron La Burra!", 1); } else buzz(15); }
-  if (e.comp) SND.ok(); if ((e.sal || []).some(yo) && v.burra !== v.yo) gana(.6);
-  if (v.turno === v.yo && v.burra == null && (e.id !== v.yo || e.ab)) setTimeout(() => { SND.turno(); buzz(40); }, 300);
+  const e = v.ev; if (!e || e.n === a) return; const yo = i => i === v.yo, si = AN.si(); let fin = 300;
+  if (e.ok) { yo(e.de) ? SND.arrebata() : SND.desliza(); E0(UT.acierta - 30, "baja"); E0(UT.acierta + 60, "ok"); buzz(30); fin = UT.acierta; } else if (e.k === "pone") { SND.vuelo(); const d = yo(e.id) ? UT.mia : UT.pone; E0(d - 30, "baja"); buzz(15); fin = d; } else if (e.k === "abre") { SND.mazo(v.mano ? v.mano.length : 10, .045); buzz(15); fin = 900; }
+  else if (e.k === "roba") { fin = UT.roba; yo(e.de) ? SND.arrebata() : SND.desliza(); E0(UT.roba - 40, "carta"); if (e.c === "As" && yo(e.id)) setTimeout(() => { burrito(); toast("¡Te llegó La Burra!", 1); }, si ? UT.roba + 60 : 200); else if (e.c === "As" && yo(e.de)) { E0(UT.roba, "tachan"); setTimeout(() => toast("¡Se llevaron La Burra!", 1), si ? 500 : 0); } else buzz(yo(e.de) ? [40, 40, 40] : 15); }
+  if (e.comp) E0(fin + 80, "corona"); if ((e.sal || []).some(yo) && v.burra !== v.yo) setTimeout(() => gana(.6), si ? fin : 0); else if (e.sal && v.burra == null) E0(fin + 60, "corcho");
+  if (v.turno === v.yo && v.burra == null && (e.id !== v.yo || e.ab)) setTimeout(() => { SND.turno(); buzz(40); }, si ? fin + 160 : 300);
 }
-const ufinIn = (id, sal, yo) => `<div class="turn" style="flex:none;padding:6px 0 0"><div class="uburra pop">${rcara(id, "burra", { hat: "burra" })}<span class="pc uas"><b>A</b>${usvg("s", 26)}<i>${BURRA()}</i></span></div><h1 class="big" style="font-size:clamp(34px,10vw,52px)">${id === yo ? "¡Te quedaste con La Burra!" : `¡${esc(P(id).name)} es La Burra!`}</h1><p class="te">Todos los demás se salvaron</p></div>`;
+// Lo que se ve volar en cada jugada. v es lo que puede ver este celular
+function uanima(v) {
+  const e = v.ev; if (!e || !AN.si()) return; const yo = i => i === v.yo, q = i => AN.rect(`[data-q="${i}"] .av`), cas = c => `.ue>*:nth-child(${BU.num(c) + 1})`, carta = c => `[data-fl="${c}"]`, F = (i, w = 34) => mini(q(i), w, w * 1.4), me = AN.rect(".um"), rev = i => `<span class="dorso">${rcara(i, "side")}</span>`; let fin = 0;
+  const baja = (id, c, o = {}) => { const s = cas(c), a = AN.rect(s), de = o.de || (yo(id) ? AN.era(c) : F(id)); if (a && de) AN.vuela({ h: ucard(c), de, a, giro: yo(id) ? 10 : -24, oculta: s, volteo: yo(id) || o.vista ? null : DORSO, ...o, de }); };
+  if (e.k === "abre") { const M = [...app.querySelectorAll(".um [data-fl]")], p = Math.min(46, 780 / Math.max(1, M.length)), c0 = mini(AN.rect(".uf"), 40, 56); M.forEach((b, i) => AN.vuela({ h: b.innerHTML, volteo: DORSO, de: c0, a: b.getBoundingClientRect(), at: i * p, d: 300, giro: -60, oculta: carta(b.dataset.fl), pesa: 0, espera: 1 })); v.orden.filter(i => !yo(i)).forEach((i, k) => [0, 1, 2, 3].forEach(z => q(i) && AN.vuela({ h: DORSO, de: c0, a: F(i, 26), at: z * 170 + k * 40, d: 300, giro: 180, meng: 1 }))); if (e.ab) baja(e.ab.id, e.ab.c, { at: M.length * p + 160, d: 380, de: yo(e.ab.id) ? me && mini(me, 48, 66) : F(e.ab.id) }); return; }
+  if (e.k === "pone") { fin = yo(e.id) ? UT.mia : UT.pone; if (!e.comp) baja(e.id, e.c, { d: fin }); }
+  if (e.k === "roba") {
+    const u = RS.uro; RS.uro = null; const abanico = yo(e.id) && (AN.era("r:" + u) || AN.era("r:0")), suya = yo(e.de) && AN.era(e.c), de = suya || abanico || F(e.de);
+    if (e.ok) { fin = UT.acierta; if (!e.comp && de) baja(e.id, e.c, { de, d: fin, alto: 70, vista: !!suya, giro: 30, volteo: suya ? null : rev(e.de) }); }
+    else { fin = UT.roba; const a = yo(e.id) ? AN.rect(carta(e.c)) : F(e.id, 30); if (de && a) AN.vuela({ h: yo(e.id) || suya ? ucard(e.c) : DORSO, volteo: yo(e.id) ? rev(e.de) : null, de, a, d: fin, alto: 60, giro: suya ? 0 : -14, llega: yo(e.id) ? 0 : 20, meng: !yo(e.id), oculta: yo(e.id) ? carta(e.c) : null }); if (!yo(e.id) && !yo(e.de)) AN.tiembla(`[data-q="${e.de}"] .av`, 0, 4); if (yo(e.de)) AN.mueve(".kpanel .um", [{ translate: "0 0" }, { translate: "0 9px", rotate: "-1deg" }, { translate: "0 0" }], { d: 260, libre: 1 }); }
+  }
+  if (e.k !== "sale") AN.acomoda(0, [e.c]);
+  if (e.comp) { const o = AN.rect(`.uh i:nth-child(${BU.S.indexOf(e.comp) + 1})`), de = yo(e.id) && AN.era(e.c) || F(e.id); if (o && de) AN.vuela({ h: ucard(e.c), de, a: mini(o, 26, 36), d: fin, giro: 20, meng: 1 }); AN.chispas(o, [SUN, MINT, "#fff", RED], { at: fin, n: 16, r: 60 }); AN.late(`.uh i:nth-child(${BU.S.indexOf(e.comp) + 1})`, fin, 1.6, 460); if (e.ab) baja(e.ab.id, e.ab.c, { at: fin + 240, d: 380, de: yo(e.ab.id) ? AN.era(e.ab.c) || me && mini(me, 48, 66) : F(e.ab.id) }); }
+  (e.sal || []).forEach(i => { const s = `[data-q="${i}"]`; if (yo(i)) return; AN.brinca(s + " .av", fin, 20, 520); AN.chispas(q(i), [SUN, MINT, "#fff"], { at: fin + 180, n: 14, r: 46 }); });
+}
+const ufinIn = (id, sal, yo) => `<div class="turn" style="flex:none;padding:6px 0 0"><div class="uburra pop">${`<div class="bk">${["burra", "burrai", "burraa"].map(f => rcara(id, f, { hat: "burra" })).join("")}</div>`}<span class="pc uas"><b>A</b>${usvg("s", 26)}<i>${BURRA()}</i></span></div><h1 class="big" style="font-size:clamp(34px,10vw,52px)">${id === yo ? "¡Te quedaste con La Burra!" : `¡${esc(P(id).name)} es La Burra!`}</h1><p class="te">Todos los demás se salvaron</p></div>`;
 const utabla = (sal, id, pts) => `<div class="rows lt" style="margin-top:16px">${[...sal, id].map((i, k) => `<div><strong style="width:1.3em;text-align:center">${i === id ? "" : k + 1}</strong>${rcara(i, i === id ? "meh" : k ? "side" : "yay", { cls: "av" })}<div class="nm"><b>${esc(P(i).name)}</b><span>${i === id ? "Se quedó con La Burra" : k ? "Se salvó" : "Se salvó primero"}</span></div><strong style="color:var(--ink);font-size:17px">${pts[i] || 0} ${pts[i] === 1 ? "burra" : "burras"}</strong></div>`).join("")}</div>`;
 
 // ---- en un solo celular
 const uapp = () => S.set.umodo !== "pasa", ug = () => S.ug;
-let ubt; const upara = () => clearTimeout(ubt);
+let ubt; const upara = () => clearTimeout(ubt), uespera = (f, ms) => { ubt = setTimeout(function q() { const w = AN.queda(); if (w > 30) return ubt = setTimeout(q, w + 60); f(); }, ms); };
 const uvista = (id = uapp2() ? "uyo" : ug().ve) => ({ ...BU.ver(ug().g, id), yo: id }), uapp2 = () => ug() && ug().app;
 function uluego() { // tras cada jugada: turno de la app, pasar el celular o final
-  const u = ug(); upara(); if (!u) return; if (u.g.burra !== null) { save(); ubt = setTimeout(() => { if (ug() !== u || u.fin) return; u.fin = 1; const p = S.upts = S.upts || {}, k = u.app ? "a" : "p"; p[k] = p[k] || {}; p[k][u.g.burra] = (p[k][u.g.burra] || 0) + 1; go("ufin"); uburla(u.app && u.g.burra === "uyo"); }, 1500); return; }
-  if (!u.app) { if (u.g.turno !== u.ve) ubt = setTimeout(() => { if (ug() === u && S.scr === "umesa") go("upasa"); }, 1700); return; } if (u.g.turno === "uyo") return;
-  const listo = u.g.man.uyo && !u.g.man.uyo.length; ubt = setTimeout(() => { if (ug() !== u || S.scr !== "umesa") return; const n = u.g.ev && u.g.ev.n; BU.solo(u.g, u.g.turno, uaz); RS.unue = 1; usonido(uvista(), n); save(); keep(); RS.unue = 0; uluego(); }, listo ? 520 : 1250);
+  const u = ug(); upara(); if (!u) return; if (u.g.burra !== null) { save(); uespera(() => { if (ug() !== u || u.fin) return; u.fin = 1; const p = S.upts = S.upts || {}, k = u.app ? "a" : "p"; p[k] = p[k] || {}; p[k][u.g.burra] = (p[k][u.g.burra] || 0) + 1; go("ufin"); uburla(u.app && u.g.burra === "uyo"); }, 1500); return; }
+  if (!u.app) { if (u.g.turno !== u.ve) uespera(() => { if (ug() === u && S.scr === "umesa") go("upasa"); }, 1700 + (u.g.ev && u.g.ev.c === "As" && u.g.ev.id === u.ve && AN.si() ? 3000 : 0)); return; } if (u.g.turno === "uyo") return;
+  const listo = u.g.man.uyo && !u.g.man.uyo.length; uespera(() => { if (ug() !== u || S.scr !== "umesa") return; const n = u.g.ev && u.g.ev.n; BU.solo(u.g, u.g.turno, uaz); RS.unue = 1; usonido(uvista(), n); save(); keep(); RS.unue = 0; uluego(); }, listo ? 520 : 1250);
 }
 function ujugada(f) { const u = ug(), n = u.g.ev && u.g.ev.n, e = f(u.g, u.app ? "uyo" : u.ve); if (e) return e === "noturno" ? toast("Todavía no te toca") : e === "tienes" ? toast("Tienes una carta que entra") : toast("Esa no entra en la escalera"); RS.unue = 1; usonido(uvista(), n); save(); keep(); RS.unue = 0; uluego(); }
 Object.assign(SCR, {
@@ -1916,11 +1978,12 @@ Object.assign(SCR, {
     const g = ug().g, id = g.turno, bg = AV[P(id).c % AV.length], fg = lightBg(bg) ? INK : "#fff", v = { ...BU.ver(g, null), yo: null }; theme(bg); stayOn(true);
     app.innerHTML = `<div class="full" style="--bg:${bg};--fg:${fg}"><div class="top"><button class="ico dk" data-a="uquit" aria-label="Salir">${I(IC.x)}</button></div><div class="turn"><div class="pop">${T(lightBg(bg) ? INK : SUN, "side", { arms: "wave" })}</div><p class="te">Pasen el celular a</p><h1 class="big">${esc(P(id).name)}</h1><p>${uevento(v).replace(/([^!])$/, "$1.")} Que nadie más mire las cartas.</p></div><button class="btn ${bg === SUN ? "ink" : "sun"}" data-a="uver">Ver mis cartas</button></div>`;
   },
-  umesa() { const v = uvista(); theme(UBG); stayOn(true); app.innerHTML = `<div class="full ktab rkt ums" style="--bg:${UBG};--fg:#fff"><div class="top"><button class="ico dk" data-a="uquit" aria-label="Salir">${I(IC.x)}</button><div class="vh"><b>La Burra</b><span>${uapp2() ? "Contra la app" : `Juega ${esc(P(v.yo).name)}`}</span></div></div>${umesaIn(v)}</div>`; },
+  umesa() { const v = uvista(); theme(UBG); stayOn(true); app.innerHTML = `<div class="full ktab rkt ums" style="--bg:${UBG};--fg:#fff"><div class="top"><button class="ico dk" data-a="uquit" aria-label="Salir">${I(IC.x)}</button><div class="vh"><b>La Burra</b><span>${uapp2() ? "Contra la app" : `Juega ${esc(P(v.yo).name)}`}</span></div></div>${umesaIn(v)}</div>`; if (RS.unue) uanima(v); },
   ufin() { const u = ug(), g = u.g, p = (S.upts || {})[u.app ? "a" : "p"] || {}; theme(SUN); stayOn(false); app.innerHTML = `<div class="full" style="--bg:${SUN};--fg:${INK}">${ufinIn(g.burra, g.sal, u.app ? "uyo" : null)}${utabla(g.sal, g.burra, p)}${endBtns("ustart", "Otra ronda", "uset")}</div>`; }
 });
 // ---- en sala
-RV.burra = d => { const v = { ...d.b, yo: d.yo, lim: d.lim, off: d.jug.filter(j => !j.on).map(j => j.id) }; theme(UBG); RS.unue = RS.unue2; app.innerHTML = `<div class="full ktab rkt ums" style="--bg:${UBG};--fg:#fff">${rcabe("La Burra", v.turno === d.yo ? "¡Te toca!" : `Quedan ${v.orden.filter(i => v.cu[i]).length} con cartas`)}${rpill()}${umesaIn(v)}</div>`; RS.unue = RS.unue2 = 0; };
+RV.burra = d => { const v = { ...d.b, yo: d.yo, lim: d.lim, off: d.jug.filter(j => !j.on).map(j => j.id) }; theme(UBG); RS.unue = RS.unue2; app.innerHTML = `<div class="full ktab rkt ums" style="--bg:${UBG};--fg:#fff">${rcabe("La Burra", v.turno === d.yo ? "¡Te toca!" : `Quedan ${v.orden.filter(i => v.cu[i]).length} con cartas`)}${rpill()}${umesaIn(v)}</div>`; if (RS.unue) uanima(v); RS.unue = RS.unue2 = 0; };
+LL.ufin = LL["r:burra:fin"] = () => rebuzna(() => app, 4);
 RV.burraFin = d => { const p = Object.fromEntries(d.jug.map(j => [j.id, j.p])); rfull(SUN, INK, `${rcabe("Fin de la ronda", "La Burra")}${rpill()}${ufinIn(d.b.burra, d.b.sal, d.yo)}${utabla(d.b.sal, d.b.burra, p)}`, rpie("Otra ronda")); };
 SH.uhow = () => open("uhow", "Cómo se juega", `<div class="how vhw">
     <section>${BURRA()}<div><h3>De qué trata</h3><p>La Burra es el <b>as de espadas</b>. Nadie gana: quien se queda sin cartas <b>se salva</b>, y el último, con La Burra en la mano, <b>pierde</b>.</p></div></section>
@@ -1932,18 +1995,18 @@ Object.assign(A, {
   burra: () => { if (enSala("burra")) rwake(); go("uset"); }, uset: () => { upara(); S.ug = null; go("uset"); }, uhow: () => SH.uhow(),
   ustart: () => {
     const ap = uapp(), h = here(); if (!ap && h.length < 2) { A.people(); return toast(S.players.length > 1 ? "Marca al menos 2 jugadores en el inicio" : "Agrega al menos 2 jugadores", 1); } if (!ap && h.length > 12) return toast("La Burra se juega hasta con 12 personas");
-    wake(); bigScreen(); upara(); const ids = ap ? ["uyo", ...UBOT.slice(0, S.set.uriv).map((_, i) => "u" + i)] : h.map(p => p.id); S.ug = { app: ap, g: BU.crear(ids, {}, uaz), ve: null }; SND.reparte(); if (!ap) return go("upasa"); RS.unue = 1; go("umesa"); RS.unue = 0; uluego();
+    wake(); bigScreen(); upara(); const ids = ap ? ["uyo", ...UBOT.slice(0, S.set.uriv).map((_, i) => "u" + i)] : h.map(p => p.id); S.ug = { app: ap, g: BU.crear(ids, {}, uaz), ve: null }; if (!ap) { SND.baraja(); return go("upasa"); } usonido(uvista("uyo"), null); RS.unue = 1; go("umesa"); RS.unue = 0; uluego();
   },
   uver: () => { const u = ug(); u.ve = u.g.turno; wake(); SND.n(); go("umesa"); },
   upone: v => { if (S.scr === "rroom") { const b = RS.d.b; return b.turno !== RS.d.yo ? toast("Todavía no te toca") : !b.puede.includes(v) ? toast(v === "As" ? "La Burra no entra en ninguna escalera" : b.puede.length ? "Esa no entra en la escalera" : "No tienes la que sigue: roba una") : ract("poner", v); } if (v === "As") return toast("La Burra no entra en ninguna escalera"); const u = ug(); if (u.g.turno === (u.app ? "uyo" : u.ve) && !BU.puede(u.g, u.g.turno).length) return toast("No tienes la que sigue: roba una"); ujugada((g, id) => BU.poner(g, id, v)); },
-  uroba: () => { if (S.scr === "rroom") return ract("robar"); ujugada((g, id) => BU.robar(g, id, uaz)); },
+  uroba: v => { RS.uro = +v; if (S.scr === "rroom") return ract("robar"); ujugada((g, id) => BU.robar(g, id, uaz)); },
   uquit: () => { upara(); open("uquit", "¿Terminar la partida?", `<p>Se pierde esta ronda. Las burras acumuladas se quedan.</p><div style="display:grid;gap:16px;margin-top:16px"><button class="btn" data-a="ubye">Terminar</button><button class="btn white" style="box-shadow:inset 0 0 0 3px ${INK}" data-a="usigue">Seguir jugando</button></div>`); }, usigue: () => { close(); uluego(); }, ubye: () => { shutSheet(); stayOn(false); A.uset(); }
 });
 if (["umesa", "upasa", "ufin"].includes(S.scr) && !S.ug) S.scr = "home"; if (S.scr === "umesa") { if (!S.ug.app) S.scr = "upasa"; setTimeout(uluego, 600); }
 
 /* ================= JUEGOS DE MESA (juegos.js) ================= */
 const FORMAS = {}; document.addEventListener("submit", e => { const f = FORMAS[e.target.dataset.f]; if (f) { e.preventDefault(); f(e.target); } });
-const TJ = window.TTJ({ $, app, S, A, SH, SCR, RV, RJ, RE, PANT, RS, T, I, IC, HAT, FACE, AV, INK, RED, SUN, MINT, BLUE, GREEN, P, XP, UBOT, esc, big, usvg, rcara, go, save, keep, open, close, shutSheet, theme, stayOn, wake, bigScreen, helpBtn, endBtns, modoSeg, enSala, rpanel, rcget, rcput, rcmod, ropt, rcabe, rpill, rfull, rpie, rbarra, ract, toast, SND, buzz, gana, rcorte, here, ly, lightBg, rwake, renv, CATS, sheet, shuffle, formas: FORMAS, dedo: () => YEMA.on });
+const TJ = window.TTJ({ AN, DORSO, mini, monedas, LL, $, app, S, A, SH, SCR, RV, RJ, RE, PANT, RS, T, I, IC, HAT, FACE, AV, INK, RED, SUN, MINT, BLUE, GREEN, P, XP, UBOT, esc, big, usvg, rcara, go, save, keep, open, close, shutSheet, theme, stayOn, wake, bigScreen, helpBtn, endBtns, modoSeg, enSala, rpanel, rcget, rcput, rcmod, ropt, rcabe, rpill, rfull, rpie, rbarra, ract, toast, SND, buzz, gana, rcorte, here, ly, lightBg, rwake, renv, CATS, sheet, shuffle, formas: FORMAS, dedo: () => YEMA.on });
 if (!S.vg && ["vready", "vask", "vend"].includes(S.scr)) S.scr = "home";
 if (!S.qg && ["qask", "qcount", "qpick", "qhit", "qend"].includes(S.scr)) S.scr = "home";
 if (S.scr === "qcount") S.scr = "qask";

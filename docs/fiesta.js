@@ -1,6 +1,6 @@
 // Sonidos (hechos en el momento, sin archivos: suenan igual sin internet) y confeti de T para las victorias
 window.TTF = ({ on, T, cols, buzz }) => {
-  let ac, bus, eco, ruido, cuenta = 0;
+  let ac, bus, eco, ruido, cuenta = 0, des = 0; // des: segundos que falta para que suene, para ir junto con el movimiento
   // ctx permite probar los sonidos fuera de la app
   const arma = c => {
     ac = c; const com = ac.createDynamicsCompressor(); com.threshold.value = -15; com.knee.value = 14; com.ratio.value = 5; com.attack.value = .003; com.release.value = .18;
@@ -13,8 +13,8 @@ window.TTF = ({ on, T, cols, buzz }) => {
   const listo = () => { cuenta++; return !!(ac && on()); }, sal = (g, s) => { g.connect(bus); if (s) { const e = ac.createGain(); e.gain.value = s; g.connect(e).connect(eco); } };
   const env = (t, v, a, d) => { const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, v), t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); return g; };
   // una voz con tono · un golpe de ruido
-  const voz = (f, at, d, v = .2, o = {}) => { const t = ac.currentTime + at, w = ac.createOscillator(), g = env(t, v, o.a || .004, d); w.type = o.w || "sine"; w.frequency.setValueAtTime(f, t); if (o.f2) w.frequency.exponentialRampToValueAtTime(o.f2, t + (o.g || d)); if (o.det) w.detune.value = o.det; let s = w; if (o.lp) { const q = ac.createBiquadFilter(); q.type = o.bp ? "bandpass" : "lowpass"; q.Q.value = o.q || .8; q.frequency.setValueAtTime(o.lp, t); if (o.lp2) q.frequency.exponentialRampToValueAtTime(o.lp2, t + d * .6); s = w.connect(q); } if (o.vib) { const l = ac.createOscillator(), k = ac.createGain(); l.frequency.value = o.vib; k.gain.value = f * .014; l.connect(k).connect(w.frequency); l.start(t); l.stop(t + d + .1); } s.connect(g); sal(g, o.eco); w.start(t); w.stop(t + (o.a || .004) + d + .03); };
-  const golpe = (at, d, v = .2, hz = 1500, o = {}) => { const t = ac.currentTime + at, s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = env(t, v, o.a || .002, d); s.buffer = ruido; q.type = o.t || "bandpass"; q.Q.value = o.q || 1; q.frequency.setValueAtTime(hz, t); if (o.hz2) q.frequency.exponentialRampToValueAtTime(o.hz2, t + d); s.connect(q).connect(g); sal(g, o.eco); s.start(t, Math.random()); s.stop(t + (o.a || .002) + d + .03); };
+  const voz = (f, at, d, v = .2, o = {}) => { const t = ac.currentTime + des + at, w = ac.createOscillator(), g = env(t, v, o.a || .004, d); w.type = o.w || "sine"; w.frequency.setValueAtTime(f, t); if (o.f2) w.frequency.exponentialRampToValueAtTime(o.f2, t + (o.g || d)); if (o.det) w.detune.value = o.det; let s = w; if (o.lp) { const q = ac.createBiquadFilter(); q.type = o.bp ? "bandpass" : "lowpass"; q.Q.value = o.q || .8; q.frequency.setValueAtTime(o.lp, t); if (o.lp2) q.frequency.exponentialRampToValueAtTime(o.lp2, t + d * .6); s = w.connect(q); } if (o.vib) { const l = ac.createOscillator(), k = ac.createGain(); l.frequency.value = o.vib; k.gain.value = f * .014; l.connect(k).connect(w.frequency); l.start(t); l.stop(t + d + .1); } s.connect(g); sal(g, o.eco); w.start(t); w.stop(t + (o.a || .004) + d + .03); };
+  const golpe = (at, d, v = .2, hz = 1500, o = {}) => { const t = ac.currentTime + des + at, s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = env(t, v, o.a || .002, d); s.buffer = ruido; q.type = o.t || "bandpass"; q.Q.value = o.q || 1; q.frequency.setValueAtTime(hz, t); if (o.hz2) q.frequency.exponentialRampToValueAtTime(o.hz2, t + d); s.connect(q).connect(g); sal(g, o.eco); s.start(t, Math.random()); s.stop(t + (o.a || .002) + d + .03); };
   // instrumentos
   const mar = (f, at = 0, v = .3, d = .34) => { voz(f, at, d, v, { eco: .12 }); voz(f * 4, at, .07, v * .28); golpe(at, .012, v * .3, 2600); };
   const cam = (f, at = 0, v = .16, d = .9) => { voz(f, at, d, v, { eco: .3 }); voz(f * 2.01, at, d * .6, v * .42, { eco: .2 }); voz(f * 3.02, at, d * .3, v * .22); };
@@ -22,9 +22,19 @@ window.TTF = ({ on, T, cols, buzz }) => {
   const tam = (at, v = .5) => { voz(150, at, .24, v, { f2: 48, g: .12 }); golpe(at, .05, v * .35, 420, { t: "lowpass" }); };
   const mad = (f, at, v = .24) => { voz(f, at, .05, v, { f2: f * .82 }); golpe(at, .018, v * .55, f * 2.2, { q: 3 }); };
   const chis = (at, v = .13) => [2093, 2637, 3136, 3951].forEach((f, i) => cam(f, at + i * .055, v * (1 - i * .16), .4));
+  // Rebuzno: "hii" agudo y apretado al tomar aire, "haa" grave y rasposo al soltarlo. Cada parte pasa por las resonancias de la garganta
+  const curva = (() => { const c = new Float32Array(257); for (let i = 0; i < 257; i++) { const x = i / 128 - 1; c[i] = Math.tanh(x * 3.2); } return c; })();
+  const gar = (at, d, f, F, v, o = {}) => { const t = ac.currentTime + des + at, w = ac.createOscillator(), w2 = ac.createOscillator(), m = ac.createGain(), sh = ac.createWaveShaper(), am = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(), g = ac.createGain(), n = ac.createBufferSource(), ng = ac.createGain();
+    w.type = "sawtooth"; w2.type = "square"; [w, w2].forEach((x, q) => { f.forEach(([k, hz]) => k ? x.frequency.linearRampToValueAtTime(hz * (q ? .502 : 1), t + k * d) : x.frequency.setValueAtTime(hz * (q ? .502 : 1), t)); const u = ac.createGain(); u.gain.value = q ? o.sub || .15 : .8; x.connect(u).connect(m); x.start(t); x.stop(t + d + .05); });
+    n.buffer = ruido; ng.gain.value = o.aire || .25; n.connect(ng).connect(m); n.start(t, Math.random()); n.stop(t + d + .05); l.type = "sawtooth"; l.frequency.value = o.ras || 28; lg.gain.value = o.asp || .3; am.gain.value = 1 - (o.asp || .3); l.connect(lg).connect(am.gain); l.start(t); l.stop(t + d + .05); sh.curve = curva; m.connect(am).connect(sh);
+    F.forEach(([hz, q, k, hz2]) => { const b = ac.createBiquadFilter(), bg = ac.createGain(); b.type = "bandpass"; b.Q.value = q; b.frequency.setValueAtTime(hz, t); if (hz2) b.frequency.linearRampToValueAtTime(hz2, t + d); bg.gain.value = k; sh.connect(b).connect(bg).connect(g); }); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + (o.a || .05)); g.gain.setValueAtTime(v, t + d * .7); g.gain.linearRampToValueAtTime(.0001, t + d); sal(g, .12); };
+  const hii = (at, k = 1, d = .36) => gar(at, d, [[0, 480 * k], [.35, 760 * k], [1, 690 * k]], [[1250, 5, 1, 1700], [2700, 7, .8], [720, 4, .4]], .5, { aire: .5, ras: 42, asp: .16, a: .07 });
+  const haa = (at, k = 1, d = .52) => gar(at, d, [[0, 330 * k], [.12, 262 * k], [.6, 215 * k], [1, 160 * k]], [[820, 3.5, 1.3, 640], [1250, 5, .9, 1050], [2500, 7, .3], [300, 2, .5]], .8, { aire: .22, ras: 27, asp: .42, sub: .4, a: .03 });
   const L = f => (...a) => { if (listo()) f(...a); };
   let pe = 0; const P5 = [523, 587, 659, 784, 698];
+  const BURRITO = [[0, .34, 0], [.33, .5, 1], [.86, .32, 0], [1.16, .5, 1], [1.7, .28, 0], [1.96, .46, 1], [2.45, .3, 0], [2.74, .82, 1]];
   const SND = {
+    BURRITO, en: (ms, k, ...a) => { des = Math.max(0, ms) / 1000; try { SND[k](...a); } finally { des = 0; } }, // el mismo sonido, más tarde
     cuenta: () => cuenta,
     tap: L(() => { voz(720, 0, .045, .1, { f2: 480 }); golpe(0, .014, .06, 2400); }),
     n: L(() => mar(P5[pe++ % 5], 0, .19)),
@@ -62,7 +72,35 @@ window.TTF = ({ on, T, cols, buzz }) => {
     hunde: L(() => { tam(0, .85); golpe(0, .8, .55, 1900, { t: "lowpass", hz2: 110, eco: .2 }); voz(330, .25, .8, .12, { w: "triangle", f2: 70 }); for (let i = 0; i < 6; i++) voz(300 + i * 60, .55 + i * .085, .06, .12, { f2: 760 + i * 90 }); }),
     boom: L(() => { voz(120, 0, 1, .8, { f2: 30 }); golpe(0, 1.3, .9, 2800, { t: "lowpass", hz2: 90, eco: .4 }); golpe(0, .09, .5, 3000); for (let i = 0; i < 7; i++) golpe(.25 + Math.random() * .7, .04, .14, 900 + Math.random() * 1600); }),
     mecha: L((a, p = 0) => mad((a ? 1050 : 840) * (1 + p * .35), 0, .2 + p * .12)),
-    burra: L((n = 2) => { for (let i = 0; i < n; i++) { const t = i * .62; voz(560, t, .2, .45, { w: "sawtooth", a: .03, f2: 800, lp: 1500, bp: 1, q: 2.2, eco: .1 }); voz(310, t + .24, .32, .62, { w: "sawtooth", a: .02, f2: 205, lp: 900, bp: 1, q: 1.6, vib: 24, eco: .1 }); } }),
+    // el burrito: arranca, agarra vuelo, se cansa y bufa. BURRITO dice cuándo suena cada parte, para mover la boca igual
+    burra: L((n = 4) => { BURRITO.slice(0, n * 2).forEach(([t, d, a], i) => (a ? haa : hii)(t, 1 + Math.min(i, 5) * .02 - (i > 5 ? .1 : 0), d)); if (n > 3) for (const q of [0, .13, .24]) golpe(3.62 + q, .1, .42 - q, 260, { t: "lowpass", a: .02 }); }),
+    // movimientos
+    vuelo: L((v = 1) => golpe(0, .2, .2 * v, 600, { hz2: 2300, a: .06, q: .9 })),
+    baja: L((v = 1) => { golpe(0, .05, .9 * v, 1900, { hz2: 700, q: .7 }); voz(170, 0, .06, .3 * v, { f2: 80 }); }),
+    desliza: L((v = 1) => golpe(0, .13, .42 * v, 3200, { hz2: 1500, a: .035, q: .8 })),
+    arrebata: L(() => { golpe(0, .16, .6, 900, { hz2: 3600, a: .05, q: 1.1 }); voz(420, .02, .15, .12, { f2: 1250, w: "triangle" }); golpe(.17, .04, .6, 2100, { hz2: 900 }); }),
+    baraja: L(() => { for (let k = 0; k < 2; k++) for (let i = 0; i < 13; i++) golpe(k * .34 + i * .019, .014, .34 + i * .012, 2600 - i * 60, { q: 1.4 }); golpe(.62, .16, .4, 1500, { hz2: 3000, a: .05 }); }),
+    mazo: L((n = 7, p = .07) => { for (let i = 0; i < Math.min(n, 26); i++) golpe(i * p, .045, .62, 1900 + i % 5 * 190, { hz2: 900, q: .7 }); }),
+    brinco: L((i = 0) => { const f = 330 * Math.pow(1.095, Math.min(i, 12)); voz(f, 0, .06, .2, { f2: f * 1.55, w: "triangle" }); mad(f * 1.7, .045, .15); }),
+    boing: L(() => { for (let i = 0; i < 4; i++) voz(190 + i * 55, i * .075, .13, .42 - i * .08, { f2: 470 + i * 70, g: .07, w: "triangle" }); }),
+    ay: L(() => { voz(1250, 0, .5, .2, { f2: 230, w: "triangle", vib: 9 }); voz(150, .5, .1, .4, { f2: 70 }); golpe(.5, .07, .35, 700, { t: "lowpass" }); }),
+    silbido: L(() => voz(2100, 0, .4, .13, { f2: 620, a: .03 })),
+    clop: L(() => { mad(560, 0, .34); mad(430, .085, .3); mad(590, .2, .32); }),
+    tumba: L(() => { mad(330, 0, .3); mad(250, .14, .24); tam(.24, .5); }),
+    redoble: L((s = 1.1) => { let t = 0, i = 0; while (t < s) { golpe(t, .04, .12 + .34 * t / s, 1500 + (i % 2) * 260, { q: .8 }); voz(185, t, .035, .06 + .12 * t / s, { f2: 140 }); t += .036; i++; } }),
+    platillo: L((v = 1) => { golpe(0, 1.1, .3 * v, 7200, { t: "highpass" }); golpe(0, .3, .22 * v, 4200); tam(0, .5 * v); }),
+    chiste: L(() => { tam(0, .5); golpe(0, .05, .4, 1700); tam(.17, .5); golpe(.17, .05, .4, 1700); voz(95, .42, .16, .5, { f2: 50 }); golpe(.42, .7, .3, 7000, { t: "highpass" }); }),
+    grillos: L(() => { for (let k = 0; k < 3; k++) for (let i = 0; i < 4; i++) voz(4350 + k % 2 * 130, k * .5 + i * .05, .035, .26, { eco: .3 }); }),
+    sello: L(() => { tam(0, .5); golpe(0, .06, .8, 900, { t: "lowpass" }); golpe(.005, .035, .6, 2300); mad(420, 0, .3); }),
+    bolillero: L(() => { for (let i = 0; i < 7; i++) mad(700 + Math.random() * 500, i * .042, .16); mad(900, .33, .3); }),
+    caja: L(() => { mad(900, 0, .3); cam(2093, .06, .15, .6); cam(2637, .13, .15, .8); for (let i = 0; i < 5; i++) voz(3100 + (i * 7 % 4) * 240, .16 + i * .05, .06, .06); }),
+    fichas: L((n = 5, p = .06) => { for (let i = 0; i < n; i++) { const f = 2900 + (i * 7 % 5) * 190; voz(f, i * p, .06, .2); voz(f * 1.52, i * p, .035, .1); golpe(i * p, .012, .1, 4200); } }),
+    corcho: L(() => { voz(260, 0, .07, .4, { f2: 900 }); golpe(0, .03, .4, 1500); }),
+    tachan: L(() => { bro(392, 0, .12, .1); for (const f of [523, 659, 784]) bro(f, .16, .55, .08); golpe(.16, .8, .14, 6500, { t: "highpass" }); }),
+    latido: L(() => { voz(68, 0, .13, .7, { f2: 42 }); voz(190, 0, .1, .4, { f2: 95, w: "triangle" }); voz(62, .2, .16, .55, { f2: 38 }); voz(165, .2, .11, .32, { f2: 85, w: "triangle" }); }),
+    uuu: L(() => { for (const [f, x] of [[196, -8], [233, 5], [277, -3], [330, 9]]) voz(f, 0, .85, .075, { w: "sawtooth", det: x, a: .16, f2: f * 1.12, g: .5, lp: 620, bp: 1, q: 1.6, eco: .4 }); }),
+    aplauso: L((s = 1.5) => { for (let i = 0; i < s * 46; i++) { const t = Math.random() ** .8 * s; golpe(t, .03, .85 * (1 - t / s * .75), 900 + Math.random() * 1500, { q: 1 }); } }),
+    hoja: L(() => { golpe(0, .2, .3, 2600, { hz2: 5200, a: .07, q: .6 }); golpe(.17, .04, .28, 1300); }),
     misterio: L(() => { [659, 622, 494].forEach((f, i) => cam(f, i * .15, .14, .8)); voz(123, 0, .9, .14, { w: "triangle", a: .1, eco: .3 }); }),
     noche: L(() => { voz(290, 0, .5, .13, { a: .22, f2: 560, w: "triangle", lp: 1400, eco: .8 }); voz(560, .45, 1.1, .16, { a: .12, f2: 340, g: 1.2, w: "triangle", lp: 1400, vib: 5, eco: .9 }); }),
     alba: L(() => { [[0, 2300], [.12, 2700], [.24, 2500], [.62, 2850], [.73, 2450]].forEach(([t, f]) => voz(f, t, .08, .08, { f2: f * 1.3, eco: .4 })); [392, 523, 659].forEach((f, i) => cam(f, .15 + i * .16, .1, 1)); }),
@@ -96,6 +134,6 @@ window.TTF = ({ on, T, cols, buzz }) => {
   };
   // al pasar a otra pantalla el confeti se despide solo
   const corta = () => { if (F && performance.now() - F.ini > 350) F.fin = 1; };
-  const gana = (p = 1) => { SND.win(p); if (on()) SND.pop(); fiesta(p); buzz(p < 1 ? [50, 40, 110] : [80, 60, 80, 60, 220]); };
+  const gana = (p = 1) => { SND.win(p); if (p >= 1) SND.en(1150, "aplauso", 1.7); if (on()) SND.pop(); fiesta(p); buzz(p < 1 ? [50, 40, 110] : [80, 60, 80, 60, 220]); };
   return { SND, wake, gana, fiesta, corta, arma, estado: () => F && { n: F.p.length, t: F.t } };
 };
