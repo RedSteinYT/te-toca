@@ -714,3 +714,6 @@ svg[data-ct=b]{filter:drop-shadow(2.500px 0 0 #fff) drop-shadow(-2.500px 0 0 #ff
 .nver{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 8px;width:100%;min-height:52px;margin-top:14px;font-size:15px;font-weight:600;color:#4A5487}.nver b{font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
 
 #fiesta{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:35}#fiesta[hidden]{display:none}
+.jac{margin-top:14px}.vote.jqc{margin-top:14px;gap:12px}.vote.jqc button{border-radius:22px;padding:12px 8px 10px;font-size:18px}.vote.jqc svg{width:46px;height:54px}
+.jcv{max-width:min(520px,calc(100dvh - 404px))!important}
+@media(max-height:660px){.jac{margin-top:10px}.jcv{max-width:calc(100dvh - 318px)!important}}
