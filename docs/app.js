@@ -142,7 +142,8 @@ const fitStage = () => stage.classList.toggle("rot", innerHeight > innerWidth);
 addEventListener("resize", () => { fitStage(); if (!stage.hidden) fitWord(); });
 
 /* ---------- pantallas ---------- */
-const go = s => { if (s === "home" && window.ttNueva) { S.scr = s; save(); return location.reload(); } $("#toast").classList.remove("on"); S.scr = s; save(); draw(); scrollTo(0, 0); };
+const quieta = s => ["home", "runir", ...Object.values(PANT)].includes(s); // pantallas donde se puede poner la versión nueva sin cortar nada
+const go = s => { if (window.ttNueva && quieta(s)) { S.scr = s; save(); return location.reload(); } $("#toast").classList.remove("on"); S.scr = s; save(); draw(); scrollTo(0, 0); };
 const theme = c => { document.body.style.background = c; $("meta[name=theme-color]").content = c; };
 function draw() { theme(MINT); (SCR[S.scr] || SCR.home)(); }
 const seg = (k, arr) => `<div class="seg">${arr.map(([v, l]) => `<button data-a="set" data-k="${k}" data-v='${JSON.stringify(v)}' aria-pressed="${S.set[k] === v}">${l}</button>`).join("")}</div>`;
@@ -185,6 +186,7 @@ const SCR = {
         <button class="debt unir" data-a="runir">${I("M10 4H5v16h5M10 12h10M16 8l4 4-4 4", 28)}<span><b>Unirme a una sala</b><em>Con el código de otro celular</em></span>${I("M9 5l7 7-7 7")}</button>
         <h2>Elige un juego</h2><div class="gtab">${TJ.GRU.map(([k, t]) => `<button data-a="gru" data-v="${k}">${t.replace(/^De (.)/, (_, c) => c.toUpperCase())}</button>`).join("")}</div>${TJ.GRU.map(([k, t, L]) => `<h2 id="gru-${k}">${t}</h2><div class="games">${L.map(j => CARD[j] ? CARD[j](n) : TJ.tarjeta(j)).join("")}</div>`).join("")}
         <button class="debt" data-a="khist">${I(CLK, 28)}<span><b>Historial de poker</b><em>${owed() ? `${owed() === 1 ? "Falta 1 pago" : `Faltan ${owed()} pagos`}` : past().length ? "Todo está pagado" : "Aún no hay partidas"}</em></span>${I("M9 5l7 7-7 7")}</button>
+        ${window.TT_WEB ? `<button class="nver" data-a="nvbusca">${I("M20 11a8 8 0 1 0-2.500 6.500M20 5v6h-6", 22)}<span>Versión del ${window.TT_VER}</span><b id="nver">Buscar versión nueva</b></button>` : ""}
       </div></div>`;
   },
   setup() {
@@ -1970,7 +1972,20 @@ if (!S.ig && ["ipass", "italk", "ivote", "ireveal", "iresult"].includes(S.scr)) 
 draw();
 // Página web propia: se guarda completa en el celular para jugar sin internet
 // Versión nueva descargada: se aplica en el inicio, nunca a media partida
-if (window.TT_WEB && "serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { window.ttNueva = 1; if (S.scr === "home" && sheet.hidden) location.reload(); });
-if (window.TT_WEB && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(r => { const w = r.installing; if (w && !navigator.serviceWorker.controller) w.addEventListener("statechange", () => w.state === "activated" && toast("Listo: ya puedes jugar sin internet")); }).catch(() => {});
+const SW = window.TT_WEB && "serviceWorker" in navigator ? navigator.serviceWorker : null, NV = { reg: null, pide: 0, t: 0 };
+const NVT = "Buscar versión nueva", nvdice = t => { const e = $("#nver"); if (e) e.textContent = t; }, nvbusca = () => { if (!NV.reg || navigator.onLine === false) return Promise.resolve(); NV.t = Date.now(); return NV.reg.update(); };
+if (SW) {
+  if (SW.controller) SW.addEventListener("controllerchange", () => { window.ttNueva = 1; if (NV.pide || quieta(S.scr) && sheet.hidden && !/INPUT/.test((document.activeElement || {}).tagName)) { save(); location.reload(); } });
+  const mira = w => { if (!w) return; if (SW.controller) nvdice("Bajando la versión nueva…"); w.addEventListener("statechange", () => { if (w.state === "activated" && !SW.controller) toast("Listo: ya puedes jugar sin internet"); if (w.state === "redundant" && NV.pide) { NV.pide = 0; toast("Se cortó la descarga. Prueba otra vez con buena señal"); nvdice(NVT); } }); };
+  SW.register("sw.js", { updateViaCache: "none" }).then(r => { NV.reg = r; mira(r.installing); r.addEventListener("updatefound", () => mira(r.installing)); nvbusca().catch(() => {}); }).catch(() => {});
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - NV.t > 60000) nvbusca().catch(() => {}); });
+  if (S.ver && S.ver !== window.TT_VER) setTimeout(() => toast("Te Toca se actualizó"), 500); if (S.ver !== window.TT_VER) { S.ver = window.TT_VER; save(); }
+}
+A.nvbusca = async () => {
+  if (!SW || !NV.reg) return toast("Este navegador no guarda la app"); if (navigator.onLine === false) return toast("Necesitas internet para buscar una versión nueva");
+  nvdice("Buscando…"); try { await nvbusca(); } catch { nvdice(NVT); return toast("No se pudo revisar. Prueba en un momento"); }
+  if (NV.reg.installing || NV.reg.waiting || window.ttNueva) { NV.pide = 1; if (window.ttNueva) { save(); return location.reload(); } nvdice("Bajando la versión nueva…"); return toast("Hay una versión nueva. Se abrirá sola al terminar"); }
+  nvdice(NVT); toast("Ya tienes la última versión");
+};
 if (S.reopen) { S.reopen = null; save(); setTimeout(() => { if (S.scr === "setup") { SH.tilt(); if (!G.live) askSensor(); } }, 300); }
 }
