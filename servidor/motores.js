@@ -9,10 +9,11 @@ const MO = (() => {
   const R = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"], S = ["h", "s", "d", "c"], num = c => R.indexOf(c.slice(0, -1)), palo = c => c.slice(-1), val = c => c.slice(0, -1), baraja = () => S.flatMap(s => R.map(r => r + s));
 
   /* ================= 8 locos ================= */
+  const ESP = ["2", "8", "J", "Q", "K"]; // no se puede terminar con una de estas
   const locos = { ...base, min: 2, max: 8,
     crear(ids, cfg, az) {
       const g = { orden: [...ids], man: {}, turno: null, pend: 0, robo: null, fin: null }; let m = mez(ids.length > 5 ? [...baraja(), ...baraja()] : baraja(), az); ids.forEach(i => g.man[i] = m.splice(0, 7));
-      const k = m.findIndex(c => !["2", "8", "J", "Q", "K"].includes(val(c))); g.pila = m.splice(k, 1); g.mazo = m; g.palo = palo(g.pila[0]); g.turno = uno(ids, az); ev(g, "abre", g.turno, { c: g.pila[0] }); return g;
+      const k = m.findIndex(c => !ESP.includes(val(c))); g.pila = m.splice(k, 1); g.mazo = m; g.palo = palo(g.pila[0]); g.turno = uno(ids, az); ev(g, "abre", g.turno, { c: g.pila[0] }); return g;
     },
     top: g => g.pila.at(-1),
     vale(g, c) { const v = val(c), t = val(this.top(g)); return g.pend ? v === "Q" || v === "K" : v === "8" || palo(c) === g.palo || v === t; },
@@ -23,7 +24,7 @@ const MO = (() => {
       if (x.a === "tirar") {
         if (!g.man[id].includes(x.c)) return "mal"; if (!P.includes(x.c)) return g.pend ? "defiende" : "novale"; const v = val(x.c); if (v === "8" && !S.includes(x.p)) return "palo";
         g.man[id] = quita(g.man[id], x.c); g.pila.push(x.c); g.palo = v === "8" ? x.p : palo(x.c); g.robo = null; const e = ev(g, "tira", id, { c: x.c }); if (v === "8") e.p = x.p;
-        if (!g.man[id].length) { g.fin = { g: [id] }; g.turno = null; return; }
+        if (!g.man[id].length) { const l = ESP.includes(v) ? this.saca(g, id, 1, az) : []; if (!l.length) { g.fin = { g: [id] }; g.turno = null; return; } e.esp = 1; e.l = l; } // última carta especial: no gana, roba otra y la carta hace su efecto
         if (v === "J") { e.otra = 1; return; } let s = sig(g.orden, id); if (v === "2") { e.bloq = s; s = sig(g.orden, s); } if (v === "Q" || v === "K") { g.pend += v === "Q" ? 2 : 3; e.pend = g.pend; } g.turno = s; return;
       }
       if (x.a === "robar") {
@@ -35,7 +36,7 @@ const MO = (() => {
     },
     solo(g, id, az) {
       const P = this.puede(g, id); if (!P.length) return this.mover(g, id, { a: "robar" }, az); const n = {}; g.man[id].forEach(c => { if (val(c) !== "8") n[palo(c)] = (n[palo(c)] || 0) + 1; });
-      const s = sig(g.orden, id), peligro = g.man[s].length < 3, nota = c => { const v = val(c); return (v === "8" ? -6 : 0) + (v === "J" ? g.man[id].some(o => o !== c && palo(o) === palo(c)) ? 5 : 1 : 0) + ("QK2".includes(v) ? peligro ? 8 : 1 : 0) + (n[palo(c)] || 0) * .5 + (v === "K" ? .3 : 0); };
+      const s = sig(g.orden, id), peligro = g.man[s].length < 3, nota = c => { const v = val(c); return (v === "8" ? -6 : 0) + (v === "J" ? g.man[id].some(o => o !== c && palo(o) === palo(c)) ? 5 : 1 : 0) + ("QK2".includes(v) ? peligro ? 8 : 1 : 0) + (n[palo(c)] || 0) * .5 + (v === "K" ? .3 : 0) - (g.man[id].length === 2 && ESP.includes(val(g.man[id].find(o => o !== c) || c)) ? 12 : 0); };
       const c = P.sort((a, b) => nota(b) - nota(a))[0]; return this.mover(g, id, { a: "tirar", c, p: Object.keys(n).sort((a, b) => n[b] - n[a])[0] || uno(S, az) }, az);
     },
     salir(g, id, az) { const m = g.man[id], t = g.turno === id ? sig(g.orden, id) : g.turno; if (g.turno === id) g.robo = null; delete g.man[id]; g.orden = g.orden.filter(i => i !== id); g.mazo = [...mez(m, az), ...g.mazo]; g.turno = t; ev(g, "sale", id); },
@@ -176,7 +177,7 @@ const MO = (() => {
         if (x.a === "flota") { const F = x.f; if (!Array.isArray(F) || F.length !== 5 || !F.every((b, k) => b && cabe(b, BAR[k]))) return "nocabe"; const c = F.flatMap((b, k) => celdas(b, BAR[k])); if (new Set(c).size !== 17) return "nocabe"; g.f[id] = F.map(b => ({ x: b.x, y: b.y, h: b.h ? 1 : 0 })); ev(g, "arma", id); return; }
         if (x.a === "listo") { g.listo[id] = 1; ev(g, "listo", id); if (g.orden.every(i => g.listo[i])) { g.fase = "tiros"; g.turno = g.pri; ev(g, "empieza", g.pri); } return; } return "mal";
       }
-      if (g.turno !== id) return "noturno"; if (x.a !== "tiro" || !Number.isInteger(x.i) || x.i < 0 || x.i > 99) return "mal"; const o = sig(g.orden, id); if (g.ti[o].includes(x.i)) return "yatiro"; const a = this.hund(g, o); g.ti[o] = [...g.ti[o], x.i]; const h = this.hund(g, o), k = h.findIndex((v, q) => v && !a[q]), da = g.f[o].some((b, q) => celdas(b, BAR[q]).includes(x.i)); ev(g, "tiro", id, { i: x.i, da, ...k >= 0 ? { hu: k } : {} }); if (h.every(Boolean)) { g.fin = { g: [id] }; g.turno = null; } else g.turno = o;
+      if (g.turno !== id) return "noturno"; if (x.a !== "tiro" || !Number.isInteger(x.i) || x.i < 0 || x.i > 99) return "mal"; const o = sig(g.orden, id); if (g.ti[o].includes(x.i)) return "yatiro"; const a = this.hund(g, o); g.ti[o] = [...g.ti[o], x.i]; const h = this.hund(g, o), k = h.findIndex((v, q) => v && !a[q]), da = g.f[o].some((b, q) => celdas(b, BAR[q]).includes(x.i)); ev(g, "tiro", id, { i: x.i, da, ...k >= 0 ? { hu: k } : {} }); if (h.every(Boolean)) { g.fin = { g: [id] }; g.turno = null; } else if (da) g.ev.otra = 1; else g.turno = o; // si acierta, vuelve a disparar
     },
     solo(g, id, az, niv = 2) {
       if (g.fase === "arma") return this.mover(g, id, { a: "listo" }, az); const o = sig(g.orden, id), T = new Set(g.ti[o]), h = this.hund(g, o), F = g.f[o].map((b, k) => celdas(b, BAR[k])), hun = new Set(F.filter((_, k) => h[k]).flat()), toc = new Set(F.flat().filter(c => T.has(c) && !hun.has(c))), p = Array(100).fill(0);
