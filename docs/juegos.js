@@ -71,7 +71,7 @@ window.TTJ = K => {
     gstart: () => {
       const j = gm() ? gm().j : Object.keys(J).find(k => PANT[k] === S.scr), o = J[j], M = MO[j], c = cf(j), ap = c.modo === "app" && !o.solo2, h = here(), mn = Math.max(o.minp || 2, M.min);
       if (!ap && h.length < mn) { A.people(); return toast(`Marca al menos ${mn} jugadores en el inicio`, 1); } if (!ap && h.length > M.max) return toast(M.max === 2 ? "Es de a dos: deja marcados solo 2 jugadores en el inicio" : `Se juega hasta con ${M.max} personas`, 1);
-      wake(); bigScreen(); para(); const cfg = { ...rcget(j), uno: !ap, per: ap && c.per != null ? { uyo: c.per } : {} }; let ids = ap ? ["uyo", ...UBOT.slice(0, M.max === 2 ? 1 : c.riv).map((_, i) => "u" + i)] : h.map(p => p.id); const r = S.grev = (S.grev || 0) + 1; if (M.max === 2 && r % 2 === 0) ids = [...ids].reverse();
+      wake(); bigScreen(); para(); const cfg = { ...rcget(j), uno: !ap, per: ap ? { uyo: c.per || 0 } : {} }; let ids = ap ? ["uyo", ...UBOT.slice(0, M.max === 2 ? 1 : c.riv).map((_, i) => "u" + i)] : h.map(p => p.id); const r = S.grev = (S.grev || 0) + 1; if (M.max === 2 && r % 2 === 0) ids = [...ids].reverse();
       for (const k in D) delete D[k]; S.gm = { j, app: ap, niv: c.niv, cfg, g: M.crear(ids, cfg, az, o.mazo ? o.mazo() : null), ve: null, nb: {} }; SND.go(); if (!ap && !M.abierto) return go("gpasa"); S.gm.nue = 1; go("gmesa"); S.gm.nue = 0; sigue();
     },
     gver: () => { const m = gm(); m.ve = MO[m.j].quien(m.g)[0]; for (const k in D) delete D[k]; wake(); SND.n(); go("gmesa"); sigue(); },
