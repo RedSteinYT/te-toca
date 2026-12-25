@@ -33,12 +33,12 @@ wss.on("connection", ws => {
     if (m.t === "p") return manda(ws, '{"t":"p"}');
     if (m.t === "crear") {
       if (ws.sala) return; if (salas.size >= TOPE) return manda(ws, { t: "e", e: "lleno" });
-      const J = Object.hasOwn(JUEGOS, m.juego || "bingo") && JUEGOS[m.juego || "bingo"]; if (!J) return manda(ws, { t: "e", e: "version" }); const s = new J(nuevoCod(), t); s.poner(m.cfg); salas.set(s.cod, s); socks.set(s.cod, new Map()); const r = s.entrar(m.n, m.c, t); unir(ws, s, r.id); manda(ws, { t: "yo", sala: s.cod, id: r.id, tok: r.tok }); return avisar(s);
+      const J = Object.hasOwn(JUEGOS, m.juego || "bingo") && JUEGOS[m.juego || "bingo"]; if (!J || m.juego === "misterio" && !(m.ver >= 3)) return manda(ws, { t: "e", e: "version" }); const s = new J(nuevoCod(), t); s.poner(m.cfg); salas.set(s.cod, s); socks.set(s.cod, new Map()); const r = s.entrar(m.n, m.c, t); unir(ws, s, r.id); manda(ws, { t: "yo", sala: s.cod, id: r.id, tok: r.tok }); return avisar(s);
     }
     if (m.t === "entrar") {
       if (ws.sala) return; const cod = String(m.sala || "").toUpperCase(); let s = salas.get(cod);
       if (typeof m.k === "string" && (!s || s.revivida)) s = revivir(cod, s, abrir(m.k), t);
-      if (!s) return manda(ws, { t: "e", e: "nosala" }); if (s.juego !== "bingo" && !(m.ver >= 2)) return manda(ws, { t: "e", e: "version" });
+      if (!s) return manda(ws, { t: "e", e: "nosala" }); if (s.juego !== "bingo" && !(m.ver >= (s.juego === "misterio" ? 3 : 2))) return manda(ws, { t: "e", e: "version" });
       if (m.id && s.regresa(m.id, m.tok, t)) { unir(ws, s, m.id); manda(ws, { t: "yo", sala: cod, id: m.id, tok: m.tok }); avisar(s); return dibujo(ws, s); }
       if (m.id && !m.n) return manda(ws, { t: "e", e: "fuera" });
       const r = s.entrar(m.n, m.c, t); if (r.e) return manda(ws, { t: "e", e: r.e }); unir(ws, s, r.id); manda(ws, { t: "yo", sala: cod, id: r.id, tok: r.tok }); avisar(s); return dibujo(ws, s);
