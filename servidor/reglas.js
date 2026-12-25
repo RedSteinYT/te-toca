@@ -30,4 +30,16 @@ for (const k of ["bingo", "probable", "impostor", "trivia", "poker", "burra", "l
 }
 { const { s, u, t } = arma("poker", 4); s.hacer(s.g.round.turn, "apostar", { n: 1, s: 0, k: "call" }, t); s.irse(u[0].id, t); s.irse(u[1].id, t); A.equal(s.fase, "espera"); }
 { let { s, u, t } = arma("poker", 4); while (s.fase === "mano") { t += 2500; const r = s.g.round; if (r.turn) s.hacer(r.turn, "apostar", { n: r.n, s: r.street, k: "call" }, t); s.latido(t); if (s.g.round && s.g.round.turn) { const q = s.g.round; s.hacer(q.turn, "apostar", { n: q.n, s: q.street, k: "call" }, t); } } s.hacer(s.adm, "otra", null, t); s.irse(u[0].id, t); s.irse(u[1].id, t); A.equal(s.fase, "fin"); A.equal(s.g.round, null); const n = PK.nets(s.g); A.equal(PK.r2(n.reduce((a, x) => a + x.net, 0)), 0); console.log("poker: ronda a medias devuelta, cuentas en cero"); }
+// Misterio: quien acusa mal sigue en la mesa; la partida no se congela y el último puede resolver el caso
+for (const n of [2, 3, 4]) {
+  const mal = s => { const o = s.g.sol; return { a: "acusar", s: o.s, arma: o.a, l: o.l === "l0" ? "l1" : "l0" }; }, libre = s => { s.g.pos[s.g.per[s.g.turno]] = -2; };
+  let { s, u, t } = arma("misterio", n); t = corre(s, t, 1000);
+  for (let i = 1; i < n; i++) { const id = s.g.turno; libre(s); const e = s.hacer(id, "j", mal(s), t); A(!e, "acusa " + e); t = corre(s, t, 5000); A(!s.faltan && !s.consulta && s.fase === "juego" && s.enJuego(), `misterio de ${n}, acusación ${i}`); A.equal(s.g.fuera.length, i); }
+  const ult = s.g.turno, foto = JSON.stringify(s.datos()); A(!s.g.fuera.includes(ult)); t = corre(s, t, 70000); A(!s.faltan && s.enJuego());
+  { libre(s); const z = s.g.sol, e = s.hacer(ult, "j", { a: "acusar", s: z.s, arma: z.a, l: z.l }, t); A(!e, e); t = corre(s, t, 4000); A.equal(s.fase, "fin"); A.deepEqual(s.g.fin.g, [ult]); }
+  // se va alguien que ya había fallado: con dos o más en la mesa sigue; si queda uno solo, termina y se dice por qué
+  s = JUEGOS.misterio.de(JSON.parse(foto), t, 0); s.orden.forEach(i => { s.jug[i].on = true; }); s.irse(s.g.fuera[0], t); t = corre(s, t, 2000); if (n > 2) A(s.enJuego() && !s.faltan && !s.consulta); else { A(!s.enJuego()); A.equal(s.cierre.m, "minimo"); }
+  // se va el último que podía resolverlo: termina
+  s = JUEGOS.misterio.de(JSON.parse(foto), t, 0); s.orden.forEach(i => { s.jug[i].on = true; }); s.irse(ult, t); t = corre(s, t, 2000); A(!s.enJuego()); A.equal(s.cierre.m, "minimo");
+}
 console.log("OK");
