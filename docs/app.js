@@ -19,7 +19,13 @@ const RCF = S.set.rcfgs;
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { Object.assign(S, o, { set: { ...S.set, ...o.set } }); } } catch {}
 S.set.rcfgs = { ...RCF, ...S.set.rcfgs }; // juegos nuevos en celulares que ya tenían ajustes guardados
 if (!S.x90) { S.set.xtime = 90; S.x90 = 1; } // 60 s quedaba corto: 90 pasa a ser lo normal
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch { return false; } };
+// Chrome y la app instalada comparten lo guardado. Solo escribe la ventana que se está usando; al volver a la otra, se pone al día antes de tocar nada
+const VKEY = KEY + ".ventana", VEN = Math.random().toString(36).slice(2); let sinV = false;
+const mia = () => { if (sinV) return true; try { const v = localStorage.getItem(VKEY); return v == null || v === VEN; } catch { return true; } };
+if (!document.hidden) try { localStorage.setItem(VKEY, VEN); } catch { sinV = true; }
+const alDia = () => { if (!document.hidden && !mia()) location.reload(); };
+document.addEventListener("visibilitychange", alDia); addEventListener("focus", alDia); addEventListener("pageshow", alDia); addEventListener("pointerdown", alDia, true);
+const save = () => { if (!mia()) return false; try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch { return false; } };
 const here = () => S.players.filter(p => p.on);
 const XP = {}; // jugadores de una sala: viven en otros celulares
 const P = id => S.players.find(p => p.id === id) || XP[id] || { name: "Jugador", c: 0 };
