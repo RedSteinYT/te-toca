@@ -1,0 +1,1 @@
+{ "name": "te-toca-pruebas", "private": true, "description": "Pruebas de Te Toca", "dependencies": { "pokersolver": "^2.1.4" } }

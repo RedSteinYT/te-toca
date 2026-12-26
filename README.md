@@ -4,7 +4,7 @@ Veintidós juegos para reuniones familiares en un solo celular, o en varios a la
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **1.1.8**
+Versión actual: **1.1.9**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Lobo, y Dibuja y adivina.
 - **De palabras:** Escalera y Seis intentos.
@@ -36,19 +36,57 @@ Dieciocho de los veintidós juegos se pueden jugar en una sala: cada persona usa
 
 ## Estructura
 
-| Carpeta | Contenido |
+| Carpeta o archivo | Contenido |
 |---|---|
-| `docs/` | Página web, publicada con GitHub Pages. HTML, CSS y JavaScript, sin framework |
+| `app/` | El código de la app. HTML, CSS y JavaScript, sin framework. Aquí se hacen los cambios |
+| `docs/` | La página ya armada, publicada con GitHub Pages. La genera `construir.py`: no se edita a mano |
 | `servidor/` | Servidor de salas en Node.js con WebSocket |
+| `iconos/` | Íconos y fotos para instalar |
+| `pruebas/` | Pruebas automáticas: juegan de verdad en un navegador, con varios celulares a la vez |
+| `construir.py` | Arma `docs/` a partir de `app/` y revisa que ningún juego esté incompleto |
 
-Las reglas de los juegos de mesa y de palabras están en `motores.js`, un solo archivo que usan igual el celular y el servidor. Las palabras están en `dicc.js`, también compartido: una lista de 85 KB en lugar de un corrector completo.
+Las reglas de los juegos de mesa y de palabras están en `motores.js`, un solo archivo que usan igual el celular y el servidor: `app/motores.js` y `servidor/motores.js` deben ser idénticos. Las palabras están en `dicc.js`, también compartido: una lista de 85 KB en lugar de un corrector completo.
 
-## Probar el servidor
+## Armar la página
+
+```
+python3 construir.py
+```
+
+Solo necesita Python 3. El número de versión está al inicio de `construir.py`.
+
+## Agregar un juego
+
+Un juego nuevo no se publica hasta cumplir con todo esto:
+
+1. Las reglas reales del juego, sin inventar ninguna.
+2. Si tiene sala, su invitación en `app/invita.js`: su imagen en las tres mesas y su mensaje.
+3. Si tiene sala, su pantalla de carga en `app/espera.js`: su personaje, su escena, sus frases y su sonido.
+4. Su personaje en las imágenes para compartir la app: la combi y "Se fue la luz".
+5. Animaciones, sonidos y diseño al nivel de los demás, y la revisión de que nada más se rompió.
+
+`construir.py` comprueba que existan las piezas de los puntos 2, 3 y 4. Si falta una, dice cuál y no arma la página.
+
+## Probar
+
+```
+cd servidor && npm install && npm test
+```
+
+Las pruebas de la app usan Google Chrome, Node.js 20 y `ffmpeg`:
+
+```
+pip install playwright pillow opencv-python numpy
+npm install --prefix servidor && npm install --prefix pruebas
+python3 pruebas/todas.py rapidas
+```
+
+Sin `rapidas` corren todas. Las fotos que toman quedan en `pruebas/fotos/`.
+
+Para usar el servidor en una computadora:
 
 ```
 cd servidor
-npm install
-npm test
 SECRETO=una-clave-larga npm start
 ```
 

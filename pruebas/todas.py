@@ -1,0 +1,26 @@
+# Corre las pruebas de Te Toca una tras otra y dice cuáles pasan. Se usa desde cualquier carpeta.
+#   python3 pruebas/todas.py              todas (una hora, más o menos)
+#   python3 pruebas/todas.py rapidas      las que revisan lo básico (cinco minutos)
+#   python3 pruebas/todas.py invita pc    solo esas
+import subprocess,sys,os,re,time,signal
+RAPIDAS='choques bingo lobo.js manos mansion.js invita invita_app espera conecta pc invitar offline actualiza mensajes run logro2 hist atras_sala ventanas qr'.split()
+LARGAS='servidor baraja centimos atras atras-viejo pausa ancho entra letras_sala letras_espera letras2 tramposo tramposo-chico'.split()
+CON={'atras-viejo':['atras.py','viejo'],'tramposo-chico':['tramposo.py','320','568']}
+RAIZ=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(RAIZ); os.makedirs('pruebas/fotos',exist_ok=True)
+def orden(n):
+  if n=='servidor': return ['npm','test','--prefix','servidor']
+  a=CON.get(n) or [n if '.' in n else n+('.py' if os.path.exists(f'pruebas/{n}.py') else '.js')]
+  return ['node' if a[0].endswith('.js') else sys.executable,'pruebas/'+a[0],*a[1:]]
+def corre(n):
+  t=time.time(); P=subprocess.Popen(orden(n),stdin=-3,stdout=-1,stderr=-2,text=True,errors='replace',start_new_session=True)
+  try: s,_=P.communicate(timeout=1500); rc=P.returncode
+  except subprocess.TimeoutExpired: s,rc='no terminó en 25 minutos',99
+  try: os.killpg(P.pid,signal.SIGKILL) # si algo quedó abierto, un servidor por ejemplo, estorbaría a la siguiente
+  except ProcessLookupError: pass
+  malo=rc or re.search(r'(?:errores|MAL|mal|ERR|bad)\]?:? \[(?!\])',s) or re.search(r'^MAL (?!\[)',s,re.M)
+  print(('FALLA ' if malo else 'bien  ')+f'{n:16}{time.time()-t:5.0f} s',flush=True)
+  if malo: print('    '+'\n    '.join(l[:300] for l in s.strip().split('\n')[-12:]),flush=True)
+  return not malo
+if __name__=='__main__':
+  L=sys.argv[1:] or RAPIDAS+LARGAS; L=RAPIDAS if L==['rapidas'] else L; F=[n for n in L if not corre(n)]
+  print('\nTODO BIEN' if not F else '\nFALLAN: '+', '.join(F)); sys.exit(bool(F))

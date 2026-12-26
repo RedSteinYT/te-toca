@@ -1285,7 +1285,7 @@ function lshow(h, on) { // reparto: mismo fondo y misma forma para todos, así n
   buzz(20); const g = S.lg, r = g.rol[g.ids[g.i]], d = document.createElement("div"); d.className = "front lfr"; d.innerHTML = `${lim(r, "big")}<h1>${LR[r][0]}</h1><p>${r === "lobo" ? lpack(g) : LR[r][1]}</p>`; h.append(d);
 }
 const lpickScr = (g, t, say, tip, r, ids, none, btn, act) => { const s = g.sel; theme(SUN); app.innerHTML = `<div class="full" style="--bg:${SUN};--fg:${INK}">${ltop(g, t)}
-  <div class="lhd">${lim(r)}${lread(say)}</div><p class="ltip">${tip}</p>${lgrid(ids, s == null ? [] : [s], none, "lsel")}<div class="stick" style="background:linear-gradient(rgba(255,197,49,0),${SUN} 34%)"><button class="btn" data-a="${act}" aria-disabled="${s == null}">${s == null ? "Elige a alguien" : btn(s)}</button></div></div>`; };
+  <div class="lhd">${lim(r)}${lread(say)}</div><p class="ltip">${tip}</p>${lgrid(ids, s == null ? [] : [s], none, "lmarca")}<div class="stick" style="background:linear-gradient(rgba(255,197,49,0),${SUN} 34%)"><button class="btn" data-a="${act}" aria-disabled="${s == null}">${s == null ? "Elige a alguien" : btn(s)}</button></div></div>`; };
 
 Object.assign(SCR, {
   lsetup() {
@@ -1381,7 +1381,7 @@ Object.assign(A, {
   lpick: v => { const g = S.lg, k = g.pasos[g.s], i = +v || null; lkeep(); if (k === "cupido") { const c = g.no.c; if (c.includes(i)) g.no.c = c.filter(x => x !== i); else if (c.length < 2) c.push(i); else g.no.c = [c[1], i]; } else { g.mk = true; g.no[{ protector: "p", lobo: "w", vidente: "v" }[k]] = i; } keep(); },
   lheal: () => { lkeep(); const o = S.lg.no; o.h = !o.h; keep(); }, lpoi: () => { lkeep(); const g = S.lg; g.pz = !g.pz; g.no.x = null; keep(); }, lvenom: v => { lkeep(); const o = S.lg.no; o.x = o.x === +v ? null : +v; keep(); },
   lstep: (v, b) => { const g = S.lg, k = g.pasos[g.s]; if (b.getAttribute("aria-disabled") === "true") return toast(k === "cupido" ? "Marca a dos personas" : k === "bruja" ? "Marca a quién elimina o quita la poción roja" : "Marca a alguien para continuar"); lkeep(); g.mk = false; g.pz = false; if (k === "cupido") g.lov = [...g.no.c]; if (++g.s < g.pasos.length) return go("lnight"); g.dis = false; LOBO.amanecer(g); go("lfall"); SND.alba(); },
-  lsel: v => { lkeep(); S.lg.sel = +v; keep(); }, lsigue: () => { lkeep(); lgo(LOBO.sigue(S.lg)); },
+  lmarca: v => { lkeep(); S.lg.sel = +v; keep(); }, lsigue: () => { lkeep(); lgo(LOBO.sigue(S.lg)); },
   lshoot: () => { const g = S.lg; if (g.sel == null) return toast("Marca a alguien"); lkeep(); g.dis = true; LOBO.disparar(g, g.sel || null); SND.drama(); buzz([200, 80, 200]); go("lfall"); },
   lcrown: () => { const g = S.lg; if (g.sel == null) return toast("Marca a alguien"); lkeep(); g.may = g.sel; g.hereda = false; SND.ok(); lgo(LOBO.sigue(g)); },
   lhold: () => { S.lg.on = !S.lg.on; save(); draw(); }, lvote: () => { lkeep(); clearInterval(lck); S.lg.sel = null; go("lvote"); },

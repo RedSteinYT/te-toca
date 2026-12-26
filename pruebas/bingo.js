@@ -1,0 +1,7 @@
+const fs=require('fs'),A=require('assert'),B=require('../app/bingo-motor.js');
+const H=[...'abcdefghi'].flatMap(g=>[1,2,3,4].map(k=>({g,w:Array.from({length:9},(_,i)=>g+k+i)})));
+let bad=0;for(const n of[3,4])for(let k=0;k<1000;k++){const c=B.codigo(n,H,()=>k/1000);A(B.vale(c,H));A.equal(B.mazo(c,H).length,n===3?36:54);A.equal(new Set(B.mazo(c,H)).size,n===3?36:54);A.deepEqual(B.mazo(c,H),B.mazo(c,H));for(let p=0;p<5;p++)for(let d=0;d<10;d++)if(d!=c[p]&&B.vale(c.slice(0,p)+d+c.slice(p+1),H))bad++}
+console.log('errores de un dígito no detectados',bad);
+A.equal(B.lineas(4).length,10);A(B.gana([0,5,10,15],4,'linea'));A(!B.gana([0,5,10,14],4,'linea'));A(B.gana([0,3,12,15],4,'esquinas'));A(B.gana([0,2,6,8],3,'esquinas'));A(!B.gana([0,1,2],3,'lleno'));
+const c4=B.codigo(4,H,Math.random);A.equal(new Set(Array.from({length:9000},(_,i)=>B.carton(c4,1000+i,H).join())).size,9000);
+for(const n of[3,4])for(const j of[4,10,20])for(const pr of['linea','esquinas','lleno']){let t=0,e=0;for(let k=0;k<400;k++){const c=B.codigo(n,H,Math.random),o=B.mezcla(B.mazo(c,H),Math.random),C=Array.from({length:j},()=>B.carton(c,1000+Math.floor(Math.random()*9000),H));let i=0,w=0;while(!w){i++;const s=new Set(o.slice(0,i));w=C.filter(x=>B.gana(x.map((v,q)=>s.has(v)?q:-1).filter(q=>q>=0),n,pr)).length}t+=i;e+=w>1}console.log(n+'x'+n,j,'jugadores',pr,'dibujos',(t/400).toFixed(1),'empates',(e/4).toFixed(0)+'%')}
