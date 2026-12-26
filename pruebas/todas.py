@@ -1,10 +1,11 @@
 # Corre las pruebas de Te Toca una tras otra y dice cuáles pasan. Se usa desde cualquier carpeta.
-#   python3 pruebas/todas.py              todas (una hora, más o menos)
+#   python3 pruebas/todas.py              todas (unas dos horas)
 #   python3 pruebas/todas.py rapidas      las que revisan lo básico (cinco minutos)
 #   python3 pruebas/todas.py invita pc    solo esas
+# Aparte quedan las que filman para revisar a ojo animaciones y diseño: cine, cine_sala, escenas, fiestas, mov, real, burra_real, letras, logro, oye, sonidos y fotos_inst
 import subprocess,sys,os,re,time,signal
 RAPIDAS='choques bingo lobo.js manos mansion.js invita invita_app espera conecta pc invitar offline actualiza mensajes run logro2 hist atras_sala ventanas qr'.split()
-LARGAS='servidor baraja centimos atras atras-viejo pausa ancho entra letras_sala letras_espera letras2 tramposo tramposo-chico'.split()
+LARGAS='servidor baraja centimos atras atras-viejo pausa ancho entra letras_sala letras_espera letras2 tramposo tramposo-chico lobo.py bin bom burra pok tab tri vir pro imp fin solo sala salas4 salas_mesas sinc mesas cambio dibujo reloj reglas mansion.py quedarse version insta toques'.split()
 CON={'atras-viejo':['atras.py','viejo'],'tramposo-chico':['tramposo.py','320','568']}
 RAIZ=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(RAIZ); os.makedirs('pruebas/fotos',exist_ok=True)
 def orden(n):
