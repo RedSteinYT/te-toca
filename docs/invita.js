@@ -179,7 +179,7 @@ window.TTINV = K => {
     n: MESA.length, juegos: Object.keys(G), lienzo, foto: (j, cod, n) => archivo(lienzo(j, cod, n)),
     // El mensaje combina con la imagen que salió. Los asteriscos son las negritas de WhatsApp
     texto: (j, cod, n) => `*${MESA[n].t} Vamos a jugar ${RJ[j].n}*\n${G[j].di}\n\n*Sala ${cod}*\nToca el link y entra, sin instalar nada:`,
-    napp: APP.length, elenco: Object.keys(EL), fotoApp: n => archivo(pinta(APP[n])),
+    napp: APP.length, elenco: Object.keys(EL), cara: k => EL[k][0](), fotoApp: n => archivo(pinta(APP[n])),
     textoApp: n => `*¡Te Toca!*\n${DICE[n]}charadas, Impostor, La Burra, poker, bingo, trivia y muchos juegos más.\n\n*Tú eliges el juego*\nCon un celular para todos o cada uno con el suyo, con o sin internet.\n\nGratis y sin instalar nada:`
   };
 };

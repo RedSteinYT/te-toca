@@ -74,9 +74,11 @@ const endBtns = (again, label, setup) => `<div class="ends3"><button class="btn"
 
 /* ---------- que ningún personaje se pierda en el fondo ---------- */
 const lumi = c => { const f = c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; }, aRGB = h => h.length === 4 ? [1, 2, 3].map(i => parseInt(h[i] + h[i], 16)) : [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+// Qué tan distintos se ven dos colores (OKLab): el rojo y el turquesa brillan igual, pero nadie los confunde
+const oklab = c => { const [r, g, b] = c.map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4), l = Math.cbrt(.4122 * r + .5363 * g + .0514 * b), m = Math.cbrt(.2119 * r + .6807 * g + .1074 * b), s = Math.cbrt(.0883 * r + .2817 * g + .63 * b); return [.2105 * l + .7936 * m - .0041 * s, 1.978 * l - 2.4286 * m + .4506 * s, .0259 * l + .7828 * m - .8087 * s]; }, seconfunden = (a, b) => Math.hypot(...oklab(a).map((v, i) => v - oklab(b)[i])) < .17;
 const contorno = raiz => { for (const s of raiz.querySelectorAll('svg[data-t]:not([data-ct])')) {
   s.dataset.ct = ""; if (s.matches(".how section>svg,.how li>svg")) { const b = s.getBBox(); if (b.width) { const l = Math.hypot(b.width, b.height) * 1.1; s.setAttribute("viewBox", [b.x + b.width / 2 - l / 2, b.y + b.height / 2 - l / 2, l, l].map(n => n.toFixed(1)).join(" ")); } continue; } /* en la ayuda va centrado en su círculo */ const q = s.querySelectorAll(":scope > rect")[1], c = q && q.getAttribute("fill"); if (!c || c[0] !== "#") continue; const P = []; let n = s; for (; n && n.nodeType === 1; n = n.parentElement) { const z = getComputedStyle(n), b = (z.backgroundColor.match(/[\d.]+/g) || []).map(Number); if (z.backgroundImage !== "none") break; if (b.length === 3 || b[3] > 0) { P.push(b); if (b.length === 3 || b[3] > .98) break; } }
-  let f = [255, 255, 255]; for (const b of P.reverse()) { const a = b[3] == null ? 1 : b[3]; f = f.map((v, i) => b[i] * a + v * (1 - a)); } const x = lumi(aRGB(c)), y = lumi(f), k = (Math.max(x, y) + .05) / (Math.min(x, y) + .05); if (k < 1.95) s.dataset.ct = x > .36 && y > .2 ? "i" : "b"; } };
+  let f = [255, 255, 255]; for (const b of P.reverse()) { const a = b[3] == null ? 1 : b[3]; f = f.map((v, i) => b[i] * a + v * (1 - a)); } const x = lumi(aRGB(c)), y = lumi(f), k = (Math.max(x, y) + .05) / (Math.min(x, y) + .05); if (k < 1.95 && seconfunden(aRGB(c), f)) s.dataset.ct = x > .36 && y > .2 ? "i" : "b"; } };
 new MutationObserver(() => contorno(app)).observe(app, { childList: true, subtree: true }); new MutationObserver(() => contorno(sheet)).observe(sheet, { childList: true, subtree: true });
 
 /* ---------- sonido y vibración ---------- */
@@ -1566,7 +1568,7 @@ const rdraw = () => { // redibuja sin perder lo que alguien está escribiendo ni
   if (t && $("#rgu")) { const n = $("#rgu"); n.value = t[0]; n.focus({ preventScroll: true }); n.setSelectionRange(t[1], t[1]); } if (sheet.dataset.k === "rjug") SH.rjug(); if (sheet.dataset.k === "rset" && !/INPUT/.test((document.activeElement || {}).tagName)) rsets();
 };
 function rmsg(m) {
-  if (m.t === "yo") { const o = S.rm; S.rm = { sala: m.sala, id: m.id, tok: m.tok, k: o && o.sala === m.sala ? o.k : null, ck: o && o.sala === m.sala && o.id === m.id ? o.ck : null, nb: o && o.sala === m.sala && o.id === m.id ? o.nb : null, m: o && o.sala === m.sala && o.id === m.id ? o.m : {} }; RS.req = null; RS.st = "on"; RS.n = 0; RS.vol = 1; save(); return; }
+  if (m.t === "yo") { const o = S.rm; S.rm = { sala: m.sala, id: m.id, tok: m.tok, j: o && o.sala === m.sala ? o.j : null, k: o && o.sala === m.sala ? o.k : null, ck: o && o.sala === m.sala && o.id === m.id ? o.ck : null, nb: o && o.sala === m.sala && o.id === m.id ? o.nb : null, m: o && o.sala === m.sala && o.id === m.id ? o.m : {} }; RS.req = null; RS.st = "on"; RS.n = 0; RS.vol = 1; save(); return; }
   if (m.t === "v") return rcola(m); if (m.t === "tr" || m.t === "tr0") return TJ.traza(m);
   if (m.t === "no") return m.e === "ya" || RE[m.e] ? toast(RE[m.e]) : 0;
   if (m.t === "otro") return rfuera("Abriste esta sala en otra pantalla");
@@ -1577,7 +1579,7 @@ const RQ0 = [], CONCOLA = j => j === "burra" || j === "poker" || RJ[j].mo && j !
 function rsuelta(ya) { clearTimeout(RS.qt); while (RQ0.length) { const m = RQ0[0], w = ya || RQ0.length > 3 || S.scr !== "rroom" || !RS.d || RS.d.sala !== m.d.sala || RS.d.juego !== m.d.juego || !CONCOLA(m.d.juego) ? 0 : Math.min(2600, AN.queda()); if (w > 25) { RS.qt = setTimeout(rsuelta, w); return; } RQ0.shift(); rview(m.d, m.k, m.at); } }
 document.addEventListener("visibilitychange", () => { if (document.hidden && RQ0.length) rsuelta(1); });
 function rview(d, k, at) {
-  const a = RS.d && RS.d.sala === d.sala && RS.d.juego === d.juego ? RS.d : null; RS.d = d; RS.st = "on"; RS.en = at || Date.now(); RS.j = d.juego; S.rm.k = k; for (const j of d.jug) XP[j.id] = { name: j.n, c: j.c }; for (const i in d.ido) XP[i] = XP[i] || { name: d.ido[i].n, c: d.ido[i].c };
+  const a = RS.d && RS.d.sala === d.sala && RS.d.juego === d.juego ? RS.d : null; RS.d = d; RS.st = "on"; RS.en = at || Date.now(); RS.j = d.juego; S.rm.k = k; S.rm.j = d.juego; for (const j of d.jug) XP[j.id] = { name: j.n, c: j.c }; for (const i in d.ido) XP[i] = XP[i] || { name: d.ido[i].n, c: d.ido[i].c };
   const f = !a || a.fase !== d.fase || a.ronda !== d.ronda || a.pausa !== d.pausa || a.n !== d.n || a.i !== d.i || rck(a) !== rck(d) || !a.faltan !== !d.faltan; RS.fresco = f && !!a; if (f) RS.hold = false;
   if (d.juego === "bingo") rbview(d, a); else rcambio(d, a); if (!d.consulta) RS.sig2 = null; rgente(d, a); save(); if (!a && ["espera"].includes(d.fase)) SND.ok(); if (f && sheet.dataset.k && a && (rck(a) !== rck(d) && d.consulta || !a.faltan && d.faltan || !["rjug", "rset"].includes(sheet.dataset.k) && a.fase !== d.fase)) shutSheet();
   const ck = d.cierre ? d.cierre.k : 0, cv = S.rm.ck; S.rm.ck = ck; if (cv != null && ck > cv) { RS.verCierre = 1; SND.aviso(); buzz([200, 80, 200]); }
@@ -1612,12 +1614,12 @@ Object.assign(SCR, {
   rroom() {
     const d = RS.d; stayOn(true);
     if (!d) { // conectando
-      const s = (Date.now() - RS.t0) / 1000, m = s < 4 ? ["Conectando…", "Un segundito."] : s < 25 ? ["Preparando la sala…", "Repartiendo sillas y barajando dibujos."] : s < 75 ? ["Ya casi está…", "La primera sala del día tarda un poquito. Las demás son al instante."] : ["Seguimos intentando", "Revisa que tengas internet."];
-      theme(TEAL); if (!$(".rwt")) app.innerHTML = `<div class="full rwt" style="--bg:${TEAL};--fg:#fff"><div class="top"><button class="ico dk" data-a="rcancel" aria-label="Cancelar">${I(IC.x)}</button></div><div class="turn"><div class="rdan">${[RED, SUN, MINT, "#F7A8C4"].map((c, i) => T(c, ["yay", "side", "wink", "up"][i], { hat: i === 1 ? "bingo" : "" })).join("")}</div><h1 class="big" style="font-size:clamp(34px,10vw,50px)"></h1><p></p></div></div>`;
-      const h = $(".rwt h1"); if (h.textContent !== m[0]) { h.textContent = m[0]; $(".rwt .turn p").textContent = m[1]; } clearTimeout(RS.wt); RS.wt = setTimeout(() => S.scr === "rroom" && !RS.d && draw(), 1000); return;
+      const s = (Date.now() - RS.t0) / 1000, j = S.rm && S.rm.j || RS.j, J = RJ[j], bg = J ? J.bg : MINT, [t1, t2] = ESP.frases(J && j), m = s < 4 ? ["Conectando…", t1] : s < 25 ? ["Preparando la sala…", t2] : s < 75 ? ["Ya casi está…", "La primera sala del día tarda un poquito. Las demás son al instante."] : ["Seguimos intentando", "Revisa que tengas internet."];
+      theme(bg); let w = $(".rwt"); if (!w || w.dataset.j !== String(j)) { app.innerHTML = `<div class="full rwt" data-j="${j}" style="--bg:${bg};--fg:${J ? J.fg || "#fff" : INK}"><div class="top"><button class="ico dk" data-a="rcancel" aria-label="Cancelar">${I(IC.x)}</button></div><div class="turn">${ESP.html(J && j)}<h1 class="big" style="font-size:clamp(34px,10vw,50px)"></h1><p></p></div></div>`; w = $(".rwt"); RS.wn = -1; ESP.suena(J && j); }
+      ESP.pinta(w, J && j, ++RS.wn); const h = $(".rwt h1"), p = $(".rwt .turn p"); if (h.textContent !== m[0]) { h.textContent = m[0]; p.textContent = m[1]; } clearTimeout(RS.wt); RS.wt = setTimeout(() => S.scr === "rroom" && !RS.d && draw(), 1000); return;
     }
     if (d.consulta) return rconsulta(d); if (d.faltan) return resperan(d); if (d.juego !== "bingo" && d.fase !== "espera") return d.pausa ? rpausa(d) : d.fase === "fin" ? RV[d.juego + "Fin"](d) : RV[d.juego](d);
-    const J = RJ[d.juego], jefe = d.adm === d.yo, off = RS.st !== "on", pill = `<div class="roff" ${off ? "" : "hidden"}>${T(SUN, "wink")}${Date.now() - RS.t0 > 6000 ? navigator.onLine === false ? "Sin internet…" : "Preparando la sala…" : "Reconectando…"}</div>`, cabe = (t, s) => `<div class="top"><button class="ico dk" data-a="rexit" aria-label="Salir">${I(IC.x)}</button><div class="vh"><b>${t}</b><span>${s}</span></div><button class="ico dk rjb" data-a="rjug" aria-label="Ver jugadores">${I("M8 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M2 20q0-6 6-6t6 6M16 4.500a3.300 3.300 0 0 1 0 6.200M18 14.300q4 1 4 5.700", 27)}<em>${d.jug.filter(j => j.on).length}</em></button></div>`;
+    const J = RJ[d.juego], jefe = d.adm === d.yo, off = RS.st !== "on", pill = `<div class="roff" ${off ? "" : "hidden"}>${ESP.cara(RS.d.juego)}${Date.now() - RS.t0 > 6000 ? navigator.onLine === false ? "Sin internet…" : "Preparando la sala…" : "Reconectando…"}</div>`, cabe = (t, s) => `<div class="top"><button class="ico dk" data-a="rexit" aria-label="Salir">${I(IC.x)}</button><div class="vh"><b>${t}</b><span>${s}</span></div><button class="ico dk rjb" data-a="rjug" aria-label="Ver jugadores">${I("M8 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M2 20q0-6 6-6t6 6M16 4.500a3.300 3.300 0 0 1 0 6.200M18 14.300q4 1 4 5.700", 27)}<em>${d.jug.filter(j => j.on).length}</em></button></div>`;
     if (d.fase === "espera" || d.fase === "fin") {
       const fin = d.fase === "fin", c = d.cfg, bg = fin ? SUN : J.bg, bin = d.juego === "bingo", nf = Math.max(0, J.min - d.jug.length); theme(bg);
       app.innerHTML = `<div class="full rlb" style="--bg:${bg};--fg:${fin ? INK : J.fg || "#fff"}">${cabe(fin ? "Fin de la ronda" : bin ? "Sala de Bingo" : J.n, `${d.jug.length} ${d.jug.length === 1 ? "jugador" : "jugadores"}`)}${pill}
@@ -1753,7 +1755,7 @@ const RJ = {
 };
 const rfresco = () => RS.fresco; // recién cambió la pantalla: ahí sí se animan las cosas
 const rcabe = (t, s, mas = "") => { const d = RS.d; return `<div class="top"><button class="ico dk" data-a="rexit" aria-label="Salir">${I(IC.x)}</button><div class="vh"><b>${t}</b><span>${s}</span></div>${mas}<button class="ico dk rjb" data-a="rjug" aria-label="Ver jugadores">${I("M8 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M2 20q0-6 6-6t6 6M16 4.500a3.300 3.300 0 0 1 0 6.200M18 14.300q4 1 4 5.700", 27)}<em>${d.jug.filter(j => j.on).length}</em></button></div>`; };
-const rpill = () => `<div class="roff" ${RS.st !== "on" ? "" : "hidden"}>${T(SUN, "wink")}${Date.now() - RS.t0 > 6000 ? navigator.onLine === false ? "Sin internet…" : "Preparando la sala…" : "Reconectando…"}</div>`;
+const rpill = () => `<div class="roff" ${RS.st !== "on" ? "" : "hidden"}>${ESP.cara(RS.d.juego)}${Date.now() - RS.t0 > 6000 ? navigator.onLine === false ? "Sin internet…" : "Preparando la sala…" : "Reconectando…"}</div>`;
 const rjefa = () => RS.d.adm === RS.d.yo, rbarra = oscuro => RS.d.lim || RS.d.consulta || RS.d.faltan ? `<div class="vbar ${oscuro ? "rink" : ""}" style="flex:none"><i id="rb"></i></div>` : "";
 const respera = (txt, c = SUN) => `<div class="rwtg">${T(c, "side", { cls: "av" })}<p>${txt}</p></div>`;
 const rfaltan = () => { const f = RS.d.jug.filter(j => j.on && !j.ya && (j.en == null || j.en && !j.fuera)); return f.length ? f.length > 3 ? `Faltan ${f.length}` : `Falta${f.length > 1 ? "n" : ""} ${ly(f.map(j => j.id === RS.d.yo ? "tú" : esc(j.n)))}` : "Listos"; };
@@ -1910,9 +1912,12 @@ document.addEventListener("change", e => { const k = e.target.dataset && e.targe
 document.addEventListener("submit", e => { if (e.target.dataset.f !== "rcod") return; rentrar($("#rcod").value.toUpperCase()); });
 function rentrar(c) { if (c.length < 4) return toast("El código tiene 4 letras"); if (!rlisto()) return; RS.pre = ""; const o = S.rm && S.rm.sala === c ? S.rm : null; S.rm = o; RS.desde = S.scr; RS.j = null; rcon(o ? { t: "entrar", sala: c, id: o.id, tok: o.tok, k: o.k, n: rme().n, c: rme().c } : { t: "entrar", sala: c, n: rme().n, c: rme().c }); go("rroom"); }
 document.addEventListener("input", e => { if (e.target.id === "rcod") RS.pre = e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, ""); });
+// En una computadora no se abre: se invita a seguir en el celular (pc.js). En localhost se puede probar con ?pc
+const PCOK = () => { try { return sessionStorage.getItem("tt.pc") === "1"; } catch { return false; } }, enPC = !window.TTPC.apto() && !S.pcok && !PCOK() && (location.hostname !== "localhost" || window.TTPC.prueba);
 const INV = (new URLSearchParams(location.search).get("sala") || "").toUpperCase(); // link de invitación
-if (/^[A-Z]{4}$/.test(INV)) { try { history.replaceState(null, "", location.pathname); } catch {} rwake(); S.set.nrol = "sala"; if (S.rm && S.rm.sala === INV) S.scr = "rroom"; else { S.scr = "runir"; setTimeout(() => { const e = $("#rcod"); if (e) { e.value = INV; toast(rme().n ? "Toca Entrar para unirte a la sala" : "Dinos quién eres y toca Entrar", 1); (rme().n ? $("[data-f=rcod]") : $("#rnm")).scrollIntoView({ block: "center" }); } }, 60); } }
-if (S.scr === "rroom") { if (S.rm && rurl()) { RS.t0 = Date.now(); rcon(); } else S.scr = "home"; }
+if (/^[A-Z]{4}$/.test(INV)) { try { history.replaceState(null, "", location.pathname); } catch {} rwake(); S.set.nrol = "sala"; if (S.rm && S.rm.sala === INV) S.scr = "rroom"; else { S.scr = "runir"; if (!enPC) llenacod(); } }
+function llenacod() { setTimeout(() => { const e = $("#rcod"); if (e && /^[A-Z]{4}$/.test(INV)) { e.value = INV; toast(rme().n ? "Toca Entrar para unirte a la sala" : "Dinos quién eres y toca Entrar", 1); (rme().n ? $("[data-f=rcod]") : $("#rnm")).scrollIntoView({ block: "center" }); } }, 60); }
+if (S.scr === "rroom" && !enPC) { if (S.rm && rurl()) { RS.t0 = Date.now(); rcon(); } else S.scr = "home"; }
 
 /* ================= LA BURRA ================= */
 HAT.burra = `<g stroke-linejoin="round"><path d="M30 36Q8 14 20-22Q40-12 46 30z" fill="#8C6A52"/><path d="M31 28Q20 10 24-10Q35 0 39 27z" fill="#F7A8C4"/><path d="M90 36Q112 14 100-22Q80-12 74 30z" fill="#8C6A52"/><path d="M89 28Q100 10 96-10Q85 0 81 27z" fill="#F7A8C4"/><path d="M48 34Q50 8 60 6T72 34z" fill="#4A3527"/></g>`;
@@ -2031,6 +2036,7 @@ if (["umesa", "upasa", "ufin"].includes(S.scr) && !S.ug) S.scr = "home"; if (S.s
 const FORMAS = {}; document.addEventListener("submit", e => { const f = FORMAS[e.target.dataset.f]; if (f) { e.preventDefault(); f(e.target); } });
 const TJ = window.TTJ({ AN, DORSO, mini, monedas, LL, $, app, S, A, SH, SCR, RV, RJ, RE, PANT, RS, T, I, IC, HAT, FACE, AV, INK, RED, SUN, MINT, BLUE, GREEN, P, XP, UBOT, esc, big, usvg, rcara, go, save, keep, open, close, shutSheet, theme, stayOn, wake, bigScreen, helpBtn, endBtns, modoSeg, enSala, rpanel, rcget, rcput, rcmod, ropt, rcabe, rpill, rfull, rpie, rbarra, ract, toast, SND, buzz, gana, rcorte, here, ly, lightBg, rwake, renv, CATS, sheet, shuffle, compartir, formas: FORMAS, dedo: () => YEMA.on });
 const CONVITE = window.TTINV({ T, FACE, HAT, SUIT, RJ, BOMB, pieza: TJ.pieza, INK, RED, SUN, BLUE, GREEN, MINT }); // invita.js
+const ESP = window.TTESP({ T, SUIT, AN, SND, CONVITE, TJ, INK, RED, SUN, MINT, BLUE, GREEN }); // espera.js: la escena de cada juego mientras conecta
 if (!S.vg && ["vready", "vask", "vend"].includes(S.scr)) S.scr = "home";
 if (!S.qg && ["qask", "qcount", "qpick", "qhit", "qend"].includes(S.scr)) S.scr = "home";
 if (S.scr === "qcount") S.scr = "qask";
@@ -2067,18 +2073,20 @@ A.instya = async () => {
   if (pideI) { const e = pideI; pideI = null; try { await e.prompt(); } catch { } return; }
   toast("En este celular se hace con los pasos de abajo", 1); const c = $(MANZ ? "#ip-i" : "#ip-a"); if (!c) return; c.scrollIntoView({ block: "center", behavior: AN.si() ? "smooth" : "auto" }); if (AN.si()) c.animate([{ scale: 1 }, { scale: 1.035, offset: .3 }, { scale: 1, offset: .6 }, { scale: 1.02, offset: .8 }, { scale: 1 }], { duration: 700, delay: 250 });
 };
-draw();
+if (enPC) window.TTPC.abre({ T, I, INK, RED, SND, AN, CONVITE, esc, sala: /^[A-Z]{4}$/.test(INV) ? INV : "", nombre: j => (RJ[j] || TJ.J[j] || { n: { charadas: "Charadas", bomba: "Bomba", tabu: "Palabra prohibida", lobo: "Lobo", bingo: "Bingo" }[j] }).n, listo: () => { try { sessionStorage.setItem("tt.pc", "1"); } catch {} if (navigator.maxTouchPoints) { S.pcok = 1; save(); } if (S.scr === "rroom" && S.rm && rurl()) { RS.t0 = Date.now(); rcon(); } draw(); if (S.scr === "runir") llenacod(); guarda(); } });
+else draw();
 // Página web propia: se guarda completa en el celular para jugar sin internet
 // Versión nueva descargada: se aplica en el inicio, nunca a media partida
 const SW = window.TT_WEB && "serviceWorker" in navigator ? navigator.serviceWorker : null, NV = { reg: null, pide: 0, t: 0 };
 const NVT = "Buscar versión nueva", nvdice = t => { const e = $("#nver"); if (e) e.textContent = t; }, nvbusca = () => { if (!NV.reg || navigator.onLine === false) return Promise.resolve(); NV.t = Date.now(); return NV.reg.update(); };
-if (SW) {
+const guarda = () => { if (!SW) return;
   if (SW.controller) SW.addEventListener("controllerchange", () => { window.ttNueva = 1; if (NV.pide || quieta(S.scr) && sheet.hidden && !/INPUT/.test((document.activeElement || {}).tagName)) { save(); location.reload(); } });
   const mira = w => { if (!w) return; if (SW.controller) nvdice("Bajando la versión nueva…"); w.addEventListener("statechange", () => { if (w.state === "activated" && !SW.controller) toast("Listo: ya puedes jugar sin internet"); if (w.state === "redundant" && NV.pide) { NV.pide = 0; toast("Se cortó la descarga. Prueba otra vez con buena señal"); nvdice(NVT); } }); };
   SW.register("sw.js", { updateViaCache: "none" }).then(r => { NV.reg = r; mira(r.installing); r.addEventListener("updatefound", () => mira(r.installing)); nvbusca().catch(() => {}); }).catch(() => {});
   document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - NV.t > 60000) nvbusca().catch(() => {}); });
   if (S.ver && S.ver !== window.TT_VER) setTimeout(() => toast("Te Toca se actualizó"), 500); if (S.ver !== window.TT_VER) { S.ver = window.TT_VER; save(); }
-}
+};
+if (!enPC) guarda();
 A.nvbusca = async () => {
   if (!SW || !NV.reg) return toast("Este navegador no guarda la app"); if (navigator.onLine === false) return toast("Necesitas internet para buscar una versión nueva");
   nvdice("Buscando…"); try { await nvbusca(); } catch { nvdice(NVT); return toast("No se pudo revisar. Prueba en un momento"); }

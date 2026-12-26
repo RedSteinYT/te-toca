@@ -4,7 +4,7 @@ Veintidós juegos para reuniones familiares en un solo celular, o en varios a la
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **1.1.7**
+Versión actual: **1.1.8**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Lobo, y Dibuja y adivina.
 - **De palabras:** Escalera y Seis intentos.
@@ -20,6 +20,10 @@ La página se guarda completa en el celular la primera vez que se abre. Desde en
 ## Instalar
 
 El botón **Instalar** del inicio deja Te Toca entre las apps del celular, en Android (Chrome) y en iPhone (Safari). Es la misma página: se abre desde su ícono, a pantalla completa, y se actualiza sola. En Android, el gesto de volver funciona como en cualquier app.
+
+## En una computadora
+
+Te Toca está pensado para el celular y se maneja con el dedo. En una computadora o una tele, la página muestra un QR para seguir en el celular; si el link era de una sala, el QR lleva a esa misma sala. En tabletas funciona normal.
 
 ## Salas con varios celulares
 
