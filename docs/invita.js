@@ -1,8 +1,9 @@
 "use strict";
-// La invitación a una sala: una mesa donde solo faltas tú. Hay tres escenas y cada juego trae su personaje, su pelea y sus cosas en la mesa.
+// Las imágenes para invitar. A una sala: una mesa donde solo faltas tú, en tres escenas; cada juego trae su personaje, su pelea y sus cosas.
+// A la app: cinco escenas donde manda el logo. Un juego nuevo se suma aquí en G (si tiene sala) y en EL.
 // Se dibuja aquí mismo, sin internet. Los dibujos van en SVG y las letras en el lienzo, que ya tiene la tipografía; por eso se pinta por capas
 window.TTINV = K => {
-  const { T, FACE, HAT, SUIT, RJ, pieza, INK, RED, SUN, BLUE, GREEN, MINT } = K, W = 1080, H = 1350, NARA = "#FF9A3D", OSC = "#141A40", FU = '"Baloo TT","Baloo 2",sans-serif', PALO = { h: RED, d: RED, s: OSC, c: OSC }, reg = document.createElement("canvas").getContext("2d");
+  const { T, FACE, HAT, SUIT, RJ, BOMB, pieza, INK, RED, SUN, BLUE, GREEN, MINT } = K, W = 1080, H = 1350, NARA = "#FF9A3D", OSC = "#141A40", FU = '"Baloo TT","Baloo 2",sans-serif', PALO = { h: RED, d: RED, s: OSC, c: OSC }, reg = document.createElement("canvas").getContext("2d");
   let P; const s = h => typeof P.at(-1) === "string" ? P[P.length - 1] += h : P.push(h), en = f => P.push(f);
   /* ---------- letras ---------- */
   const mide = (t, z, p = 800) => { reg.font = `${p} ${z}px ${FU}`; return reg.measureText(t).width; };
@@ -100,17 +101,85 @@ window.TTINV = K => {
       }
     }
   ];
+  /* ---------- compartir la app: cinco escenas donde manda el logo ---------- */
+  const duo = (cx, cy, w, b = 0) => { const q = w / 212, X = cx - 121 * q, Y0 = cy - 120 * q; [[INK, "side", 12.6, 30, -5], [RED, "wink", 112.6, 38, 6]].forEach(([c, f, x, y, r]) => pon(T(c, f), X + x * q, Y0 + y * q, 118 * q, r, { b })); };
+  const pieT = (t, z = 56, f = INK, c = "#fff") => { s(rect(0, 1222, W, 130, 0, f)); tx(t, 540, 1287, Math.min(z, z * 980 / mide(t, z)), c); };
+  const cabe = (t, z, a) => Math.min(z, z * a / mide(t, z));
+  const rayos = (a, b, x = 540, y = 600) => fondo({ a, b2: b }, x, y);
+  const LOB = "#8A93B8", EL = { // personaje de cada juego: dibujo y su sombrero con letras
+    charadas: [() => T(RED, "up", { phone: GREEN }), ""], impostor: [() => T(SUN, "mask"), ""], bomba: [() => BOMB("#141A40", "up"), "B"], tabu: [() => T(SUN, "shh"), ""], probable: [() => T(SUN, "wink", { hat: "mias" }), ""], trivia: [() => T(BLUE, "side", { hat: "birrete" }), ""],
+    lobo: [() => T(LOB, "lobo", { hat: "lobo" }), ""], pinta: [() => T(SUN, "side", { hat: "boina" }), ""], escalera: [() => T(RED, "up", { hat: "escalera" }), ""], seis: [() => T(GREEN, "wink", { hat: "seis" }), "seis"], poker: [() => T(NARA, "wink", { hat: "poker" }), ""], burra: [f => T("#8C6A52", f || "burra", { hat: "burra" }), ""],
+    locos: [() => T(SUN, "yay", { hat: "ocho" }), "ocho"], bj: [() => T("#F7A8C4", "side", { hat: "veintiuno" }), "veintiuno"], misterio: [() => T(SUN, "side", { hat: "lupa" }), ""], ludo: [() => T(GREEN, "yay", { hat: "dado" }), ""], dados: [() => T(SUN, "wink", { hat: "vaso" }), ""], bingo: [() => T(SUN, "yay", { hat: "bingo" }), ""],
+    cuatro: [() => T(SUN, "side", { hat: "cuatro" }), ""], naval: [() => T(BLUE, "side", { hat: "lugares" }), ""], damas: [() => T("#fff", "side", { hat: "corona" }), ""], ajedrez: [() => T(INK, "side", { hat: "caballo" }), ""]
+  };
+  // cx,cy es el centro de la cabeza
+  const pj = (k, cx, cy, w, r = 0, o = {}) => { const [f, l] = EL[k]; if (l === "B") { const v = w * 1.08; return pon(f(), cx - v * 62 / 140, cy - v * 114 / 140, v, r, { b: o.b ?? 5, vb: [0, -26, 140, 172] }); } pon(f(o.f), cx - w / 2, cy - w * .5417, w, r, { b: o.b ?? 5, hat: l }); };
+  const fila = (L, x0, x1, y, w, d = 0, o = {}) => L.forEach((k, i) => k && pj(k, L.length > 1 ? x0 + (x1 - x0) * i / (L.length - 1) : x0, y + (i % 2 ? d : 0), w, ((i * 7) % 5 - 2) * 2.2, o));
+  // Cada escena con su frase para el mensaje
+  const APP = [
+    () => { // En caso de aburrimiento
+      rayos(SUN, "#FFD25E", 540, 660);
+      s(rect(118, 72, 860, 1100, 84, INK) + rect(104, 52, 872, 1096, 84, RED, INK, 14) + rect(134, 82, 812, 1036, 60, "none", "#F0665C", 8));
+      [[168, 116], [912, 116], [168, 1084], [912, 1084]].forEach(([x, y]) => s(`<circle cx="${x}" cy="${y}" r="20" fill="#C9D0EA" stroke="${INK}" stroke-width="8"/>` + linea(`M${x - 9} ${y - 7}l18 14`, INK, 7)));
+      tx("En caso de", 540, 168, 84, "#fff"); tx("aburrimiento", 540, 284, cabe("aburrimiento", 146, 700), "#fff");
+      s(rect(186, 392, 708, 500, 44, MINT, INK, 14)); duo(540, 652, 610);
+      s(`<g fill="#fff" fill-opacity=".34"><path d="M262 399H396L212 768V452Q212 399 262 399zM452 399H506L262 885H236Q204 885 200 870z"/></g>` + `<g transform="translate(812 470) scale(.92) translate(-782 -484)">${linea("M782 484L752 446 724 440 700 414M782 484L798 438 834 424M782 484L828 492 850 516M782 484L786 532 772 556M782 484L744 498 716 494M762 458L793 452 812 488M737 442L746 498 785 520 826 490", "#fff", 7)}</g>` + rect(186, 392, 708, 500, 44, "none", INK, 14));
+      cartel("rompe el vidrio", 520, 1000, 92, -2, INK, SUN, 12, 38, 138, 32);
+      s(linea("M936 640Q1010 690 946 776", INK, 9) + `<g transform="translate(934 930) rotate(15)">` + rect(-19, -90, 38, 262, 19, "#E08A3C", INK, 11) + `<path d="M-84-164H62Q84-164 84-142V-104Q84-82 62-82H-84L-104-123z" fill="#C9D0EA" stroke="${INK}" stroke-width="11" stroke-linejoin="round"/></g>`);
+      pieT("¡Te Toca! Muchos juegos, y gratis", 66);
+    },
+    () => { // Toc, toc: el logo visto por la mirilla de tu puerta
+      s(rect(0, 0, W, H, 0, "#7A4BD8") + `<path d="M0 0H1080V1350H0z" fill="none" stroke="#5B33AE" stroke-width="44"/>` + rect(74, 70, 932, 470, 40, "#6A3DC6", "#5B33AE", 12) + rect(74, 616, 932, 560, 40, "#6A3DC6", "#5B33AE", 12) + linea("M96 510V122Q96 92 126 92H954", "#9470EA", 8) + linea("M96 1146V668Q96 638 126 638H954", "#9470EA", 8));
+      s(`<circle cx="548" cy="694" r="372" fill="#43228C"/><circle cx="540" cy="676" r="366" fill="${INK}"/><circle cx="540" cy="676" r="352" fill="${SUN}"/><path d="M262 512A322 322 0 0 1 470 360" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"/><circle cx="540" cy="676" r="296" fill="${MINT}" stroke="${INK}" stroke-width="14"/>`);
+      duo(540, 700, 520); s(`<path d="M300 556A268 268 0 0 1 432 432" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="22" stroke-linecap="round"/><circle cx="282" cy="594" r="11" fill="#fff" fill-opacity=".7"/>`);
+      cartel("Toc, toc", 322, 164, 128, -6, INK, SUN, 13, 46, 172, 40); s(linea("M612 72l42-34M634 134l60-10", "#fff", 15)); cartel("¿Quién es?", 806, 296, 74, 5, INK, "#fff", 11, 36, 112, 40);
+      cartel("¡Te Toca!", 540, 1096, 180, -3, "#fff", RED, 15, 58, 218, 46); pieT("Abre, que traemos muchos juegos", 66);
+    },
+    () => { // Se buscan
+      s(rect(0, 0, W, H, 0, "#A8652F")); for (let i = 0; i < 5; i++) s(rect(i * 220 - 10, -20, 212, 1400, 0, i % 2 ? "#B8733A" : "#AE6A33") + linea(`M${i * 220 + 206} -10V1360`, "#6E3E1B", 14) + linea(`M${i * 220 + 60} ${90 + i * 37}q26 160-6 330M${i * 220 + 130} ${760 + i * 40}q-22 160 8 380`, "#97582A", 7));
+      s(`<g transform="rotate(-1.5 540 675)"><path d="M92 86L300 70 520 88 760 68 990 90 1004 380 988 700 1002 1010 984 1282 720 1268 480 1288 250 1270 88 1284 100 960 82 640 98 330z" fill="#5E3516" transform="translate(16 20)"/><path d="M92 86L300 70 520 88 760 68 990 90 1004 380 988 700 1002 1010 984 1282 720 1268 480 1288 250 1270 88 1284 100 960 82 640 98 330z" fill="#FBE7BE" stroke="${INK}" stroke-width="13" stroke-linejoin="round"/></g>`);
+      [[150, 134], [930, 116]].forEach(([x, y]) => s(`<circle cx="${x}" cy="${y}" r="21" fill="#C9D0EA" stroke="${INK}" stroke-width="9"/>`));
+      tx("Se buscan", 540, 226, 168, INK, { r: -1.5 });
+      s(`<g transform="rotate(-1.5 540 590)">${rect(170, 344, 740, 500, 22, MINT, INK, 14)}${[430, 520, 610, 700, 790].map(y => linea(`M184 ${y}H896`, "#6FCBA9", 6)).join("")}</g>`); duo(540, 606, 660);
+      tx("Por robarse la sobremesa", 540, 906, cabe("Por robarse la sobremesa", 84, 800), INK, { r: -1.5 }); tx("y dejar el chat en visto", 540, 982, cabe("y dejar el chat en visto", 72, 760), "#8A5A2B", { r: -1.5 });
+      s(linea("M200 1048L880 1030", INK, 8)); tx("Recompensa: la revancha", 540, 1092, 62, INK, { r: -1.5 });
+      cartel("¡Te Toca!", 540, 1218, 104, -4, "#fff", RED, 13, 44, 140, 32);
+    },
+    () => { // La combi: la burra es la cobradora
+      rayos("#8FD3F5", "#A9DFFA", 540, 820); s(`<path d="M0 1010L130 860 250 950 420 800 600 940 760 830 900 940 1080 850V1230H0z" fill="#6DBE8E"/><path d="M0 1130H1080V1350H0z" fill="#4A5170"/>` + linea("M60 1196H220M860 1196H1020", SUN, 12));
+      fila(["lobo", "bomba", "escalera", "ajedrez", "bingo"], 286, 794, 190, 140, -14);
+      fila(["trivia", "locos", "charadas", "damas", "misterio", "seis", "ludo"], 206, 874, 330, 146, 14);
+      fila(["impostor", "pinta", "naval", "bj", "cuatro", "poker", "tabu", "dados"], 176, 904, 466, 146, -12);
+      pj("probable", 990, 760, 150, 14);
+      s(`<g stroke="${INK}" stroke-width="14" stroke-linejoin="round">${rect(176, 1120, 150, 120, 26, "#141A40")}${rect(754, 1120, 150, 120, 26, "#141A40")}<path d="M110 1130V680Q110 540 250 540H830Q970 540 970 680V1130Q970 1160 940 1160H140Q110 1160 110 1130z" fill="${RED}"/><path d="M110 960H970V1130Q970 1160 940 1160H140Q110 1160 110 1130z" fill="#fff"/><path d="M176 760Q176 700 236 700H844Q904 700 904 760V936H176z" fill="${MINT}"/></g>`);
+      s(`<clipPath id="pb"><path d="M183 760Q183 707 236 707H844Q897 707 897 760V929H183z"/></clipPath>`); duo(540, 868, 620);
+      s(`<path d="M117 936H963V960H117z" fill="${RED}"/>` + linea("M176 936H904", INK, 14) + linea("M117 962H963", INK, 12) + `<path d="M117 968H963V1130Q963 1153 940 1153H140Q117 1153 117 1130z" fill="#fff"/><g fill="#fff" fill-opacity=".3"><path d="M250 707H330L230 929H183V880z"/><path d="M370 707H396L296 929H268z"/></g><g stroke="${INK}" stroke-width="13"><circle cx="204" cy="1046" r="54" fill="${SUN}"/><circle cx="876" cy="1046" r="54" fill="${SUN}"/></g><circle cx="190" cy="1030" r="15" fill="#fff"/><circle cx="862" cy="1030" r="15" fill="#fff"/>` + rect(98, 1120, 884, 56, 26, "#C9D0EA", INK, 13));
+      pj("burra", 112, 726, 232, -13, { f: "burraa", b: 7 }); cartel("Todo Sobremesa", 540, 1008, 58, 0, "#fff", BLUE, 9, 26, 78, 16); cartel("OTRA-1", 540, 1096, 58, 0, INK, SUN, 9, 26, 78, 14);
+      cartel("¡Te Toca!", 540, 612, 124, 0, SUN, "#141A40", 13, 50, 150, 34); pieT("¡Sube, sube, que hay sitio!", 78);
+    },
+    () => { // Se fue la luz
+      s(rect(0, 0, W, H, 0, "#0C1236") + `<defs><radialGradient id="luz" gradientUnits="userSpaceOnUse" cx="540" cy="760" r="620"><stop offset="0" stop-color="#FFC531" stop-opacity=".95"/><stop offset=".42" stop-color="#FF9A3D" stop-opacity=".55"/><stop offset="1" stop-color="#0C1236" stop-opacity="0"/></radialGradient></defs><rect width="1080" height="1350" fill="url(#luz)"/>`);
+      const Q = [["bomba", 72, 476], ["misterio", 205, 446], ["trivia", 340, 470], ["tabu", 474, 446], ["impostor", 610, 462], ["pinta", 744, 446], ["seis", 878, 466], ["lobo", 1008, 446], ["poker", 66, 620], ["locos", 196, 600], ["damas", 884, 600], ["bj", 1014, 620], ["cuatro", 70, 772], ["ludo", 192, 752], ["naval", 888, 752], ["dados", 1010, 772], ["charadas", 68, 926], ["ajedrez", 192, 902], ["probable", 892, 904], ["bingo", 1012, 930]];
+      Q.forEach(([k, x, y], i) => pj(k, x, y, 142, (i % 3 - 1) * 4, { b: 3 }));
+      s(`<defs><radialGradient id="osc" gradientUnits="userSpaceOnUse" cx="540" cy="760" r="640"><stop offset=".3" stop-color="#0C1236" stop-opacity="0"/><stop offset=".62" stop-color="#0C1236" stop-opacity=".5"/><stop offset="1" stop-color="#0C1236" stop-opacity=".86"/></radialGradient></defs><rect width="1080" height="1350" fill="url(#osc)"/>`);
+      duo(540, 730, 600, 9); mesa(960); pj("escalera", 214, 1078, 158, -6, { b: 6 }); pj("burra", 892, 1086, 204, 7, { f: "burrai", b: 5 });
+      s(`<ellipse cx="540" cy="1066" rx="104" ry="24" fill="#8F5626"/><path d="M448 1040H632L612 1076H468z" fill="#C9D0EA" stroke="${INK}" stroke-width="12" stroke-linejoin="round"/>` + rect(500, 910, 80, 140, 18, "#fff", INK, 12) + `<path d="M500 944q14 40 26 0 12-20 26 6 10 24 28-8V920H500z" fill="#E9ECF6"/>` + linea("M540 908V884", INK, 9) + `<path d="M540 776Q596 838 582 868 568 898 540 898 512 898 498 868 484 838 540 776z" fill="${NARA}" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/><path d="M540 826Q566 856 558 874 550 888 540 888 530 888 522 874 514 856 540 826z" fill="${SUN}"/>`);
+      tx("Se fue la luz", 540, 98, 146, "#fff"); cartel("¡Por fin!", 540, 268, 124, -3, INK, SUN, 13, 48, 164, 38);
+      cartel("¡Te Toca!", 540, 1140, 112, -2, "#fff", RED, 13, 42, 130, 32); pieT("Sin luz, sin wifi y sin excusas", 72);
+    }
+  ], DICE = [
+    "En caso de aburrimiento, abre esto: ", "Toc, toc. Abre, que traemos ", "Se buscan por robarse la sobremesa y dejar el chat en visto. Llevan encima ", "¡Sube, sube, que hay sitio! Ya van a bordo ", "Se fue la luz y nadie se quejó: teníamos "
+  ];
   /* ---------- pintar ---------- */
   const imagen = h => new Promise((si, no) => { const i = new Image(); i.onload = () => si(i); i.onerror = () => no(new Error("sin imagen")); i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${h}</svg>`); });
-  const lienzo = async (j, cod, n) => { try { await Promise.all([800, 600].map(p => document.fonts.load(`${p} 60px "Baloo TT"`))); } catch {} const g = { b: BLUE, ...G[j] }, [a, b2] = g.col || [RJ[j].bg, mezcla(RJ[j].bg, .11)]; g.a = a; g.b2 = b2; P = [""]; MESA[n].d(g, j, cod); const L = await Promise.all(P.map(q => typeof q === "string" ? imagen(q) : q)), c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"); for (const q of L) typeof q === "function" ? q(x) : x.drawImage(q, 0, 0, W, H); return c; };
+  const pinta = async d => { try { await Promise.all([800, 600].map(p => document.fonts.load(`${p} 60px "Baloo TT"`))); } catch {} P = [""]; d(); const L = await Promise.all(P.map(q => typeof q === "string" ? imagen(q) : q)), c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"); for (const q of L) typeof q === "function" ? q(x) : x.drawImage(q, 0, 0, W, H); return c; };
+  const lienzo = (j, cod, n) => pinta(() => { const g = { b: BLUE, ...G[j] }; [g.a, g.b2] = g.col || [RJ[j].bg, mezcla(RJ[j].bg, .11)]; MESA[n].d(g, j, cod); });
+  const archivo = async L => { const c = await L; return new Promise((si, no) => c.toBlob(b => b ? si(new File([b], "te-toca.png", { type: "image/png" })) : no(new Error("sin imagen")), "image/png")); };
   return {
-    n: MESA.length, juegos: Object.keys(G), lienzo, foto: async (j, cod, n) => { const c = await lienzo(j, cod, n); return new Promise((si, no) => c.toBlob(b => b ? si(new File([b], "te-toca.png", { type: "image/png" })) : no(new Error("sin imagen")), "image/png")); },
+    n: MESA.length, juegos: Object.keys(G), lienzo, foto: (j, cod, n) => archivo(lienzo(j, cod, n)),
     // El mensaje combina con la imagen que salió. Los asteriscos son las negritas de WhatsApp
     texto: (j, cod, n) => `*${MESA[n].t} Vamos a jugar ${RJ[j].n}*\n${G[j].di}\n\n*Sala ${cod}*\nToca el link y entra, sin instalar nada:`,
-    app: [
-      "¿Otra vez cada uno con su celular? Que sea para algo bueno: charadas, Impostor, La Burra, poker, bingo, trivia y muchos juegos más.",
-      "Hoy alguien termina siendo la burra, y otro va a jurar que no es el impostor. También hay charadas, poker, bingo, trivia y muchos juegos más.",
-      "Se buscan valientes para actuar un ornitorrinco sin decir ni una palabra, mentir en los dados y salvarse de La Burra. Y hay muchos juegos más."
-    ].map(t => `*¡Te Toca!*\n${t}\n\n*Tú eliges el juego*\nCon un celular para todos o cada uno con el suyo, con o sin internet.\n\nGratis y sin instalar nada:`)
+    napp: APP.length, elenco: Object.keys(EL), fotoApp: n => archivo(pinta(APP[n])),
+    textoApp: n => `*¡Te Toca!*\n${DICE[n]}charadas, Impostor, La Burra, poker, bingo, trivia y muchos juegos más.\n\n*Tú eliges el juego*\nCon un celular para todos o cada uno con el suyo, con o sin internet.\n\nGratis y sin instalar nada:`
   };
 };

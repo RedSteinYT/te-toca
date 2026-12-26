@@ -1659,6 +1659,9 @@ const rlink = () => `${window.TT_PAGINA || location.href.split(/[?#]/)[0]}?sala=
 const sortea = (k, n) => { const u = S[k]; S[k] = u == null || u >= n ? Math.random() * n | 0 : (u + 1 + (Math.random() * (n - 1) | 0)) % n; save(); return S[k]; };
 // La invitación se dibuja apenas termina de subir la ventana, para que al tocar salga al instante
 let invi = null; const prepinv = ms => { const { juego: j, sala: c } = RS.d, n = sortea("inva", CONVITE.n); invi = { k: c + j, n, f: new Promise(r => setTimeout(r, ms || 0)).then(() => CONVITE.foto(j, c, n)) }; invi.f.catch(() => 0); };
+// La de la app se empieza a dibujar apenas el dedo toca Compartir
+let iapp = null; const prepapp = () => { if (iapp) return; const n = sortea("ival", CONVITE.napp); iapp = { n, f: CONVITE.fotoApp(n) }; iapp.f.catch(() => 0); };
+document.addEventListener("pointerdown", e => e.target.closest('[data-a="share"]') && prepapp(), { passive: true });
 // foto: una imagen para acompañar el mensaje. Devuelve false si este celular no puede mandar fotos
 // Si tocan dos veces seguidas, la segunda no estorba a la ventana que ya se abrió (InvalidStateError)
 const yaesta = e => !!e && (e.name === "AbortError" || e.name === "InvalidStateError");
@@ -1670,7 +1673,7 @@ const compartir = async (t, u, foto) => {
 };
 Object.assign(A, {
   gru: v => { const e = $("#gru-" + v); scrollTo({ top: e.getBoundingClientRect().top + scrollY - 14, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); },
-  share: () => compartir(CONVITE.app[sortea("ival", CONVITE.app.length)], window.TT_PAGINA),
+  share: async () => { prepapp(); const { n, f } = iapp; iapp = null; let q = null; try { q = await f; } catch {} if (!q || !await compartir(CONVITE.textoApp(n), window.TT_PAGINA, q)) await compartir(CONVITE.textoApp(n), window.TT_PAGINA); },
   rshare: async () => { const d = RS.d; if (!invi || invi.k !== d.sala + d.juego) prepinv(); const q = invi, t = CONVITE.texto(d.juego, d.sala, q.n), u = rlink(); let f = null; try { f = await q.f; } catch {} if (!f || !await compartir(t, u, f)) await compartir(t, u); if (RS.d) prepinv(); },
   rinv: () => { prepinv(400); const q = qrcode(0, "M"); q.addData(rlink()); q.make(); open("rinv", `Sala ${RS.d.sala}`, `<p>De cerca, que escaneen este QR con la cámara o desde Unirme a una sala. De lejos, envíales la invitación.</p><div class="qr">${q.createSvgTag({ cellSize: 8, margin: 0, scalable: true })}</div><div style="display:grid;gap:14px"><button class="btn" data-a="rshare">Enviar invitación</button><button class="btn ink" data-a="close">Volver a la sala</button></div>`); },
   rwho: v => { const p = P(+v); S.set.rme = { n: p.name, c: p.c % 8 }; keep(); }, rtipo: v => { rnomb(); S.set.rtipo = v; keep(); }, rcs0: (v, b) => { rnomb(); const j = rj(); rcput(j, rcmod(j, rcget(j), b.dataset.k, v)); keep(); },
@@ -2027,7 +2030,7 @@ if (["umesa", "upasa", "ufin"].includes(S.scr) && !S.ug) S.scr = "home"; if (S.s
 /* ================= JUEGOS DE MESA (juegos.js) ================= */
 const FORMAS = {}; document.addEventListener("submit", e => { const f = FORMAS[e.target.dataset.f]; if (f) { e.preventDefault(); f(e.target); } });
 const TJ = window.TTJ({ AN, DORSO, mini, monedas, LL, $, app, S, A, SH, SCR, RV, RJ, RE, PANT, RS, T, I, IC, HAT, FACE, AV, INK, RED, SUN, MINT, BLUE, GREEN, P, XP, UBOT, esc, big, usvg, rcara, go, save, keep, open, close, shutSheet, theme, stayOn, wake, bigScreen, helpBtn, endBtns, modoSeg, enSala, rpanel, rcget, rcput, rcmod, ropt, rcabe, rpill, rfull, rpie, rbarra, ract, toast, SND, buzz, gana, rcorte, here, ly, lightBg, rwake, renv, CATS, sheet, shuffle, compartir, formas: FORMAS, dedo: () => YEMA.on });
-const CONVITE = window.TTINV({ T, FACE, HAT, SUIT, RJ, pieza: TJ.pieza, INK, RED, SUN, BLUE, GREEN, MINT }); // invita.js
+const CONVITE = window.TTINV({ T, FACE, HAT, SUIT, RJ, BOMB, pieza: TJ.pieza, INK, RED, SUN, BLUE, GREEN, MINT }); // invita.js
 if (!S.vg && ["vready", "vask", "vend"].includes(S.scr)) S.scr = "home";
 if (!S.qg && ["qask", "qcount", "qpick", "qhit", "qend"].includes(S.scr)) S.scr = "home";
 if (S.scr === "qcount") S.scr = "qask";
