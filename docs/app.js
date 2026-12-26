@@ -1622,7 +1622,7 @@ Object.assign(SCR, {
       const fin = d.fase === "fin", c = d.cfg, bg = fin ? SUN : J.bg, bin = d.juego === "bingo", nf = Math.max(0, J.min - d.jug.length); theme(bg);
       app.innerHTML = `<div class="full rlb" style="--bg:${bg};--fg:${fin ? INK : J.fg || "#fff"}">${cabe(fin ? "Fin de la ronda" : bin ? "Sala de Bingo" : J.n, `${d.jug.length} ${d.jug.length === 1 ? "jugador" : "jugadores"}`)}${pill}
         ${fin ? `<div class="turn" style="flex:none;padding:10px 0"><div class="pop">${T(RED, "yay", { arms: "up", hat: "bingo" })}</div><h1 class="big" style="font-size:clamp(36px,11vw,54px)">${d.gan.length ? "¡Bingo!" : "Nadie cantó"}</h1></div><div class="rows lt">${d.gan.map(g => `<div>${rT(g, "yay", { cls: "av" })}<div class="nm"><b>${esc(g.n)}</b><span>${NPR[c.prz[g.p]][0]}, con ${g.i} dibujos</span></div></div>`).join("")}</div>`
-          : `<div class="rcod"><span>Código de la sala</span><b>${d.sala}</b><p>En sus celulares: Te Toca, Unirme a una sala, y escriben este código.</p><button class="btn white sm" data-a="rinv">Invitar con QR</button></div>`}
+          : `<div class="rcod"><span>Código de la sala</span><b>${d.sala}</b><p>En sus celulares: Te Toca, Unirme a una sala, y escriben este código.</p><button class="btn white sm" data-a="rinv">Invitar</button></div>`}
         <div class="rpl">${d.jug.map(j => `<span data-fl="p:${j.id}" class="${j.on ? "" : "off"}">${rT(j, j.on ? "side" : "meh", { cls: "av" })}${esc(j.n)}${j.id === d.adm ? "<b>Administra</b>" : ""}${bin && j.nc !== 1 ? `<i>${j.nc ? `${j.nc} cartones` : "solo mira"}</i>` : ""}</span>`).join("")}</div>
         ${!fin && J.espera ? J.espera(d) : ""}<div class="rcfg">${bin ? `<p class="lb">Mis cartones</p><div class="seg">${[0, 1, 2, 3, 4].map(v => `<button data-a="rnc" data-v="${v}" aria-pressed="${d.nc === v}">${v || "Solo miro"}</button>`).join("")}</div>` : ""}<button class="link" data-a="rset">${J.res(c)}</button></div>
         <div class="stick" style="background:linear-gradient(transparent,${bg} 34%)">${jefe ? `<button class="btn ${fin ? "" : "sun"}" data-a="rgo" aria-disabled="${!!nf}">${nf ? `Falta${nf > 1 ? "n" : ""} ${nf} ${nf > 1 ? "jugadores" : "jugador"}` : fin ? "Otra ronda" : "Empezar"}</button>` : `<div class="rwtg">${T(fin ? BLUE : SUN, "side", { cls: "av" })}<p>${esc(rjefe(d).n)} ${fin ? "puede iniciar otra ronda" : "inicia cuando estén todos"}</p></div>`}</div></div>`;
@@ -1655,15 +1655,24 @@ const rcfgset = (c, k, v) => { v = JSON.parse(v); if (k !== "prz") return { ...c
 const rforma = () => { const m = rme(), l = S.players; return `<section class="sec"><h2>¿Quién eres?</h2>${l.length ? `<div class="chips lch">${l.map(p => `<button class="chip" data-a="rwho" data-v="${p.id}" aria-pressed="${m.n === p.name}">${av(p)}<span>${esc(p.name)}</span></button>`).join("")}</div>` : ""}<input class="rnm" id="rnm" maxlength="14" placeholder="${l.length ? "O escribe tu nombre" : "Escribe tu nombre"}" value="${esc(m.n)}" autocomplete="off" autocapitalize="words" aria-label="Tu nombre"></section>`; };
 const rlisto = () => { const e = $("#rnm"); if (e) rme().n = e.value.trim(); if (!rme().n) { toast("Dinos quién eres"); if (e) e.focus(); return false; } if (!rurl()) { toast(SINSALA); return false; } if (navigator.onLine === false) { toast(PANT.bingo === S.scr ? "No hay internet. Usa el modo Sin internet" : "No hay internet. Puedes jugar con Un celular"); return false; } save(); wake(); bigScreen(); return true; };
 const rlink = () => `${window.TT_PAGINA || location.href.split(/[?#]/)[0]}?sala=${RS.d.sala}`;
-// foto: una imagen para acompañar el mensaje. Devuelve false si este celular no puede compartir fotos
+// Al azar, pero nunca lo mismo dos veces seguidas
+const sortea = (k, n) => { const u = S[k]; S[k] = u == null || u >= n ? Math.random() * n | 0 : (u + 1 + (Math.random() * (n - 1) | 0)) % n; save(); return S[k]; };
+// La invitación se dibuja apenas termina de subir la ventana, para que al tocar salga al instante
+let invi = null; const prepinv = ms => { const { juego: j, sala: c } = RS.d, n = sortea("inva", CONVITE.n); invi = { k: c + j, n, f: new Promise(r => setTimeout(r, ms || 0)).then(() => CONVITE.foto(j, c, n)) }; invi.f.catch(() => 0); };
+// foto: una imagen para acompañar el mensaje. Devuelve false si este celular no puede mandar fotos
+// Si tocan dos veces seguidas, la segunda no estorba a la ventana que ya se abrió (InvalidStateError)
+const yaesta = e => !!e && (e.name === "AbortError" || e.name === "InvalidStateError");
 const compartir = async (t, u, foto) => {
-  if (foto) { const d = { files: [foto], text: `${t}\n${u}` }; try { if (!navigator.canShare || !navigator.canShare(d)) return false; await navigator.share(d); return true; } catch (e) { return !!e && e.name === "AbortError"; } }
-  try { if (navigator.share) return await navigator.share({ title: "Te Toca", text: t, url: u }); await navigator.clipboard.writeText(u); toast("Link copiado"); } catch (e) { if (e && e.name !== "AbortError") toast("No se pudo compartir. Dicta el código"); }
+  const text = `${t}\n${u}`;
+  if (foto) { const d = { files: [foto], text }; try { if (!navigator.canShare || !navigator.canShare(d)) return false; await navigator.share(d); return true; } catch (e) { return yaesta(e); } }
+  if (navigator.share) try { return await navigator.share({ title: "Te Toca", text }); } catch (e) { if (yaesta(e)) return; }
+  try { await navigator.clipboard.writeText(text); toast("Mensaje copiado. Pégalo donde quieras"); } catch { toast(RS.d ? "No se pudo compartir. Dicta el código" : "No se pudo compartir"); }
 };
 Object.assign(A, {
   gru: v => { const e = $("#gru-" + v); scrollTo({ top: e.getBoundingClientRect().top + scrollY - 14, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); },
-  share: () => compartir("Juguemos Te Toca", window.TT_PAGINA), rshare: () => compartir(`Entra a mi sala de ${RS.d.juego === "probable" ? "¿Quién es más probable?" : RJ[RS.d.juego].n} en Te Toca: ${RS.d.sala}`, rlink()),
-  rinv: () => { const q = qrcode(0, "M"); q.addData(rlink()); q.make(); open("rinv", `Sala ${RS.d.sala}`, `<p>En Te Toca: Unirme a una sala, y Escanear QR. También sirve la cámara normal del celular.</p><div class="qr">${q.createSvgTag({ cellSize: 8, margin: 0, scalable: true })}</div><div style="display:grid;gap:14px"><button class="btn" data-a="rshare">Enviar el link</button><button class="btn ink" data-a="close">Volver a la sala</button></div>`); },
+  share: () => compartir(CONVITE.app[sortea("ival", CONVITE.app.length)], window.TT_PAGINA),
+  rshare: async () => { const d = RS.d; if (!invi || invi.k !== d.sala + d.juego) prepinv(); const q = invi, t = CONVITE.texto(d.juego, d.sala, q.n), u = rlink(); let f = null; try { f = await q.f; } catch {} if (!f || !await compartir(t, u, f)) await compartir(t, u); if (RS.d) prepinv(); },
+  rinv: () => { prepinv(400); const q = qrcode(0, "M"); q.addData(rlink()); q.make(); open("rinv", `Sala ${RS.d.sala}`, `<p>De cerca, que escaneen este QR con la cámara o desde Unirme a una sala. De lejos, envíales la invitación.</p><div class="qr">${q.createSvgTag({ cellSize: 8, margin: 0, scalable: true })}</div><div style="display:grid;gap:14px"><button class="btn" data-a="rshare">Enviar invitación</button><button class="btn ink" data-a="close">Volver a la sala</button></div>`); },
   rwho: v => { const p = P(+v); S.set.rme = { n: p.name, c: p.c % 8 }; keep(); }, rtipo: v => { rnomb(); S.set.rtipo = v; keep(); }, rcs0: (v, b) => { rnomb(); const j = rj(); rcput(j, rcmod(j, rcget(j), b.dataset.k, v)); keep(); },
   rcrear: () => { const j = rj(), x = RJ[j].falta && RJ[j].falta(); if (x) return toast(x); if (!rlisto()) return; RS.desde = S.scr; RS.j = j; S.rm = null; rcon({ t: "crear", juego: j, n: rme().n, c: rme().c, cfg: { ...rcget(j), casa: null } }); go("rroom"); },
   rvolver: () => { if (!S.rm) return toast("No tienes ninguna sala abierta"); if (!rurl()) return toast(SINSALA); RS.desde = S.scr; RS.d = null; RS.req = null; RS.t0 = Date.now(); rcon(); go("rroom"); },
@@ -2018,6 +2027,7 @@ if (["umesa", "upasa", "ufin"].includes(S.scr) && !S.ug) S.scr = "home"; if (S.s
 /* ================= JUEGOS DE MESA (juegos.js) ================= */
 const FORMAS = {}; document.addEventListener("submit", e => { const f = FORMAS[e.target.dataset.f]; if (f) { e.preventDefault(); f(e.target); } });
 const TJ = window.TTJ({ AN, DORSO, mini, monedas, LL, $, app, S, A, SH, SCR, RV, RJ, RE, PANT, RS, T, I, IC, HAT, FACE, AV, INK, RED, SUN, MINT, BLUE, GREEN, P, XP, UBOT, esc, big, usvg, rcara, go, save, keep, open, close, shutSheet, theme, stayOn, wake, bigScreen, helpBtn, endBtns, modoSeg, enSala, rpanel, rcget, rcput, rcmod, ropt, rcabe, rpill, rfull, rpie, rbarra, ract, toast, SND, buzz, gana, rcorte, here, ly, lightBg, rwake, renv, CATS, sheet, shuffle, compartir, formas: FORMAS, dedo: () => YEMA.on });
+const CONVITE = window.TTINV({ T, FACE, HAT, SUIT, RJ, pieza: TJ.pieza, INK, RED, SUN, BLUE, GREEN, MINT }); // invita.js
 if (!S.vg && ["vready", "vask", "vend"].includes(S.scr)) S.scr = "home";
 if (!S.qg && ["qask", "qcount", "qpick", "qhit", "qend"].includes(S.scr)) S.scr = "home";
 if (S.scr === "qcount") S.scr = "qask";

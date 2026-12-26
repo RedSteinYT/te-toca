@@ -543,7 +543,7 @@ claude-share{max-height:48px}
 .rok{animation:late .7s ease-in-out infinite}@keyframes late{50%{transform:scale(1.045)}}.nop{animation:nop .3s}@keyframes nop{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .rpy .ncart.my{margin-top:11px;gap:6px}.rpy .ncart.my b{min-height:2.200em}.rpy .nmsg{margin-top:8px;min-height:2.2em}
 .rlb .turn svg{width:min(32vw,17dvh,140px)!important;margin-top:16px}
-.shr{width:auto;padding:4px 18px 4px 14px;box-shadow:0 4px 0 rgba(31,42,107,.18)}.rcod .btn{width:auto;margin:10px auto 0;padding:6px 24px;display:inline-flex}.qr{background:#fff;border-radius:24px;padding:6px;margin:14px auto 20px;width:min(74vw,44dvh,320px)}.qr svg{width:100%;height:auto;display:block}
+.shr{width:auto;padding:4px 18px 4px 14px;box-shadow:0 4px 0 rgba(31,42,107,.18)}.rcod .btn{width:auto;margin:10px auto 0;padding:6px 24px;display:inline-flex}.qr{background:#fff;border-radius:24px;padding:6px;margin:14px auto 20px;width:min(74vw,44dvh,max(170px,100dvh - 382px),320px)}.qr svg{width:100%;height:auto;display:block}
 #toast.alto{bottom:auto;top:calc(var(--pt) + 4px)}
 
 /* salas de los demás juegos */
