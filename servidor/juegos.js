@@ -263,16 +263,16 @@ const motor = k => { const M = MO[k]; return class extends Mesa {
   reloj(t) { if (this.fase !== "juego") return false; const L = M.quien(this.g).filter(i => { const j = this.jug[i]; return !j || !j.on && t - Math.max(j.fue + 15000, this.tj + 1500) > 0; }); if (!L.length) return false; M.solo(this.g, L[0], azar); this.turno(t); return true; }
   jugada(id, a, x, t, jefe) {
     if (a === "per") { if (this.enJuego()) return "empezada"; if (!Number.isInteger(x) || x < 0 || x > 5) return "mal"; if (this.orden.some(i => i !== id && this.per[i] === x)) return "pertomado"; this.per[id] = x; return; }
-    if (a === "j") { if (this.fase !== "juego") return "tarde"; if (!x || typeof x !== "object") return "mal"; if (!this.g.orden.includes(id)) return "miras"; if (x.a === "seguir" && !jefe) return "jefe"; const e = M.mover(this.g, id, x, azar); if (e && e !== "casi") return e; this.casi = e ? { id, n: this.g.ev.n } : null; this.turno(t); return; }
+    if (a === "j") { if (this.fase !== "juego") return "tarde"; if (!x || typeof x !== "object") return "mal"; if (!this.g.orden.includes(id)) return "miras"; if (x.a === "seguir" && !jefe) return "jefe"; const e = M.mover(this.g, id, x, azar, this.hasta ? Math.max(0, this.lim - Math.max(0, this.hasta - t)) : 0); if (e && e !== "casi") return e; this.casi = e ? { id, n: this.g.ev.n } : null; this.turno(t); return; }
     if (!jefe) return "jefe"; if (a === "terminar") { this.g = null; this.a("espera", 0, t); return; } return "mal";
   }
   salir(id, t) { super.salir(id, t); delete this.per[id]; }
-  seFue(id, t) { if (!this.g || this.fase !== "juego" || !this.g.orden.includes(id)) return; M.salir(this.g, id, azar); this.ck = null; this.turno(t); }
+  seFue(id, t) { if (!this.g || this.fase !== "juego" || !this.g.orden.includes(id)) return; M.salir(this.g, id, azar); if (!M.largo || !M.largo(this.g)) this.ck = null; this.turno(t); }
   cortar(t) { this.g = null; this.a("espera", 0, t); }
   deCada(i) { return { p: this.pts[i] || 0, m: this.g && this.g.orden.includes(i) ? 1 : 0 }; }
   // Dibujo en vivo: los trazos viajan aparte para no repetir todo en cada cambio
   trazo(id, s) { const g = this.g; if (k !== "pinta" || this.fase !== "juego" || this.pausa || !g || g.fase !== "dibuja" || g.turno !== id || this.tr.length > 1600) return null; if (s === "borra") { this.tr = []; return s; } if (s === "atras") { let i = this.tr.length - 1; while (i > 0 && this.tr[i][0] !== 1) i--; this.tr = this.tr.slice(0, Math.max(0, i)); return s; } if (!Array.isArray(s) || s.length < 5 || s.length > 404 || !s.every(n => Number.isInteger(n) && n >= -50 && n <= 1100)) return null; this.tr.push(s); return s; }
   ver(id) { return this.g && this.fase !== "espera" ? { b: M.ver(this.g, id), libre: this.ajeno(id), nt: this.tr.length, casi: this.casi && this.casi.id === id ? this.casi.n : 0 } : { per: this.per }; }
 }; };
-const NUEVOS = Object.fromEntries(["locos", "dados", "cuatro", "damas", "ajedrez", "naval", "ludo", "bj", "pinta", "misterio"].map(k => [k, motor(k)]));
+const NUEVOS = Object.fromEntries(["locos", "dados", "cuatro", "damas", "ajedrez", "naval", "ludo", "bj", "pinta", "misterio", "escalera", "seis"].map(k => [k, motor(k)]));
 module.exports = { JUEGOS: { ...NUEVOS, burra: Burra, bingo: Sala, probable: Probable, impostor: Impostor, trivia: Trivia, poker: Poker }, llano };
