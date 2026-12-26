@@ -835,3 +835,6 @@ svg[data-ct=b]{filter:drop-shadow(2.500px 0 0 #fff) drop-shadow(-2.500px 0 0 #ff
 @media(max-width:374px){.lmis.dos{gap:9px}.lmis.dos .lmin{padding-inline:7px}.lmis.dos .lmin:not(.sem)>div{padding:0 11px}.lmis.dos .lmin:not(.sem) .lp i{width:23px}}
 @media(max-width:374px){.how .lej .lp i{width:20px;height:22px;font-size:14px}}
 @media(min-width:540px){.lpa>*,.lfue>*{max-width:520px;margin-inline:auto!important}}
+/* la imagen del logro, cuando el navegador no puede mandarla */
+.lfoto{display:block;width:min(100%,calc((92dvh - 330px)*.8),380px);aspect-ratio:4/5;margin:14px auto 0;border-radius:26px;box-shadow:0 8px 0 rgba(31,42,107,.18);-webkit-touch-callout:default;user-select:auto;animation:lfo .34s cubic-bezier(.2,1.4,.5,1)}@keyframes lfo{from{transform:scale(.7) rotate(-6deg);opacity:0}}body:has(.lfoto) #fiesta{z-index:19}.lfop{text-align:center;font-size:17px;margin:16px 0 14px!important;text-wrap:balance}.lfob{display:grid;gap:15px}.lfob .btn.white{box-shadow:inset 0 0 0 3px var(--ink)}
+@media(prefers-reduced-motion:reduce){.lfoto{animation:none}}

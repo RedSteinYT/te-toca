@@ -561,7 +561,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && !VOLVER) { if (!sheet.hidden) close(); else pause(); }
   if (R && R.st === "play") { if (e.key === "ArrowUp" || e.key === "ArrowRight") answer("ok"); if (e.key === "ArrowDown" || e.key === "ArrowLeft") answer("paso"); }
 });
-document.addEventListener("contextmenu", e => e.target.tagName !== "INPUT" && e.preventDefault());
+document.addEventListener("contextmenu", e => e.target.tagName !== "INPUT" && !e.target.matches(".lfoto") && e.preventDefault());
 
 
 /* ================= POKER ================= */
@@ -1655,7 +1655,11 @@ const rcfgset = (c, k, v) => { v = JSON.parse(v); if (k !== "prz") return { ...c
 const rforma = () => { const m = rme(), l = S.players; return `<section class="sec"><h2>¿Quién eres?</h2>${l.length ? `<div class="chips lch">${l.map(p => `<button class="chip" data-a="rwho" data-v="${p.id}" aria-pressed="${m.n === p.name}">${av(p)}<span>${esc(p.name)}</span></button>`).join("")}</div>` : ""}<input class="rnm" id="rnm" maxlength="14" placeholder="${l.length ? "O escribe tu nombre" : "Escribe tu nombre"}" value="${esc(m.n)}" autocomplete="off" autocapitalize="words" aria-label="Tu nombre"></section>`; };
 const rlisto = () => { const e = $("#rnm"); if (e) rme().n = e.value.trim(); if (!rme().n) { toast("Dinos quién eres"); if (e) e.focus(); return false; } if (!rurl()) { toast(SINSALA); return false; } if (navigator.onLine === false) { toast(PANT.bingo === S.scr ? "No hay internet. Usa el modo Sin internet" : "No hay internet. Puedes jugar con Un celular"); return false; } save(); wake(); bigScreen(); return true; };
 const rlink = () => `${window.TT_PAGINA || location.href.split(/[?#]/)[0]}?sala=${RS.d.sala}`;
-const compartir = async (t, u) => { try { if (navigator.share) return await navigator.share({ title: "Te Toca", text: t, url: u }); await navigator.clipboard.writeText(u); toast("Link copiado"); } catch (e) { if (e && e.name !== "AbortError") toast("No se pudo compartir. Dicta el código"); } };
+// foto: una imagen para acompañar el mensaje. Devuelve false si este celular no puede compartir fotos
+const compartir = async (t, u, foto) => {
+  if (foto) { const d = { files: [foto], text: `${t} ${u}` }; try { if (!navigator.canShare || !navigator.canShare(d)) return false; await navigator.share(d); return true; } catch (e) { return !!e && e.name === "AbortError"; } }
+  try { if (navigator.share) return await navigator.share({ title: "Te Toca", text: t, url: u }); await navigator.clipboard.writeText(u); toast("Link copiado"); } catch (e) { if (e && e.name !== "AbortError") toast("No se pudo compartir. Dicta el código"); }
+};
 Object.assign(A, {
   gru: v => { const e = $("#gru-" + v); scrollTo({ top: e.getBoundingClientRect().top + scrollY - 14, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); },
   share: () => compartir("Juguemos Te Toca", window.TT_PAGINA), rshare: () => compartir(`Entra a mi sala de ${RS.d.juego === "probable" ? "¿Quién es más probable?" : RJ[RS.d.juego].n} en Te Toca: ${RS.d.sala}`, rlink()),
