@@ -1657,7 +1657,7 @@ const rlisto = () => { const e = $("#rnm"); if (e) rme().n = e.value.trim(); if 
 const rlink = () => `${window.TT_PAGINA || location.href.split(/[?#]/)[0]}?sala=${RS.d.sala}`;
 // foto: una imagen para acompañar el mensaje. Devuelve false si este celular no puede compartir fotos
 const compartir = async (t, u, foto) => {
-  if (foto) { const d = { files: [foto], text: `${t} ${u}` }; try { if (!navigator.canShare || !navigator.canShare(d)) return false; await navigator.share(d); return true; } catch (e) { return !!e && e.name === "AbortError"; } }
+  if (foto) { const d = { files: [foto], text: `${t}\n${u}` }; try { if (!navigator.canShare || !navigator.canShare(d)) return false; await navigator.share(d); return true; } catch (e) { return !!e && e.name === "AbortError"; } }
   try { if (navigator.share) return await navigator.share({ title: "Te Toca", text: t, url: u }); await navigator.clipboard.writeText(u); toast("Link copiado"); } catch (e) { if (e && e.name !== "AbortError") toast("No se pudo compartir. Dicta el código"); }
 };
 Object.assign(A, {
