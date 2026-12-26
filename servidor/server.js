@@ -1,6 +1,6 @@
 // Servidor de salas de Te Toca: junta celulares por WebSocket. No guarda nada en disco.
 const http = require("http"), crypto = require("crypto"), zlib = require("zlib"), { WebSocketServer } = require("ws"), { JUEGOS } = require("./juegos");
-const PUERTO = process.env.PORT || 8787, LETRAS = "BCDFGHJKLMNPQRSTVWXZ", TOPE = 400, PIDE = { misterio: 4, escalera: 5, seis: 5 }; // PIDE: versión mínima del celular para cada juego
+const PUERTO = process.env.PORT || 8787, LETRAS = "BCDFGHJKLMNPQRSTVWXZ", TOPE = 400, PIDE = { misterio: 4, escalera: 6, seis: 5 }; // PIDE: versión mínima del celular para cada juego
 if (!process.env.SECRETO) console.warn("Falta SECRETO: las partidas no sobrevivirán a un reinicio");
 const LLAVE = crypto.createHash("sha256").update(process.env.SECRETO || crypto.randomBytes(32)).digest();
 const salas = new Map(), socks = new Map(); // código -> sala, código -> Map(id -> ws)
