@@ -1,12 +1,13 @@
 # Te Toca
 
-Veinte juegos para reuniones familiares en un solo celular, o en varios a la vez.
+Veintidós juegos para reuniones familiares en un solo celular, o en varios a la vez.
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **1.0.1**
+Versión actual: **1.1**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Lobo, y Dibuja y adivina.
+- **De palabras:** Escalera y Seis intentos.
 - **De cartas:** Poker, La Burra, 8 locos y Blackjack.
 - **De mesa:** Misterio en la mansión, Ludo, Dados mentirosos, Bingo, Cuatro en línea, Batalla naval, Damas y Ajedrez.
 
@@ -22,7 +23,7 @@ El botón **Instalar** del inicio deja Te Toca entre las apps del celular, en An
 
 ## Salas con varios celulares
 
-Dieciséis de los veinte juegos se pueden jugar en una sala: cada persona usa su celular y entra con un QR o un código de 4 letras.
+Dieciocho de los veintidós juegos se pueden jugar en una sala: cada persona usa su celular y entra con un QR o un código de 4 letras.
 
 - **La partida no depende del celular de nadie.** Si quien creó la sala cierra la app, el juego sigue y otra persona pasa a administrar.
 - **El servidor decide.** Reparte, saca los dibujos y valida al ganador. Cada celular recibe solo sus propios cartones.
@@ -36,7 +37,7 @@ Dieciséis de los veinte juegos se pueden jugar en una sala: cada persona usa su
 | `docs/` | Página web, publicada con GitHub Pages. HTML, CSS y JavaScript, sin framework |
 | `servidor/` | Servidor de salas en Node.js con WebSocket |
 
-Las reglas de los juegos de mesa están en `motores.js`, un solo archivo que usan igual el celular y el servidor.
+Las reglas de los juegos de mesa y de palabras están en `motores.js`, un solo archivo que usan igual el celular y el servidor. Las palabras están en `dicc.js`, también compartido: una lista de 85 KB en lugar de un corrector completo.
 
 ## Probar el servidor
 
@@ -48,5 +49,7 @@ SECRETO=una-clave-larga npm start
 ```
 
 ## Créditos
+
+La lista de palabras sale del diccionario español [RLA-ES](https://github.com/sbosio/rla-es) 2.9 (GPLv3+, LGPLv3+ o MPL 1.1+) y se comparte bajo MPL 1.1 o posterior. Las más conocidas se eligieron con las frecuencias de [wordfreq](https://github.com/rspeer/wordfreq) (CC BY-SA 4.0) y revisión a mano.
 
 Tipografía [Baloo 2](https://fonts.google.com/specimen/Baloo+2) (licencia OFL). Códigos QR con [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (licencia MIT).

@@ -102,6 +102,11 @@ window.TTF = ({ on, T, cols, buzz }) => {
     aplauso: L((s = 1.5) => { for (let i = 0; i < s * 46; i++) { const t = Math.random() ** .8 * s; golpe(t, .03, .85 * (1 - t / s * .75), 900 + Math.random() * 1500, { q: 1 }); } }),
     hoja: L(() => { golpe(0, .2, .3, 2600, { hz2: 5200, a: .07, q: .6 }); golpe(.17, .04, .28, 1300); }),
     misterio: L(() => { [659, 622, 494].forEach((f, i) => cam(f, i * .15, .14, .8)); voz(123, 0, .9, .14, { w: "triangle", a: .1, eco: .3 }); }),
+    // palabras: un peldaño más arriba, una caída con silbido, una letra que se destapa y un "no" cortito
+    peld: L((k = 1) => { const e = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21], f = 330 * 2 ** (e[Math.min(9, Math.max(0, k - 1))] / 12); mad(f, 0, .3); mar(f * 2, .02, .2, .3); golpe(0, .03, .2, 900); }),
+    caida: L(() => { voz(1500, .1, .62, .2, { f2: 190, vib: 9, eco: .15 }); voz(1504, .1, .62, .08, { w: "triangle", f2: 192, vib: 9 }); tam(.74, .75); golpe(.74, .16, .6, 500, { t: "lowpass" }); voz(240, .8, .2, .16, { f2: 420, w: "triangle" }); cam(1760, .98, .06, .3); cam(2093, 1.1, .05, .3); }),
+    letra: L((r = 0, i = 0) => { const f = [523, 587, 659, 784, 880][i] || 523; if (r === 2) { mar(f, 0, .27); cam(f * 2, .02, .06, .4); } else if (r === 1) { mar(f * .75, 0, .2, .22); mad(f, 0, .12); } else mad(260, 0, .24); }),
+    nop: L(() => { voz(196, 0, .11, .24, { w: "triangle", f2: 150 }); voz(185, .13, .15, .26, { w: "triangle", f2: 120 }); golpe(0, .03, .16, 500); }),
     noche: L(() => { voz(290, 0, .5, .13, { a: .22, f2: 560, w: "triangle", lp: 1400, eco: .8 }); voz(560, .45, 1.1, .16, { a: .12, f2: 340, g: 1.2, w: "triangle", lp: 1400, vib: 5, eco: .9 }); }),
     alba: L(() => { [[0, 2300], [.12, 2700], [.24, 2500], [.62, 2850], [.73, 2450]].forEach(([t, f]) => voz(f, t, .08, .08, { f2: f * 1.3, eco: .4 })); [392, 523, 659].forEach((f, i) => cam(f, .15 + i * .16, .1, 1)); }),
   };

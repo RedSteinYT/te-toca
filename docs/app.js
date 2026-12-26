@@ -1548,7 +1548,7 @@ function rcon(req) { // req: crear o entrar. Sin req, vuelve a la sala guardada
   if (req) { TJ.olvida(); RS.req = req; RS.d = null; RS.t0 = Date.now(); RS.n = 0; } else if (!RS.t0 || RS.st === "on") RS.t0 = Date.now();
   rstop(); RS.st = "con"; let ws; try { ws = new WebSocket(rurl().replace(/^http/, "ws") + "/ws"); } catch { return rback(); } RS.ws = ws;
   const lim = setTimeout(() => { if (ws.readyState !== 1) try { ws.close(); } catch {} }, 20000);
-  ws.onopen = () => { clearTimeout(lim); RS.ult = Date.now(); const m = S.rm; ws.send(JSON.stringify({ ver: 4, ...(RS.req || { t: "entrar", sala: m.sala, id: m.id, tok: m.tok, k: m.k }) })); };
+  ws.onopen = () => { clearTimeout(lim); RS.ult = Date.now(); const m = S.rm; ws.send(JSON.stringify({ ver: 5, ...(RS.req || { t: "entrar", sala: m.sala, id: m.id, tok: m.tok, k: m.k }) })); };
   ws.onmessage = e => { RS.ult = Date.now(); let m; try { m = JSON.parse(e.data); } catch { return; } rmsg(m); };
   ws.onclose = () => { clearTimeout(lim); if (RS.ws === ws) { RS.ws = null; rback(); } };
   RS.pg = setInterval(() => { if (Date.now() - RS.ult > 22000 && ws.readyState === 1) { ws.onclose = null; RS.ws = null; try { ws.close(); } catch {} return rback(); } renv({ t: "p" }); }, 9000);
@@ -1600,7 +1600,7 @@ function rbview(d, a) {
 }
 const rvoz = () => { const v = S.set.rvoz; return S.set.sound && !!nvoice() && (v == null ? RS.d && RS.d.adm === RS.d.yo : v); };
 let rtk; function rtick() { clearInterval(rtk); rtk = setInterval(() => { if (S.scr !== "rroom" || !RS.d) return clearInterval(rtk); const b = $("#rb"), d = RS.d.consulta || RS.d.faltan ? { ...(RS.d.consulta || RS.d.faltan), pausa: false, fase: "", mio: 0 } : RS.d, q = Math.max(0, d.pausa ? d.resta : d.resta - (Date.now() - RS.en)); if (b) b.style.transform = `scaleX(${Math.min(1, q / (d.lim || (d.fase === "premio" ? 9000 : d.cfg.auto * 1000 || 5000)))})`;
-  const s = Math.ceil(q / 1000), e = $("#rs"), c = $("#rclk"); if (e) e.textContent = s; if (c) { c.textContent = mmss(q); c.classList.toggle("low", s <= 10); } if ((e || c) && s !== RS.seg && !d.pausa) { RS.seg = s; if (s > 0 && s <= (c ? 10 : 5) && !(RS.voto || d.mio != null)) { SND.tick(); if (e) buzz(12); } } }, 100); }
+  const s = Math.ceil(q / 1000), e = $("#rs"), c = $("#rclk"); if (e) e.textContent = e.dataset.t ? Math.min(s, e.dataset.t) : s; if (c) { c.textContent = mmss(q); c.classList.toggle("low", s <= 10); } if ((e || c) && s !== RS.seg && !d.pausa) { RS.seg = s; if (s > 0 && s <= (c ? 10 : 5) && !(RS.voto || d.mio != null)) { SND.tick(); if (e) buzz(12); } } }, 100); }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.rm && S.scr === "rroom") { if (!RS.ws || RS.ws.readyState > 1) { RS.n = 0; clearTimeout(RS.tm); rcon(); } else if (Date.now() - RS.ult > 12000) { RS.n = 0; const w = RS.ws; RS.ws = null; w.onclose = null; try { w.close(); } catch {} rcon(); } stayOn(true); } });
 addEventListener("online", () => { if (S.rm && S.scr === "rroom" && RS.st !== "on") { RS.n = 0; clearTimeout(RS.tm); rcon(); } });
 const rfoto = s => NW[s] ? nfoto(s) : `<i class="im" style="background:#C9D0EA"></i>`, rnom = s => esc(NW[s] || s);
@@ -2013,7 +2013,7 @@ if (["umesa", "upasa", "ufin"].includes(S.scr) && !S.ug) S.scr = "home"; if (S.s
 
 /* ================= JUEGOS DE MESA (juegos.js) ================= */
 const FORMAS = {}; document.addEventListener("submit", e => { const f = FORMAS[e.target.dataset.f]; if (f) { e.preventDefault(); f(e.target); } });
-const TJ = window.TTJ({ AN, DORSO, mini, monedas, LL, $, app, S, A, SH, SCR, RV, RJ, RE, PANT, RS, T, I, IC, HAT, FACE, AV, INK, RED, SUN, MINT, BLUE, GREEN, P, XP, UBOT, esc, big, usvg, rcara, go, save, keep, open, close, shutSheet, theme, stayOn, wake, bigScreen, helpBtn, endBtns, modoSeg, enSala, rpanel, rcget, rcput, rcmod, ropt, rcabe, rpill, rfull, rpie, rbarra, ract, toast, SND, buzz, gana, rcorte, here, ly, lightBg, rwake, renv, CATS, sheet, shuffle, formas: FORMAS, dedo: () => YEMA.on });
+const TJ = window.TTJ({ AN, DORSO, mini, monedas, LL, $, app, S, A, SH, SCR, RV, RJ, RE, PANT, RS, T, I, IC, HAT, FACE, AV, INK, RED, SUN, MINT, BLUE, GREEN, P, XP, UBOT, esc, big, usvg, rcara, go, save, keep, open, close, shutSheet, theme, stayOn, wake, bigScreen, helpBtn, endBtns, modoSeg, enSala, rpanel, rcget, rcput, rcmod, ropt, rcabe, rpill, rfull, rpie, rbarra, ract, toast, SND, buzz, gana, rcorte, here, ly, lightBg, rwake, renv, CATS, sheet, shuffle, compartir, formas: FORMAS, dedo: () => YEMA.on });
 if (!S.vg && ["vready", "vask", "vend"].includes(S.scr)) S.scr = "home";
 if (!S.qg && ["qask", "qcount", "qpick", "qhit", "qend"].includes(S.scr)) S.scr = "home";
 if (S.scr === "qcount") S.scr = "qask";

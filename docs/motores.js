@@ -35,7 +35,7 @@ const MO = (() => {
       return "mal";
     },
     solo(g, id, az) {
-      const P = this.puede(g, id); if (!P.length) return this.mover(g, id, { a: "robar" }, az); const n = {}; g.man[id].forEach(c => { if (val(c) !== "8") n[palo(c)] = (n[palo(c)] || 0) + 1; });
+      const P = this.puede(g, id); if (!P.length) return this.mover(g, id, { a: "robar" }, az); if (g.robo && val(g.robo) === "J" && !g.mazo.length && g.pila.length < 3) return this.mover(g, id, { a: "pasar" }, az); /* sin mazo, tirar y recoger la misma J no acabaría nunca */ const n = {}; g.man[id].forEach(c => { if (val(c) !== "8") n[palo(c)] = (n[palo(c)] || 0) + 1; });
       const s = sig(g.orden, id), peligro = g.man[s].length < 3, nota = c => { const v = val(c); return (v === "8" ? -6 : 0) + (v === "J" ? g.man[id].some(o => o !== c && palo(o) === palo(c)) ? 5 : 1 : 0) + ("QK2".includes(v) ? peligro ? 8 : 1 : 0) + (n[palo(c)] || 0) * .5 + (v === "K" ? .3 : 0) - (g.man[id].length === 2 && ESP.includes(val(g.man[id].find(o => o !== c) || c)) ? 12 : 0); };
       const c = P.sort((a, b) => nota(b) - nota(a))[0]; return this.mover(g, id, { a: "tirar", c, p: Object.keys(n).sort((a, b) => n[b] - n[a])[0] || uno(S, az) }, az);
     },
@@ -358,6 +358,94 @@ const MO = (() => {
     ver(g, id) { const yo = !!g.man[id], { ve, ...e } = g.ev, P = g.pista, pi = P && { k: P.k, c: P.c, de: P.de, nadie: P.nadie, to: P.to, sec: P.iz && P.iz[id] || null, op: id === g.turno ? P.op : null }; if (ve && ve.id === id) e.ve = ve.c; const h = yo ? this.hab(g, id) : null;
       return { orden: g.orden, per: g.per, pos: g.pos, turno: g.turno, fase: g.fase, dado: g.dado, al: g.turno === id && g.fase === "mueve" ? g.al : null, np: g.np, pista: pi, man: yo ? [...g.man[id]].sort() : null, vis: yo ? g.vis[id] : {}, pub: g.pub, cu: Object.fromEntries(g.orden.map(i => [i, g.man[i].length])), fuera: g.fuera, log: g.log, ev: e, fin: g.fin, hab: h, pas: h != null && PAS[h] ? PAS[h] : null, pue: h != null && DIR[h].length ? DIR[h] : null, puede: yo && this.puede(g, id), arm: g.arm, ini: g.ini, nad: g.nad, nov: yo && g.nov[id] || null, q: g.q, tb: g.tb, pre: g.fase === "muestra" ? { id: g.pre.id, de: g.pre.de, t: g.pre.t, c: g.pre.de === id ? g.pre.c : null } : null, mos: g.mos && (g.mos.id === id || g.mos.de === id) ? g.mos : null, dosj: !!g.occ4 }; }
   };
-  return { locos, dados, cuatro, damas, ajedrez, naval, ludo, bj, pinta, misterio, U: { R, S, val, palo, num, BAR, celdas, cabe, SEG, abs, PTA, PAS, DIR, MAPA, ANC, VES, INI, esPas, TODAS, aj, dam, llano, suma } };
+
+  /* ================= Escalera de palabras ================= */
+  // Una letra por paso, siempre palabras reales y sin repetir ninguna. reto: una persona, sin reloj. carrera: todos el mismo reto. pasala: una sola escalera que va de mano en mano
+  const DI = typeof module !== "undefined" ? require("./dicc") : DICC, ABC = [..."abcdefghijklmnñopqrstuvwxyz"], esL = c => typeof c === "string" && ABC.includes(c), cam = (w, i, c) => w.slice(0, i) + c + w.slice(i + 1), difs = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) n += a[i] !== b[i]; return n; };
+  const veci = (w, Z, no) => { const L = []; for (let i = 0; i < w.length; i++) for (const c of ABC) if (c !== w[i]) { const q = cam(w, i, c); if (Z.has(q) && !(no && no.includes(q))) L.push(q); } return L; };
+  const camino = (a, b, no, Z = DI.com(a.length)) => { // la ruta más corta con palabras conocidas, sin pasar por las que ya salieron
+    if (a === b) return [a]; const p = { [a]: 0 }, q = [a], R = DI.rango(a.length); for (const w of q) { if (difs(w, b) === 1) { const r = [b]; for (let x = w; x; x = p[x]) r.unshift(x); return r; } for (const v of veci(w, Z, no).sort((a, b) => R[a] - R[b])) if (!(v in p)) { p[v] = w; q.push(v); } } return null;
+  };
+  const RANGO = { 1: [3, 4], 2: [5, 6], 3: [7, 9] };
+  const saleReto = (n, d, az) => { const L = DI.sal(n), Z = DI.com(n), [x, y] = RANGO[d] || RANGO[2]; for (let k = 0; k < 60; k++) { const a = uno(L, az), S0 = { [a]: 0 }, q = [a], s = new Set(L); let C = []; for (const w of q) { if (S0[w] >= y) break; for (const v of veci(w, Z)) if (!(v in S0)) { S0[v] = S0[w] + 1; q.push(v); if (S0[v] >= x && s.has(v) && difs(a, v) >= Math.min(n, 3)) C.push(v); } } if (C.length) { const b = uno(C, az); return [a, b]; } } return n === 4 ? ["lobo", "gato"] : ["nieve", "fuego"]; };
+  const escalera = { ...base, min: 2, max: 12, abierto: true, cfg: { m: "carrera", l: 4, d: 2, lim: 180, s: 15, c: 2 }, ops: { m: ["carrera", "pasala"], l: [4, 5], d: [1, 2, 3], lim: [120, 180, 300], s: [10, 15, 20], c: [1, 2, 3] },
+    crear(ids, cfg, az, reto) {
+      const g = { m: cfg.m || "carrera", n: cfg.l === 5 ? 5 : 4, orden: [...ids], turno: null, fin: null };
+      if (g.m === "pasala") { Object.assign(g, { us: [], ca: Object.fromEntries(ids.map(i => [i, 0])), max: cfg.c || 2, seg: cfg.s || 15, k: 0, fase: "juega", turno: uno(ids, az) }); this.nueva(g, az); ev(g, "abre", g.turno); return g; }
+      const [a, b] = g.m === "reto" && Array.isArray(reto) ? reto : saleReto(g.n, cfg.d, az); g.n = a.length; g.a = a; g.b = b; g.sol = camino(a, b); g.par = g.sol.length - 1; g.k = 0; g.ms = 0; g.lim = (cfg.lim || 180) * 1000; g.j = Object.fromEntries(ids.map(i => [i, { l: [a], mej: null, ya: false, p: 0 }])); ev(g, "abre", null); return g;
+    },
+    // ---- pásala
+    nueva(g, az) { const Z = DI.com(g.n), L = mez(DI.sal(g.n), az).filter(w => !g.us.includes(w)); g.w = L.find(w => veci(w, Z, g.us).length >= (g.n === 5 ? 4 : 6)) || L.find(w => veci(w, DI.todas(g.n), g.us).length > 1) || L[0]; g.us.push(g.w); g.cad = [{ w: g.w }]; g.k++; },
+    quedan: g => g.orden.filter(i => g.ca[i] < g.max),
+    cae(g, id, az) { const Z = DI.com(g.n); g.ca[id]++; g.fase = "cae"; g.k++; const R = DI.rango(g.n), L = veci(g.w, Z, g.us).sort((a, b) => R[a] - R[b]), dif = []; for (const w of L) { const i = [...w].findIndex((c, z) => c !== g.w[z]); if (dif.filter(x => x.i === i).length < 2) dif.push({ w, i }); } ev(g, "cae", id, { w: g.w, op: dif.map(x => x.w).slice(0, 3), sin: !L.length, out: g.ca[id] >= g.max }); this.acaba(g); },
+    acaba(g) { const q = this.quedan(g); if (q.length < 2) { g.fin = { g: q }; } },
+    vivos(g) { return g.m === "pasala" ? this.quedan(g) : g.orden; }, largo: g => g.m === "carrera", // si alguien se va, el reloj de todos no vuelve a empezar
+    quien: g => g.fin || g.m !== "pasala" || g.fase !== "juega" ? [] : [g.turno],
+    auto: g => g.fin ? 0 : g.m === "reto" ? 0 : g.m === "carrera" ? g.lim : g.fase === "cae" ? 6500 : g.seg * 1000 + 2000, // dos segundos de gracia mientras pasa el celular
+    clave: g => g.m + (g.fase || "") + g.k,
+    tic(g, az) { if (g.m === "carrera") return this.cierra(g); if (g.fase === "juega") return this.cae(g, g.turno, az); g.turno = sig(g.orden, g.turno, i => g.ca[i] < g.max); g.fase = "juega"; this.nueva(g, az); ev(g, "otra", g.turno); },
+    // ---- carrera y reto
+    cierra(g) { const L = g.orden.filter(i => g.j[i].mej).sort((a, b) => g.j[a].mej.n - g.j[b].mej.n || g.j[a].mej.ms - g.j[b].mej.ms); g.fin = { g: L.slice(0, 1), L }; ev(g, "cierra", null); },
+    error(w, l, n) { return !DI.todas(n).has(w) ? "noexiste" : l.includes(w) ? "repe" : null; },
+    mover(g, id, x, az, tr = 0) {
+      if (g.fin) return "tarde"; if (!g.orden.includes(id)) return "miras"; const le = x.a === "letra"; if (le && (!Number.isInteger(x.i) || x.i < 0 || x.i >= g.n || !esL(x.c))) return "mal";
+      if (g.m === "pasala") {
+        if (x.a === "seguir") return g.fase === "cae" ? this.tic(g, az) : "mal"; if (!le) return "mal"; if (g.fase !== "juega" || g.turno !== id) return "noturno"; if (g.w[x.i] === x.c) return "misma"; const w = cam(g.w, x.i, x.c), e = this.error(w, g.us, g.n); if (e) return e;
+        const de = g.w; g.w = w; g.us.push(w); g.cad.push({ w, id }); g.turno = sig(g.orden, id, i => g.ca[i] < g.max); g.k++; const o = ev(g, "paso", id, { w, de, i: x.i });
+        if (!veci(w, DI.todas(g.n), g.us).length) { this.nueva(g, az); o.tranca = 1; o.nw = g.w; } return; // si nadie podría seguir, no cae nadie: sale otra palabra
+      }
+      const j = g.j[id], u = j.l.at(-1), lle = u === g.b;
+      if (le) {
+        if (lle) return "yalle"; if (u[x.i] === x.c) return "misma"; const w = cam(u, x.i, x.c), e = this.error(w, j.l, g.n); if (e) return e; j.l.push(w); j.ya = false; j.vis = 0; const o = ev(g, w === g.b ? "llega" : "paso", id, { w, i: x.i });
+        if (w === g.b) { const n = j.l.length - 1, ms = g.ms + tr; o.ps = n; if (!j.mej || n < j.mej.n) { o.mejor = j.mej ? 1 : 0; j.mej = { n, ms, l: [...j.l] }; } if (g.m === "reto") return this.cierra(g), void (g.ev.k = "llega", g.ev.id = id, g.ev.w = w, g.ev.i = x.i); if (!g.pri) { g.pri = id; g.ms += tr; g.k++; g.lim = Math.max(1000, Math.min(g.lim - tr, 60000)); o.pri = 1; } } return; // llegó el primero: un minuto para los demás
+      }
+      if (x.a === "atras") { if (j.l.length < 2) return "nada"; j.l.pop(); j.ya = false; j.vis = 0; ev(g, "atras", id); return; }
+      if (x.a === "inicio") { j.l = [g.a]; j.ya = false; j.vis = 0; ev(g, "inicio", id); return; }
+      if (x.a === "pista" && g.m === "reto") { const r = camino(u, g.b, j.l); if (!r) return "sinruta"; const i = [...u].findIndex((c, z) => c !== r[1][z]); j.p++; if (j.vis) { ev(g, "pista", id, { i }); j.vis = 0; j.l.push(r[1]); g.ev.k = "paso"; g.ev.w = r[1]; if (r[1] === g.b) { j.mej = { n: j.l.length - 1, ms: 0, l: [...j.l] }; this.cierra(g); g.ev.k = "llega"; g.ev.id = id; g.ev.w = g.b; g.ev.i = i; } return; } j.vis = 1; ev(g, "pista", id, { i }); return; } // primero qué letra cambiar; si se pide otra, la palabra
+      if (x.a === "listo") { j.ya = true; ev(g, "listo", id); if (g.m === "reto" || g.orden.every(i => g.j[i].ya)) this.cierra(g); return; } return "mal";
+    },
+    solo(g, id, az) { if (g.m !== "pasala" || g.turno !== id) return; const L = veci(g.w, DI.com(g.n), g.us); if (!L.length || !az(4)) return this.cae(g, id, az); const w = uno(L, az), i = [...w].findIndex((c, z) => c !== g.w[z]); this.mover(g, id, { a: "letra", i, c: w[i] }, az); },
+    salir(g, id, az) {
+      const t = g.turno === id; if (g.m === "pasala") { if (t) g.turno = sig(g.orden, id, i => i !== id && g.ca[i] < g.max); g.orden = g.orden.filter(i => i !== id); delete g.ca[id]; ev(g, "sale", id); this.acaba(g); if (t && !g.fin) { g.k++; if (g.fase === "cae") { g.fase = "juega"; this.nueva(g, az); } } return; }
+      g.orden = g.orden.filter(i => i !== id); delete g.j[id]; ev(g, "sale", id); if (g.orden.length && g.orden.every(i => g.j[i].ya)) this.cierra(g);
+    },
+    ver(g, id) {
+      const b = { m: g.m, n: g.n, orden: g.orden, turno: g.turno, ev: g.ev, fin: g.fin, k: g.k }; if (g.m === "pasala") return { ...b, w: g.w, cad: g.cad.slice(-12), us: g.us, tot: g.us.length, ca: g.ca, max: g.max, seg: g.seg, fase: g.fase };
+      const mia = g.j[id], e = g.ev, o = e.id != null && e.id !== id && !g.fin ? { ...e, w: undefined, i: undefined } : e; // las palabras de los demás no se ven hasta el final
+      return { ...b, ev: o, a: g.a, b: g.b, par: g.par, lim: g.lim, pri: g.pri || null, yo: mia ? { l: mia.l, mej: mia.mej, ya: mia.ya, p: mia.p, vis: mia.vis || 0 } : null, sol: g.fin ? g.sol : null, r: Object.fromEntries(g.orden.map(i => { const q = g.j[i]; return [i, { n: q.l.length - 1, f: difs(q.l.at(-1), g.b), mej: q.mej ? g.fin ? q.mej : { n: q.mej.n } : null, ya: q.ya }]; })) };
+    }
+  };
+
+  /* ================= Seis intentos ================= */
+  // 2: esa letra va ahí. 1: está, pero en otro lugar. 0: no está. Las repetidas se cuentan una por una
+  const marca = (w, s) => { const m = Array(w.length).fill(0), q = {}; for (let i = 0; i < s.length; i++) if (w[i] === s[i]) m[i] = 2; else q[s[i]] = (q[s[i]] || 0) + 1; for (let i = 0; i < w.length; i++) if (!m[i] && q[w[i]] > 0) { m[i] = 1; q[w[i]]--; } return m; };
+  const seis = { ...base, min: 2, max: 12, cfg: { lim: 300, v: 1 }, ops: { lim: [180, 300, 480], v: [1, 2] },
+    // m: "solo" (una persona), "ronda" (un celular: uno escribe y los demás prueban), "sala" (todos la misma palabra)
+    crear(ids, cfg, az, w) { const g = { m: cfg.m || "sala", orden: [...ids], turno: null, fin: null, k: 0 }; if (g.m === "ronda") { Object.assign(g, { pt: Object.fromEntries(ids.map(i => [i, 0])), cola: Array.from({ length: cfg.v || 1 }, () => ids).flat(), us: [] }); g.tot = g.cola.length; this.ronda(g); return g; } g.w = g.m === "solo" && DI.todas(5).has(w) ? w : uno(DI.sec(), az); g.ms = 0; g.lim = (cfg.lim || 300) * 1000; g.j = Object.fromEntries(ids.map(i => [i, { l: [], ok: false, ms: 0 }])); ev(g, "abre", null); return g; },
+    ronda(g) { g.esc = g.cola.shift(); g.turno = g.esc; g.fase = "escribe"; g.l = []; g.w = null; g.gan = null; g.k++; ev(g, "ronda", g.esc); },
+    largo: () => true, tapa: g => g.fase === "escribe", // solo quien escribe la palabra tiene algo que esconder
+    quien: g => g.fin || g.m !== "ronda" || g.fase === "muestra" ? [] : [g.turno], auto: g => g.m === "sala" && !g.fin ? g.lim : 0, clave: g => g.m + (g.fase || "") + g.k,
+    tic(g) { if (g.m === "sala") this.cierra(g); },
+    cierra(g) { const L = g.orden.filter(i => g.j[i].ok).sort((a, b) => g.j[a].l.length - g.j[b].l.length || g.j[a].ms - g.j[b].ms); g.fin = { g: L.slice(0, 1), L }; const e = g.ev; ev(g, g.m === "solo" ? e.k : "cierra", g.m === "solo" ? e.id : null, g.m === "solo" ? { w: e.w, r: e.r, ok: e.ok } : {}); },
+    acabo: (g, i) => g.j[i].ok || g.j[i].ya || g.j[i].l.length >= 6,
+    mover(g, id, x, az, tr = 0) {
+      if (g.fin) return "tarde"; if (!g.orden.includes(id)) return "miras"; if (x.a === "seguir") { if (g.m !== "ronda" || g.fase !== "muestra") return "mal"; if (g.cola.length) return this.ronda(g); const m = Math.max(...Object.values(g.pt)); g.fin = { g: g.orden.filter(i => g.pt[i] === m && m) }; g.turno = null; return; }
+      if (x.a === "listo" && g.m !== "ronda") { if (this.acabo(g, id)) return "tarde"; g.j[id].ya = true; ev(g, "listo", id); if (g.orden.every(i => this.acabo(g, i))) this.cierra(g); return; }
+      const w = x.w; if (typeof w !== "string" || w.length !== 5 || ![...w].every(esL)) return "faltan5"; if (!DI.todas(5).has(w)) return "noexiste";
+      if (x.a === "secreta") { if (g.m !== "ronda" || g.fase !== "escribe" || g.esc !== id) return "noturno"; if (g.us.includes(w)) return "yafue"; g.w = w; g.us.push(w); g.fase = "prueba"; g.turno = sig(g.orden, id); g.k++; ev(g, "escrita", id); return; }
+      if (x.a !== "prueba") return "mal";
+      if (g.m === "ronda") {
+        if (g.fase !== "prueba" || g.turno !== id) return "noturno"; if (g.l.some(q => q.w === w)) return "repe"; const ok = w === g.w; g.l.push({ w, id }); g.k++; ev(g, "prueba", id, { w, r: marca(w, g.w), ok }); if (ok) { g.pt[id]++; g.gan = id; g.fase = "muestra"; } else if (g.l.length >= 6) { g.pt[g.esc]++; g.gan = g.esc; g.fase = "muestra"; g.ev.nadie = 1; } else g.turno = sig(g.orden, id, i => i !== g.esc); return;
+      }
+      const j = g.j[id]; if (this.acabo(g, id)) return "tarde"; if (j.l.includes(w)) return "repe"; j.l.push(w); j.ok = w === g.w; j.ms = g.ms + tr; ev(g, "prueba", id, { w, r: marca(w, g.w), ok: j.ok, f: j.l.length }); if (g.orden.every(i => this.acabo(g, i))) return this.cierra(g); if (j.ok && !g.pri) { g.pri = id; g.ms += tr; g.k++; g.lim = Math.max(1000, Math.min(g.lim - tr, 90000)); g.ev.pri = 1; }
+    },
+    solo() {},
+    salir(g, id) { g.orden = g.orden.filter(i => i !== id); if (g.j) delete g.j[id]; ev(g, "sale", id); if (g.m === "sala" && g.orden.length && g.orden.every(i => this.acabo(g, i))) this.cierra(g); },
+    ver(g, id) {
+      const b = { m: g.m, orden: g.orden, turno: g.turno, ev: g.ev, fin: g.fin, k: g.k, fase: g.fase || null }; if (g.m === "ronda") return { ...b, esc: g.esc, l: g.l.map(q => ({ ...q, r: marca(q.w, g.w) })), pt: g.pt, ron: g.tot - g.cola.length, tot: g.tot, gan: g.gan, w: g.fase === "muestra" || g.fin ? g.w : null };
+      const e = g.ev, o = e.id != null && e.id !== id && !g.fin ? { ...e, w: undefined } : e, yo = g.j[id], fn = yo && this.acabo(g, id); return { ...b, ev: o, lim: g.lim, pri: g.pri || null, yo: yo ? { l: yo.l.map(w => ({ w, r: marca(w, g.w) })), ok: yo.ok, ya: !!yo.ya } : null, w: g.fin || fn ? g.w : null, r: Object.fromEntries(g.orden.map(i => { const q = g.j[i]; return [i, { l: q.l.map(w => g.fin ? { w, r: marca(w, g.w) } : { r: marca(w, g.w) }), ok: q.ok, fn: this.acabo(g, i), ms: g.fin ? q.ms : 0 }]; })) };
+    }
+  };
+  return { locos, dados, cuatro, damas, ajedrez, naval, ludo, bj, pinta, misterio, escalera, seis, U: { DI, veci, camino, difs, cam, marca, R, S, val, palo, num, BAR, celdas, cabe, SEG, abs, PTA, PAS, DIR, MAPA, ANC, VES, INI, esPas, TODAS, aj, dam, llano, suma } };
 })();
 if (typeof module !== "undefined") module.exports = MO;
