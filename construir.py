@@ -1,6 +1,6 @@
 # Arma la página web (carpeta docs) a partir de app/: agrega configuración, instalación y copia sin conexión.
 import os,shutil,hashlib,json,sys,datetime,glob
-NUM='1.3.0' # número de versión: se sube a mano cuando hay algo grande
+NUM='1.3.1' # número de versión: se sube a mano cuando hay algo grande
 # ---------- Protocolo: ningún juego se publica incompleto ----------
 # Con sala: su invitación (imagen en las tres mesas y mensaje) y su pantalla de "Conectando". Todos: su personaje en las imágenes de compartir la app
 def protocolo(d='app'):
@@ -62,7 +62,7 @@ const muestra = async que => {
   let q = {}, no = false; try { const c = await caches.open("tt-aviso"), r = await c.match("racha"), x = await c.match("no"); if (r) q = await r.json(); no = !!x && await x.text() === hoyK(); } catch {}
   const n = hoyN(), mismo = q.n === n, L = Object.keys(JUEGO).map(j => { const e = (q.j || {})[j] || {}; return { j, falta: !(mismo && e.h), r: e.u >= n - 1 ? e.r || 0 : 0 }; }).sort((a, b) => b.r - a.r), F = L.filter(x => x.falta), o = F[0] || L[0], et = DIAS.reduce((m, d, i) => o.r >= d ? i : m, 0), otro = F[1];
   const hola = que === "hola", descansa = F.length > 0 && (no || mismo && !!q.no), listo = !hola && (!F.length || descansa), t = hola ? "¡Listo! Así te voy a avisar" : listo ? descansa ? "Hoy descansas" : "¡Reto cumplido!" : o.r > 1 ? `¡Te toca! Salva tu racha de ${o.r} días` : o.r ? "¡Te toca! Ayer empezaste una racha" : `¡Te toca! Aún no has hecho tu reto de ${JUEGO[o.j]}`;
-  const b = hola ? "A las 7 p. m., y solo si te falta un reto." : listo ? descansa ? "Mañana hay retos nuevos." : "Mañana hay retos nuevos. ¡Te espero!" : DICE[o.j][et] + (otro && otro.r > 1 ? ` También están en juego tus ${otro.r} días de ${JUEGO[otro.j]}.` : otro ? ` También te falta ${JUEGO[otro.j]}.` : "");
+  const b = hola ? "A las 7 p. m., y solo si te falta un reto." : listo ? descansa ? "Mañana hay retos nuevos." : "Mañana hay retos nuevos. ¡Te espero!" : DICE[o.j][et] + (otro && otro.r > 1 ? ` También están en juego tus ${otro.r} días de ${JUEGO[otro.j]}.` : otro ? ` También te falta ${JUEGO[otro.j]}.` : "");
   return self.registration.showNotification(t, { body: b, icon: `iconos/aviso/${o.j}-${et}.png`, image: `iconos/aviso/${o.j}-${et}.jpg`, badge: "iconos/aviso/placa.png", tag: "reto", lang: "es", silent: listo, vibrate: listo ? undefined : [90, 60, 90, 60, 220], data: { j: o.j }, actions: hola || listo ? [] : [{ action: "va", title: "¡Voy!" }, { action: "no", title: "Hoy no" }] });
 };
 self.addEventListener("push", e => { let q = "reto"; try { q = e.data.json().t; } catch {} e.waitUntil(muestra(q)); });

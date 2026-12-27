@@ -175,11 +175,13 @@ const CARD = { // tarjetas del inicio
   bingo: n => `<button class="gamecard bin" data-a="bingo"><div><h3>Bingo</h3><p>Un cartón en cada celular</p></div>${T(SUN, "yay", { hat: "bingo", arms: "up" })}</button>`,
   burra: n => `<button class="gamecard bur" data-a="burra"><div><h3>La Burra</h3><p>El último en salvarse pierde</p></div>${BURRA({ arms: "wave" })}</button>`
 };
+// Los créditos del final del inicio
+const REDES = [["YouTube", "https://www.youtube.com/@RedStein", "M6.500 5h11A3.500 3.500 0 0 1 21 8.500v7a3.500 3.500 0 0 1-3.500 3.500h-11A3.500 3.500 0 0 1 3 15.500v-7A3.500 3.500 0 0 1 6.500 5M10.500 9.500v5l4-2.500z"], ["TikTok", "https://www.tiktok.com/@redstein_la", "M9.500 17.500V5.500L18 4v11.500M9.500 17.500a2.500 2.500 0 1 1-5 0a2.500 2.500 0 1 1 5 0M18 15.500a2.500 2.500 0 1 1-5 0a2.500 2.500 0 1 1 5 0"], ["GitHub", "https://github.com/RedSteinYT", "M8 7l-5 5 5 5M16 7l5 5-5 5M13.500 5l-3 14"]];
 const SCR = {
   home() {
     const n = here().length;
     app.innerHTML = `<div class="scr home">
-      <div class="top htp">${window.TT_WEB ? `<button class="btn white sm shr ins" data-a="insta">${I("M7 2.500h10a1.500 1.500 0 0 1 1.500 1.500v16a1.500 1.500 0 0 1-1.500 1.500H7A1.500 1.500 0 0 1 5.500 20V4A1.500 1.500 0 0 1 7 2.500M12 7v7M9 11.500l3 3 3-3", 24)}Instalar</button>` : ""}${window.TT_PAGINA ? `<button class="btn white sm shr" data-a="share">${I("M12 15V4M8 7.500L12 3.500l4 4M6 12H5v8h14v-8h-1", 24)}Compartir</button>` : "<claude-share></claude-share>"}<button class="ico" data-a="sound" aria-label="${S.set.sound ? "Silenciar" : "Activar sonido"}">${I(S.set.sound ? IC.snd : IC.mute)}</button></div>
+      <div class="top htp">${window.TT_WEB ? `<button class="btn white sm shr ins" data-a="insta">${I("M7 2.500h10a1.500 1.500 0 0 1 1.500 1.500v16a1.500 1.500 0 0 1-1.500 1.500H7A1.500 1.500 0 0 1 5.500 20V4A1.500 1.500 0 0 1 7 2.500M12 7v7M9 11.500l3 3 3-3", 24)}Instalar</button>` : ""}${window.TT_PAGINA ? `<button class="btn white sm shr" data-a="share">${I("M12 15V4M8 7.500L12 3.500l4 4M6 12H5v8h14v-8h-1", 24)}Compartir</button>` : "<claude-share></claude-share>"}${window.TT_WEB ? `<button class="ico rcm" data-a="lavcam" aria-pressed="${!!(AVI && AVI.on())}" aria-label="Notificación a las 7 p. m.">${I("M6 16.500V11a6 6 0 0 1 12 0v5.500l2 2H4zM10 21.500h4", 26)}</button>` : ""}<button class="ico" data-a="sound" aria-label="${S.set.sound ? "Silenciar" : "Activar sonido"}">${I(S.set.sound ? IC.snd : IC.mute)}</button></div>
       <div class="hero"><h1 class="word">Te Toca</h1><div class="duo">${T(INK, "side", { arms: "wave" })}${T(RED, "wink", { arms: "up" })}</div></div>
       <div class="panel">
         <h2>¿Quiénes juegan hoy?</h2>
@@ -189,6 +191,7 @@ const SCR = {
         <h2>Elige un juego</h2><div class="gtab">${TJ.GRU.map(([k, t]) => `<button data-a="gru" data-v="${k}">${t.replace(/^De (.)/, (_, c) => c.toUpperCase())}</button>`).join("")}</div>${TJ.GRU.map(([k, t, L]) => `<h2 id="gru-${k}">${t}</h2><div class="games">${L.map(j => CARD[j] ? CARD[j](n) : TJ.tarjeta(j)).join("")}</div>`).join("")}
         <button class="debt" data-a="khist">${I(CLK, 28)}<span><b>Historial de poker</b><em>${owed() ? `${owed() === 1 ? "Falta 1 pago" : `Faltan ${owed()} pagos`}` : past().length ? "Todo está pagado" : "Aún no hay partidas"}</em></span>${I("M9 5l7 7-7 7")}</button>
         ${window.TT_WEB ? `<button class="nver" data-a="nvbusca">${I("M20 11a8 8 0 1 0-2.500 6.500M20 5v6h-6", 22)}<span>Versión ${window.TT_NUM}, ${window.TT_VER}</span><b id="nver">Buscar versión nueva</b></button>` : ""}
+        <footer class="cred">${T(RED, "yay")}<p>Hecho por <b>RedStein</b></p><nav aria-label="RedStein en internet">${REDES.map(([n, u, d]) => `<a href="${u}" target="_blank" rel="noopener">${I(d, 24)}${n}</a>`).join("")}</nav></footer>
       </div></div>`;
   },
   setup() {
@@ -2092,7 +2095,7 @@ const VA = new URLSearchParams(location.search).get("va"); if (VA) { try { histo
 const avisa = () => { AVI.deja(); AVI.alDia(); AVI.pinta(); if (VA) { REC.pend = false; setTimeout(() => AVI.lleva(VA), 350); } }; if (!enPC) avisa();
 const NVT = "Buscar versión nueva", nvdice = t => { const e = $("#nver"); if (e) e.textContent = t; }, nvbusca = () => { if (!NV.reg || navigator.onLine === false) return Promise.resolve(); NV.t = Date.now(); return NV.reg.update(); };
 const guarda = () => { if (!SW) return;
-  if (SW.controller) SW.addEventListener("controllerchange", () => { window.ttNueva = 1; if (NV.pide || quieta(S.scr) && (sheet.hidden || sheet.dataset.k === "lrec") && !/INPUT/.test((document.activeElement || {}).tagName)) { save(); location.reload(); } });
+  if (SW.controller) SW.addEventListener("controllerchange", () => { window.ttNueva = 1; if (NV.pide || quieta(S.scr) && (sheet.hidden || sheet.dataset.k === "lrec") && !/INPUT/.test((document.activeElement || {}).tagName)) { if (sheet.dataset.k === "lrec") try { sessionStorage.removeItem("tt.rec"); } catch {} save(); location.reload(); } });
   const mira = w => { if (!w) return; if (SW.controller) nvdice("Bajando la versión nueva…"); w.addEventListener("statechange", () => { if (w.state === "activated" && !SW.controller) toast("Listo: ya puedes jugar sin internet"); if (w.state === "redundant" && NV.pide) { NV.pide = 0; toast("Se cortó la descarga. Prueba otra vez con buena señal"); nvdice(NVT); } }); };
   SW.register("sw.js", { updateViaCache: "none" }).then(r => { NV.reg = r; mira(r.installing); r.addEventListener("updatefound", () => mira(r.installing)); nvbusca().catch(() => {}); }).catch(() => {});
   document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - NV.t > 60000) nvbusca().catch(() => {}); });

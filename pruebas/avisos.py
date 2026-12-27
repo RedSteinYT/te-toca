@@ -42,7 +42,7 @@ async def main():
     await ajustes(g); await g.locator('[data-a=lavisa]').first.scroll_into_view_if_needed(); await g.screenshot(path=O+'ajustes.png')
     ok('apagadas al empezar, sin pedir nada',not serv['l'] and await g.get_attribute('[data-a=lavisa][data-v=false]','aria-pressed')=='true')
     await g.click('[data-a=lavisa][data-v=true]'); await g.wait_for_timeout(900); l=serv['l']; ok('encender: anota el celular y pide el saludo',len(l)==1 and l[0][0]=='anota' and l[0][1].get('hola') is True and l[0][1]['hecho'] is False and l[0][1]['z']=='America/Lima',l); ok('nada personal en lo que viaja',set(l[0][1])=={'s','z','hecho','hola'},l[0][1].keys())
-    ok('el botón queda en Sí',await g.get_attribute('[data-a=lavisa][data-v=true]','aria-pressed')=='true'); ok('lo confirma',"7 p. m." in await toast(g),await toast(g)); await g.screenshot(path=O+'encendida.png')
+    ok('el botón queda en Sí',await g.get_attribute('[data-a=lavisa][data-v=true]','aria-pressed')=='true'); ok('lo confirma',"7 p. m." in await toast(g),await toast(g)); await g.screenshot(path=O+'encendida.png')
     await g.reload(); await g.wait_for_timeout(900); ok('abrir otra vez el mismo día no repite el envío',len(serv['l'])==1,serv['l'])
     # lo que muestra sw.js
     N=await empuja(c,g,'hola'); ok('saludo',len(N)==1 and 'avisar' in N[0]['t'],N); print('   ',N)
@@ -72,4 +72,4 @@ async def main():
     await c.close(); await b.close()
   finally: W.kill()
   print('MAL',mal,'errores',er)
-asyncio.run(main())
+if __name__=="__main__": asyncio.run(main())

@@ -4,7 +4,7 @@ Veintidós juegos para reuniones familiares en un solo celular, o en varios a la
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **1.3.0**
+Versión actual: **1.3.1**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Lobo, y Dibuja y adivina.
 - **De palabras:** Escalera y Seis intentos.
@@ -100,6 +100,8 @@ SECRETO=una-clave-larga npm start
 ```
 
 ## Créditos
+
+Te Toca está hecho por RedStein: [YouTube](https://www.youtube.com/@RedStein), [TikTok](https://www.tiktok.com/@redstein_la) y [GitHub](https://github.com/RedSteinYT).
 
 La lista de palabras sale del diccionario español [RLA-ES](https://github.com/sbosio/rla-es) 2.9 (GPLv3+, LGPLv3+ o MPL 1.1+) y se comparte bajo MPL 1.1 o posterior. Las más conocidas se eligieron con las frecuencias de [wordfreq](https://github.com/rspeer/wordfreq) (CC BY-SA 4.0) y revisión a mano.
 

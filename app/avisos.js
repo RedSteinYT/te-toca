@@ -27,14 +27,16 @@ window.TTAVI = K => {
     if (navigator.onLine === false) return toast("Para activarlas necesitas internet un momento", 1);
     if (pidiendo) return; pidiendo = true; try {
       if (await Notification.requestPermission() !== "granted") return toast("Sin ese permiso no te puedo avisar. Puedes intentarlo cuando quieras", 1);
-      toast("Activando…"); S.set.avisa = true; await anota(); await sincroniza(true); save(); keep(); pinta(); SND.acierta(); toast("Listo: te aviso a las 7 p. m. si te falta un reto");
+      toast("Activando…"); S.set.avisa = true; await anota(); await sincroniza(true); save(); keep(); pinta(); SND.acierta(); toast("Listo: te aviso a las 7 p. m. si te falta un reto");
     } catch (e) { S.set.avisa = false; S.avi = null; save(); keep(); pinta(); buzon(false).then(s => s && s.unsubscribe()).catch(() => {}); // el próximo intento empieza limpio
       toast(navigator.onLine === false || e.message === "Failed to fetch" ? "Se cortó el internet. Prueba otra vez" : "No se pudieron activar. Prueba en un momento", 1); } finally { pidiendo = false; }
   };
   const apaga = async () => { S.set.avisa = false; const a = S.avi; S.avi = null; save(); keep(); pinta(); toast("Listo: ya no te envío notificaciones"); try { const s = await buzon(false); if (s) { await pide("borra", { s: s.toJSON(), z: a && a.z || zona() }).catch(() => {}); await s.unsubscribe(); } } catch {} };
-  A.lavisa = v => (v == null ? !on() : v === "true") ? on() ? toast("Ya están encendidas: te aviso a las 7 p. m. si te falta un reto") : prende() : S.set.avisa ? apaga() : toast("Están apagadas");
+  A.lavisa = v => (v == null ? !on() : v === "true") ? on() ? toast("Ya están encendidas: te aviso a las 7 p. m. si te falta un reto") : prende() : S.set.avisa ? apaga() : toast("Están apagadas");
   // La campana de la ventana "¡Te toca!" y el interruptor de los ajustes muestran siempre cómo están
-  const pinta = () => document.querySelectorAll("[data-a=lavisa]").forEach(b => { b.setAttribute("aria-pressed", b.dataset.v ? String(on() === (b.dataset.v === "true")) : String(on())); });
+  const pinta = () => document.querySelectorAll("[data-a=lavisa],.rcm").forEach(b => { if (b.matches(".rcm") && on() && b.getAttribute("aria-pressed") === "false") b.classList.add("sue"); b.setAttribute("aria-pressed", b.dataset.v ? String(on() === (b.dataset.v === "true")) : String(on())); });
+  // La campana del inicio: enseña cómo se ve y deja encenderla o apagarla
+  A.lavcam = () => open("avcam", "Notificaciones", `${RETO.muestra()}<p class="avt">Te llega a las 7 p. m., y solo si ese día te falta el reto de Escalera o el de Seis intentos.</p><div class="lrq"><span>Avisarme a las 7 p. m.</span><div class="seg">${[[true, "Sí"], [false, "No"]].map(([v, t]) => `<button data-a="lavisa" data-v="${v}" aria-pressed="${on() === v}">${t}</button>`).join("")}</div></div>`);
   // Se tocó la notificación: directo al reto, sin perder una partida que esté a medias
   const lleva = j => { if (!["escalera", "seis"].includes(j)) return; if (quieta(S.scr) || S.scr === "gfin" || S.scr === "gmesa" && S.gm && S.gm.cfg.dia) { if (document.querySelector("#sheet:not([hidden])")) close(); return A.gdia(j); }
     open("avmed", "Tienes una partida a medias", `<p>Tu reto de hoy te espera hasta la medianoche.</p><div style="display:grid;gap:16px;margin-top:16px"><button class="btn" data-a="close">Seguir con mi partida</button><button class="btn white" style="box-shadow:inset 0 0 0 3px ${INK}" ${S.scr === "rroom" ? 'aria-disabled="true"' : ""} data-a="lavdej" data-v="${j}">${S.scr === "rroom" ? "Primero sal de la sala" : "Dejarla e ir al reto"}</button></div>`); };
