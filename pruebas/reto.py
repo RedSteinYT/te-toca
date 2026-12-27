@@ -32,7 +32,7 @@ async def main():
     await g.click('[data-a=lrecnunca]'); s=await g.evaluate("localStorage['tetoca.v1']"); g=await cel(lambda n,k:json.loads(s)); ok('"No volver a mostrarme esto": no sale',not await ve(g))
     for j in ('escalera','seis'):
       await g.evaluate(f"AA.home();AA['{j}']()"); await g.wait_for_timeout(400); q=g.locator('.lrq [data-a=set]'); ok(f'{j}: el interruptor está y dice No',await q.count()==2 and await q.nth(1).get_attribute('aria-pressed')=='true')
-      await g.locator('.lrq').scroll_into_view_if_needed(); await g.screenshot(path=O+'ajuste_'+j+'.png')
+      await g.locator('.lrq').first.scroll_into_view_if_needed(); await g.screenshot(path=O+'ajuste_'+j+'.png')
     await g.locator('.lrq [data-a=set]').nth(0).click(); s=await g.evaluate("localStorage['tetoca.v1']"); o=json.loads(s); o['scr']='home'; g=await cel(lambda n,k:o); ok('encendido otra vez: vuelve a salir',await ve(g))
     # ¡Voy!
     for j in ('escalera','seis'):

@@ -4,7 +4,7 @@ Veintidós juegos para reuniones familiares en un solo celular, o en varios a la
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **1.2.0**
+Versión actual: **1.3.0**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Lobo, y Dibuja y adivina.
 - **De palabras:** Escalera y Seis intentos.
@@ -12,6 +12,12 @@ Versión actual: **1.2.0**
 - **De mesa:** Misterio en la mansión, Ludo, Dados mentirosos, Bingo, Cuatro en línea, Batalla naval, Damas y Ajedrez.
 
 Los juegos de mesa y de cartas también se pueden jugar contra la app.
+
+## Retos diarios
+
+Escalera y Seis intentos tienen un reto por día, igual en todos los celulares. Cada día seguido suma a la racha, y con ella evoluciona todo lo del juego: la mascota, el fondo, su tarjeta en el inicio, la partida, el final y la imagen para compartir. Son ocho etapas: al empezar y a los 3, 7, 14, 30, 60, 100 y 365 días.
+
+Si falta un reto, Te Toca lo recuerda al abrirse. Quien quiera puede activar además una notificación a las 7 p. m., que sale solo si falta. El servidor de `avisos/` guarda únicamente la dirección del celular y si ya cumplió ese día: el nombre del juego, la racha y el dibujo los pone el propio celular.
 
 ## Sin internet
 
@@ -78,11 +84,13 @@ Las pruebas de la app usan Google Chrome, Node.js 20 y `ffmpeg`:
 
 ```
 pip install playwright pillow opencv-python numpy
-npm install --prefix servidor && npm install --prefix pruebas
+npm install --prefix servidor && npm install --prefix avisos && npm install --prefix pruebas
 python3 pruebas/todas.py rapidas
 ```
 
 Sin `rapidas` corren todas. Las fotos que toman quedan en `pruebas/fotos/`.
+
+Los dibujos de las notificaciones están en `iconos/aviso/`. Si cambia `app/racha.js`, se vuelven a hacer con `python3 pruebas/dibujos_aviso.py`.
 
 Para usar el servidor en una computadora:
 

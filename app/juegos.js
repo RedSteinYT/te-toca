@@ -57,7 +57,7 @@ window.TTJ = K => {
   }
   const barraU = x => x.uno ? `<div class="vbar"><i id="gb"></i></div>` : rbarra();
   const tope = (t, s, mas = "") => `<div class="top"><button class="ico dk" data-a="gquit" aria-label="Salir">${I(IC.x)}</button><div class="vh"><b>${t}</b><span>${s}</span></div>${mas}<button class="ico dk" data-a="ghow" aria-label="Cómo se juega">${I(IC.help)}</button></div>`;
-  const pinta = (j, v, x, cabeza) => { const o = J[j]; theme(o.bg); stayOn(true); app.innerHTML = `<div class="full ktab rkt jg j-${j}" style="--bg:${o.bg};--fg:${o.fg || "#fff"}">${cabeza}${o.mesa(v, x)}</div>`; if (o.tras) o.tras(v, x); };
+  const pinta = (j, v, x, cabeza) => { const o = J[j], q = o.vestido && o.vestido(v, x); theme(q ? q.bg : o.bg); stayOn(true); app.innerHTML = `<div class="full ktab rkt jg j-${j} ${q ? q.cls : ""}" style="--bg:${q ? q.bg : o.bg};--fg:${q ? q.fg : o.fg || "#fff"}${q ? ";" + q.css : ""}">${q ? q.h : ""}${cabeza}${o.mesa(v, x)}</div>`; if (o.tras) o.tras(v, x); };
   // Quién está en la mesa. extra(i) pone el detalle debajo del nombre
   const gente = (v, x, extra, cls = "", todos, fig) => { const L = v.orden, k = L.indexOf(x.yo), o = k < 0 || todos ? L : [...L.slice(k + 1), ...L.slice(0, k)]; return `<div class="ksl jgen ${cls}">${o.map(i => { const [t, off] = [].concat(extra(i)); return `<div data-q="${i}" class="${off ? "out" : ""} ${i === v.turno ? "now" : ""}">${fig ? fig(i) : rcara(i, off === "yay" ? "yay" : "side", { cls: "av" })}<div><b>${i === x.yo && todos && !(x.uno && !x.app) ? "Tú" : NOM(i)}</b><span>${t}${x.off.includes(i) ? ", ausente" : ""}</span></div></div>`; }).join("")}</div>`; };
   const Q = (i, x) => i === x.yo && !(x.uno && !x.app) ? "Tú" : NOM(i), V = (i, x, tu, el) => i === x.yo && !(x.uno && !x.app) ? tu : el;
@@ -90,7 +90,7 @@ window.TTJ = K => {
     gsigue: () => { close(); sigue(); }, gbye: () => { shutSheet(); stayOn(false); para(); const j = gm().j; S.gm = null; go(PANT[j]); },
     grinde: () => open("grinde", "¿Rendirte?", `<p>Tu rival gana esta partida.</p><div style="display:grid;gap:16px;margin-top:16px"><button class="btn" data-a="grinde2">Rendirme</button><button class="btn white" style="box-shadow:inset 0 0 0 3px ${INK}" data-a="close">Seguir jugando</button></div>`), grinde2: () => { shutSheet(); mover({ a: "rendir" }); }
   });
-  const como = j => open("ghow", "Cómo se juega", `<div class="how vhw">${J[j].how.map(([f, h, p]) => `<section>${f}<div><h3>${h}</h3><p>${p}</p></div></section>`).join("")}</div><button class="btn ink" data-a="close">Entendido</button>`);
+  const como = j => open("ghow", "Cómo se juega", `<div class="how vhw">${J[j].how.map(([f, h, p]) => `<section>${typeof f === "function" ? f() : f}<div><h3>${h}</h3><p>${p}</p></div></section>`).join("")}</div><button class="btn ink" data-a="close">Entendido</button>`);
   const olvida = () => { para(); S.gm = null; for (const k in D) delete D[k]; L0.id = L0.k = null; L0.l = []; }; // al cambiar de juego no queda nada del anterior
   const alta = (j, o) => { // registra un juego en el inicio, los ajustes, la mesa y las salas
     J[j] = o; const M = MO[j], sc = "g_" + j; PANT[j] = sc; const Dcf = { t: 0, ...M.cfg }; sx.rcfgs[j] = { ...Dcf, ...sx.rcfgs[j] };
@@ -472,5 +472,5 @@ window.TTJ = K => {
   // Al abrir la app a media partida se sigue donde estaba
   if (["gmesa", "gpasa", "gfin"].includes(S.scr) && (!S.gm || !J[S.gm.j])) S.scr = "home"; if (S.scr === "gmesa") { const m = S.gm; if (!m.app && !alAire(m) && MO[m.j].quien(m.g)[0]) S.scr = "gpasa"; else setTimeout(() => { m.ck = null; sigue(); }, 700); }
   const GRU = [["fiesta", "De fiesta", ["charadas", "impostor", "bomba", "tabu", "probable", "trivia", "lobo", "pinta"]], ["letras", "De palabras", ["escalera", "seis"]], ["cartas", "De cartas", ["poker", "burra", "locos", "bj"]], ["mesa", "De mesa", ["misterio", "ludo", "dados", "bingo", "cuatro", "naval", "damas", "ajedrez"]]];
-  return { J, GRU, reto, pieza, dado, ficha, peon, cambio, traza, olvida, tarjeta: j => { const o = J[j], [b, s, c] = o.card; return `<button class="gamecard nu nu-${j}" style="--gb:${b};--gs:${s};--gc:${c}" data-a="${j}"><div><h3>${o.n}</h3><p>${o.lema}</p></div>${o.fig()}</button>`; } };
+  return { J, GRU, reto, pieza, dado, ficha, peon, cambio, traza, olvida, tarjeta: j => { const o = J[j], [b, s, c] = o.card; if (o.tarjeta && o.tarjeta()) return o.tarjeta(); return `<button class="gamecard nu nu-${j}" style="--gb:${b};--gs:${s};--gc:${c}" data-a="${j}"><div><h3>${o.n}</h3><p>${o.lema}</p></div>${o.fig()}</button>`; } };
 };

@@ -2,13 +2,14 @@
 #   python3 pruebas/todas.py              todas (unas dos horas)
 #   python3 pruebas/todas.py rapidas      las que revisan lo básico (cinco minutos)
 #   python3 pruebas/todas.py invita pc    solo esas
-# Aparte quedan las que filman para revisar a ojo animaciones y diseño: cine, cine_sala, escenas, fiestas, mov, real, reto_cine, burra_real, letras, logro, oye, sonidos y fotos_inst
+# Aparte quedan las que filman para revisar a ojo animaciones y diseño: cine, cine_sala, escenas, fiestas, mov, real, reto_cine, burra_real, letras, logro, logro_racha, evolucion, oye, sonidos y fotos_inst
 import subprocess,sys,os,re,time,signal
-RAPIDAS='choques reto bingo lobo.js manos mansion.js invita invita_app espera conecta pc invitar offline actualiza mensajes run logro2 hist atras_sala ventanas qr'.split()
-LARGAS='servidor baraja centimos atras atras-viejo pausa ancho entra letras_sala letras_espera letras2 tramposo tramposo-chico lobo.py bin bom burra pok tab tri vir pro imp fin solo sala salas4 salas_mesas sinc mesas cambio dibujo reloj reglas mansion.py quedarse version insta toques'.split()
-CON={'atras-viejo':['atras.py','viejo'],'tramposo-chico':['tramposo.py','320','568']}
+RAPIDAS='choques reto avisos avisos-envio bingo lobo.js manos mansion.js invita invita_app espera conecta pc invitar offline actualiza mensajes run logro2 hist atras_sala ventanas qr'.split()
+LARGAS='rachas rachas-chico servidor baraja centimos atras atras-viejo pausa ancho entra letras_sala letras_espera letras2 tramposo tramposo-chico lobo.py bin bom burra pok tab tri vir pro imp fin solo sala salas4 salas_mesas sinc mesas cambio dibujo reloj reglas mansion.py quedarse version insta toques'.split()
+CON={'rachas-chico':['rachas.py','320','568'],'atras-viejo':['atras.py','viejo'],'tramposo-chico':['tramposo.py','320','568']}
 RAIZ=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(RAIZ); os.makedirs('pruebas/fotos',exist_ok=True)
 def orden(n):
+  if n=='avisos-envio': return ['npm','test','--prefix','avisos']
   if n=='servidor': return ['npm','test','--prefix','servidor']
   a=CON.get(n) or [n if '.' in n else n+('.py' if os.path.exists(f'pruebas/{n}.py') else '.js')]
   return ['node' if a[0].endswith('.js') else sys.executable,'pruebas/'+a[0],*a[1:]]
@@ -18,7 +19,7 @@ def corre(n):
   except subprocess.TimeoutExpired: s,rc='no terminó en 25 minutos',99
   try: os.killpg(P.pid,signal.SIGKILL) # si algo quedó abierto, un servidor por ejemplo, estorbaría a la siguiente
   except ProcessLookupError: pass
-  malo=rc or re.search(r'(?:errores|MAL|mal|ERR|bad)\]?:? \[(?!\])',s) or re.search(r'^MAL (?!\[)',s,re.M)
+  malo=rc or re.search(r'(?:errores|MAL|mal|ERR|bad)\]?:? \[(?!\])',s) or re.search(r'^MAL (?!\[|0 \[)',s,re.M)
   print(('FALLA ' if malo else 'bien  ')+f'{n:16}{time.time()-t:5.0f} s',flush=True)
   if malo: print('    '+'\n    '.join(l[:300] for l in s.strip().split('\n')[-12:]),flush=True)
   return not malo

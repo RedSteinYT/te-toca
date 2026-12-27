@@ -1,6 +1,6 @@
 # Arma la página web (carpeta docs) a partir de app/: agrega configuración, instalación y copia sin conexión.
 import os,shutil,hashlib,json,sys,datetime,glob
-NUM='1.2.0' # número de versión: se sube a mano cuando hay algo grande
+NUM='1.3.0' # número de versión: se sube a mano cuando hay algo grande
 # ---------- Protocolo: ningún juego se publica incompleto ----------
 # Con sala: su invitación (imagen en las tres mesas y mensaje) y su pantalla de "Conectando". Todos: su personaje en las imágenes de compartir la app
 def protocolo(d='app'):
@@ -19,15 +19,16 @@ def protocolo(d='app'):
 _c,_t,_f=protocolo()
 if _f: sys.exit('NO SE PUBLICA. Protocolo incompleto:\n  '+'\n  '.join(_f))
 print(f'protocolo completo: {len(_t)} juegos, {len(_c)} con sala')
+AVI=os.environ.get('TT_AVISOS','https://te-toca-avisos.netlify.app') # quién envía la notificación del reto del día (carpeta avisos)
 SALAS=sys.argv[1] if len(sys.argv)>1 else "https://te-toca-salas.onrender.com"; PAG=sys.argv[2] if len(sys.argv)>2 else "https://redsteinyt.github.io/te-toca/"; D=sys.argv[3] if len(sys.argv)>3 else "docs"
 _f=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-5))); VER=os.environ.get('TT_VER') or f"{_f.day} {'ene feb mar abr may jun jul ago sep oct nov dic'.split()[_f.month-1]}, {_f:%H:%M}"
 shutil.rmtree(D,ignore_errors=True); shutil.copytree('app',D); shutil.copytree('iconos',D+'/iconos')
-open(D+'/config.js','w').write(f'window.TT_SALAS = "{SALAS}"; window.TT_PAGINA = "{PAG}"; window.TT_WEB = true; window.TT_VER = "{VER}"; window.TT_NUM = "{NUM}";\n')
+open(D+'/config.js','w').write(f'window.TT_SALAS = "{SALAS}"; window.TT_PAGINA = "{PAG}"; window.TT_AVISOS = "{AVI}"; window.TT_WEB = true; window.TT_VER = "{VER}"; window.TT_NUM = "{NUM}";\n')
 h=open(D+'/index.html').read(); h=h.replace('<link rel="stylesheet" href="app.css">','<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="iconos/180.png">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Te Toca">\n<meta name="description" content="Muchos juegos para reuniones familiares, con o sin internet.">\n<meta property="og:title" content="Te Toca"><meta property="og:description" content="Muchos juegos para reuniones familiares, con o sin internet."><meta property="og:image" content="'+PAG+'iconos/vista.png">\n<link rel="stylesheet" href="app.css">')
 import re; h=re.sub(r'<link rel="icon"[^>]*>','<link rel="icon" href="iconos/192.png">',h); h=re.sub(r'<meta name="claude:search"[^>]*>\n','',h); open(D+'/index.html','w').write(h)
 json.dump(dict(name="Te Toca",short_name="Te Toca",description="Juegos para reuniones familiares",lang="es",start_url="./",scope="./",display="standalone",categories=["games"],background_color="#8FE3C4",theme_color="#8FE3C4",icons=[dict(src="iconos/192.png",sizes="192x192",type="image/png"),dict(src="iconos/512.png",sizes="512x512",type="image/png"),dict(src="iconos/512m.png",sizes="512x512",type="image/png",purpose="maskable")],screenshots=[dict(src=f"iconos/foto-{i}.webp",sizes="1080x2160",type="image/webp",form_factor="narrow",label=t) for i,t in enumerate(("Muchos juegos para la familia","Misterio en la mansión","La Burra","Ludo"),1)]),open(D+'/manifest.webmanifest','w'),ensure_ascii=False,indent=1)
 open(D+'/.nojekyll','w').close()
-F=sorted(os.path.relpath(os.path.join(r,f),D) for r,_,fs in os.walk(D) for f in fs if f not in('sw.js','.nojekyll') and not f.startswith('foto-')) # las fotos son solo para el aviso de instalar: no se guardan sin conexión
+F=sorted(os.path.relpath(os.path.join(r,f),D) for r,_,fs in os.walk(D) for f in fs if f not in('sw.js','.nojekyll') and not f.startswith('foto-') and not r.endswith('/aviso')) # las fotos de instalar y los dibujos de las notificaciones solo se usan con internet: no se guardan
 v=hashlib.sha256(b''.join(open(D+'/'+f,'rb').read() for f in F)).hexdigest()[:12]
 H={f:hashlib.sha256(open(D+'/'+f,'rb').read()).hexdigest()[:16] for f in F}; H={'./':H['index.html'],**H}
 open(D+'/sw.js','w').write('// Guarda todo Te Toca en el celular. Se genera con construir.py\nconst V = "tetoca-%s", F = %s;\n'%(v,json.dumps(H)))
@@ -49,6 +50,26 @@ self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promi
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url); if (e.request.method !== "GET" || u.origin !== location.origin) return;
   e.respondWith(caches.open(V).then(c => c.match(e.request.mode === "navigate" ? "./" : e.request, { ignoreSearch: true })).then(r => r || fetch(e.request)));
+});
+
+// ---------- La notificación del reto del día ----------
+// El servidor solo dice "es la hora". Qué juego falta, cuántos días van y con qué dibujo se decide aquí, con lo que dejó anotado la app (avisos.js)
+const DIAS = [0, 3, 7, 14, 30, 60, 100, 365], JUEGO = { escalera: "Escalera", seis: "Seis intentos" }, DICE = {
+  escalera: ["El reto de hoy ya está listo. ¿Subes?", "Desde el tejado se ve bonito, pero falta subir hoy.", "Aquí en las nubes todos preguntan por ti.", "Llegamos hasta la cumbre. ¡No me sueltes ahora!", "Astronauta llamando a la Tierra: ¿dónde estás?", "Las estrellas se quedan despiertas para verte jugar.", "Cruzamos una galaxia entera. No la perdamos hoy.", "Las leyendas nunca se saltan un día."],
+  seis: ["La palabra de hoy sigue en secreto.", "Las letras ya están encendidas. Solo faltas tú.", "Tengo la varita lista. Me falta tu palabra.", "Las letras de cristal son delicadas: que no se rompa la racha.", "Si no juegas hoy, se viene la tormenta.", "El dragón tiene hambre de letras.", "Lo leí en las estrellas: hoy sí juegas.", "Hasta las leyendas tienen tarea hoy."] };
+const hoyN = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }, hoyK = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+const muestra = async que => {
+  let q = {}, no = false; try { const c = await caches.open("tt-aviso"), r = await c.match("racha"), x = await c.match("no"); if (r) q = await r.json(); no = !!x && await x.text() === hoyK(); } catch {}
+  const n = hoyN(), mismo = q.n === n, L = Object.keys(JUEGO).map(j => { const e = (q.j || {})[j] || {}; return { j, falta: !(mismo && e.h), r: e.u >= n - 1 ? e.r || 0 : 0 }; }).sort((a, b) => b.r - a.r), F = L.filter(x => x.falta), o = F[0] || L[0], et = DIAS.reduce((m, d, i) => o.r >= d ? i : m, 0), otro = F[1];
+  const hola = que === "hola", descansa = F.length > 0 && (no || mismo && !!q.no), listo = !hola && (!F.length || descansa), t = hola ? "¡Listo! Así te voy a avisar" : listo ? descansa ? "Hoy descansas" : "¡Reto cumplido!" : o.r > 1 ? `¡Te toca! Salva tu racha de ${o.r} días` : o.r ? "¡Te toca! Ayer empezaste una racha" : `¡Te toca! Aún no has hecho tu reto de ${JUEGO[o.j]}`;
+  const b = hola ? "A las 7 p. m., y solo si te falta un reto." : listo ? descansa ? "Mañana hay retos nuevos." : "Mañana hay retos nuevos. ¡Te espero!" : DICE[o.j][et] + (otro && otro.r > 1 ? ` También están en juego tus ${otro.r} días de ${JUEGO[otro.j]}.` : otro ? ` También te falta ${JUEGO[otro.j]}.` : "");
+  return self.registration.showNotification(t, { body: b, icon: `iconos/aviso/${o.j}-${et}.png`, image: `iconos/aviso/${o.j}-${et}.jpg`, badge: "iconos/aviso/placa.png", tag: "reto", lang: "es", silent: listo, vibrate: listo ? undefined : [90, 60, 90, 60, 220], data: { j: o.j }, actions: hola || listo ? [] : [{ action: "va", title: "¡Voy!" }, { action: "no", title: "Hoy no" }] });
+};
+self.addEventListener("push", e => { let q = "reto"; try { q = e.data.json().t; } catch {} e.waitUntil(muestra(q)); });
+self.addEventListener("notificationclick", e => {
+  e.notification.close(); const j = (e.notification.data || {}).j;
+  if (e.action === "no") return e.waitUntil(caches.open("tt-aviso").then(c => c.put("no", new Response(hoyK()))));
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async L => { const c = L.find(x => new URL(x.url).pathname.startsWith(new URL("./", location).pathname)); if (c) { try { await c.focus(); } catch {} return c.postMessage({ va: j }); } return self.clients.openWindow("./?va=" + j); }));
 });
 ''')
 print(len(F),'archivos',round(sum(os.path.getsize(D+'/'+f) for f in F)/1e6,1),'MB versión',v)

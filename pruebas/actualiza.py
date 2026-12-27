@@ -16,7 +16,7 @@ async def main():
   async with async_playwright() as p:
     c=await p.chromium.launch_persistent_context('/tmp/perfil_act',executable_path='/usr/bin/google-chrome',viewport={'width':390,'height':780},has_touch=True,is_mobile=True)
     g=c.pages[0]; g.on('pageerror',lambda e:er.append(str(e)[:200])); g.set_default_timeout(20000); U='http://localhost:8161/'
-    ver=lambda: g.evaluate("caches.keys().then(k=>k.join())")
+    ver=lambda: g.evaluate("caches.keys().then(k=>k.filter(x=>x.startsWith('tetoca-')).join())")
     async def esp(f):
       for _ in range(600):
         try:
