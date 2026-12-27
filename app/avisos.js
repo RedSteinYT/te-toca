@@ -11,9 +11,14 @@ window.TTAVI = K => {
   const corta = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("lento")), 15000))]);
   const buzon = async nuevo => { const r = await corta(SW.ready); let s = await r.pushManager.getSubscription(); if (s || !nuevo) return s; const { k } = await corta(pide("clave")); return corta(r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(k) })); };
   // Al día con el servidor: una vez por día, y cada vez que cambia si falta algún reto
+  // ya: la app cree que sigue anotada. Si el servidor dice que no la tiene, el buzón de antes murió y hay que pedir otro
+  const otro = async () => { const s = await buzon(false); if (s) await s.unsubscribe(); return buzon(true); };
   let va = null; const sincroniza = (hola) => va = (va || Promise.resolve()).catch(() => {}).then(async () => {
-    const s = await buzon(true), z = zona(), hecho = !RETO.falta(1), a = S.avi || {}, d = RETO.dia(), f = [s.endpoint, z, d, hecho].join("|"); if (!hola && a.f === f) return;
-    await corta(pide("anota", { s: s.toJSON(), z, hecho, ...(hola ? { hola: true } : {}), ...(a.z && a.z !== z || a.s && a.s.endpoint !== s.endpoint ? { antes: { s: a.s || s.toJSON(), z: a.z || z } } : {}) })); S.avi = { f, z, s: s.toJSON() }; save();
+    let s = await buzon(true); const z = zona(), hecho = !RETO.falta(1), a = S.avi || {}, d = RETO.dia(), f = s => [s.endpoint, z, d, hecho].join("|"); if (!hola && a.f === f(s)) return;
+    const envia = ya => corta(pide("anota", { s: s.toJSON(), z, hecho, ...(hola ? { hola: true } : {}), ...(ya ? { ya: true } : {}), ...(a.z && a.z !== z || a.s && a.s.endpoint !== s.endpoint ? { antes: { s: a.s || s.toJSON(), z: a.z || z } } : {}) }));
+    let r; try { r = await envia(!hola && !!a.s && a.s.endpoint === s.endpoint); } catch (e) { if (!hola || e.n !== 410) throw e; toast("Ya casi…"); s = await otro(); r = await envia(); } // un buzón recién creado a veces nace muerto: se pide otro sin molestar
+    if (r.otra) { s = await otro(); await envia(); }
+    S.avi = { f: f(s), z, s: s.toJSON() }; save();
   });
   // Si ya cumplió, la notificación que quedó arriba se va sola
   const limpia = async () => { try { const r = await SW.getRegistration(); (await r.getNotifications({ tag: "reto" })).forEach(n => n.close()); } catch {} };

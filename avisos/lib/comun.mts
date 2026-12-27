@@ -50,6 +50,12 @@ export const manda = async (s: Direccion, que: object, envia = correo) => {
   catch (e: any) { if (e?.statusCode === 404 || e?.statusCode === 410) return false; throw e; }
 };
 
+// El saludo sale apenas se crea el buzón, y a veces Google todavía responde que no existe (pasó con el primer celular). Se insiste unos segundos antes de darlo por perdido
+export const saluda = async (s: Direccion, envia = correo, esperas = [0, 1000, 1800, 2700]) => {
+  for (const ms of esperas) { if (ms) await new Promise(r => setTimeout(r, ms)); if (await manda(s, { t: "hola" }, envia)) return true; }
+  return false;
+};
+
 // A quienes ya les dieron las 7 p. m. y todavía les falta un reto, una sola vez por día
 export const reparte = async (ahora = new Date(), envia = correo) => {
   const l = lista(), r = { avisados: 0, hechos: 0, borrados: 0, fallas: 0 }, { directories } = await l.list({ directories: true });

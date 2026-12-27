@@ -1,6 +1,6 @@
 // Lo que la app le pide a los avisos. La app vive en otra dirección (GitHub Pages), por eso las cabeceras de permiso
 import type { Config } from "@netlify/functions";
-import { PAGINA, claves, direccion, lista, llave, lleno, manda, reloj, zona, type Celular } from "../../lib/comun.mts";
+import { PAGINA, claves, direccion, lista, llave, lleno, reloj, saluda, zona, type Celular } from "../../lib/comun.mts";
 
 const CAB = { "access-control-allow-origin": PAGINA, "access-control-allow-headers": "content-type", "access-control-allow-methods": "GET, POST", "access-control-max-age": "86400", vary: "origin", "cache-control": "no-store" };
 const di = (o: object, status = 200) => Response.json(o, { status, headers: CAB });
@@ -20,11 +20,13 @@ export default async (req: Request) => {
   if (vk && vk !== k) await l.delete(vk);
   if (que === "borra") { await l.delete(k); return di({ ok: 1 }); }
   const c = await l.get(k, { type: "json" }) as Celular | null;
+  // La app cree que ya estaba anotada, pero aquí no está: se borró porque su buzón dejó de existir. Que pida uno nuevo
+  if (!c && q.ya === true && !vk) return di({ otra: 1 });
   if (!c && await lleno()) return di({ e: "lleno" }, 503);
   const n: Celular = { ...c, s, v: hoy }; if (q.hecho === true) n.h = hoy; else if (q.hecho === false && n.h === hoy) delete n.h;
   await l.setJSON(k, n);
   if (q.hola !== true) return di({ ok: 1 });
-  try { if (await manda(s, { t: "hola" })) return di({ ok: 1, hola: 1 }); } catch (e: any) { console.error("No salió el primer aviso", e?.statusCode || e?.message); return di({ ok: 1, hola: 0 }); }
+  try { if (await saluda(s)) return di({ ok: 1, hola: 1 }); } catch (e: any) { console.error("No salió el primer aviso", e?.statusCode || e?.message); return di({ ok: 1, hola: 0 }); }
   await l.delete(k); return di({ e: "buzon" }, 410);
 };
 

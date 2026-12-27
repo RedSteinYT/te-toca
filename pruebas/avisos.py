@@ -24,7 +24,9 @@ async def main():
         if serv['n']==0: return await r.abort()
         if r.request.method=='OPTIONS': return await r.fulfill(status=204,headers=H)
         if r.request.method=='POST': serv['l'].append((r.request.url.split('/')[-1],json.loads(r.request.post_data)))
-        await r.fulfill(status=serv['n'],headers=H,json={'k':CLAVE} if r.request.url.endswith('clave') else {'ok':1})
+        n=serv['n']; cola=serv.get('cola') or []; x={'ok':1}
+        if r.request.method=='POST' and cola: n,x=cola.pop(0)
+        await r.fulfill(status=n,headers=H,json={'k':CLAVE} if r.request.url.endswith('clave') else x)
       await c.route('https://te-toca-avisos.netlify.app/**',sv); g=await c.new_page(); g.on('pageerror',lambda e:er.append(str(e)[:200])); g.set_default_timeout(6000)
       await g.goto(U+'config.js'); n,k=await g.evaluate(HOY); await g.evaluate("o=>localStorage['tetoca.v1']=JSON.stringify(o)",est(n,k) if est else {'nid':1}); await g.goto(U+q); await g.wait_for_function("navigator.serviceWorker.controller",timeout=30000); await g.wait_for_timeout(500); return c,g,n,k
     st=lambda g:g.evaluate("JSON.parse(localStorage['tetoca.v1'])")
@@ -55,6 +57,12 @@ async def main():
     await g.evaluate("(()=>{const o=JSON.parse(localStorage['tetoca.v1']);o.scr='home';delete o.set.recno;addEventListener('pagehide',()=>localStorage['tetoca.v1']=JSON.stringify(o));caches.delete('tt-aviso');sessionStorage.clear();location.href='/?reto'})()"); await g.wait_for_timeout(2000); ok('la campana de la ventana muestra que están encendidas',await g.get_attribute('#sheet .rcm','aria-pressed')=='true'); await g.screenshot(path=O+'campana.png')
     # apagar
     await ajustes(g); await g.click('[data-a=lavisa][data-v=false]'); await g.wait_for_timeout(700); ok('apagar: el servidor borra el celular',serv['l'][-1][0]=='borra' and not await g.evaluate("localStorage['buzon.falso']"),serv['l'][-1]); ok('queda en No',await g.get_attribute('[data-a=lavisa][data-v=false]','aria-pressed')=='true')
+    # un buzón que nace muerto
+    serv['l'].clear(); serv['cola']=[(410,{'e':'buzon'}),(200,{'ok':1,'hola':1})]; await g.click('[data-a=lavisa][data-v=true]'); await g.wait_for_timeout(1200); l=serv['l']; ok('el primer buzón no sirve: pide otro solo, sin tocar nada más',len(l)==2 and l[0][1]['s']['endpoint']!=l[1][1]['s']['endpoint'] and l[1][1].get('hola') and (await st(g))['set'].get('avisa') and 'Listo' in await toast(g),(l,await toast(g)))
+    # el buzón murió después: al abrir otro día, el servidor lo avisa y la app pide uno nuevo
+    serv['l'].clear(); serv['cola']=[(200,{'otra':1}),(200,{'ok':1})]; v=await g.evaluate("localStorage['buzon.falso']"); await g.evaluate("(()=>{const o=JSON.parse(localStorage['tetoca.v1']);o.avi.f='ayer';addEventListener('pagehide',()=>localStorage['tetoca.v1']=JSON.stringify(o));location.href='/'})()"); await g.wait_for_timeout(1800); l=serv['l']; ok('si el buzón murió, se renueva al abrir la app',len(l)==2 and l[0][1].get('ya') is True and l[0][1]['s']['endpoint']==v and l[1][1]['s']['endpoint']!=v and not l[1][1].get('ya') and not l[1][1].get('hola'),l)
+    await g.reload(); await g.wait_for_timeout(900); ok('y ya no repite',len(serv['l'])==2,serv['l'])
+    await ajustes(g); serv['cola']=[(200,{'ok':1}),(410,{}),(410,{})]; await g.click('[data-a=lavisa][data-v=false]'); await g.wait_for_timeout(700); await g.click('[data-a=lavisa][data-v=true]'); await g.wait_for_timeout(1200); ok('si tampoco sirve el segundo, lo explica y queda apagada',not (await st(g))['set'].get('avisa') and 'Prueba' in await toast(g),await toast(g)); serv['cola']=[]
     # sin internet y con el servidor caído
     serv['n']=0; await g.click('[data-a=lavisa][data-v=true]'); await g.wait_for_timeout(900); ok('servidor sin respuesta: lo explica y queda apagado',not (await st(g))['set'].get('avisa') and 'Prueba' in await toast(g),await toast(g)); serv['n']=503; await g.click('[data-a=lavisa][data-v=true]'); await g.wait_for_timeout(900); ok('servidor lleno: lo explica',not (await st(g))['set'].get('avisa') and 'Prueba' in await toast(g),await toast(g)); serv['n']=200
     await c.set_offline(True); await g.click('[data-a=lavisa][data-v=true]'); await g.wait_for_timeout(500); ok('sin internet: lo explica','internet' in await toast(g),await toast(g)); await c.close()

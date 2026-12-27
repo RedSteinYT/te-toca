@@ -25,4 +25,10 @@ const man = new Date(h(19).getTime() + 864e5); await C.reparte(man, correo); ok(
 sale.length = 0; const mad = new Date(`${C.reloj("Europe/Madrid").dia}T19:00:00+01:00`); await C.reparte(mad, correo); ok("en Madrid sale a sus 7 p. m.", sale.join() === '3{"t":"reto"}');
 const l31 = new Date(h(19).getTime() + 32 * 864e5), r2 = await C.reparte(l31, correo); ok("un mes sin abrir la app: se deja de avisar y se borra", r2.borrados === 2 && !r2.avisados);
 await pide("anota", { s: dir(5), z: Z }); await pide("borra", { s: dir(5), z: Z }); ok("al apagarlos no queda nada", !(await C.lista().list({ prefix: "America~Lima/" })).blobs.length);
+// el saludo a un buzón recién creado
+let n = 0; const tarda = (k: number) => async () => { if (++n <= k) throw { statusCode: 410 }; }; ok("si el buzón nuevo tarda en despertar, insiste", await C.saluda(dir(6), tarda(2), [0, 5, 5, 5]) && n === 3); n = 0; ok("si de verdad no existe, lo dice", !(await C.saluda(dir(6), tarda(99), [0, 5, 5, 5])) && n === 4);
+ok("si falla por otra cosa, no insiste a ciegas", await C.saluda(dir(6), async () => { throw { statusCode: 500 }; }, [0, 5]).then(() => false, () => true));
+// la app cree estar anotada, pero su buzón murió y aquí ya se borró
+await pide("anota", { s: dir("muerto"), z: Z }); ok("mientras está anotada, todo normal", !(await pide("anota", { s: dir("muerto"), z: Z, ya: true }))[1].otra); await C.reparte(h(19), correo); const x1 = await pide("anota", { s: dir("muerto"), z: Z, ya: true }); ok("si se borró, le pide un buzón nuevo y no guarda el viejo", x1[1].otra === 1 && !(await C.lista().list({ prefix: "America~Lima/" })).blobs.length);
+await pide("anota", { s: dir(8), z: Z }); ok("si solo cambió de zona, no pide nada", !(await pide("anota", { s: dir(8), z: "Europe/Madrid", ya: true, antes: { s: dir(8), z: Z } }))[1].otra);
 await s.stop(); console.log(mal ? `MAL [${mal}]` : "TODO BIEN"); process.exit(mal ? 1 : 0);
