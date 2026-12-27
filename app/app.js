@@ -13,10 +13,10 @@ const TEAMS = [["Equipo rojo", RED, "#fff"], ["Equipo azul", BLUE, "#fff"], ["Eq
 const KEY = "tetoca.v1";
 const S = {
   ig: null, ipts: {}, iused: {}, players: [], nid: 1, used: {}, mine: [], scr: "home", teams: [], game: null,
-  set: { mode: "equipos", nt: 2, time: 60, laps: 1, cats: ["ninos", "animales", "acciones"], icats: ["animales", "casa", "deportes", "comida"], imps: 1, ihint: true, itime: 180, clue: "hablar", inv: false, sens: 1, sound: true, tap: false, bmode: "cat", blevel: "todos", blives: 3, bfuse: "normal", xn: 5, xtime: 90, xlaps: 1, xcats: ["ninos", "animales", "casa", "oficios"], qcats: ["familia", "navidad", "quepasa"], qmax: 20, vcats: ["geo", "his", "cie", "art", "cin", "dep", "per"], vmode: "uno", vn: 10, vtime: 20, ladm: 0, lcfg: null, lver: true, ltime: 180, nrol: "sala", nsize: 4, nprz: ["linea", "lleno"], nauto: 0, nvoz: true, rtipo: "crear", rvoz: null, rcfg: { n: 4, prz: ["linea", "lleno"], auto: 8, sola: false }, modos: {}, rcfgs: { probable: { max: 10, t: 30 }, impostor: { imps: 0, hint: true, t: 180 }, trivia: { n: 10, t: 20 }, poker: { pozo: 10, sb: .1, rounds: 10, t: 0, casa: null }, burra: { t: 0 } }, umodo: "app", uriv: 3 }
+  set: { mode: "equipos", nt: 2, time: 60, laps: 1, cats: ["ninos", "animales", "acciones"], icats: ["animales", "casa", "deportes", "comida"], imps: 1, ihint: true, itime: 180, clue: "hablar", inv: false, sens: 1, sound: true, tap: false, bmode: "cat", blevel: "todos", blives: 3, bfuse: "normal", xn: 5, xtime: 90, xlaps: 1, xcats: ["ninos", "animales", "casa", "oficios"], qcats: ["familia", "navidad", "quepasa"], qmax: 20, vcats: ["geo", "his", "cie", "art", "cin", "dep", "per"], vmode: "uno", vn: 10, vtime: 20, ladm: 0, lcfg: null, lver: true, ltime: 180, nrol: "sala", nsize: 4, nprz: ["linea", "lleno"], nauto: 0, nvoz: true, rtipo: "crear", rvoz: null, rcfg: { n: 4, prz: ["linea", "lleno"], auto: 8, sola: false }, modos: {}, rcfgs: { probable: { max: 10, t: 30 }, impostor: { imps: 0, hint: true, t: 180 }, trivia: { n: 10, t: 20 }, poker: { pozo: 10, sb: .1, rounds: 10, t: 0, casa: null }, burra: { t: 0 } }, umodo: "app", uriv: 3, recu: true, recno: null }
 };
-const RCF = S.set.rcfgs;
-try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { Object.assign(S, o, { set: { ...S.set, ...o.set } }); } } catch {}
+const RCF = S.set.rcfgs; let NUEVO = true; // primera vez que se abre en este celular
+try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { NUEVO = false; Object.assign(S, o, { set: { ...S.set, ...o.set } }); } } catch {}
 S.set.rcfgs = { ...RCF, ...S.set.rcfgs }; // juegos nuevos en celulares que ya tenían ajustes guardados
 if (!S.x90) { S.set.xtime = 90; S.x90 = 1; } // 60 s quedaba corto: 90 pasa a ser lo normal
 // Chrome y la app instalada comparten lo guardado. Solo escribe la ventana que se está usando; al volver a la otra, se pone al día antes de tocar nada
@@ -138,7 +138,12 @@ addEventListener("resize", () => { fitStage(); if (!stage.hidden) fitWord(); });
 
 /* ---------- pantallas ---------- */
 const quieta = s => ["home", "runir", ...Object.values(PANT)].includes(s); // pantallas donde se puede poner la versión nueva sin cortar nada
-const go = s => { if (window.ttNueva && quieta(s)) { S.scr = s; save(); return location.reload(); } $("#toast").classList.remove("on"); corta(); if (s !== S.scr) AN.limpia(); S.scr = s; save(); draw(); scrollTo(0, 0); };
+// Al abrir Te Toca, una vez por apertura: ¿falta un reto de hoy? Solo aparece donde no corta nada; si se abrió a media partida, espera al inicio.
+// Abrir es también volver después de media hora, o al día siguiente. Cerrarla con la X no la apaga: sale en la próxima apertura
+const REC = { pend: false, ok: false, lee: () => { try { return JSON.parse(sessionStorage.getItem("tt.rec")); } catch { return null; } }, pon: () => { try { sessionStorage.setItem("tt.rec", JSON.stringify([Date.now(), TJ.reto.dia()])); } catch {} },
+  abrio: () => { if (sheet.dataset.k === "lrec") return TJ.reto.falta() ? TJ.reto.abre() : close(); const v = REC.lee(); if (!v || Date.now() - v[0] > 18e5 || v[1] !== TJ.reto.dia()) REC.pend = true; setTimeout(REC.ve, 700); },
+  ve: () => { if (!REC.ok || !REC.pend || document.hidden || !sheet.hidden || !stage.hidden || S.scr === "runir" || !quieta(S.scr) || /INPUT/.test((document.activeElement || {}).tagName)) return; REC.pend = false; if (TJ.reto.falta()) TJ.reto.abre(); } };
+const go = s => { if (window.ttNueva && quieta(s)) { S.scr = s; save(); return location.reload(); } $("#toast").classList.remove("on"); corta(); if (s !== S.scr) AN.limpia(); S.scr = s; save(); draw(); scrollTo(0, 0); if (s === "home" && REC.pend) setTimeout(REC.ve, 700); };
 const theme = c => { document.body.style.background = c; $("meta[name=theme-color]").content = c; };
 // clave: cambia cuando lo que se ve es otra pantalla, y no solo la misma con algo distinto. LL: lo que se mueve al llegar a cada una
 const LL = {}, clave = () => { const d = RS.d, v = S.vg, l = S.lg; return S.scr !== "rroom" ? S.scr + (S.scr === "vask" && v ? `|${v.r}.${v.i}` : S.scr === "lnight" && l ? `|${l.n}.${l.s}` : S.scr === "qask" && S.qg ? `|${S.qg.n}` : S.scr === "ipass" && S.ig ? `|${S.ig.i}` : S.scr === "kgame" ? `|${K.open}` : S.scr === "lpass" && l ? `|${l.i}` : S.scr === "kpass" && K.g && K.g.round ? `|${K.g.round.n}.${K.g.round.pass}` : "") : !d ? "rcon" : ["r", d.juego, d.consulta ? "c" : d.faltan ? "f" : d.pausa ? "p" : d.fase, d.ronda, d.juego === "probable" ? d.n : d.juego === "trivia" ? d.i : ""].join(":"); };
@@ -353,7 +358,7 @@ const open = (k, title, html) => {
   const anim = sheet.dataset.k === k; sheet.dataset.k = k; sheet.hidden = false;
   sheet.innerHTML = `<div class="sh" role="dialog" aria-modal="true" aria-label="${title}" ${anim ? 'style="animation:none"' : ""}><div class="top"><h2>${title}</h2><button class="ico" data-a="close" aria-label="Cerrar">${I(IC.x)}</button></div>${html}</div>`;
 };
-const close = () => { if (sheet.dataset.k === "rqr") rqstop(); AN.baja(); sheet.hidden = true; sheet.dataset.k = ""; sheet.innerHTML = ""; G.view = null; if (stage.hidden) G.cb = null; draw(); };
+const close = () => { if (sheet.dataset.k === "rqr") rqstop(); if (sheet.dataset.k === "lrec") { REC.pend = false; REC.pon(); } AN.baja(); sheet.hidden = true; sheet.dataset.k = ""; sheet.innerHTML = ""; G.view = null; if (stage.hidden) G.cb = null; draw(); };
 let newImg = "";
 const SH = {
   people() {
@@ -2073,14 +2078,17 @@ A.instya = async () => {
   if (pideI) { const e = pideI; pideI = null; try { await e.prompt(); } catch { } return; }
   toast("En este celular se hace con los pasos de abajo", 1); const c = $(MANZ ? "#ip-i" : "#ip-a"); if (!c) return; c.scrollIntoView({ block: "center", behavior: AN.si() ? "smooth" : "auto" }); if (AN.si()) c.animate([{ scale: 1 }, { scale: 1.035, offset: .3 }, { scale: 1, offset: .6 }, { scale: 1.02, offset: .8 }, { scale: 1 }], { duration: 700, delay: 250 });
 };
-if (enPC) window.TTPC.abre({ T, I, INK, RED, SND, AN, CONVITE, esc, sala: /^[A-Z]{4}$/.test(INV) ? INV : "", nombre: j => (RJ[j] || TJ.J[j] || { n: { charadas: "Charadas", bomba: "Bomba", tabu: "Palabra prohibida", lobo: "Lobo", bingo: "Bingo" }[j] }).n, listo: () => { try { sessionStorage.setItem("tt.pc", "1"); } catch {} if (navigator.maxTouchPoints) { S.pcok = 1; save(); } if (S.scr === "rroom" && S.rm && rurl()) { RS.t0 = Date.now(); rcon(); } draw(); if (S.scr === "runir") llenacod(); guarda(); } });
+if (enPC) window.TTPC.abre({ T, I, INK, RED, SND, AN, CONVITE, esc, sala: /^[A-Z]{4}$/.test(INV) ? INV : "", nombre: j => (RJ[j] || TJ.J[j] || { n: { charadas: "Charadas", bomba: "Bomba", tabu: "Palabra prohibida", lobo: "Lobo", bingo: "Bingo" }[j] }).n, listo: () => { try { sessionStorage.setItem("tt.pc", "1"); } catch {} if (navigator.maxTouchPoints) { S.pcok = 1; save(); } if (S.scr === "rroom" && S.rm && rurl()) { RS.t0 = Date.now(); rcon(); } draw(); if (S.scr === "runir") llenacod(); guarda(); recuerda(); } });
 else draw();
+const recuerda = () => { if (location.hostname === "localhost" && !/[?&]reto\b/.test(location.search)) return; REC.ok = true; if (!NUEVO) REC.abrio(); }; // en localhost se prueba con ?reto
+document.addEventListener("visibilitychange", () => { if (document.hidden) { if (REC.lee()) REC.pon(); } else if (REC.ok) REC.abrio(); });
+if (!enPC) recuerda();
 // Página web propia: se guarda completa en el celular para jugar sin internet
 // Versión nueva descargada: se aplica en el inicio, nunca a media partida
 const SW = window.TT_WEB && "serviceWorker" in navigator ? navigator.serviceWorker : null, NV = { reg: null, pide: 0, t: 0 };
 const NVT = "Buscar versión nueva", nvdice = t => { const e = $("#nver"); if (e) e.textContent = t; }, nvbusca = () => { if (!NV.reg || navigator.onLine === false) return Promise.resolve(); NV.t = Date.now(); return NV.reg.update(); };
 const guarda = () => { if (!SW) return;
-  if (SW.controller) SW.addEventListener("controllerchange", () => { window.ttNueva = 1; if (NV.pide || quieta(S.scr) && sheet.hidden && !/INPUT/.test((document.activeElement || {}).tagName)) { save(); location.reload(); } });
+  if (SW.controller) SW.addEventListener("controllerchange", () => { window.ttNueva = 1; if (NV.pide || quieta(S.scr) && (sheet.hidden || sheet.dataset.k === "lrec") && !/INPUT/.test((document.activeElement || {}).tagName)) { save(); location.reload(); } });
   const mira = w => { if (!w) return; if (SW.controller) nvdice("Bajando la versión nueva…"); w.addEventListener("statechange", () => { if (w.state === "activated" && !SW.controller) toast("Listo: ya puedes jugar sin internet"); if (w.state === "redundant" && NV.pide) { NV.pide = 0; toast("Se cortó la descarga. Prueba otra vez con buena señal"); nvdice(NVT); } }); };
   SW.register("sw.js", { updateViaCache: "none" }).then(r => { NV.reg = r; mira(r.installing); r.addEventListener("updatefound", () => mira(r.installing)); nvbusca().catch(() => {}); }).catch(() => {});
   document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - NV.t > 60000) nvbusca().catch(() => {}); });

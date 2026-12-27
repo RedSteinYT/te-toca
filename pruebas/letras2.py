@@ -1,6 +1,9 @@
 # Casos difíciles de Escalera y Seis intentos: dejar y seguir, recargar a media partida, volver a ver lo del día, racha, compartir, 12 personas, teclado físico, toques apurados
 import asyncio,subprocess,json
 from playwright.async_api import async_playwright
+async def tecla(g,c): # el teclado simulado no conoce la ñ
+  if c!='ñ': return await g.keyboard.press(c)
+  await g.evaluate("document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'ñ',bubbles:true}))")
 async def main():
   srv=subprocess.Popen(['python3','-m','http.server','8173','-d','app'],stdout=-3,stderr=-3); await asyncio.sleep(.8); er=[]; mal=[]
   ok=lambda c,t:print(('bien ' if c else 'MAL  ')+t) or (c or mal.append(t))
@@ -32,7 +35,7 @@ async def main():
     ok(await g.locator('[data-v=atras],[data-v=inicio]').count()==0,'en solitario no se deshace'); await g.locator('[data-v=pista]').tap(); await g.wait_for_timeout(100); ok(await g.evaluate("SS.gm.g.j.uyo.p")==1 and await g.locator('.esw .let.sel').count()==1,'la pista marca qué letra cambiar'); await g.locator('[data-v=pista]').tap(force=True); await g.wait_for_timeout(150); ok(await g.evaluate("SS.gm.g.j.uyo.p")==1 and 'única pista' in await g.inner_text('#toast') and await g.evaluate("SS.gm.g.j.uyo.l.length")==1,'una sola pista, y lo explica')
     par=await g.evaluate("[SS.gm.g.a,SS.gm.g.b]"); await g.locator('[data-a=lrin]').tap(); await g.wait_for_timeout(200); await g.locator('[data-a=lrin2]').tap(); await g.wait_for_selector('.jfin'); await g.wait_for_timeout(300); await g.screenshot(path='pruebas/fotos/x_rendido.png'); await g.locator('[data-a=lrep]').tap(); await g.wait_for_timeout(300); ok(await g.evaluate("[SS.gm.g.a,SS.gm.g.b]")==par,'repetir el mismo reto')
     # teclado físico
-    r=await g.evaluate(RU); i=[k for k in range(len(r[0])) if r[0][k]!=r[1][k]][0]; await g.locator('.esw .let').nth(i).tap(); await g.keyboard.press(r[1][i]); await g.wait_for_timeout(150); ok(await g.evaluate("SS.gm.g.j.uyo.l.length")==2,'teclado físico'); await g.locator('[data-a=gquit]').tap(); await g.locator('[data-a=gbye]').tap(); await g.wait_for_timeout(200)
+    r=await g.evaluate(RU); i=[k for k in range(len(r[0])) if r[0][k]!=r[1][k]][0]; await g.locator('.esw .let').nth(i).tap(); await tecla(g,r[1][i]); await g.wait_for_timeout(150); ok(await g.evaluate("SS.gm.g.j.uyo.l.length")==2,'teclado físico'); await g.locator('[data-a=gquit]').tap(); await g.locator('[data-a=gbye]').tap(); await g.wait_for_timeout(200)
     # racha: ayer sí, hoy cuenta 2; anteayer no
     await g.evaluate("(()=>{const e=SS.est.escalera;e.ult-=1;e.racha=4;SS.dia={};})()"); await g.locator('[data-a=home]').tap(); await g.wait_for_timeout(100); await g.locator('.gamecard[data-a=escalera]').tap(); await g.wait_for_timeout(200); ok('Racha de 4' in await g.inner_text('.lra'),'racha de ayer sigue viva'); await g.locator('[data-a=gdia]').tap(); await g.wait_for_timeout(200)
     for _ in range(14):
