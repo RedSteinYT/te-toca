@@ -1,0 +1,26 @@
+# El seguro de construir.py: tiene que quejarse si a un juego con racha le falta cualquier pieza, y no quejarse si están todas
+import re,os,shutil,subprocess
+from diarios import J
+RAIZ=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D='/tmp/seguro'; mal=[]
+def arma(cambia=lambda:None):
+  shutil.rmtree(D,ignore_errors=True); os.makedirs(D+'/pruebas')
+  for f in('app','iconos'): shutil.copytree(f'{RAIZ}/{f}',f'{D}/{f}')
+  for f in('construir.py','pruebas/rachas.py','pruebas/dibujos_aviso.sha256'): shutil.copy(f'{RAIZ}/{f}',f'{D}/{f}')
+  cambia(); r=subprocess.run(['python3','construir.py','','',D+'/sale'],cwd=D,capture_output=True,text=True); return r.returncode,r.stdout+r.stderr
+def edita(f,a,b,n=1):
+  def x():
+    s=open(f'{D}/{f}',encoding='utf-8').read(); assert re.search(a,s,re.S),(f,a); open(f'{D}/{f}','w',encoding='utf-8').write(re.sub(a,b,s,count=n,flags=re.S))
+    if f=='app/racha.js': import hashlib; open(D+'/pruebas/dibujos_aviso.sha256','w').write(hashlib.sha256(open(f'{D}/{f}','rb').read()).hexdigest())
+  return x
+def ok(q,b,x=''): print(('bien ' if b else 'MAL  ')+q,'' if b else x[:400]); b or mal.append(q)
+r,s=arma(); ok('con todo en su sitio, arma la página',r==0,s)
+j=J[-1]
+for q,c,dice in (('sin una etapa en los nombres',edita('app/racha.js',r'("Archimago"), "Gran leyenda"',r'\1'),'nombres de etapa'),('con dos etapas que se llaman igual',edita('app/racha.js','"Gran leyenda"','"Archimago"'),'nombres de etapa'),
+  ('sin un traje',edita('app/racha.js',r'(\n    seis: \[null,)\n[^\n]*',r'\1'),'el traje'),('sin un mundo',edita('app/racha.js',r'(\n    seis: \[)\n[^\n]*',lambda m:m[1] if 'b: [' in m[0] else m[0],2),'su mundo'),
+  ('sin racha en el final',edita('app/letras.js',r'bandaR\("seis"',r'nadaR("seis"'),'pantalla final'),('sin "Tu racha" en la ayuda',edita('app/letras.js',r'(RA\.mascota\("seis", 2, "yay"\), )"Tu racha"',r'\1"Racha"'),'Cómo se juega'),('sin evolucionar en Conectando',edita('app/espera.js',r'TJ\.reto\.mascota\("seis"',r'T(GREEN'),'Conectando'),
+  ('sin abrir desde la notificación',edita('app/avisos.js',r'\["escalera", "seis"\]','["escalera"]'),'abrir el reto'),('sin una frase de notificación',edita('construir.py',r', "Hasta las leyendas tienen tarea hoy\."',''),'frase de notificación'),('con otro nombre en la notificación',edita('construir.py','seis: "Seis intentos"','seis: "Wordle"'),'su nombre en la notificación'),
+  ('sin un dibujo',lambda:os.remove(f'{D}/iconos/aviso/seis-3.jpg'),'los dibujos'),('con dibujos viejos',lambda:open(D+'/app/racha.js','a').write('// x\n'),'dibujos de antes'),('sin su prueba',edita('pruebas/rachas.py',"'seis':palabra",''),'terminar el reto'),
+  ('fuera de la lista',edita('app/letras.js',r'escalera: "up", seis: "wink"','escalera: "up", ocho: "wink"'),'no está en DIARIO')):
+  r,s=arma(c); ok(f'{q}: no la arma y dice por qué',r!=0 and dice in s,f'{r} {s}')
+r,s=arma(edita('app/letras.js',r'(const DIARIO = \{)',r'\1 ajedrez: "up",')); n=len(re.findall(r'ajedrez: falta',s)); ok(f'un juego nuevo con racha y sin nada hecho: pide las {n} piezas',r!=0 and n==15,s)
+shutil.rmtree(D,ignore_errors=True); print('MAL',mal)

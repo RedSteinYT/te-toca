@@ -74,6 +74,47 @@ Un juego nuevo no se publica hasta cumplir con todo esto:
 
 `construir.py` comprueba que existan las piezas de los puntos 2, 3 y 4. Si falta una, dice cuál y no arma la página.
 
+## Agregar un juego con racha
+
+Un juego con reto diario cumple además con todo esto. La regla es una: **todo lo que tenga que ver con ese juego evoluciona con la racha, y cada etapa se ve más épica que la anterior**.
+
+**La racha**
+
+1. Un reto por día, igual en todos los celulares, que sale de la fecha y funciona sin internet. Sin pistas ni deshacer.
+2. Cada día resuelto suma. Si un día no se juega o no sale, vuelve a empezar. Se guarda también la mejor racha.
+3. Ocho etapas: al empezar y a los 3, 7, 14, 30, 60, 100 y 365 días. Son las mismas para todos los juegos.
+
+**Lo que se dibuja para cada etapa**
+
+4. Un nombre propio (`NOMB`), un traje de su mascota (`PIEL`) y un mundo de fondo (`MUNDO`), en `app/racha.js`. Las ocho cuentan una historia que va creciendo, distinta a la de los otros juegos.
+5. Los textos se leen sobre todos los fondos y ningún adorno los tapa, en pantallas desde 320 px de ancho.
+
+**Dónde se tiene que notar**
+
+6. Su tarjeta en el inicio, con el nombre de la etapa.
+7. Su fila en la ventana "¡Te toca!": la mascota, el mundo y los días de la racha.
+8. En sus ajustes: la tarjeta del reto del día, la barra con lo que falta para la siguiente etapa y los dos interruptores (recordar al abrir y notificación).
+9. "Tu racha en…": las ocho etapas, con las que faltan en silueta y "Aquí vas" en la actual.
+10. La partida del reto.
+11. La pantalla final: la mascota, la racha que sube y la celebración a pantalla completa, con sonido, al cambiar de etapa.
+12. La imagen para compartir el logro.
+13. Su pantalla de "Conectando".
+14. "Tu racha" en Cómo se juega.
+
+**La notificación de las 7 p. m.**
+
+15. Su nombre y una frase por etapa, en el tono de su mascota (`JUEGO` y `DICE` en `construir.py`).
+16. Sus dibujos por etapa: `python3 pruebas/dibujos_aviso.py`.
+17. Al tocarla se abre su reto. Si hay una partida a medias, pregunta antes. Si ya se cumplió, no molesta.
+18. Su nombre en la ventana de la campana del inicio.
+
+**Antes de publicar**
+
+19. Su forma de terminar el reto en `pruebas/rachas.py` y una partida terminada en `pruebas/logro_racha.py`.
+20. Pasan `rachas`, `rachas-chico`, `reto`, `avisos` y `campana`, y se revisan a ojo las hojas de `evolucion.py`, `logro_racha.py` y `dibujos_aviso.py`.
+
+El juego entra al sistema al agregarlo a `DIARIO`, en `app/letras.js`. Desde ese momento `construir.py` revisa los puntos 4, 8, 11, 13 a 16, 18 y 19, y que los dibujos de la notificación estén al día. Si falta algo, dice qué y no arma la página. Lo demás se revisa con las pruebas y a ojo.
+
 ## Probar
 
 ```

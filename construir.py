@@ -16,9 +16,35 @@ def protocolo(d='app'):
     if len(pro)<200: F.append(f'no pude leer las acciones: {len(pro)}')
     if len(con)<18 or len(todos)<22: F.append(f'no pude leer la lista de juegos: {len(con)} con sala, {len(todos)} en total')
     return con,todos,F
-_c,_t,_f=protocolo()
+# ---------- Protocolo de las rachas: un juego con reto diario evoluciona entero, o no se publica ----------
+# La lista de juegos con racha es DIARIO, en letras.js. La explicación completa está en el README, en "Agregar un juego con racha"
+def firma(d='app'): return hashlib.sha256(open(f'{d}/racha.js','rb').read()).hexdigest() # con qué racha.js se dibujaron las notificaciones
+def rachas(d='app',yo=None,raiz='.'):
+    import re
+    L=lambda f:open(f,encoding='utf-8').read(); R,T,J,E,V=(L(f'{d}/{f}') for f in('racha.js','letras.js','juegos.js','espera.js','avisos.js')); yo=yo or L(__file__); P=L(raiz+'/pruebas/rachas.py')
+    m=re.search(r'const DIARIO = \{([^}]*)\}',T); con=re.findall(r'(\w+):',m[1]) if m else []; F=[] if len(con)>1 else ['no pude leer los juegos con racha (DIARIO en letras.js)']
+    # los que muestran un reto del día sin estar en la lista
+    F+=[f'{j}: tiene reto del día, pero no está en DIARIO (letras.js)' for j in sorted(set(re.findall(r'(?:cuadroDia|bandaR)\("(\w+)"',T+J))-set(con))]
+    def trozo(s,a,z): i=s.find(a); return s[i:s.find(z,i)] if i>=0 else ''
+    def lista(s,j): q=re.search(r'\b'+j+r': \[((?:\s*"(?:[^"\\]|\\.)*",?)*)\s*\]',s); return re.findall(r'"((?:[^"\\]|\\.)*)"',q[1]) if q else []
+    n8=len(json.loads(re.search(r'const UMB = (\[[^\]]*\])',R)[1])); D=json.loads(re.search(r'const DIAS = (\[[^\]]*\])',yo)[1])
+    if json.loads(re.search(r'const UMB = (\[[^\]]*\])',R)[1])!=D: F.append('las etapas de racha.js (UMB) y las de la notificación (DIAS en construir.py) no son las mismas')
+    nom,piel,mun,dice=trozo(R,'const NOMB =','\n'),trozo(R,'const PIEL =','\n  };'),trozo(R,'const MUNDO =','\n  };'),trozo(yo,'DICE = '+'{','] };')+']'; jue=trozo(yo,'JUEGO = '+'{','}'); base=trozo(R,'const BASE =','}')
+    for j in con:
+        o=trozo(J+'\n'+T,f'\n  alta("{j}"','\n  });'); n=re.search(r'\bn: "([^"]+)"',o); n=n[1] if n else '?'; pi,mu=trozo(piel,f'\n    {j}: [','\n    ]'),trozo(mun,f'\n    {j}: [','\n    ]'); lle=trozo(V,'const lleva =',';')
+        for b,q in((len(set(lista(nom,j)))==n8,f'{n8} nombres de etapa distintos (NOMB en racha.js)'),
+          (pi.count('\n      { c: ')==n8-1 and '[null' in pi,f'el traje de su mascota en las {n8} etapas (PIEL en racha.js)'),(len(re.findall(r'\n      \{ (?:m|b): ',mu))==n8,f'su mundo en las {n8} etapas (MUNDO en racha.js)'),(f'{j}:' in base,'el color de su mascota (BASE en racha.js)'),
+          (f'cuadroDia("{j}"' in o,'el reto del día y su racha en los ajustes (cuadroDia)'),(f'bandaR("{j}"' in o,'la racha en la pantalla final (bandaR)'),(f'MA("{j}", "yay"' in o,'su mascota evolucionada en la pantalla final (MA)'),('"Tu racha", RACHT' in o,'"Tu racha" en Cómo se juega (RACHT)'),
+          (f'TJ.reto.mascota("{j}"' in E,'su mascota evolucionada en la pantalla de Conectando (espera.js)'),(f'"{j}"' in lle,'abrir el reto desde la notificación (lleva en avisos.js)'),(n in trozo(V,'A.lavcam =','\n'),'su nombre en la ventana de la campana (A.lavcam en avisos.js)'),
+          (f'{j}: "{n}"' in jue,'su nombre en la notificación, igual que en el juego (JUEGO en construir.py)'),(len(set(lista(dice,j)))==n8,f'una frase de notificación por etapa (DICE en construir.py)'),
+          (all(os.path.exists(f'{raiz}/iconos/aviso/{j}-{i}.{x}') for i in range(n8) for x in('png','jpg')),'los dibujos de su notificación: python3 pruebas/dibujos_aviso.py'),(f"'{j}':" in trozo(P,'ACABA={','}'),'su forma de terminar el reto (ACABA en pruebas/rachas.py)')):
+            if not b: F.append(f'{j}: falta {q}')
+    f=raiz+'/pruebas/dibujos_aviso.sha256'
+    if not os.path.exists(f) or L(f).strip()!=firma(d): F.append('cambió racha.js y las notificaciones siguen con los dibujos de antes: python3 pruebas/dibujos_aviso.py')
+    return con,F
+_c,_t,_f=protocolo(); _r,_g=rachas(); _f+=_g
 if _f: sys.exit('NO SE PUBLICA. Protocolo incompleto:\n  '+'\n  '.join(_f))
-print(f'protocolo completo: {len(_t)} juegos, {len(_c)} con sala')
+print(f'protocolo completo: {len(_t)} juegos, {len(_c)} con sala, {len(_r)} con racha')
 AVI=os.environ.get('TT_AVISOS','https://te-toca-avisos.netlify.app') # quién envía la notificación del reto del día (carpeta avisos)
 SALAS=sys.argv[1] if len(sys.argv)>1 else "https://te-toca-salas.onrender.com"; PAG=sys.argv[2] if len(sys.argv)>2 else "https://redsteinyt.github.io/te-toca/"; D=sys.argv[3] if len(sys.argv)>3 else "docs"
 _f=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-5))); VER=os.environ.get('TT_VER') or f"{_f.day} {'ene feb mar abr may jun jul ago sep oct nov dic'.split()[_f.month-1]}, {_f:%H:%M}"

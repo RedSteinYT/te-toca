@@ -5,6 +5,11 @@ from playwright.async_api import async_playwright
 a=[int(x) for x in sys.argv[1:]]; W_,H_=(a[:2] if len(a)>1 else (390,780)); DIAS=a[2:] or [0,3,7,14,30,60,100,365]
 MIDE="""()=>{const o=[],R=(document.querySelector('.rev')||(!document.querySelector('#sheet').hidden?document.querySelector('.sh'):document.querySelector('#app'))),w=innerWidth;for(const e of R.querySelectorAll('h1,h2,h3,p,b,em,strong,button,u')){if(e.closest('svg,.lfue')||!e.offsetWidth)continue;const q=e.getBoundingClientRect();if(q.width&&(q.right>w+1||q.left<-1)&&!e.closest('.lfi'))o.push('sale '+(e.className||e.tagName)+' '+e.textContent.slice(0,20));if(e.closest('.gamecard')&&!e.closest('.rn'))continue;if(e.scrollWidth>e.clientWidth+3&&getComputedStyle(e).display!=='inline'&&!e.closest('.lfi')&&!e.matches('.rn,.gamecard,button'))o.push('corta '+(e.className||e.tagName)+' '+e.textContent.slice(0,20))}return o}"""
 RUTA="window.RUTA=(a,b)=>MO.U.camino(a,b)"
+from diarios import J
+# Cómo se termina de verdad el reto de cada juego con racha. Un juego nuevo tiene que traer la suya
+async def palabra(g): [await g.evaluate(f"AA.ltk('{x}')") for x in await g.evaluate("SS.gm.g.w")]; await g.evaluate("AA.lok()")
+async def camino(g): await g.evaluate("""()=>{const g=SS.gm.g,L=RUTA(g.a,g.b);for(let k=1;k<L.length;k++){const i=[...L[k]].findIndex((c,q)=>c!==L[k-1][q]);AA.lsel(i);AA.ltk(L[k][i])}}""")
+ACABA={'escalera':camino,'seis':palabra}
 async def main():
   S=subprocess.Popen(['python3','-m','http.server','8191','-d','app'],stdout=-3,stderr=-3); await asyncio.sleep(.8); er=[]; mal=[]
   aj=open('app/app.js',encoding='utf-8').read().replace('const rurl =','window.SS=S;window.AA=A;const rurl =',1)
@@ -16,20 +21,18 @@ async def main():
       await g.add_init_script(RUTA); await g.goto('http://localhost:8191/config.js'); n=await g.evaluate("(()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)})()")
       E=lambda r,u:{'n':r+3,'ok':r+1,'per':r//3,'racha':r,'ult':u}
       async def pon(r,scr='home'):
-        await g.goto('http://localhost:8191/config.js'); await g.evaluate("o=>localStorage['tetoca.v1']=JSON.stringify(o)",{'nid':1,'scr':scr,'est':{j:E(r,n-1) for j in('escalera','seis')} if r else {}}); await g.goto('http://localhost:8191/?reto'); await g.wait_for_timeout(1000)
+        await g.goto('http://localhost:8191/config.js'); await g.evaluate("o=>localStorage['tetoca.v1']=JSON.stringify(o)",{'nid':1,'scr':scr,'est':{j:E(r,n-1) for j in J} if r else {}}); await g.goto('http://localhost:8191/?reto'); await g.wait_for_timeout(1000)
       async def foto(q,todo=False):
         await g.wait_for_timeout(250); o=await g.evaluate(MIDE)
         if o: mal.append((d,q,o)); print('MAL ',d,q,o)
         await g.screenshot(path=f'pruebas/fotos/ra_{W_}_{d}_{q}.png',full_page=todo)
       await pon(d); await foto('ventana'); await g.click('#sheet [data-a=close]'); await g.evaluate("document.querySelector('#gru-letras').scrollIntoView();scrollBy(0,-20)"); await foto('inicio')
-      for j in('escalera','seis'):
+      for j in J:
         await g.evaluate(f"AA['{j}']()"); await foto(j+'_ajustes'); await g.evaluate(f"AA.lcamino('{j}')"); await foto(j+'_camino'); await g.evaluate("AA.close()")
         await g.evaluate(f"AA.gdia('{j}')"); await g.wait_for_timeout(300); await foto(j+'_mesa')
         if j=='seis': [await g.evaluate(f"AA.ltk('{x}')") for x in 'perla']; await g.evaluate("AA.lok()"); await g.wait_for_timeout(300); await foto(j+'_mesa2')
         await g.evaluate(f"AA.ghow&&AA.ghow('{j}')"); await foto(j+'_como'); await g.evaluate("AA.close()")
-        # la termina de verdad: en Seis intentos escribe la palabra; en Escalera busca un camino
-        if j=='seis': [await g.evaluate(f"AA.ltk('{x}')") for x in await g.evaluate("SS.gm.g.w")]; await g.evaluate("AA.lok()")
-        else: await g.evaluate("""()=>{const g=SS.gm.g,L=RUTA(g.a,g.b);for(let k=1;k<L.length;k++){const i=[...L[k]].findIndex((c,q)=>c!==L[k-1][q]);AA.lsel(i);AA.ltk(L[k][i])}}""")
+        await ACABA[j](g)
         await g.wait_for_selector('.lfin',timeout=9000); await g.wait_for_timeout(300); await foto(j+'_fin')
         sube=(d+1) in (3,7,14,30,60,100,365); await g.wait_for_timeout(900); hay=await g.locator('.rev').count()
         if bool(hay)!=sube: mal.append((d,j,'celebra',hay)); print('MAL  celebra',d,j,hay)
