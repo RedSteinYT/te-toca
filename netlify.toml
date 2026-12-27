@@ -1,0 +1,14 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+# Netlify solo envía los avisos del reto diario (carpeta avisos). La app se publica con GitHub Pages, desde docs
+[build]
+  base = "avisos"
+  publish = "publico"
+  command = "echo Solo funciones"
+  # Si no cambió nada de los avisos, no se vuelve a desplegar
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../netlify.toml"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  node_bundler = "esbuild"

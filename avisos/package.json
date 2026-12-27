@@ -1,0 +1,8 @@
+{
+  "name": "te-toca-avisos",
+  "private": true,
+  "type": "module",
+  "description": "Avisos del reto diario de Te Toca",
+  "scripts": { "test": "node --experimental-strip-types prueba.mts" },
+  "dependencies": { "@netlify/blobs": "^11.1.15", "@netlify/functions": "^7.1.1", "web-push": "^4.0.0" }
+}

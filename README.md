@@ -41,6 +41,7 @@ Dieciocho de los veintidós juegos se pueden jugar en una sala: cada persona usa
 | `app/` | El código de la app. HTML, CSS y JavaScript, sin framework. Aquí se hacen los cambios |
 | `docs/` | La página ya armada, publicada con GitHub Pages. La genera `construir.py`: no se edita a mano |
 | `servidor/` | Servidor de salas en Node.js con WebSocket |
+| `avisos/` | Funciones que envían la notificación del reto diario. Es lo único que vive en Netlify |
 | `iconos/` | Íconos y fotos para instalar |
 | `pruebas/` | Pruebas automáticas: juegan de verdad en un navegador, con varios celulares a la vez |
 | `construir.py` | Arma `docs/` a partir de `app/` y revisa que ningún juego esté incompleto |
