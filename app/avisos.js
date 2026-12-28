@@ -29,9 +29,9 @@ window.TTAVI = K => {
     if (r.otra) { s = await otro(); await envia(); }
     S.avi = { f: f(s), z, s: s.toJSON() }; save();
   });
-  // Si ya cumplió, la notificación que quedó arriba se va sola
-  const limpia = async () => { try { const r = await SW.getRegistration(); (await r.getNotifications({ tag: "reto" })).forEach(n => n.close()); } catch {} };
-  const alDia = () => { anota(); if (SW && !RETO.falta(1)) limpia(); if (S.set.avisa && hay && Notification.permission !== "granted" && Notification.permission !== "default") { S.set.avisa = false; save(); } if (activa() && navigator.onLine !== false) sincroniza().catch(() => {}); };
+  // Si ya cumplió, o ya hizo el reto que nombra, la notificación que quedó arriba se va sola
+  const limpia = async () => { try { const r = await SW.getRegistration(); const nada = !RETO.falta(1), m = RETO.resumen().j; (await r.getNotifications({ tag: "reto" })).forEach(n => { const e = m[(n.data || {}).j]; if (nada || e && (e.h || e.x)) n.close(); }); } catch {} };
+  const alDia = () => { anota(); if (SW) limpia(); if (S.set.avisa && hay && Notification.permission !== "granted" && Notification.permission !== "default") { S.set.avisa = false; save(); } if (activa() && navigator.onLine !== false) sincroniza().catch(() => {}); };
   addEventListener("online", alDia); let tg = 0; document.addEventListener("visibilitychange", () => { if (!document.hidden) alDia(); else if (tg) { clearTimeout(tg); tg = 0; alDia(); } }); // si se va justo después de un cambio, el cambio viaja igual
   let pidiendo = false; const prende = async () => {
     if (!SW || !URL_) return toast("Las notificaciones funcionan en la página de Te Toca, no en este link", 1);
@@ -48,7 +48,7 @@ window.TTAVI = K => {
   const apaga = async () => { S.set.avisa = false; const a = S.avi; S.avi = null; save(); keep(); pinta(); toast("Listo: ya no te envío notificaciones"); try { const s = await buzon(false); if (s) { await pide("borra", { s: s.toJSON(), z: a && a.z || zona() }).catch(() => {}); await s.unsubscribe(); } } catch {} };
   A.lavisa = v => { const q = v == null ? !on() : v === "true"; if (q && !RETO.alguno()) { RETO.sigue(null, true); if (activa()) return guarda(); } return q ? on() ? toast(`Ya están encendidas: te aviso ${cuando()} si te falta un reto`) : prende() : S.set.avisa ? apaga() : toast("Están apagadas"); };
   // Un cambio de hora se guarda al instante y viaja cuando se deja de tocar
-  const guarda = (hora = true) => { save(); keep(); pinta(); clearTimeout(tg); tg = 0; if (!activa()) return void anota(); tg = setTimeout(async () => { tg = 0; anota(); if (!RETO.falta(1)) limpia(); try { if (navigator.onLine === false) throw 0; await sincroniza(); if (hora) toast(`Listo: te aviso ${cuando()} si te falta un reto`); } catch { toast("Sin internet. Tu cambio queda guardado y se activa cuando vuelva", 1); } }, 900); };
+  const guarda = (hora = true) => { save(); keep(); pinta(); clearTimeout(tg); tg = 0; if (!activa()) return void anota(); tg = setTimeout(async () => { tg = 0; anota(); limpia(); try { if (navigator.onLine === false) throw 0; await sincroniza(); if (hora) toast(`Listo: te aviso ${cuando()} si te falta un reto`); } catch { toast("Sin internet. Tu cambio queda guardado y se activa cuando vuelva", 1); } }, 900); };
   // Los juegos: "seis" cambia, "seis+" lo quiere y "seis-" no. El interruptor de sus ajustes dice Sí solo si algo se lo va a recordar
   const si = j => RETO.sigo(j) && (S.set.recu !== false || activa()), como = j => !si(j) ? "Este no te lo recuerdo" : [S.set.recu !== false && "al abrir Te Toca", activa() && `con aviso ${cuando()}`].filter(Boolean).join(" y ").replace(/^./, c => c.toUpperCase());
   A.lavjue = v => { const j = v.replace(/[+-]$/, ""), q = v === j ? !RETO.sigo(j) : v.endsWith("+"); RETO.sigue(j, q); if (q && v !== j && !si(j)) S.set.recu = true; guarda(false); SND[q ? "ok" : "corcho"](); toast(q ? `Listo: te recuerdo el reto de ${RETO.nombre(j)}` : RETO.alguno() ? `Listo: ya no te recuerdo el reto de ${RETO.nombre(j)}` : "Sin ningún juego elegido, no te recuerdo nada"); };

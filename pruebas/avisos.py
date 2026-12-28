@@ -75,6 +75,19 @@ async def main():
       for h,t,x in horas:
         await w.evaluate("h=>{self.__h||(self.__h=Date.prototype.getHours);Date.prototype.getHours=()=>h}",h); N=await empuja(c,g); ok(f'eligió las {hs[0]}: a las {h} dice lo suyo',N[0]['t'].startswith(t) and x in N[0]['b'] and 'NaN' not in N[0]['b'] and 'undefined' not in N[0]['b'] and (r<2 or str(r) in N[0]['t']),N); print('   ',h,'|',N[0]['t'],'|',N[0]['b'])
       await c.close()
+    # una sola notificación, falten los retos que falten; y si llega otra, reemplaza a la que estaba
+    ini=await cel(est=lambda n,k:{**D,'est':{'seis':R(8,n-1)}}); c,g,n,k=ini; w=c.service_workers[0]; X=['Ajedrez','Impostor','Bingo','Damas']
+    async def llegan(veces):
+      await empuja(c,g); d=await c.new_cdp_session(g); reg=[]; d.on('ServiceWorker.workerRegistrationUpdated',lambda e:reg.extend(e['registrations'])); await d.send('ServiceWorker.enable'); await g.wait_for_timeout(300)
+      for _ in range(veces-1): await d.send('ServiceWorker.deliverPushMessage',{'origin':U,'registrationId':reg[0]['registrationId'],'data':json.dumps({'t':'reto'})}); await g.wait_for_timeout(500)
+      return await w.evaluate("async()=>(await registration.getNotifications()).map(n=>({t:n.title,b:n.body}))")
+    for m in range(5):
+      if m: await w.evaluate("([j,x])=>{JUEGO[j]=x;DICE[j]=DICE.seis}",[X[m-1].lower(),X[m-1]])
+      L=await llegan(3); tx=L[0]['b'] if L else ''; esp=['También te falta Escalera.','También te faltan Escalera y Ajedrez.','También te faltan otros 3 retos.','También te faltan otros 4 retos.','También te faltan otros 5 retos.'][m]; ok(f'faltan {m+2} retos y llegan 3 avisos seguidos: queda una sola notificación, y los cuenta todos',len(L)==1 and '8' in L[0]['t'] and tx.endswith(esp),L); print('   ',m+2,'|',L[0]['t'],'|',tx)
+    await c.close()
+    # cumple el que nombra la notificación y aún falta otro: la que quedó arriba ya no dice algo falso
+    c,g,n,k=await cel(est=lambda n,k:{**D,'est':{'seis':R(8,n-1)}}); w=c.service_workers[0]; cu=lambda:w.evaluate("async()=>(await registration.getNotifications()).length"); await empuja(c,g); await g.reload(); await g.wait_for_timeout(900); ok('abrir la app sin cumplir nada: la notificación sigue',await cu()==1)
+    await g.evaluate("([n,k])=>{const o=JSON.parse(localStorage['tetoca.v1']);o.est.seis={...o.est.seis,racha:9,ult:n};o.dia={seis:{k,g:{fin:1,j:{uyo:{ok:true,l:[]}}}}};addEventListener('pagehide',()=>localStorage['tetoca.v1']=JSON.stringify(o));location.reload()}",[n,k]); await g.wait_for_timeout(1300); ok('cumplió ese reto: se quita, aunque falte otro',await cu()==0); N=await empuja(c,g); ok('y la siguiente habla del que falta','Escalera' in N[0]['t']+N[0]['b']+N[0]['g'] or 'escalera' in N[0]['g'],N); ok('sin nombrar el que ya hizo','Seis' not in N[0]['t']+N[0]['b'],N); await c.close()
     # "Hoy no" en la notificación: el servidor se entera y ese día no manda más
     c,g,n,k=await cel(est=lambda n,k:{**D}); w=c.service_workers[0]; await empuja(c,g); await w.evaluate("()=>{self.__v=[];PushManager.prototype.getSubscription=async()=>({toJSON:()=>({endpoint:'https://fcm.googleapis.com/fcm/send/z',keys:{}})});self.fetch=async(u,o)=>{self.__v.push([u,o]);return new Response('{}')}}"); await toca(c,'no'); await g.wait_for_timeout(500); v=await w.evaluate("self.__v"); ok('"Hoy no" le pide al servidor callar por hoy',len(v)==1 and v[0][0].endswith('/anota') and json.loads(v[0][1]['body'])['hecho'] is True and json.loads(v[0][1]['body'])['z']=='America/Lima',v); await c.close()
     # de qué juegos: lo que no eligió no se nombra, no cuenta como pendiente y no viaja

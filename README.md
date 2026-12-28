@@ -4,7 +4,7 @@ Veintidós juegos para reuniones familiares en un solo celular, o en varios a la
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **1.5.0**
+Versión actual: **1.5.1**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Lobo, y Dibuja y adivina.
 - **De palabras:** Escalera y Seis intentos.
@@ -22,7 +22,7 @@ Si falta un reto, Te Toca lo recuerda al abrirse. En la campana del inicio, o en
 - **"Se te olvidó"**, a medio camino entre su hora y las 10 p. m., si quedan al menos 2 horas libres a cada lado.
 - **"Antes de dormir"**, a las 10 p. m., si eligió una hora anterior.
 
-Así, con las 9 a. m. son hasta tres (9, 3 y 10), con las 7 p. m. son hasta dos y con las 11 p. m. es una sola. Al cumplir los retos o tocar "Hoy no", ese día no llega ninguna más. El servidor de `avisos/` guarda únicamente la dirección del celular, sus horas y si ya cumplió ese día: qué juegos eligió, el nombre del juego, la racha y el dibujo los pone el propio celular.
+Así, con las 9 a. m. son hasta tres (9, 3 y 10), con las 7 p. m. son hasta dos y con las 11 p. m. es una sola. Al cumplir los retos o tocar "Hoy no", ese día no llega ninguna más. **Nunca llegan varias a la vez**: en cada hora sale una sola por celular, aunque falten muchos retos. Manda el de la racha más larga, los demás van nombrados en el texto, y si la anterior sigue ahí, la nueva la reemplaza. El servidor de `avisos/` guarda únicamente la dirección del celular, sus horas y si ya cumplió ese día: qué juegos eligió, el nombre del juego, la racha y el dibujo los pone el propio celular.
 
 ## Festividades
 
