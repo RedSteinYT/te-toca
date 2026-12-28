@@ -4,7 +4,7 @@ Veintidós juegos para reuniones familiares en un solo celular, o en varios a la
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **1.7.0**
+Versión actual: **1.8.0**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Lobo, y Dibuja y adivina.
 - **De palabras:** Escalera y Seis intentos.
@@ -56,6 +56,16 @@ Dieciséis fechas al año, Te Toca se viste de fiesta. En las grandes cambia tod
 | Año Nuevo | 30 de diciembre al 2 de enero |
 
 Las fechas se calculan solas para cualquier año. Es solo adorno: las partidas, los botones y los datos guardados no cambian, y el resto del año la app se ve como siempre. Para ver una sin esperar su día se agrega al link, por ejemplo `?fiesta=navidad`.
+
+## Poker contra la app
+
+En Poker, "Un celular" tiene dos formas de jugar: **Entre nosotros**, la de siempre, y **Contra la app**, para practicar o pasar el rato. La segunda usa fichas de mentira (todos empiezan con 1,000) y no toca nada de lo real: ni el historial, ni las cuentas por pagar, ni la partida que haya en curso, ni los montos elegidos.
+
+- De 1 a 5 rivales y tres niveles. Se puede ver la probabilidad de ganar, para aprender.
+- **Con final:** quien se queda sin fichas sale, y las ciegas suben cada 6 rondas, hasta que quede uno. **Sin final:** quien se queda sin fichas recibe otras 1,000.
+- Los rivales no hacen trampa: deciden solo con sus dos cartas y las de la mesa. Imaginan cientos de manos posibles, comparan su probabilidad con lo que cuesta pagar, y cada uno tiene su estilo (Chela finge más, Beto casi nunca).
+
+Está en `app/poker-solo.js`, encima de las mismas reglas de `poker-motor.js` y `baraja.js`. La partida se guarda en `S.gm`, como los demás juegos de mesa; lo real vive en `S.pk`. Por dentro, 1 ficha es 0.01, para que todo reparto quede en fichas enteras. Se revisa con `node pruebas/poker_solo.js` (reglas y niveles) y `python3 pruebas/poker_solo.py` (pantallas, y que lo real quede idéntico).
 
 ## Sin internet
 

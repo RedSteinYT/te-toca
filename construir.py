@@ -1,6 +1,6 @@
 # Arma la página web (carpeta docs) a partir de app/: agrega configuración, instalación y copia sin conexión.
 import os,shutil,hashlib,json,sys,datetime,glob
-NUM='1.7.0' # número de versión: se sube a mano cuando hay algo grande
+NUM='1.8.0' # número de versión: se sube a mano cuando hay algo grande
 # ---------- Protocolo: ningún juego se publica incompleto ----------
 # Con sala: su invitación (imagen en las tres mesas y mensaje) y su pantalla de "Conectando". Todos: su personaje en las imágenes de compartir la app
 def protocolo(d='app'):
@@ -13,6 +13,8 @@ def protocolo(d='app'):
     # Dos juegos con el mismo nombre de acción: el segundo anula al primero sin avisar (pasó con Lobo y Escalera)
     B=''.join(re.findall(r'^(?:const A = |Object\.assign\(A, )\{$.*?^\}\)?;',A,re.M|re.S)); pro=set(re.findall(r'(?:^  |[;})\]\w"], )(\w+): (?:async )?(?:\(|\w+ =>)',B,re.M)); otros=[(x,os.path.basename(f)) for f in sorted(glob.glob(d+'/*.js')) for x in re.findall(r'\bA\.(\w+) = (?!=)',open(f,encoding='utf-8').read())]
     F+=[f'{x}: ese nombre de acción ya existe y {f} lo pisa' for i,(x,f) in enumerate(otros) if x in pro or x in [y for y,_ in otros[:i]]]
+    # Las clases de la página de computadora no se repiten en la app: sus estilos se pisan (pasó con .pcs y las cartas del Poker)
+    pcl=lambda f:set(re.findall(r'\bpc[a-z0-9]+\b',' '.join(re.findall(r'class="([^"]*)"',open(f,encoding='utf-8').read())))); F+=[f'.{c}: la usan pc.js y {os.path.basename(f)}, y un estilo pisa al otro' for f in sorted(glob.glob(d+'/*.js')) if not f.endswith('/pc.js') for c in sorted(pcl(f)&pcl(d+'/pc.js'))]
     if len(pro)<200: F.append(f'no pude leer las acciones: {len(pro)}')
     if len(con)<18 or len(todos)<22: F.append(f'no pude leer la lista de juegos: {len(con)} con sala, {len(todos)} en total')
     return con,todos,F

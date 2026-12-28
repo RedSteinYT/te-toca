@@ -19,7 +19,7 @@ const PK = (() => {
   function deal(g, rnd = Math.random) {
     const ids = active(g), ok = id => ids.includes(id);
     const dealer = g.last == null ? ids[Math.floor(rnd() * ids.length)] : next(g, g.last, ok);
-    const cc = next(g, dealer, ok), cg = next(g, cc, ok), p = {};
+    const cc = ids.length === 2 ? dealer : next(g, dealer, ok), cg = next(g, cc, ok), p = {}; // entre dos, quien reparte pone la ciega chica
     ids.forEach(id => p[id] = { fold: false, allin: false, bet: 0, total: 0, acted: false });
     g.n++; g.last = dealer; g.round = { n: g.n, dealer, cc, cg, street: 0, high: g.bb, turn: cg, order: ids, p };
     put(g, cc, g.sb); put(g, cg, g.bb); turn(g, cg);
