@@ -1,6 +1,6 @@
 # Arma la página web (carpeta docs) a partir de app/: agrega configuración, instalación y copia sin conexión.
 import os,shutil,hashlib,json,sys,datetime,glob
-NUM='1.4.1' # número de versión: se sube a mano cuando hay algo grande
+NUM='1.5.0' # número de versión: se sube a mano cuando hay algo grande
 # ---------- Protocolo: ningún juego se publica incompleto ----------
 # Con sala: su invitación (imagen en las tres mesas y mensaje) y su pantalla de "Conectando". Todos: su personaje en las imágenes de compartir la app
 def protocolo(d='app'):
@@ -35,7 +35,7 @@ def rachas(d='app',yo=None,raiz='.'):
         for b,q in((len(set(lista(nom,j)))==n8,f'{n8} nombres de etapa distintos (NOMB en racha.js)'),
           (pi.count('\n      { c: ')==n8-1 and '[null' in pi,f'el traje de su mascota en las {n8} etapas (PIEL en racha.js)'),(len(re.findall(r'\n      \{ (?:m|b): ',mu))==n8,f'su mundo en las {n8} etapas (MUNDO en racha.js)'),(f'{j}:' in base,'el color de su mascota (BASE en racha.js)'),
           (f'cuadroDia("{j}"' in o,'el reto del día y su racha en los ajustes (cuadroDia)'),(f'bandaR("{j}"' in o,'la racha en la pantalla final (bandaR)'),(f'MA("{j}", "yay"' in o,'su mascota evolucionada en la pantalla final (MA)'),('"Tu racha", RACHT' in o,'"Tu racha" en Cómo se juega (RACHT)'),
-          (f'TJ.reto.mascota("{j}"' in E,'su mascota evolucionada en la pantalla de Conectando (espera.js)'),(f'"{j}"' in lle,'abrir el reto desde la notificación (lleva en avisos.js)'),(n in trozo(V,'A.lavcam =','\n'),'su nombre en la ventana de la campana (A.lavcam en avisos.js)'),
+          (f'TJ.reto.mascota("{j}"' in E,'su mascota evolucionada en la pantalla de Conectando (espera.js)'),(f'"{j}"' in lle,'abrir el reto desde la notificación (lleva en avisos.js)'),('RETO.fichas()' in trozo(V,'A.lavcam =','\n') and 'Object.keys(DIARIO)' in trozo(T,'fichas: () =>','\n'),'su ficha en la campana, para elegir si se lo recuerdan (RETO.fichas en A.lavcam)'),
           (f'{j}: "{n}"' in jue,'su nombre en la notificación, igual que en el juego (JUEGO en construir.py)'),(len(set(lista(dice,j)))==n8,f'una frase de notificación por etapa (DICE en construir.py)'),
           (all(os.path.exists(f'{raiz}/iconos/aviso/{j}-{i}.{x}') for i in range(n8) for x in('png','jpg')),'los dibujos de su notificación: python3 pruebas/dibujos_aviso.py'),(f"'{j}':" in trozo(P,'ACABA={','}'),'su forma de terminar el reto (ACABA en pruebas/rachas.py)')):
             if not b: F.append(f'{j}: falta {q}')
@@ -109,18 +109,26 @@ const DIAS = [0, 3, 7, 14, 30, 60, 100, 365], JUEGO = { escalera: "Escalera", se
   escalera: ["El reto de hoy ya está listo. ¿Subes?", "Desde el tejado se ve bonito, pero falta subir hoy.", "Aquí en las nubes todos preguntan por ti.", "Llegamos hasta la cumbre. ¡No me sueltes ahora!", "Astronauta llamando a la Tierra: ¿dónde estás?", "Las estrellas se quedan despiertas para verte jugar.", "Cruzamos una galaxia entera. No la perdamos hoy.", "Las leyendas nunca se saltan un día."],
   seis: ["La palabra de hoy sigue en secreto.", "Las letras ya están encendidas. Solo faltas tú.", "Tengo la varita lista. Me falta tu palabra.", "Las letras de cristal son delicadas: que no se rompa la racha.", "Si no juegas hoy, se viene la tormenta.", "El dragón tiene hambre de letras.", "Lo leí en las estrellas: hoy sí juegas.", "Hasta las leyendas tienen tarea hoy."] };
 const hoyN = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }, hoyK = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+// e.x: el juego que la persona no quiere que le recuerden. No se nombra ni cuenta como pendiente
+// q.hs: las horas de hoy, de una a tres, calculadas por la app (horas, en avisos.js). Con el reloj se sabe qué aviso toca: 0 el que eligió, 1 "se te olvidó", 2 "antes de dormir".
+// "sale" guarda a qué hora salió el primero de hoy: "se te olvidó" solo se dice si de verdad se le avisó antes
+const HH = h => `${h === 13 ? "a la" : "a las"} ${h % 12 || 12} ${h < 12 ? "a" : "p"}. m.`;
 const muestra = async que => {
-  let q = {}, no = false; try { const c = await caches.open("tt-aviso"), r = await c.match("racha"), x = await c.match("no"); if (r) q = await r.json(); no = !!x && await x.text() === hoyK(); } catch {}
-  const n = hoyN(), mismo = q.n === n, L = Object.keys(JUEGO).map(j => { const e = (q.j || {})[j] || {}; return { j, falta: !(mismo && e.h), r: e.u >= n - 1 ? e.r || 0 : 0 }; }).sort((a, b) => b.r - a.r), F = L.filter(x => x.falta), o = F[0] || L[0], et = DIAS.reduce((m, d, i) => o.r >= d ? i : m, 0), otro = F[1];
-  const hola = que === "hola", descansa = F.length > 0 && (no || mismo && !!q.no), listo = !hola && (!F.length || descansa), t = hola ? "¡Listo! Así te voy a avisar" : listo ? descansa ? "Hoy descansas" : "¡Reto cumplido!" : o.r > 1 ? `¡Te toca! Salva tu racha de ${o.r} días` : o.r ? "¡Te toca! Ayer empezaste una racha" : `¡Te toca! Aún no has hecho tu reto de ${JUEGO[o.j]}`;
-  const b = hola ? "A las 7 p. m., y solo si te falta un reto." : listo ? descansa ? "Mañana hay retos nuevos." : "Mañana hay retos nuevos. ¡Te espero!" : DICE[o.j][et] + (otro && otro.r > 1 ? ` También están en juego tus ${otro.r} días de ${JUEGO[otro.j]}.` : otro ? ` También te falta ${JUEGO[otro.j]}.` : "");
-  return self.registration.showNotification(t, { body: b, icon: `iconos/aviso/${o.j}-${et}.png`, image: `iconos/aviso/${o.j}-${et}.jpg`, badge: "iconos/aviso/placa.png", tag: "reto", lang: "es", silent: listo, vibrate: listo ? undefined : [90, 60, 90, 60, 220], data: { j: o.j }, actions: hola || listo ? [] : [{ action: "va", title: "¡Voy!" }, { action: "no", title: "Hoy no" }] });
+  let q = {}, no = false, sale = null; try { const c = await caches.open("tt-aviso"), r = await c.match("racha"), x = await c.match("no"), y = await c.match("sale"); if (y) { sale = await y.json(); if (sale.k !== hoyK()) sale = null; } if (r) q = await r.json(); no = !!x && await x.text() === hoyK(); } catch {}
+  const n = hoyN(), mismo = q.n === n, L = Object.keys(JUEGO).map(j => { const e = (q.j || {})[j] || {}; return { j, no: !!e.x, falta: !e.x && !(mismo && e.h), r: e.u >= n - 1 ? e.r || 0 : 0 }; }).sort((a, b) => a.no - b.no || b.r - a.r), F = L.filter(x => x.falta), o = F[0] || L[0], et = DIAS.reduce((m, d, i) => o.r >= d ? i : m, 0), otro = F[1];
+  const hs = Array.isArray(q.hs) && q.hs.length ? q.hs : [19], h0 = new Date(Date.now() + 12e4).getHours(), i0 = Math.max(0, hs.filter(h => h <= h0).length - 1), va = sale ? h0 - sale.h : 0, cual = !i0 ? 0 : hs[i0] === 22 ? 2 : va > 0 ? 1 : 0;
+  const hola = que === "hola", descansa = L.every(x => x.no) || F.length > 0 && (no || mismo && !!q.no), listo = !hola && (!F.length || descansa), t = hola ? "¡Listo! Así te voy a avisar" : listo ? descansa ? "Hoy descansas" : "¡Reto cumplido!" : cual === 1 ? o.r > 1 ? `¡Oye! Se te olvidó tu racha de ${o.r} días` : `¡Oye! Se te olvidó tu reto de ${JUEGO[o.j]}` : cual === 2 ? o.r > 1 ? `Antes de dormir, salva tu racha de ${o.r} días` : `Antes de dormir, haz tu reto de ${JUEGO[o.j]}`: o.r > 1 ? `¡Te toca! Salva tu racha de ${o.r} días` : o.r ? "¡Te toca! Ayer empezaste una racha" : `¡Te toca! Aún no has hecho tu reto de ${JUEGO[o.j]}`;
+  const b = hola ? `Será ${HH(hs[0])}, y solo si te falta un reto. Si se te olvida, te lo recuerdo.` : listo ? descansa ? "Mañana hay retos nuevos." : "Mañana hay retos nuevos. ¡Te espero!" : [h0 < 12 ? "¡Buenos días! " : "", `Te avisé hace ${va === 1 ? "una hora" : va + " horas"}. `, h0 < 23 ? `Quedan ${24 - h0} horas para la medianoche. ` : "Queda una hora para la medianoche. "][cual] + DICE[o.j][et] + (otro && otro.r > 1 ? ` También están en juego tus ${otro.r} días de ${JUEGO[otro.j]}.` : otro ? ` También te falta ${JUEGO[otro.j]}.` : "");
+  if (!hola && !listo && !sale) try { await (await caches.open("tt-aviso")).put("sale", new Response(JSON.stringify({ k: hoyK(), h: h0 }))); } catch {}
+  return self.registration.showNotification(t, { body: b, icon: `iconos/aviso/${o.j}-${et}.png`, image: `iconos/aviso/${o.j}-${et}.jpg`, badge: "iconos/aviso/placa.png", tag: "reto", renotify: !listo, lang: "es", silent: listo, vibrate: listo ? undefined : [90, 60, 90, 60, 220], data: { j: o.j }, actions: hola || listo ? [] : [{ action: "va", title: "¡Voy!" }, { action: "no", title: "Hoy no" }] });
 };
+// "Hoy no": se le dice al servidor, para que hoy no mande los avisos que falten
+const calla = async () => { try { const s = await self.registration.pushManager.getSubscription(); if (s) await fetch("@AVI@/anota", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ s: s.toJSON(), z: Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Lima", hecho: true }) }); } catch {} };
 self.addEventListener("push", e => { let q = "reto"; try { q = e.data.json().t; } catch {} e.waitUntil(muestra(q)); });
 self.addEventListener("notificationclick", e => {
   e.notification.close(); const j = (e.notification.data || {}).j;
-  if (e.action === "no") return e.waitUntil(caches.open("tt-aviso").then(c => c.put("no", new Response(hoyK()))));
+  if (e.action === "no") return e.waitUntil(Promise.all([caches.open("tt-aviso").then(c => c.put("no", new Response(hoyK()))), calla()]));
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async L => { const c = L.find(x => new URL(x.url).pathname.startsWith(new URL("./", location).pathname)); if (c) { try { await c.focus(); } catch {} return c.postMessage({ va: j }); } return self.clients.openWindow("./?va=" + j); }));
 });
-''')
+'''.replace('@AVI@',AVI))
 print(len(F),'archivos',round(sum(os.path.getsize(D+'/'+f) for f in F)/1e6,1),'MB versión',v)

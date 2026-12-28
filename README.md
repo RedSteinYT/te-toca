@@ -4,7 +4,7 @@ Veintidós juegos para reuniones familiares en un solo celular, o en varios a la
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **1.4.1**
+Versión actual: **1.5.0**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Lobo, y Dibuja y adivina.
 - **De palabras:** Escalera y Seis intentos.
@@ -17,7 +17,12 @@ Los juegos de mesa y de cartas también se pueden jugar contra la app.
 
 Escalera y Seis intentos tienen un reto por día, igual en todos los celulares. Cada día seguido suma a la racha, y con ella evoluciona todo lo del juego: la mascota, el fondo, su tarjeta en el inicio, la partida, el final y la imagen para compartir. Son ocho etapas: al empezar y a los 3, 7, 14, 30, 60, 100 y 365 días.
 
-Si falta un reto, Te Toca lo recuerda al abrirse. Quien quiera puede activar además una notificación a las 7 p. m., que sale solo si falta. El servidor de `avisos/` guarda únicamente la dirección del celular y si ya cumplió ese día: el nombre del juego, la racha y el dibujo los pone el propio celular.
+Si falta un reto, Te Toca lo recuerda al abrirse. En la campana del inicio, o en los ajustes de cada juego, se elige de qué juegos: el que no interesa no se nombra en la ventana ni en la notificación, y su racha no se toca. Quien quiera puede activar además la notificación: elige una hora en la misma campana (si no elige, las 7 p. m.) y la app calcula las demás, que salen solo si aún falta un reto y si valen la pena:
+
+- **"Se te olvidó"**, a medio camino entre su hora y las 10 p. m., si quedan al menos 2 horas libres a cada lado.
+- **"Antes de dormir"**, a las 10 p. m., si eligió una hora anterior.
+
+Así, con las 9 a. m. son hasta tres (9, 3 y 10), con las 7 p. m. son hasta dos y con las 11 p. m. es una sola. Al cumplir los retos o tocar "Hoy no", ese día no llega ninguna más. El servidor de `avisos/` guarda únicamente la dirección del celular, sus horas y si ya cumplió ese día: qué juegos eligió, el nombre del juego, la racha y el dibujo los pone el propio celular.
 
 ## Festividades
 
@@ -127,7 +132,7 @@ Un juego con reto diario cumple además con todo esto. La regla es una: **todo l
 
 6. Su tarjeta en el inicio, con el nombre de la etapa.
 7. Su fila en la ventana "¡Te toca!": la mascota, el mundo y los días de la racha.
-8. En sus ajustes: la tarjeta del reto del día, la barra con lo que falta para la siguiente etapa y los dos interruptores (recordar al abrir y notificación).
+8. En sus ajustes: la tarjeta del reto del día, la barra con lo que falta para la siguiente etapa y el interruptor "Recordarme este reto", que dice cómo se lo recuerda y vale solo para ese juego.
 9. "Tu racha en…": las ocho etapas, con las que faltan en silueta y "Aquí vas" en la actual.
 10. La partida del reto.
 11. La pantalla final: la mascota, la racha que sube y la celebración a pantalla completa, con sonido, al cambiar de etapa.
@@ -135,17 +140,17 @@ Un juego con reto diario cumple además con todo esto. La regla es una: **todo l
 13. Su pantalla de "Conectando".
 14. "Tu racha" en Cómo se juega.
 
-**La notificación de las 7 p. m.**
+**La notificación**
 
-15. Su nombre y una frase por etapa, en el tono de su mascota (`JUEGO` y `DICE` en `construir.py`).
+15. Su nombre y una frase por etapa, en el tono de su mascota (`JUEGO` y `DICE` en `construir.py`). La misma frase acompaña a los tres avisos del día: su hora, "se te olvidó" y "antes de dormir".
 16. Sus dibujos por etapa: `python3 pruebas/dibujos_aviso.py`.
 17. Al tocarla se abre su reto. Si hay una partida a medias, pregunta antes. Si ya se cumplió, no molesta.
-18. Su nombre en la ventana de la campana del inicio.
+18. Su ficha en "¿De qué juegos?", en la campana del inicio, para que quien no lo quiera lo quite. Sale sola al agregarlo a `DIARIO` y empieza elegida.
 
 **Antes de publicar**
 
 19. Su forma de terminar el reto en `pruebas/rachas.py` y una partida terminada en `pruebas/logro_racha.py`.
-20. Pasan `rachas`, `rachas-chico`, `reto`, `avisos` y `campana`, y se revisan a ojo las hojas de `evolucion.py`, `logro_racha.py` y `dibujos_aviso.py`.
+20. Pasan `rachas`, `rachas-chico`, `reto`, `avisos`, `avisos_antes` y `campana`, y se revisan a ojo las hojas de `evolucion.py`, `logro_racha.py` y `dibujos_aviso.py`.
 
 El juego entra al sistema al agregarlo a `DIARIO`, en `app/letras.js`. Desde ese momento `construir.py` revisa los puntos 4, 8, 11, 13 a 16, 18 y 19, y que los dibujos de la notificación estén al día. Si falta algo, dice qué y no arma la página. Lo demás se revisa con las pruebas y a ojo.
 
