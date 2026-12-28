@@ -1580,7 +1580,7 @@ function rcon(req) { // req: crear o entrar. Sin req, vuelve a la sala guardada
   if (req) { TJ.olvida(); RS.req = req; RS.d = null; RS.t0 = Date.now(); RS.n = 0; } else if (!RS.t0 || RS.st === "on") RS.t0 = Date.now();
   rstop(); RS.st = "con"; let ws; try { ws = new WebSocket(rurl().replace(/^http/, "ws") + "/ws"); } catch { return rback(); } RS.ws = ws;
   const lim = setTimeout(() => { if (ws.readyState !== 1) try { ws.close(); } catch {} }, 20000);
-  ws.onopen = () => { clearTimeout(lim); RS.ult = Date.now(); const m = S.rm; ws.send(JSON.stringify({ ver: 7, ...(RS.req || { t: "entrar", sala: m.sala, id: m.id, tok: m.tok, k: m.k }) })); };
+  ws.onopen = () => { clearTimeout(lim); RS.ult = Date.now(); const m = S.rm; ws.send(JSON.stringify({ ver: 8, ...(RS.req || { t: "entrar", sala: m.sala, id: m.id, tok: m.tok, k: m.k, ...m.j === "tele" && TJ.tel.saluda(m.sala) }) })); };
   ws.onmessage = e => { RS.ult = Date.now(); let m; try { m = JSON.parse(e.data); } catch { return; } rmsg(m); };
   ws.onclose = () => { clearTimeout(lim); if (RS.ws === ws) { RS.ws = null; rback(); } };
   RS.pg = setInterval(() => { if (Date.now() - RS.ult > 22000 && ws.readyState === 1) { ws.onclose = null; RS.ws = null; try { ws.close(); } catch {} return rback(); } renv({ t: "p" }); }, 9000);
@@ -1599,7 +1599,7 @@ const rdraw = () => { // redibuja sin perder lo que alguien está escribiendo ni
 };
 function rmsg(m) {
   if (m.t === "yo") { const o = S.rm; S.rm = { sala: m.sala, id: m.id, tok: m.tok, j: o && o.sala === m.sala ? o.j : null, k: o && o.sala === m.sala ? o.k : null, ck: o && o.sala === m.sala && o.id === m.id ? o.ck : null, nb: o && o.sala === m.sala && o.id === m.id ? o.nb : null, m: o && o.sala === m.sala && o.id === m.id ? o.m : {} }; RS.req = null; RS.st = "on"; RS.n = 0; RS.vol = 1; save(); return; }
-  if (m.t === "v") return rcola(m); if (m.t === "tr" || m.t === "tr0") return TJ.traza(m);
+  if (m.t === "v") return rcola(m); if (m.t === "tr" || m.t === "tr0") return TJ.traza(m); if (m.t[0] === "h") return TJ.tel.llega(m);
   if (m.t === "no") return m.e === "ya" || RE[m.e] ? toast(RE[m.e]) : 0;
   if (m.t === "otro") return rfuera("Abriste esta sala en otra pantalla");
   if (m.t === "e") { if (m.e === "nosala" && S.rm && !RS.req) return rfuera("Esa sala ya terminó"); return rfuera(RE[m.e] || "No se pudo entrar"); }

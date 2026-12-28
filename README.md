@@ -1,12 +1,12 @@
 # Te Toca
 
-Veintitrés juegos para reuniones familiares en un solo celular, o en varios a la vez.
+Veinticuatro juegos para reuniones familiares en un solo celular, o en varios a la vez.
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **1.9.0**
+Versión actual: **1.10.0**
 
-- **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Respuesta popular, Lobo, y Dibuja y adivina.
+- **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Respuesta popular, Lobo, Dibuja y adivina, y Teléfono malogrado.
 - **De palabras:** Escalera y Seis intentos.
 - **De cartas:** Poker, La Burra, 8 locos y Blackjack.
 - **De mesa:** Misterio en la mansión, Ludo, Dados mentirosos, Bingo, Cuatro en línea, Batalla naval, Damas y Ajedrez.
@@ -77,6 +77,18 @@ Todos responden la misma pregunta con una sola palabra, en secreto, y cada quien
 
 `node pruebas/popular.js` mide las sugerencias y juega miles de partidas.
 
+## Teléfono malogrado
+
+Una frase viaja de mano en mano: uno la dibuja, el siguiente escribe lo que ve en ese dibujo, el siguiente dibuja eso, y así. No hay puntos: al final se ve paso a paso cómo cambió. Las reglas están en `motores.js` (`tele`) y las frases y pantallas en `app/telefono.js`.
+
+- **En sala** hay una frase por persona y todas viajan a la vez, así que nadie espera su turno. A nadie le toca dos veces la misma. **En un celular** hay una sola, y cada partida la empieza otra persona.
+- **Los pasos son siempre pares**, para que cada viaje termine en palabras. Con un grupo par, cada quien dibuja su propia frase; con uno impar, la dibuja la siguiente persona.
+- **Las frases** salen de una lista escrita a mano y de piezas que se combinan (quién, qué hace, dónde): más de 400 000. También se puede escribir una propia.
+- **Los dibujos** se guardan en pocas letras (`guarda` y `lee`): se quitan los puntos que no cambian la forma y cada uno se anota como distancia al anterior. Un dibujo normal pesa menos de 3 KB y nunca pasa de 9.
+- **En sala, los dibujos viajan aparte** del estado de la partida: a cada celular le llega cada uno una sola vez, y solo cuando le toca verlo. Todos guardan una copia cifrada de cada dibujo; si el servidor se reinicia, se los devuelven.
+
+`node pruebas/telefono.js` juega miles de partidas y `python3 pruebas/tele.py` las juega en celulares de verdad.
+
 ## Sin internet
 
 La página se guarda completa en el celular la primera vez que se abre. Desde entonces, todo lo que se juega con un solo celular funciona sin conexión.
@@ -91,7 +103,7 @@ Te Toca está pensado para el celular y se maneja con el dedo. En una computador
 
 ## Salas con varios celulares
 
-Diecinueve de los veintitrés juegos se pueden jugar en una sala: cada persona usa su celular y entra con un QR o un código de 4 letras.
+Veinte de los veinticuatro juegos se pueden jugar en una sala: cada persona usa su celular y entra con un QR o un código de 4 letras.
 
 - **La partida no depende del celular de nadie.** Si quien creó la sala cierra la app, el juego sigue y otra persona pasa a administrar.
 - **El servidor decide.** Reparte, saca los dibujos y valida al ganador. Cada celular recibe solo sus propios cartones.
@@ -130,8 +142,9 @@ Un juego nuevo no se publica hasta cumplir con todo esto:
 4. Su personaje en las imágenes para compartir la app: la combi y "Se fue la luz".
 5. Animaciones, sonidos y diseño al nivel de los demás, y la revisión de que nada más se rompió.
 6. Que se vea bien en todas las fechas: un día normal y con cada festividad.
+7. Si tiene sala, la versión mínima del celular en `PIDE` (`servidor/server.js`) y la nueva en `ver` (`app/app.js`): un celular que todavía no se actualizó recibe el aviso de hacerlo, en lugar de entrar a un juego que no conoce.
 
-`construir.py` comprueba que existan las piezas de los puntos 2, 3 y 4, y que el juego esté anotado en el punto 6. Si falta algo, dice qué y no arma la página.
+`construir.py` comprueba que existan las piezas de los puntos 2, 3, 4 y 7, y que el juego esté anotado en el punto 6. Si falta algo, dice qué y no arma la página.
 
 ### Cómo se mira un juego en cada fecha
 

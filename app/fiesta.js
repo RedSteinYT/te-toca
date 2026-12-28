@@ -79,6 +79,9 @@ window.TTF = ({ on, T, cols, buzz }) => {
     // movimientos
     vuelo: L((v = 1) => golpe(0, .2, .2 * v, 600, { hz2: 2300, a: .06, q: .9 })),
     baja: L((v = 1) => { golpe(0, .05, .9 * v, 1900, { hz2: 700, q: .7 }); voz(170, 0, .06, .3 * v, { f2: 80 }); }),
+    // Lápiz sobre papel: tres rasgueos cortos. Risa: el teléfono se malogró
+    lapiz: L((v = 1) => { for (let i = 0; i < 3; i++) golpe(i * .062 + Math.random() * .012, .045, (.2 + Math.random() * .1) * v, 3300 + Math.random() * 1500, { hz2: 2400, a: .012, q: 1.1 }); }),
+    risa: L(() => { [[0, 640], [.13, 700], [.26, 620], [.39, 560], [.53, 470]].forEach(([t, f], i) => { voz(f, t, .085, .24, { f2: f * .8, w: "triangle", a: .012, lp: 2400, eco: .1 }); golpe(t, .03, .1, 1900, { q: .8 }); }); mad(330, .7, .2); }),
     desliza: L((v = 1) => golpe(0, .13, .42 * v, 3200, { hz2: 1500, a: .035, q: .8 })),
     arrebata: L(() => { golpe(0, .16, .6, 900, { hz2: 3600, a: .05, q: 1.1 }); voz(420, .02, .15, .12, { f2: 1250, w: "triangle" }); golpe(.17, .04, .6, 2100, { hz2: 900 }); }),
     baraja: L(() => { for (let k = 0; k < 2; k++) for (let i = 0; i < 13; i++) golpe(k * .34 + i * .019, .014, .34 + i * .012, 2600 - i * 60, { q: 1.4 }); golpe(.62, .16, .4, 1500, { hz2: 3000, a: .05 }); }),

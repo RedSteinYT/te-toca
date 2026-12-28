@@ -1,6 +1,6 @@
 // Servidor de salas de Te Toca: junta celulares por WebSocket. No guarda nada en disco.
 const http = require("http"), crypto = require("crypto"), zlib = require("zlib"), { WebSocketServer } = require("ws"), { JUEGOS } = require("./juegos");
-const PUERTO = process.env.PORT || 8787, LETRAS = "BCDFGHJKLMNPQRSTVWXZ", TOPE = 400, PIDE = { misterio: 4, escalera: 6, seis: 5, popular: 7 }; // PIDE: versión mínima del celular para cada juego
+const PUERTO = process.env.PORT || 8787, LETRAS = "BCDFGHJKLMNPQRSTVWXZ", TOPE = 400, PIDE = { misterio: 4, escalera: 6, seis: 5, popular: 7, tele: 8 }; // PIDE: versión mínima del celular para cada juego
 if (!process.env.SECRETO) console.warn("Falta SECRETO: las partidas no sobrevivirán a un reinicio");
 const LLAVE = crypto.createHash("sha256").update(process.env.SECRETO || crypto.randomBytes(32)).digest();
 const salas = new Map(), socks = new Map(); // código -> sala, código -> Map(id -> ws)
@@ -10,7 +10,16 @@ const cifrar = o => { const iv = crypto.randomBytes(12), c = crypto.createCipher
 const abrir = s => { try { const b = Buffer.from(s, "base64"), d = crypto.createDecipheriv("aes-256-gcm", LLAVE, b.subarray(0, 12)); d.setAuthTag(b.subarray(12, 28)); const o = JSON.parse(zlib.inflateRawSync(Buffer.concat([d.update(b.subarray(28)), d.final()]), { maxOutputLength: 1e6 })); return Date.now() - o.hora < 12 * 3600e3 ? o : null; } catch { return null; } };
 
 const manda = (ws, o) => { if (ws.readyState === 1) ws.send(typeof o === "string" ? o : JSON.stringify(o)); };
-function avisar(s) { const m = socks.get(s.cod); if (!m || !m.size) return; const t = Date.now(), k = cifrar({ hora: t, s: s.datos() }); for (const [id, ws] of m) if (s.jug[id]) manda(ws, { t: "v", d: { ...s.vista(id, t), ...s.extra(id, t) }, k }); }
+function avisar(s) { const m = socks.get(s.cod); if (!m || !m.size) return; const t = Date.now(), k = cifrar({ hora: t, s: s.datos() }); if (s.hojas) hojas(s, m, t); for (const [id, ws] of m) if (s.jug[id]) manda(ws, { t: "v", d: { ...s.vista(id, t), ...s.extra(id, t) }, k }); }
+// Los dibujos de Teléfono malogrado pesan: a cada celular le llegan una sola vez y solo cuando le toca verlos (hj), y todos guardan una copia cifrada de cada uno (hc)
+function hojas(s, m, t) {
+  const g = s.g; if (!g || !g.hj) return; const r = `${s.cod}/${s.ronda}`; for (const [id, ws] of m) { if (!s.jug[id]) continue; if (ws.hr !== r) { ws.hr = r; ws.hv = new Set(); ws.hc = new Set(); }
+    const l = {}; for (const h of s.hojas(id)) if (g.hj[h] && !ws.hv.has(h)) { ws.hv.add(h); l[h] = g.hj[h]; } if (Object.keys(l).length) manda(ws, { t: "hj", r, l });
+    for (const h in g.hj) if (!ws.hc.has(h)) { ws.hc.add(h); const c = s.cif = s.cif && s.cif.r === r ? s.cif : { r, k: {} }; manda(ws, { t: "hc", r, h, k: c.k[h] = c.k[h] || cifrar({ hora: t, hoja: h, r, v: g.hj[h] }) }); } }
+}
+// Después de un reinicio faltan los dibujos: se los pide a quien vuelve
+const pideHojas = (ws, s) => { if (!s.hojas) return; const l = s.faltanHojas(); if (l.length) manda(ws, { t: "hp", r: `${s.cod}/${s.ronda}`, l }); };
+const yaTiene = (ws, m) => { if (typeof m.hr !== "string" || m.hr.length > 20) return; const q = l => new Set(Array.isArray(l) ? l.slice(0, 200).filter(h => typeof h === "string" && h.length < 8) : []); ws.hr = m.hr; ws.hc = q(m.hc); ws.hv = q(m.hv); };
 // Tras un reinicio, la primera copia válida revive la sala. Si después llega otra donde la partida avanzó más, se usa esa.
 function revivir(cod, s, o, t) {
   if (!o || o.s.cod !== cod) return s; const J = JUEGOS[o.s.juego || "bingo"]; if (!J) return s;
@@ -39,13 +48,14 @@ wss.on("connection", ws => {
       if (ws.sala) return; const cod = String(m.sala || "").toUpperCase(); let s = salas.get(cod);
       if (typeof m.k === "string" && (!s || s.revivida)) s = revivir(cod, s, abrir(m.k), t);
       if (!s) return manda(ws, { t: "e", e: "nosala" }); if (s.juego !== "bingo" && !(m.ver >= (PIDE[s.juego] || 2))) return manda(ws, { t: "e", e: "version" });
-      if (m.id && s.regresa(m.id, m.tok, t)) { unir(ws, s, m.id); manda(ws, { t: "yo", sala: cod, id: m.id, tok: m.tok }); avisar(s); return dibujo(ws, s); }
+      if (m.id && s.regresa(m.id, m.tok, t)) { unir(ws, s, m.id); yaTiene(ws, m); manda(ws, { t: "yo", sala: cod, id: m.id, tok: m.tok }); pideHojas(ws, s); avisar(s); return dibujo(ws, s); }
       if (m.id && !m.n) return manda(ws, { t: "e", e: "fuera" });
       const r = s.entrar(m.n, m.c, t); if (r.e) return manda(ws, { t: "e", e: r.e }); unir(ws, s, r.id); manda(ws, { t: "yo", sala: cod, id: r.id, tok: r.tok }); avisar(s); return dibujo(ws, s);
     }
     const s = ws.sala; if (!s) return;
     if (m.t === "salir") { socks.get(s.cod).delete(ws.id); s.irse(ws.id, t); ws.sala = null; manda(ws, { t: "adios" }); return s.orden.length ? avisar(s) : cerrar(s); }
     if (m.t === "tr") { const q = s.trazo && s.trazo(ws.id, m.s); if (q) { const o = JSON.stringify({ t: "tr", k: s.g.k, s: q }); for (const [i, w] of socks.get(s.cod)) if (i !== ws.id) manda(w, o); } return; }
+    if (m.t === "hc") { if (!s.hojas || !Array.isArray(m.l)) return; const r = `${s.cod}/${s.ronda}`, f = new Set(s.faltanHojas()); let n = 0; for (const q of m.l.slice(0, 80)) { if (!Array.isArray(q) || !f.has(q[0]) || typeof q[1] !== "string") continue; const o = abrir(q[1]); if (o && o.r === r && o.hoja === q[0] && typeof o.v === "string") { s.g.hj[q[0]] = o.v; n++; } } if (n) hojas(s, socks.get(s.cod), t); return; }
     if (m.t === "a") { const e = s.hacer(ws.id, m.a, m.x, t); if (e) return manda(ws, { t: "no", a: m.a, e }); if (s.revivida && m.a !== "bingo") s.revivida = false; if (m.a === "sacar") { const w = socks.get(s.cod).get(m.x); if (w) { socks.get(s.cod).delete(m.x); w.sala = null; manda(w, { t: "e", e: "fuera" }); } } avisar(s); }
   });
   ws.on("close", () => { const s = ws.sala; if (!s) return; const k = socks.get(s.cod); if (!k || k.get(ws.id) !== ws) return; k.delete(ws.id); s.cayo(ws.id, Date.now()); avisar(s); });
