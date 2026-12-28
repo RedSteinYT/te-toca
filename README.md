@@ -4,7 +4,7 @@ Veintidós juegos para reuniones familiares en un solo celular, o en varios a la
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **1.4.0**
+Versión actual: **1.4.1**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Lobo, y Dibuja y adivina.
 - **De palabras:** Escalera y Seis intentos.
@@ -96,8 +96,17 @@ Un juego nuevo no se publica hasta cumplir con todo esto:
 3. Si tiene sala, su pantalla de carga en `app/espera.js`: su personaje, su escena, sus frases y su sonido.
 4. Su personaje en las imágenes para compartir la app: la combi y "Se fue la luz".
 5. Animaciones, sonidos y diseño al nivel de los demás, y la revisión de que nada más se rompió.
+6. Que se vea bien en todas las fechas: un día normal y con cada festividad.
 
-`construir.py` comprueba que existan las piezas de los puntos 2, 3 y 4. Si falta una, dice cuál y no arma la página.
+`construir.py` comprueba que existan las piezas de los puntos 2, 3 y 4, y que el juego esté anotado en el punto 6. Si falta algo, dice qué y no arma la página.
+
+### Cómo se mira un juego en cada fecha
+
+1. `python3 pruebas/juego_fiestas.py <juego>` lo recorre con cada fiesta: su tarjeta (y cada etapa de su racha, si tiene), el menú, la ayuda, la carga, la sala, la partida y el final. Mide que nada se mueva, que todo texto se lea sobre el color y el dibujo de la fiesta, que la tira no pise el título ni se pierda en el color de la tarjeta, que ningún botón se confunda con el fondo y que no quede el verde de siempre.
+2. Se mira su lámina, `pruebas/fotos/fiestas_<juego>.png`: una fila por pantalla y una columna por fiesta. Lo que se ve feo se arregla, aunque la medición lo apruebe.
+3. `python3 pruebas/juego_fiestas.py <juego> vista` lo anota en `pruebas/fiestas_vistas.json`. No lo anota si la medición falló o si la app cambió después de la lámina.
+
+El fondo de un menú o de un resultado se pinta con `FON`, nunca con `MINT`: `FON` es el verde de siempre un día normal y el color de la fiesta cuando toca. Una pantalla propia a la que no se llega jugando dos toques se agrega en `EXTRA`, dentro de la prueba.
 
 ## Agregar un juego con racha
 
@@ -150,8 +159,9 @@ Todo está en `app/festivos.js`, salvo la tonada. Regla principal: es solo adorn
 4. Su fecha esperada en `pruebas/festivos.py`.
 5. Se revisa a ojo en tres tamaños (320, 393 y 768 de ancho): que ningún adorno parezca una tilde en el logo, que el texto de los menús se lea bien sobre su color y que nada tape la cara de los personajes.
 6. Pasa `python3 pruebas/festivos.py antes=HEAD`: compara 68 pantallas con las de un día normal, botón por botón, y comprueba que los días normales siguen idénticos.
+7. Se miran todos los juegos con ella: `python3 pruebas/juego_fiestas.py todos`, como está en "Agregar un juego". También cuando se cambia el color, la tira o el dibujo de una que ya existe.
 
-`construir.py` revisa los puntos 1 a 4. Si falta algo, dice qué y no arma la página.
+`construir.py` revisa los puntos 1 a 4 y el 7. Si falta algo, dice qué y no arma la página.
 
 ## Probar
 

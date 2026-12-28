@@ -1,6 +1,6 @@
 # Arma la página web (carpeta docs) a partir de app/: agrega configuración, instalación y copia sin conexión.
 import os,shutil,hashlib,json,sys,datetime,glob
-NUM='1.4.0' # número de versión: se sube a mano cuando hay algo grande
+NUM='1.4.1' # número de versión: se sube a mano cuando hay algo grande
 # ---------- Protocolo: ningún juego se publica incompleto ----------
 # Con sala: su invitación (imagen en las tres mesas y mensaje) y su pantalla de "Conectando". Todos: su personaje en las imágenes de compartir la app
 def protocolo(d='app'):
@@ -57,7 +57,17 @@ def fiestas(d='app',raiz='.'):
         if f"'{k}':" not in cal and f"d['{k}']" not in P: F.append(f'{k}: falta su fecha en pruebas/festivos.py')
     F+=[f'{k}: tiene diseño y no está en el calendario (CAL en festivos.js)' for k in D if k not in con]
     return con,F
-_c,_t,_f=protocolo(); _r,_g=rachas(); _f+=_g; _d,_g=fiestas(); _f+=_g
+# ---------- Todo juego se mira vestido de cada fiesta ----------
+# Quien agrega un juego, una fiesta o cambia los colores de una, mira las láminas de pruebas/juego_fiestas.py y las anota. Está en el README, en "Agregar un juego"
+def vistas(todos,d='app',raiz='.'):
+    import sys; sys.path.insert(0,raiz+'/pruebas'); from vestidos import vestidos,VISTAS
+    F=vestidos(d); V=json.load(open(f'{raiz}/{VISTAS}',encoding='utf-8')) if os.path.exists(f'{raiz}/{VISTAS}') else {}; M=[]
+    if len(F)<13: M.append(f'no pude leer los colores de las fiestas: {len(F)}')
+    for j in sorted(todos):
+        x=[k for k in F if V.get(j,{}).get(k)!=F[k]]
+        if x: M.append(f"{j}: falta mirarlo con {'todas las fiestas' if len(x)==len(F) else ', '.join(x)} (python3 pruebas/juego_fiestas.py {j})")
+    return M
+_c,_t,_f=protocolo(); _r,_g=rachas(); _f+=_g; _d,_g=fiestas(); _f+=_g; _f+=vistas(_t)
 if _f: sys.exit('NO SE PUBLICA. Protocolo incompleto:\n  '+'\n  '.join(_f))
 print(f'protocolo completo: {len(_t)} juegos, {len(_c)} con sala, {len(_r)} con racha, {len(_d)} festividades')
 AVI=os.environ.get('TT_AVISOS','https://te-toca-avisos.netlify.app') # quién envía la notificación del reto del día (carpeta avisos)
