@@ -220,12 +220,16 @@ const MO = (() => {
   const bv = c => { const v = val(c); return v === "A" ? 11 : "JQK".includes(v) ? 10 : +v; }, suma = m => { let s = m.reduce((a, c) => a + bv(c), 0), a = m.filter(c => val(c) === "A").length; while (s > 21 && a) { s -= 10; a--; } return { s, blanda: a > 0 }; }, esBJ = m => m.length === 2 && suma(m).s === 21;
   const bj = { ...base, min: 1, max: 7, abierto: true, cfg: { r: 10 }, ops: { r: [5, 10, 20] },
     crear(ids, cfg, az) { const g = { orden: [...ids], fi: Object.fromEntries(ids.map(i => [i, 500])), ap: {}, m: {}, casa: [], fase: "apuesta", turno: null, r: 1, tr: cfg.r || 10, mazo: [], fin: null, ult: {} }; ev(g, "abre", null); return g; },
-    vivos: g => g.orden.filter(i => g.fi[i] > 0 || g.ap[i]), quien(g) { return g.fin ? [] : g.fase === "apuesta" ? g.orden.filter(i => g.fi[i] >= 10 && !g.ap[i]) : g.fase === "juego" ? [g.turno] : []; }, clave: g => g.fase === "apuesta" ? "a" + g.r : String(g.ev.n),
-    auto: g => g.fin ? 0 : g.fase === "casa" ? 1100 : g.fase === "pago" ? 7000 : 0,
+    vivos: g => g.orden.filter(i => g.fi[i] > 0 || g.ap[i]), quien(g) { return g.fin ? [] : g.fase === "apuesta" ? g.orden.filter(i => g.fi[i] >= 10 && !g.ap[i]) : g.fase === "seguro" ? g.orden.filter(i => g.m[i] && g.se[i] == null && g.fi[i] >= g.ap[i] / 2) : g.fase === "juego" ? [g.turno] : []; }, clave: g => g.fase === "apuesta" ? "a" + g.r : g.fase === "seguro" ? "s" + g.r : String(g.ev.n),
+    // El seguro: con un as a la vista, cada quien puede pagar la mitad de su apuesta a que la casa tiene blackjack. Paga 2 a 1. Lo deciden todos a la vez y después la casa mira su carta tapada.
+    // tope: en una sala sin reloj, quien no contesta en ese tiempo se queda sin seguro, para que la mesa siga
+    tope: g => g.fase === "seguro" ? 25000 : 0,
+    auto: g => g.fin ? 0 : g.fase === "mira" ? 900 : g.fase === "casa" ? 1100 : g.fase === "pago" ? 7000 : 0,
     da(g, az) { if (!g.mazo.length) g.mazo = mez(Array.from({ length: 6 }, baraja).flat(), az); return g.mazo.pop(); },
     mover(g, id, x, az) {
       if (g.fin) return "tarde"; if (x.a === "seguir") { if (g.fase !== "pago") return "mal"; this.tic(g, az); return; }
       if (g.fase === "apuesta") { if (g.ap[id]) return "yaaposto"; if (x.a !== "apuesta" || !Number.isInteger(x.n) || x.n < 10 || x.n % 10 || x.n > g.fi[id]) return "monto"; g.ap[id] = x.n; g.fi[id] -= x.n; ev(g, "apuesta", id, { m: x.n }); if (!this.quien(g).length) this.reparte(g, az); return; }
+      if (g.fase === "seguro") { if (x.a !== "seguro" || typeof x.s !== "boolean") return "tarde"; if (!g.m[id]) return "miras"; if (g.se[id] != null) return "yaseguro"; if (!this.quien(g).includes(id)) return "sinseguro"; const n = x.s ? g.ap[id] / 2 : 0; g.se[id] = n; g.fi[id] -= n; ev(g, n ? "seguro" : "noseg", id, { m: n }); if (!this.quien(g).length) g.fase = "mira"; return; }
       if (g.fase !== "juego") return "tarde"; if (g.turno !== id) return "noturno"; const h = g.m[id][g.h];
       if (x.a === "pedir") { const c = this.da(g, az); h.c.push(c); ev(g, "pide", id, { c }); if (suma(h.c).s >= 21) this.sigue(g, az); return; }
       if (x.a === "plantar") { ev(g, "planta", id); this.sigue(g, az); return; }
@@ -234,23 +238,26 @@ const MO = (() => {
       return "mal";
     },
     separa(g, id) { const h = g.m[id] && g.m[id][g.h]; return !!h && h.c.length === 2 && bv(h.c[0]) === bv(h.c[1]) && g.m[id].length < 4 && g.fi[id] >= h.a && !(h.s && val(h.c[0]) === "A"); },
-    reparte(g, az) { if (g.mazo.length < 80) g.mazo = mez(Array.from({ length: 6 }, baraja).flat(), az); g.m = {}; for (const i of g.orden) if (g.ap[i]) g.m[i] = [{ c: [this.da(g, az), this.da(g, az)], a: g.ap[i] }]; g.casa = [this.da(g, az), this.da(g, az)]; g.oculta = true; ev(g, "reparte", null); g.fase = "juego"; g.turno = null; g.h = 0; if (esBJ(g.casa)) { g.turno = null; g.oculta = false; g.fase = "casa"; return; } this.sigue(g, az, true); },
+    reparte(g, az) { if (g.mazo.length < 80) g.mazo = mez(Array.from({ length: 6 }, baraja).flat(), az); g.m = {}; for (const i of g.orden) if (g.ap[i]) g.m[i] = [{ c: [this.da(g, az), this.da(g, az)], a: g.ap[i] }]; g.casa = [this.da(g, az), this.da(g, az)]; g.oculta = true; ev(g, "reparte", null); g.fase = "juego"; g.turno = null; g.h = 0; g.se = {}; if (val(g.casa[0]) === "A") { g.fase = "seguro"; if (!this.quien(g).length) g.fase = "mira"; return; } if (esBJ(g.casa)) { g.turno = null; g.oculta = false; g.fase = "casa"; return; } this.sigue(g, az, true); },
     sigue(g, az, ini) { // siguiente mano por jugar
       const L = g.orden.filter(i => g.m[i]); let k = ini ? 0 : L.indexOf(g.turno), h = ini ? 0 : g.h + 1; for (; k < L.length; k++, h = 0) for (; h < g.m[L[k]].length; h++) { const c = g.m[L[k]][h].c; if (suma(c).s < 21) { g.turno = L[k]; g.h = h; return; } } g.turno = null; g.fase = "casa";
     },
     tic(g, az) {
+      // La casa mira: con blackjack la ronda termina ahí; si no lo tiene, se queda con los seguros y se juega
+      if (g.fase === "mira") { if (esBJ(g.casa)) { g.oculta = false; g.fase = "casa"; ev(g, "voltea", null, { mira: 1 }); return; } ev(g, "limpia", null, { se: { ...g.se } }); g.fase = "juego"; this.sigue(g, az, true); return; }
       if (g.fase === "casa") { if (g.oculta) { g.oculta = false; ev(g, "voltea", null); return; } const vivo = Object.values(g.m).flat().some(h => suma(h.c).s <= 21 && !(esBJ(h.c) && !h.s)); if (vivo && suma(g.casa).s < 17) { const c = this.da(g, az); g.casa.push(c); ev(g, "casa", null, { c }); return; } this.paga(g); return; }
       if (g.fase === "pago") { if (g.r >= g.tr || !g.orden.some(i => g.fi[i] >= 10)) { const m = Math.max(...g.orden.map(i => g.fi[i])); g.fin = { g: m ? g.orden.filter(i => g.fi[i] === m) : [] }; return; } g.r++; g.ap = {}; g.m = {}; g.casa = []; g.fase = "apuesta"; ev(g, "ronda", null); }
     },
-    paga(g) { const C = suma(g.casa).s, cb = esBJ(g.casa); g.ult = {}; for (const i in g.m) { let n = 0; for (const h of g.m[i]) { const s = suma(h.c).s, b = esBJ(h.c) && !h.s; h.r = s > 21 ? "pasa" : b && !cb ? "bj" : cb && !b ? "pierde" : C > 21 || s > C ? "gana" : s === C ? "empata" : "pierde"; const v = { pasa: 0, pierde: 0, empata: 1, gana: 2, bj: 2.5 }[h.r] * h.a; g.fi[i] += v; n += v - h.a; } g.ult[i] = n; } g.fase = "pago"; ev(g, "pago", null); },
-    solo(g, id, az) {
+    paga(g) { const C = suma(g.casa).s, cb = esBJ(g.casa); g.ult = {}; for (const i in g.m) { let n = 0; for (const h of g.m[i]) { const s = suma(h.c).s, b = esBJ(h.c) && !h.s; h.r = s > 21 ? "pasa" : b && !cb ? "bj" : cb && !b ? "pierde" : C > 21 || s > C ? "gana" : s === C ? "empata" : "pierde"; const v = { pasa: 0, pierde: 0, empata: 1, gana: 2, bj: 2.5 }[h.r] * h.a; g.fi[i] += v; n += v - h.a; } const q = g.se && g.se[i] || 0; if (q && cb) { g.fi[i] += 3 * q; n += 2 * q; } else n -= q; g.ult[i] = n; } g.fase = "pago"; ev(g, "pago", null); },
+    solo(g, id, az, niv) { // niv solo llega con los rivales de la app: de vez en cuando se animan al seguro. Por una persona ausente, la app nunca lo paga
+      if (g.fase === "seguro") return this.mover(g, id, { a: "seguro", s: !!niv && az(5) === 0 }, az);
       if (g.fase === "apuesta") { const f = g.fi[id], n = Math.max(10, Math.min(f, uno([10, 20, 20, 30, 50], az) * (f > 700 ? 2 : 1))); return this.mover(g, id, { a: "apuesta", n: Math.floor(Math.min(n, f) / 10) * 10 }, az); }
       const h = g.m[id][g.h], { s, blanda } = suma(h.c), d = bv(g.casa[0]), v = val(h.c[0]), dobla = h.c.length === 2 && g.fi[id] >= h.a; if (this.separa(g, id) && (v === "A" || v === "8" || "2379".includes(v) && d < 8 && v !== "9" || v === "9" && ![7, 10, 11].includes(d) || v === "6" && d < 7)) return this.mover(g, id, { a: "separar" }, az);
       if (dobla && !blanda && (s === 11 && d < 11 || s === 10 && d < 10 || s === 9 && d > 2 && d < 7)) return this.mover(g, id, { a: "doblar" }, az); const pide = blanda ? s < 18 || s === 18 && d > 8 : s < 12 || s === 12 && (d < 4 || d > 6) || s < 17 && d > 6; return this.mover(g, id, { a: pide ? "pedir" : "plantar" }, az);
     },
-    salir(g, id, az) { const t = g.turno === id; if (t) { g.h = 99; this.sigue(g, az); } g.orden = g.orden.filter(i => i !== id); delete g.m[id]; delete g.ap[id]; delete g.fi[id]; ev(g, "sale", id); if (g.fase === "apuesta" && g.orden.some(i => g.ap[i]) && !this.quien(g).length) this.reparte(g, az); },
+    salir(g, id, az) { const t = g.turno === id; if (t) { g.h = 99; this.sigue(g, az); } g.orden = g.orden.filter(i => i !== id); delete g.m[id]; delete g.ap[id]; delete g.fi[id]; if (g.se) delete g.se[id]; ev(g, "sale", id); if (g.fase === "seguro" && !this.quien(g).length) g.fase = "mira"; if (g.fase === "apuesta" && g.orden.some(i => g.ap[i]) && !this.quien(g).length) this.reparte(g, az); },
     ver(g, id) { const M = {}; for (const i in g.m) M[i] = g.m[i].map(h => ({ ...h, t: suma(h.c).s, bl: suma(h.c).blanda, bj: esBJ(h.c) && !h.s })); const mi = g.turno === id && g.fase === "juego" ? g.m[id][g.h] : null, cs = g.oculta ? g.casa.slice(0, 1) : g.casa;
-      return { orden: g.orden, fi: g.fi, ap: g.ap, m: M, casa: cs, oc: !!g.oculta && g.casa.length > 0, ct: cs.length ? suma(cs).s : 0, cbj: !g.oculta && esBJ(g.casa), fase: g.fase, turno: g.turno, h: g.h, r: g.r, tr: g.tr, ult: g.ult, ev: g.ev, fin: g.fin, op: mi ? { d: mi.c.length === 2 && g.fi[id] >= mi.a, s: this.separa(g, id) } : null, falta: this.quien(g) }; }
+      return { orden: g.orden, fi: g.fi, ap: g.ap, m: M, casa: cs, oc: !!g.oculta && g.casa.length > 0, ct: cs.length ? suma(cs).s : 0, cbj: !g.oculta && esBJ(g.casa), fase: g.fase, turno: g.turno, h: g.h, r: g.r, tr: g.tr, ult: g.ult, se: g.se || {}, os: g.fase === "seguro" && this.quien(g).includes(id) ? g.ap[id] / 2 : 0, ev: g.ev, fin: g.fin, op: mi ? { d: mi.c.length === 2 && g.fi[id] >= mi.a, s: this.separa(g, id) } : null, falta: this.quien(g) }; }
   };
 
   /* ================= Dibuja y adivina ================= */

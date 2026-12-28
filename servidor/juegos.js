@@ -255,7 +255,7 @@ const motor = k => { const M = MO[k]; return class extends Mesa {
   ajeno(i) { return this.enJuego() && (this.fase !== "juego" || !this.g || !M.vivos(this.g).includes(i)); }
   // En el misterio, quien acusó mal ya no juega pero sigue en la mesa mostrando cartas: basta con que quede alguien que pueda resolverlo
   alcanza(idos) { if (this.fase !== "juego") return true; const q = l => l.filter(i => !idos.includes(i)).length, v = q(M.vivos(this.g)); return k === "misterio" ? v > 0 && q(this.g.orden) >= M.min : v >= M.min; }
-  turno(t) { const g = this.g; this.tj = t; if (g.fin) { this.ck = null; return this.a("final", k === "misterio" ? 1500 : 2800, t); } const c = M.clave(g); if (c === this.ck) return; if (k === "pinta" && g.fase === "elige") this.tr = []; this.ck = c; this.a("juego", M.auto(g) || (M.quien(g).length ? this.cfg.t * 1000 : 0), t); }
+  turno(t) { const g = this.g; this.tj = t; if (g.fin) { this.ck = null; return this.a("final", k === "misterio" ? 1500 : 2800, t); } const c = M.clave(g); if (c === this.ck) return; if (k === "pinta" && g.fase === "elige") this.tr = []; this.ck = c; this.a("juego", M.auto(g) || (M.quien(g).length ? this.cfg.t * 1000 || (M.tope ? M.tope(g) : 0) : 0), t); }
   vence(t) {
     if (this.fase === "final") { const w = this.g.fin.g; w.forEach(i => this.pts[i] = (this.pts[i] || 0) + 1); const j = this.g.orden, lib = i => !j.includes(i) && !w.includes(i); this.cola = [...w, ...this.cola.filter(lib), ...this.orden.filter(i => !this.cola.includes(i) && lib(i)), ...j.filter(i => !w.includes(i))]; return this.a("fin", 0, t); }
     if (M.auto(this.g)) M.tic(this.g, azar); else for (const i of M.quien(this.g)) M.solo(this.g, i, azar); this.ck = null; this.turno(t);
