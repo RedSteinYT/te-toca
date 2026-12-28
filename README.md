@@ -4,7 +4,7 @@ Veintidós juegos para reuniones familiares en un solo celular, o en varios a la
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **1.5.1**
+Versión actual: **1.6.0**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Lobo, y Dibuja y adivina.
 - **De palabras:** Escalera y Seis intentos.
@@ -23,6 +23,14 @@ Si falta un reto, Te Toca lo recuerda al abrirse. En la campana del inicio, o en
 - **"Antes de dormir"**, a las 10 p. m., si eligió una hora anterior.
 
 Así, con las 9 a. m. son hasta tres (9, 3 y 10), con las 7 p. m. son hasta dos y con las 11 p. m. es una sola. Al cumplir los retos o tocar "Hoy no", ese día no llega ninguna más. **Nunca llegan varias a la vez**: en cada hora sale una sola por celular, aunque falten muchos retos. Manda el de la racha más larga, los demás van nombrados en el texto, y si la anterior sigue ahí, la nueva la reemplaza. El servidor de `avisos/` guarda únicamente la dirección del celular, sus horas y si ya cumplió ese día: qué juegos eligió, el nombre del juego, la racha y el dibujo los pone el propio celular.
+
+## La melodía
+
+Al tocar el logo o a las mascotas del inicio suena la melodía de Te Toca: "¡Te TO-ca!" y dos palmas. Las mascotas saltan cada nota y chocan las manos en las palmas. Mientras suena no se encima otra, y se apaga al entrar a un juego, al silenciar o al salir de la app. En una fiesta suena la de esa fiesta.
+
+Está escrita como notas en `app/fiesta.js` (`TEMA`): no hay archivo de audio y funciona sin internet. El baile sale de esas mismas notas (`baila`, en `app/app.js`), así que si cambia la melodía, cambia con ella. Se revisa con `python3 pruebas/tema.py`.
+
+El sonido de la notificación lo elige cada celular: las páginas web no pueden cambiarlo.
 
 ## Festividades
 

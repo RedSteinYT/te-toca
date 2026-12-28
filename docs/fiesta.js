@@ -10,11 +10,13 @@ window.TTF = ({ on, T, cols, buzz }) => {
     ruido = ac.createBuffer(1, n * 2, n); const r = ruido.getChannelData(0); for (let i = 0; i < r.length; i++) r[i] = Math.random() * 2 - 1;
   };
   const wake = () => { try { if (!ac) arma(new (window.AudioContext || window.webkitAudioContext)()); if (ac.state !== "running") ac.resume(); } catch {} };
-  const listo = () => { cuenta++; return !!(ac && on()); }, sal = (g, s) => { g.connect(bus); if (s) { const e = ac.createGain(); e.gain.value = s; g.connect(e).connect(eco); } };
+  const listo = () => { cuenta++; return !!(ac && on()); }, sal = (g, s) => { g.connect(via ? via[0] : bus); if (s) { const e = ac.createGain(); e.gain.value = s; g.connect(e).connect(via ? via[1] : eco); } };
+  // Una tonada (la de Te Toca o la de una fiesta) sale por su propia puerta: mientras suena no se encima otra, y se apaga suave al salir del inicio
+  let via = null, ton = null, tope = 0, hasta = 0; const tonada = f => { if (ac.currentTime < hasta) return; ton = [ac.createGain(), ac.createGain()]; ton[0].connect(bus); ton[1].connect(eco); via = ton; tope = 0; try { f(); } finally { via = null; } hasta = tope; };
   const env = (t, v, a, d) => { const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, v), t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); return g; };
   // una voz con tono · un golpe de ruido
-  const voz = (f, at, d, v = .2, o = {}) => { const t = ac.currentTime + des + at, w = ac.createOscillator(), g = env(t, v, o.a || .004, d); w.type = o.w || "sine"; w.frequency.setValueAtTime(f, t); if (o.f2) w.frequency.exponentialRampToValueAtTime(o.f2, t + (o.g || d)); if (o.det) w.detune.value = o.det; let s = w; if (o.lp) { const q = ac.createBiquadFilter(); q.type = o.bp ? "bandpass" : "lowpass"; q.Q.value = o.q || .8; q.frequency.setValueAtTime(o.lp, t); if (o.lp2) q.frequency.exponentialRampToValueAtTime(o.lp2, t + d * .6); s = w.connect(q); } if (o.vib) { const l = ac.createOscillator(), k = ac.createGain(); l.frequency.value = o.vib; k.gain.value = f * .014; l.connect(k).connect(w.frequency); l.start(t); l.stop(t + d + .1); } s.connect(g); sal(g, o.eco); w.start(t); w.stop(t + (o.a || .004) + d + .03); };
-  const golpe = (at, d, v = .2, hz = 1500, o = {}) => { const t = ac.currentTime + des + at, s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = env(t, v, o.a || .002, d); s.buffer = ruido; q.type = o.t || "bandpass"; q.Q.value = o.q || 1; q.frequency.setValueAtTime(hz, t); if (o.hz2) q.frequency.exponentialRampToValueAtTime(o.hz2, t + d); s.connect(q).connect(g); sal(g, o.eco); s.start(t, Math.random()); s.stop(t + (o.a || .002) + d + .03); };
+  const voz = (f, at, d, v = .2, o = {}) => { const t = ac.currentTime + des + at, w = ac.createOscillator(), g = env(t, v, o.a || .004, d); w.type = o.w || "sine"; w.frequency.setValueAtTime(f, t); if (o.f2) w.frequency.exponentialRampToValueAtTime(o.f2, t + (o.g || d)); if (o.det) w.detune.value = o.det; let s = w; if (o.lp) { const q = ac.createBiquadFilter(); q.type = o.bp ? "bandpass" : "lowpass"; q.Q.value = o.q || .8; q.frequency.setValueAtTime(o.lp, t); if (o.lp2) q.frequency.exponentialRampToValueAtTime(o.lp2, t + d * .6); s = w.connect(q); } if (o.vib) { const l = ac.createOscillator(), k = ac.createGain(); l.frequency.value = o.vib; k.gain.value = f * .014; l.connect(k).connect(w.frequency); l.start(t); l.stop(t + d + .1); } s.connect(g); sal(g, o.eco); w.start(t); w.stop(t + (o.a || .004) + d + .03); tope = Math.max(tope, t + d); };
+  const golpe = (at, d, v = .2, hz = 1500, o = {}) => { const t = ac.currentTime + des + at, s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = env(t, v, o.a || .002, d); s.buffer = ruido; q.type = o.t || "bandpass"; q.Q.value = o.q || 1; q.frequency.setValueAtTime(hz, t); if (o.hz2) q.frequency.exponentialRampToValueAtTime(o.hz2, t + d); s.connect(q).connect(g); sal(g, o.eco); s.start(t, Math.random()); s.stop(t + (o.a || .002) + d + .03); tope = Math.max(tope, t + d); };
   // instrumentos
   const mar = (f, at = 0, v = .3, d = .34) => { voz(f, at, d, v, { eco: .12 }); voz(f * 4, at, .07, v * .28); golpe(at, .012, v * .3, 2600); };
   const cam = (f, at = 0, v = .16, d = .9) => { voz(f, at, d, v, { eco: .3 }); voz(f * 2.01, at, d * .6, v * .42, { eco: .2 }); voz(f * 3.02, at, d * .3, v * .22); };
@@ -115,7 +117,9 @@ window.TTF = ({ on, T, cols, buzz }) => {
     bombilla: L(() => { voz(700, 0, .24, .1, { f2: 1750, a: .03 }); cam(1760, .26, .12, .5); cam(2349, .33, .1, .7); }),
     guarda: L(() => { for (let i = 0; i < 5; i++) { golpe(i * .045, .06, .4, 1900 + i * 240, { hz2: 900, q: .8 }); } mad(700, .4, .3); golpe(.4, .05, .7, 1500); voz(150, .41, .09, .36, { f2: 80 }); cam(1319, .46, .07, .5); }),
     noche: L(() => { voz(290, 0, .5, .13, { a: .22, f2: 560, w: "triangle", lp: 1400, eco: .8 }); voz(560, .45, 1.1, .16, { a: .12, f2: 340, g: 1.2, w: "triangle", lp: 1400, vib: 5, eco: .9 }); }),
-    fes: L(k => { const f = JIN[k]; if (f) f(); }), // la música de cada festividad
+    fes: L(k => { const f = JIN[k]; if (f) tonada(GUINO() ? cumple : f); }), // la música de cada festividad
+    get TEMA() { return GUINO() ? CUMPLE : TEMA; }, tema: L(() => tonada(GUINO() ? cumple : tema)), // la melodía de Te Toca
+    calla: () => { if (!ac || !ton || ac.currentTime >= hasta) return; for (const g of ton) { g.gain.setValueAtTime(1, ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, .05); } hasta = 0; },
     alba: L(() => { [[0, 2300], [.12, 2700], [.24, 2500], [.62, 2850], [.73, 2450]].forEach(([t, f]) => voz(f, t, .08, .08, { f2: f * 1.3, eco: .4 })); [392, 523, 659].forEach((f, i) => cam(f, .15 + i * .16, .1, 1)); }),
   };
 
@@ -125,6 +129,23 @@ window.TTF = ({ on, T, cols, buzz }) => {
   const bajo = (at, v = .5) => { voz(98, at, .2, v, { f2: 52, g: .1 }); golpe(at, .04, v * .5, 300, { t: "lowpass" }); }, tapa = (at, v = .4) => { golpe(at, .05, v, 1900, { q: .8 }); golpe(at, .09, v * .5, 3600, { t: "highpass" }); voz(330, at, .04, v * .35, { f2: 210 }); }; // cajón
   const casc = (at, v = .08) => { golpe(at, .05, v, 7600, { t: "highpass" }); voz(5200, at, .05, v * .16); }; // cascabel
   const pum = at => { voz(900, at, .34, .06, { f2: 2300, a: .05 }); golpe(at + .36, .5, .32, 1500, { t: "lowpass", hz2: 200, eco: .25 }); for (let i = 0; i < 7; i++) golpe(at + .44 + i * .055, .03, .1, 4200 + i % 3 * 900, { t: "highpass" }); }; // cohete
+  // ---------- la melodía de Te Toca ----------
+  // "¡Te TO-ca!" y dos palmas. M es la melodía, b lo que dura cada tiempo y palmas en qué tiempos se aplaude: con eso bailan las mascotas (baila, en app.js)
+  const TEMA = { b: .155, M: [[67, 1], [76, 2], [72, 2], [0, 3], [67, 1], [77, 2], [74, 2], [0, 3], [67, 1], [79, 2], [76, 2], [77, 1], [76, 1], [74, 1], [71, 1], [72, 4]], palmas: [5, 6, 13, 14, 27, 28], fuerte: [1, 9, 17, 25] };
+  const palma = (at, v) => { [0, .011, .021].forEach((z, i) => golpe(at + z, .014, v * (.5 + i * .1), 1300 + i * 160, { q: 1.1 })); golpe(at + .03, .11, v, 1250, { q: .9, eco: .25 }); };
+  const contra = (n, at, d, v) => { voz(MI(n), at, d, v, { w: "triangle" }); voz(MI(n) * 2, at, d * .6, v * .45); golpe(at, .012, v * .3, 900); };
+  const rasga = (L, at) => L.forEach((n, i) => { voz(MI(n), at + i * .012, .14, .05, { w: "sawtooth", lp: MI(n) * 7, lp2: MI(n) * 1.6, eco: .12 }); voz(MI(n), at + i * .012, .11, .035, { w: "triangle" }); });
+  const tema = () => { const b = TEMA.b;
+    toca(TEMA.M, b, (f, t, d) => { mar(f, t, .24, .36); cam(f * 2, t, .035, .4); voz(f, t, Math.max(.16, d * .9), .07, { w: "triangle", a: .01 }); });
+    [[48, 1], [55, 3], [48, 5], [43, 9], [50, 11], [43, 13], [48, 17], [52, 19], [53, 21], [55, 23], [48, 25]].forEach(([n, k]) => contra(n, k * b, .3, .26));
+    [[2, 64], [4, 64], [10, 65], [12, 65], [18, 64]].forEach(([k, n]) => rasga(n === 64 ? [64, 67] : [65, 71], k * b)); TEMA.palmas.forEach(k => palma(k * b, .62)); TEMA.fuerte.forEach(k => bajo(k * b, .34)); };
+  // 28 de febrero: un guiño al autor. Ese día cambia solo la música, nada de lo que se ve; si cae en Carnaval, el Carnaval se ve igual
+  const GUINO = (d = new Date()) => d.getMonth() === 1 && d.getDate() === 28;
+  const CUMPLE = { b: .29, M: [[67, .75], [67, .25], [69, 1], [67, 1], [72, 1], [71, 2], [67, .75], [67, .25], [69, 1], [67, 1], [74, 1], [72, 2], [67, .75], [67, .25], [79, 1], [76, 1], [72, 1], [71, 1], [69, 1], [77, .75], [77, .25], [76, 1], [72, 1], [74, 1], [72, 3]], palmas: [5, 5.5, 11, 11.5, 23, 23.5], fuerte: [3, 9, 13, 22] };
+  const cumple = () => { const b = CUMPLE.b, C = [64, 67], G = [62, 67], G7 = [65, 71], F = [65, 69];
+    toca(CUMPLE.M, b, (f, t, d) => { mar(f, t, .24, .36); cam(f * 2, t, .035, .4); voz(f, t, Math.max(.16, d * .9), .07, { w: "triangle", a: .01 }); });
+    [[48, C, C], [43, G], [43, G7, G7], [48, C], [48, C, C], [53, F, F], [55, C, G7], [48]].forEach(([n, x, y], i) => { const t = (1 + i * 3) * b; contra(n, t, .34, .26); bajo(t, .34); if (x) rasga(x, t + b); if (y) rasga(y, t + 2 * b); });
+    CUMPLE.palmas.forEach(k => palma(k * b, .62)); [60, 64, 67].forEach(n => cam(MI(n), 22 * b, .05, 1.1)); chis(22.3 * b, .05); };
   const JIN = {
     // "Auld Lang Syne", la canción de medianoche (tradicional)
     anio: () => { const b = .27; toca([[60, 1], [65, 1.5], [65, .5], [65, 1], [69, 1], [67, 1.5], [65, .5], [67, 1], [69, 1], [65, 1.5], [65, .5], [69, 1], [72, 1], [74, 3]], b, (f, t, d) => { cam(f, t, .13, Math.max(.5, d)); mar(f / 2, t, .13); }); pum(.1); pum(1.7); pum(3.3); chis(4.1, .1); },

@@ -86,6 +86,22 @@ const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch {} 
 const { SND, wake, gana, fiesta, corta, figuras } = window.TTF({ on: () => S.set.sound, T, buzz, cols: ["#D93A30", "#2F5BEA", "#FFC531", "#12805A", "#7A4BD8", "#FF9A3D", "#F7A8C4", "#8FE3C4", "#1F2A6B"] }); // fiesta.js
 const AN = window.TTAN({ app, sheet }); // movimiento
 const FE = window.TTFE({ T, HAT, INK, RED, SUN, MINT, BLUE, GREEN, SND, AN, wake, fiesta, figuras }); let FON = FE.fon; // festivos.js: el verde de siempre, o el color de la fiesta del día
+// La melodía de Te Toca suena al tocar el logo o a las mascotas (en una fiesta suena la suya, desde festivos.js).
+// Cada nota la salta una, el logo late en cada "TO" y en las palmas chocan las manos. Al terminar queda todo como estaba
+let BAILE = 0; const baila = () => { const h = app.querySelector(".home .hero"), D2 = h ? [...h.querySelectorAll(".duo>svg")] : [], { b, M, palmas, fuerte } = SND.TEMA, D = (M.reduce((x, q) => x + q[1], 0) + .6) * b; BAILE = performance.now() + D * 1000; if (D2.length < 2 || !AN.si()) return;
+  let t = 0, n = 0; const N = []; for (const [q, d] of M) { if (q) N.push([t * b, n++ % 2]); t += d; }
+  D2.forEach((s, m) => { const E = [...N.filter(x => x[1] === m).map(x => [x[0], 0]), ...palmas.map(k => [k * b, 1])].sort((x, y) => x[0] - y[0]), K1 = [[0, "0% 0%", "1 1"]], K2 = [[0, 0]], lado = m ? -1 : 1, orig = s.innerHTML;
+    E.forEach(([a, p], i) => { const z = i + 1 < E.length ? E[i + 1][0] - (E[i + 1][1] ? .07 : 0) : D; // cada paso termina antes de que empiece el siguiente
+      const F = p ? [[a - .07, `${lado * -1}% -5%`, ".98 1.03"], [a, `${lado * 5}% -11%`, "1.03 .98"], [a + .08, `${lado * 1.5}% -8%`, "1 1"], [a + .2, "0% 0%", "1.05 .94"], [a + .3, "0% 0%", "1 1"]] : [[a, "0% 0%", "1.04 .95"], [a + .12, "0% -13%", ".97 1.04"], [a + .24, "0% 0%", "1.06 .93"], [a + .3, "0% 0%", "1 1"]];
+      F.forEach(f => { if (f[0] < z || f === F[0]) K1.push(f); }); K2.push([p ? a - .07 : a, 1], [Math.min(a + .24, z), 0]); });
+    const T0 = x => Math.max(0, Math.min(1, x / D)), y = T([INK, RED][m], "yay", { arms: "up" }).replace(/^<svg[^>]*>|<\/svg>$/g, ""); s.innerHTML = `<g>${orig}</g><g opacity="0">${y}</g>`;
+    const an = s.animate([...K1, [D, "0% 0%", "1 1"]].map(([x, translate, scale]) => ({ offset: T0(x), translate, scale, easing: "ease-in-out" })), { duration: D * 1000 }), W = K2.filter((x, i) => !(x[1] === 0 && K2[i + 1] && K2[i + 1][0] <= x[0] + .001)); // sin parpadear entre dos pasos pegados
+    [...s.children].forEach((g, k) => g.animate([...W, [D, 0]].map(([x, v]) => ({ offset: T0(x), opacity: k ? v : 1 - v, easing: "steps(1,end)" })), { duration: D * 1000 })); an.onfinish = an.oncancel = () => { s.innerHTML = orig; }; });
+  const w = h.querySelector(".word"); fuerte.forEach(k => w.animate([{ scale: "1" }, { scale: "1.05", offset: .35 }, { scale: "1" }], { duration: 300, delay: k * b * 1000, easing: "ease-out" }));
+  const A1 = D2[0].getBoundingClientRect(), A2 = D2[1].getBoundingClientRect(), H = h.getBoundingClientRect(), c = document.createElement("i"); c.className = "choca"; c.setAttribute("aria-hidden", "true"); c.style.left = (A1.right + A2.left) / 2 - H.left + "px"; c.style.top = A1.top - H.top + A1.height * .2 + "px";
+  c.innerHTML = `<svg viewBox="-30 -30 60 60">${[-90, -50, -130].map(g => `<path d="M12 0H25" transform="rotate(${g})"/>`).join("")}</svg>`; h.append(c); palmas.forEach(k => c.animate([{ scale: ".4", opacity: 1 }, { scale: "1.1", opacity: 1, offset: .5 }, { scale: "1.25", opacity: 0 }], { duration: 230, delay: k * b * 1000, easing: "ease-out" })); setTimeout(() => c.remove(), D * 1000); };
+document.addEventListener("click", e => { if (S.scr !== "home" || FE.id || !e.target.closest || !e.target.closest(".home .hero")) return; wake(); if (performance.now() < BAILE) return; SND.tema(); baila(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { SND.calla(); BAILE = 0; } });
 let tt; const toast = (m, alto) => { const t = $("#toast"); t.textContent = m; t.classList.add("alto"); t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600); };
 
 /* ---------- giro ----------
@@ -144,7 +160,7 @@ const quieta = s => ["home", "runir", ...Object.values(PANT)].includes(s); // pa
 const REC = { pend: false, ok: false, lee: () => { try { return JSON.parse(sessionStorage.getItem("tt.rec")); } catch { return null; } }, pon: () => { try { sessionStorage.setItem("tt.rec", JSON.stringify([Date.now(), TJ.reto.dia()])); } catch {} },
   abrio: async () => { if (AVI) await AVI.deja(); if (sheet.dataset.k === "lrec") return TJ.reto.falta() ? TJ.reto.abre() : close(); const v = REC.lee(); if (!v || Date.now() - v[0] > 18e5 || v[1] !== TJ.reto.dia()) REC.pend = true; setTimeout(REC.ve, 700); },
   ve: () => { if (!REC.ok || !REC.pend || document.hidden || !sheet.hidden || !stage.hidden || S.scr === "runir" || !quieta(S.scr) || /INPUT/.test((document.activeElement || {}).tagName)) return; REC.pend = false; if (TJ.reto.falta()) TJ.reto.abre(); } };
-const go = s => { if (window.ttNueva && quieta(s)) { S.scr = s; save(); return location.reload(); } $("#toast").classList.remove("on"); corta(); if (s !== S.scr) AN.limpia(); S.scr = s; save(); draw(); scrollTo(0, 0); if (s === "home" && REC.pend) setTimeout(REC.ve, 700); };
+const go = s => { if (window.ttNueva && quieta(s)) { S.scr = s; save(); return location.reload(); } $("#toast").classList.remove("on"); corta(); if (s !== S.scr) { AN.limpia(); SND.calla(); BAILE = 0; } S.scr = s; save(); draw(); scrollTo(0, 0); if (s === "home" && REC.pend) setTimeout(REC.ve, 700); };
 const theme = c => { document.body.style.background = c; $("meta[name=theme-color]").content = c; };
 // clave: cambia cuando lo que se ve es otra pantalla, y no solo la misma con algo distinto. LL: lo que se mueve al llegar a cada una
 const LL = {}, clave = () => { const d = RS.d, v = S.vg, l = S.lg; return S.scr !== "rroom" ? S.scr + (S.scr === "vask" && v ? `|${v.r}.${v.i}` : S.scr === "lnight" && l ? `|${l.n}.${l.s}` : S.scr === "qask" && S.qg ? `|${S.qg.n}` : S.scr === "ipass" && S.ig ? `|${S.ig.i}` : S.scr === "kgame" ? `|${K.open}` : S.scr === "lpass" && l ? `|${l.i}` : S.scr === "kpass" && K.g && K.g.round ? `|${K.g.round.n}.${K.g.round.pass}` : "") : !d ? "rcon" : ["r", d.juego, d.consulta ? "c" : d.faltan ? "f" : d.pausa ? "p" : d.fase, d.ronda, d.juego === "probable" ? d.n : d.juego === "trivia" ? d.i : ""].join(":"); };
@@ -505,7 +521,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) pause
 
 /* ---------- acciones ---------- */
 const A = {
-  home: () => { upara(); TJ.olvida(); S.game = S.ig = S.bg = S.xg = S.qg = S.vg = S.lg = S.bn = S.ug = null; stayOn(false); go("home"); }, sound: () => { S.set.sound = !S.set.sound; save(); wake(); SND.ok(); draw(); },
+  home: () => { upara(); TJ.olvida(); S.game = S.ig = S.bg = S.xg = S.qg = S.vg = S.lg = S.bn = S.ug = null; stayOn(false); go("home"); }, sound: () => { S.set.sound = !S.set.sound; if (!S.set.sound) SND.calla(); save(); wake(); SND.ok(); draw(); },
   toggle: v => { const p = P(+v); p.on = !p.on; save(); draw(); },
   people: () => { SH.people(); $("#pname").focus(); }, mine: () => SH.mine(), how: () => SH.how(), tilt: () => { wake(); S.set.tap = false; SH.tilt(); }, close,
   charadas: () => { if (here().length < 2) { toast(S.players.length > 1 ? "Marca al menos 2 jugadores" : "Agrega al menos 2 jugadores"); if (S.players.length < 2) A.people(); return; } fixTeams(); go("setup"); },
