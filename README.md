@@ -4,7 +4,7 @@ Veintidós juegos para reuniones familiares en un solo celular, o en varios a la
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **1.3.2**
+Versión actual: **1.4.0**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Lobo, y Dibuja y adivina.
 - **De palabras:** Escalera y Seis intentos.
@@ -18,6 +18,31 @@ Los juegos de mesa y de cartas también se pueden jugar contra la app.
 Escalera y Seis intentos tienen un reto por día, igual en todos los celulares. Cada día seguido suma a la racha, y con ella evoluciona todo lo del juego: la mascota, el fondo, su tarjeta en el inicio, la partida, el final y la imagen para compartir. Son ocho etapas: al empezar y a los 3, 7, 14, 30, 60, 100 y 365 días.
 
 Si falta un reto, Te Toca lo recuerda al abrirse. Quien quiera puede activar además una notificación a las 7 p. m., que sale solo si falta. El servidor de `avisos/` guarda únicamente la dirección del celular y si ya cumplió ese día: el nombre del juego, la racha y el dibujo los pone el propio celular.
+
+## Festividades
+
+Dieciséis fechas al año, Te Toca se viste de fiesta. En las grandes cambia todo: el logo, los personajes, el paisaje del inicio, los colores de los menús, el confeti y una tonada al tocar el logo. En las chiquitas, solo la "o" del logo y una cinta.
+
+| Fiesta | Cuándo |
+|---|---|
+| Bajada de Reyes | 4 al 6 de enero |
+| Aniversario de Lima (chiquita) | 18 de enero |
+| Día del Pisco Sour (chiquita) | primer sábado de febrero |
+| San Valentín | 12 al 14 de febrero |
+| Carnaval | del domingo al martes de Carnaval, según la Pascua |
+| Pascua | sábado y domingo de Pascua |
+| Día de la Madre | del viernes al segundo domingo de mayo |
+| Día del Padre | del viernes al tercer domingo de junio |
+| Inti Raymi y San Juan | 22 al 24 de junio |
+| Día del Ceviche (chiquita) | 28 de junio |
+| Fiestas Patrias | 23 al 29 de julio |
+| Día del Niño | del viernes al tercer domingo de agosto |
+| Primavera | 21 al 23 de septiembre |
+| Halloween y Canción Criolla | 29 al 31 de octubre |
+| Navidad | 1 al 25 de diciembre |
+| Año Nuevo | 30 de diciembre al 2 de enero |
+
+Las fechas se calculan solas para cualquier año. Es solo adorno: las partidas, los botones y los datos guardados no cambian, y el resto del año la app se ve como siempre. Para ver una sin esperar su día se agrega al link, por ejemplo `?fiesta=navidad`.
 
 ## Sin internet
 
@@ -114,6 +139,19 @@ Un juego con reto diario cumple además con todo esto. La regla es una: **todo l
 20. Pasan `rachas`, `rachas-chico`, `reto`, `avisos` y `campana`, y se revisan a ojo las hojas de `evolucion.py`, `logro_racha.py` y `dibujos_aviso.py`.
 
 El juego entra al sistema al agregarlo a `DIARIO`, en `app/letras.js`. Desde ese momento `construir.py` revisa los puntos 4, 8, 11, 13 a 16, 18 y 19, y que los dibujos de la notificación estén al día. Si falta algo, dice qué y no arma la página. Lo demás se revisa con las pruebas y a ojo.
+
+## Agregar una festividad
+
+Todo está en `app/festivos.js`, salvo la tonada. Regla principal: es solo adorno. Nada se mueve, cambia de tamaño ni dice otra cosa.
+
+1. Su fecha en `CAL`, con su regla si no es fija. Si dos se cruzan, manda la que está más arriba.
+2. Su diseño en `F`: paisaje, logo con un objeto en lugar de la "o", dos personajes con disfraz, cinta, tira para tarjetas y ventanas, dibujo de fondo de los menús, lo que cae y su confeti. Con `mini: 1` basta la "o", la cinta y el confeti.
+3. Su tonada en `JIN`, en `app/fiesta.js`: propia o de dominio público.
+4. Su fecha esperada en `pruebas/festivos.py`.
+5. Se revisa a ojo en tres tamaños (320, 393 y 768 de ancho): que ningún adorno parezca una tilde en el logo, que el texto de los menús se lea bien sobre su color y que nada tape la cara de los personajes.
+6. Pasa `python3 pruebas/festivos.py antes=HEAD`: compara 68 pantallas con las de un día normal, botón por botón, y comprueba que los días normales siguen idénticos.
+
+`construir.py` revisa los puntos 1 a 4. Si falta algo, dice qué y no arma la página.
 
 ## Probar
 

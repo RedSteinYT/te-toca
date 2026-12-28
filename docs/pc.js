@@ -10,8 +10,8 @@ window.TTPC = {
   },
   abre: K => {
     const { T, I, INK, RED, SND, AN, CONVITE, esc, sala, listo } = K, PAG = "https://redsteinyt.github.io/te-toca/", U = (window.TT_PAGINA || PAG) + (sala ? `?sala=${sala}` : ""), q = qrcode(0, "M"); q.addData(U); q.make();
-    const e = document.createElement("div"); e.id = "pc"; document.title = "Te Toca, en tu celular"; document.querySelector("meta[name=theme-color]").content = "#8FE3C4";
-    e.innerHTML = `<main class="pcm"><section class="pct"><div class="pcl">${T(INK, "side")}${T(RED, "wink")}</div><h1>Lo sentimos, Te&nbsp;Toca está pensado para tu celular</h1>
+    const e = document.createElement("div"); e.id = "pc"; document.title = "Te Toca, en tu celular"; document.querySelector("meta[name=theme-color]").content = K.FE ? K.FE.fon : "#8FE3C4";
+    e.innerHTML = `<main class="pcm"><section class="pct"><div class="pcl">${K.FE && K.FE.duo() || T(INK, "side") + T(RED, "wink")}</div><h1>Lo sentimos, Te&nbsp;Toca está pensado para tu celular</h1>
       <p>${sala ? `Te invitaron a la sala <b>${esc(sala)}</b>. Apunta la cámara de tu celular al código y entras directo.` : "Aquí se juega con el celular en la mesa, en la mano y hasta en la frente. Apunta la cámara al código y sigue por ahí: es gratis y no se instala nada."}</p>
       <div class="pcb"><button class="btn" data-p="copia">${I("M9 9V5a1.500 1.500 0 0 1 1.500-1.500h8A1.500 1.500 0 0 1 20 5v8a1.500 1.500 0 0 1-1.500 1.500H15M5.500 9.500h8A1.500 1.500 0 0 1 15 11v8a1.500 1.500 0 0 1-1.500 1.500h-8A1.500 1.500 0 0 1 4 19v-8a1.500 1.500 0 0 1 1.500-1.500z", 26)}<span>Copiar el link</span></button><button class="pce" data-p="pasa">¿Ya estás en un celular? Entra aquí</button></div></section>
       <section class="pcq"><div class="pcc"><i></i><div class="pcs">${q.createSvgTag({ cellSize: 8, margin: 0, scalable: true })}<b>${sala ? `Sala ${esc(sala)}` : "¡Te Toca!"}</b></div></div></section></main>

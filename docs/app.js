@@ -83,8 +83,9 @@ new MutationObserver(() => contorno(app)).observe(app, { childList: true, subtre
 
 /* ---------- sonido y vibración ---------- */
 const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
-const { SND, wake, gana, fiesta, corta } = window.TTF({ on: () => S.set.sound, T, buzz, cols: ["#D93A30", "#2F5BEA", "#FFC531", "#12805A", "#7A4BD8", "#FF9A3D", "#F7A8C4", "#8FE3C4", "#1F2A6B"] }); // fiesta.js
+const { SND, wake, gana, fiesta, corta, figuras } = window.TTF({ on: () => S.set.sound, T, buzz, cols: ["#D93A30", "#2F5BEA", "#FFC531", "#12805A", "#7A4BD8", "#FF9A3D", "#F7A8C4", "#8FE3C4", "#1F2A6B"] }); // fiesta.js
 const AN = window.TTAN({ app, sheet }); // movimiento
+const FE = window.TTFE({ T, HAT, INK, RED, SUN, MINT, BLUE, GREEN, SND, AN, wake, fiesta, figuras }); let FON = FE.fon; // festivos.js: el verde de siempre, o el color de la fiesta del día
 let tt; const toast = (m, alto) => { const t = $("#toast"); t.textContent = m; t.classList.add("alto"); t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600); };
 
 /* ---------- giro ----------
@@ -147,7 +148,7 @@ const go = s => { if (window.ttNueva && quieta(s)) { S.scr = s; save(); return l
 const theme = c => { document.body.style.background = c; $("meta[name=theme-color]").content = c; };
 // clave: cambia cuando lo que se ve es otra pantalla, y no solo la misma con algo distinto. LL: lo que se mueve al llegar a cada una
 const LL = {}, clave = () => { const d = RS.d, v = S.vg, l = S.lg; return S.scr !== "rroom" ? S.scr + (S.scr === "vask" && v ? `|${v.r}.${v.i}` : S.scr === "lnight" && l ? `|${l.n}.${l.s}` : S.scr === "qask" && S.qg ? `|${S.qg.n}` : S.scr === "ipass" && S.ig ? `|${S.ig.i}` : S.scr === "kgame" ? `|${K.open}` : S.scr === "lpass" && l ? `|${l.i}` : S.scr === "kpass" && K.g && K.g.round ? `|${K.g.round.n}.${K.g.round.pass}` : "") : !d ? "rcon" : ["r", d.juego, d.consulta ? "c" : d.faltan ? "f" : d.pausa ? "p" : d.fase, d.ronda, d.juego === "probable" ? d.n : d.juego === "trivia" ? d.i : ""].join(":"); };
-function draw() { AN.antes(); theme(MINT); (SCR[S.scr] || SCR.home)(); const k = clave(); if (AN.despues(k)) { const f = LL[k.split("|")[0]] || LL[k.split(":").slice(0, 3).join(":")]; if (f) f(); } }
+function draw() { AN.antes(); FON = FE.fon; theme(FON); (SCR[S.scr] || SCR.home)(); FE.viste(SCR[S.scr] ? S.scr : "home"); const k = clave(); if (AN.despues(k)) { const f = LL[k.split("|")[0]] || LL[k.split(":").slice(0, 3).join(":")]; if (f) f(); } }
 const seg = (k, arr) => `<div class="seg">${arr.map(([v, l]) => `<button data-a="set" data-k="${k}" data-v='${JSON.stringify(v)}' aria-pressed="${S.set[k] === v}">${l}</button>`).join("")}</div>`;
 const allCats = () => S.mine.length ? [...CATS, { id: "mias", name: "Mis palabras", bg: "#FFFFFF", ink: INK, t: INK, words: S.mine.map(m => m.w) }] : CATS;
 // Mímica: una palabra sale solo si no se confunde con otra de NUESTRA lista.
@@ -229,7 +230,7 @@ const SCR = {
     const g = S.game, t = g.turns[g.i], ok = t.words.filter(w => w.s === "ok").length;
     app.innerHTML = `<div class="scr"><div class="score"><span class="n">${ok}</span><div><h1>${ok === 1 ? "acierto" : "aciertos"} de ${esc(P(t.p).name)}</h1><p>¿Algo quedó mal? Toca la palabra para corregirla.</p></div></div>
       <ul class="list">${t.words.map((w, i) => `<li class="${w.s}"><button data-a="fix" data-v="${i}"><i class="st">${I({ ok: IC.ok, paso: IC.skip, no: IC.minus }[w.s], 24, w.s === "ok" ? "#fff" : INK)}</i><span>${esc(w.w)}</span>${foto(w.w)}<em>${{ ok: "Acertada", paso: "Pasada", no: "Sin tiempo" }[w.s]}</em></button></li>`).join("")}</ul>
-      <div class="foot" style="background:${MINT}"><button class="btn" data-a="next">${g.i + 1 < g.turns.length ? `Le toca a ${esc(P(g.turns[g.i + 1].p).name)}` : "Ver quién ganó"}</button></div></div>`;
+      <div class="foot" style="background:${FON}"><button class="btn" data-a="next">${g.i + 1 < g.turns.length ? `Le toca a ${esc(P(g.turns[g.i + 1].p).name)}` : "Ver quién ganó"}</button></div></div>`;
   },
   final() {
     const g = S.game, m = new Map();
@@ -301,7 +302,7 @@ const SCR = {
 const n3 = () => Math.max(0, 3 - here().length), pide3 = t => n3() ? `Falta${n3() > 1 ? "n" : ""} ${n3()} ${n3() > 1 ? "jugadores" : "jugador"}: agregar` : t;
 const faltan3 = () => { if (!n3()) return false; A.people(); toast(S.players.length > 2 ? "Marca al menos 3 jugadores en el inicio" : "Agrega al menos 3 jugadores", 1); return true; };
 /* ---------- lógica de Impostor ---------- */
-const lightBg = c => [SUN, "#FF9A3D", "#F7A8C4", MINT].includes(c);
+const lightBg = c => [SUN, "#FF9A3D", "#F7A8C4", MINT, FON].includes(c);
 const onInk = p => { const c = AV[p.c % AV.length]; return c === INK ? MINT : c; };
 const maxImp = n => Math.max(1, Math.min(4, Math.floor((n - 1) / 2)));
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
@@ -674,8 +675,8 @@ Object.assign(SCR, {
       <div style="margin-top:auto;padding-top:20px"><button class="btn" data-a="kpick" aria-disabled="${!K.sel.length}">${K.sel.length > 1 ? `Repartir entre ${K.sel.length}` : K.sel.length ? `Ganó ${kname(K.sel[0])}` : "Toca al ganador"}</button></div></div>`;
   },
   kres() {
-    const g = K.g, X = g.res.show; theme(MINT);
-    app.innerHTML = `<div class="full" style="--bg:${MINT};--fg:${INK}">${kresIn(g)}
+    const g = K.g, X = g.res.show; theme(FON);
+    app.innerHTML = `<div class="full" style="--bg:${FON};--fg:${INK}">${kresIn(g)}
       <div class="${X && X.rank ? "stick" : ""}" style="margin-top:auto;padding-top:20px;display:grid;gap:16px"><button class="btn" data-a="kbreak">Continuar</button>${g.virtual ? "" : `<button class="link" data-a="kundo">Me equivoqué, corregir</button>`}</div></div>`;
   },
   kbreak() {
@@ -688,7 +689,7 @@ Object.assign(SCR, {
       <div class="foot" style="display:grid;gap:14px">${lim ? `<button class="btn" data-a="kend">Terminar y sacar cuentas</button><div class="row"><button class="btn white sm" data-a="kmore" data-v="5">5 rondas más</button><button class="btn white sm" data-a="kmore" data-v="0">Sin límite</button></div>` : `<button class="btn" data-a="kdeal" aria-disabled="${!!broke.length || act.length < 3}">Repartir ronda ${g.n + 1}</button><button class="btn white sm" data-a="kend">Terminar y sacar cuentas</button>`}</div></div>`;
   },
   kend() {
-    const g = K.g, N = PK.nets(g).sort((a, b) => b.net - a.net), pay = PK.pays(N, K.direct ? null : g.casa); theme(MINT); stayOn(false);
+    const g = K.g, N = PK.nets(g).sort((a, b) => b.net - a.net), pay = PK.pays(N, K.direct ? null : g.casa); theme(FON); stayOn(false);
     app.innerHTML = `<div class="scr"><div class="top"><button class="ico" data-a="kbreak" aria-label="Volver a la mesa">${I(IC.back)}</button><h1>Las cuentas</h1></div>
       <section class="sec" style="margin-top:16px"><div class="seg"><button data-a="kdir" data-v="0" aria-pressed="${!K.direct}">Por La Casa</button><button data-a="kdir" data-v="1" aria-pressed="${K.direct}">Pagos directos</button></div><p style="margin-top:10px">${K.direct ? "La menor cantidad de pagos entre todos." : `${kname(g.casa)} es La Casa: primero cobra y luego reparte.`} Marca cada pago cuando se haga. Lo que falte queda en el historial.</p></section>
       <ul class="list" style="margin-top:14px">${pay.map(p => { const k = `${p.from}-${p.to}`; return `<li class="${K.paid[k] ? "ok" : ""}"><button data-a="kpaid" data-v="${k}"><i class="st">${K.paid[k] ? I(IC.ok, 24, "#fff") : ""}</i><span>${kname(p.from)} le paga a ${kname(p.to)}</span><b style="font-size:22px;white-space:nowrap">${soles(p.amt)}</b></button></li>`; }).join("") || `<li><button><span>Nadie le debe a nadie.</span></button></li>`}</ul>
@@ -697,7 +698,7 @@ Object.assign(SCR, {
   },
   khist() {
     const L = past(), by = {}; L.forEach(m => m.nets.forEach(x => { const k = x.name.trim().toLowerCase(), o = by[k] = by[k] || { id: x.id, name: x.name, net: 0, won: 0, n: 0 }; o.net = PK.r2(o.net + x.net); o.won += x.won; o.n++; }));
-    const R = Object.values(by).sort((a, b) => b.net - a.net), jk = (a, s) => a[(L.length + s) % a.length], n = owed(); theme(MINT);
+    const R = Object.values(by).sort((a, b) => b.net - a.net), jk = (a, s) => a[(L.length + s) % a.length], n = owed(); theme(FON);
     app.innerHTML = `<div class="scr" style="padding-bottom:30px"><div class="top"><button class="ico" data-a="home" aria-label="Volver">${I(IC.back)}</button><h1>Historial</h1></div>
       ${L.length ? `<p style="margin-top:12px">${n ? `${n === 1 ? "Falta 1 pago" : `Faltan ${n} pagos`}. Toca una partida para ver quién le debe a quién.` : "Todo está pagado."}</p>
       <div class="rows lt tap">${L.map(m => { const p = pend(m).length; return `<button data-a="kgame" data-v="${m.key}"><span class="nm"><b>${day(m, { weekday: "long", day: "numeric" })} ${day(m, { month: "short" }).replace(".", "")}</b><span>${hour(m)}, ${m.n} ${m.n === 1 ? "ronda" : "rondas"}</span></span><strong class="tag ${p ? "due" : ""}">${p ? (p === 1 ? "Falta 1" : `Faltan ${p}`) : "Pagado"}</strong>${I("M9 5l7 7-7 7")}</button>`; }).join("")}</div>
@@ -706,7 +707,7 @@ Object.assign(SCR, {
       <p style="margin-top:18px">${cloudOk ? "Respaldado en tu cuenta de Claude." : "Guardado solo en este celular por ahora."}</p>` : `<div class="turn" style="margin-top:12vh">${T(GREEN, "side", { hat: "poker", arms: "wave" })}<h2 style="font-size:28px;margin-top:18px">Aún no hay partidas</h2><p style="margin:8px 0 22px">Cuando terminen la primera, aquí verán quién ganó y quién le debe a quién.</p><button class="btn" data-a="poker">Jugar poker</button></div>`}</div>`;
   },
   kgame() {
-    const m = match(K.open); if (!m) return go("khist"); theme(MINT);
+    const m = match(K.open); if (!m) return go("khist"); theme(FON);
     const all = mpays(m), N = [...m.nets].sort((a, b) => b.net - a.net), who = N.find(x => x.id === K.who), list = who ? all.filter(p => p.from === who.id || p.to === who.id) : all, left = list.filter(p => !m.paid[p.k]);
     const sum = f => soles(left.filter(f).reduce((a, p) => PK.r2(a + p.amt), 0)), pays = who && left.some(p => p.from === who.id), gets = who && left.some(p => p.to === who.id);
     app.innerHTML = `<div class="scr" style="padding-bottom:30px"><div class="top"><button class="ico" data-a="khist" aria-label="Volver al historial">${I(IC.back)}</button><h1 class="cap">${day(m)}</h1></div>
@@ -983,7 +984,7 @@ Object.assign(SCR, {
     if (g.on) xclock(); else clearInterval(xt);
   },
   xresult() {
-    const g = S.xg, t = g.turns[g.i], n = xpts(t), [name] = xteam(t.t); theme(MINT);
+    const g = S.xg, t = g.turns[g.i], n = xpts(t), [name] = xteam(t.t); theme(FON);
     app.innerHTML = `<div class="scr"><div class="score"><span class="n">${xsign(n)}</span><div><h1>${Math.abs(n) === 1 ? "punto" : "puntos"} para el ${name.toLowerCase()}</h1><p>¿Algo quedó mal? Toca la palabra para corregirla.</p></div></div>
       <ul class="list">${t.words.map((w, i) => `<li class="${w.s}"><button data-a="xfix" data-v="${i}"><i class="st">${I({ ok: IC.ok, paso: IC.skip, no: IC.minus, mal: IC.x }[w.s], 24, w.s === "ok" || w.s === "mal" ? "#fff" : INK)}</i><span>${esc(w.w)}</span>${foto(w.w)}<em>${XST[w.s]}</em></button></li>`).join("")}</ul>
       <h2 style="font-size:22px;margin-top:12px">Así van</h2><div class="rank small">${g.teams.map((_, i) => `<div>${T(TEAMS[i][1], "side")}<span>${TEAMS[i][0].replace("Equipo ", "").replace(/^./, x => x.toUpperCase())}</span><strong>${xsign(xtot(i))}</strong></div>`).join("")}</div>
@@ -1072,13 +1073,13 @@ Object.assign(SCR, {
       <div class="stick qs" style="--mk:${bg};display:grid;gap:12px"><button class="btn ${bg === ORANGE ? "ink" : "sun"}" data-a="qhit" aria-disabled="${!sel.length}">${sel.length ? `Fue${sel.length > 1 ? "ron" : ""} ${qnames(sel)}` : "Toca al más señalado"}</button><button class="btn white sm" data-a="qgo">Contar otra vez</button></div></div>`;
   },
   qhit() {
-    const g = S.qg, h = g.hits.at(-1), last = g.max && g.n >= g.max; theme(MINT);
-    app.innerHTML = `<div class="full" style="--bg:${MINT};--fg:${INK}">${qtop(g)}<div class="turn"><div class="qcul">${h.ids.slice(0, 3).map(i => T(AV[P(i).c % AV.length], "meh", { arms: "up" })).join("")}</div><h1 class="big" style="font-size:clamp(38px,11vw,58px)">¡${qnames(h.ids)}!</h1><p>Según todos, es más probable que</p><p class="te">${esc(h.t)}</p><div class="bcard" style="margin-top:14px"><b style="font-size:22px">${h.ids.length > 1 ? "Tienen derecho a defenderse." : QDEF[h.d]}</b></div></div>
+    const g = S.qg, h = g.hits.at(-1), last = g.max && g.n >= g.max; theme(FON);
+    app.innerHTML = `<div class="full" style="--bg:${FON};--fg:${INK}">${qtop(g)}<div class="turn"><div class="qcul">${h.ids.slice(0, 3).map(i => T(AV[P(i).c % AV.length], "meh", { arms: "up" })).join("")}</div><h1 class="big" style="font-size:clamp(38px,11vw,58px)">¡${qnames(h.ids)}!</h1><p>Según todos, es más probable que</p><p class="te">${esc(h.t)}</p><div class="bcard" style="margin-top:14px"><b style="font-size:22px">${h.ids.length > 1 ? "Tienen derecho a defenderse." : QDEF[h.d]}</b></div></div>
       <div style="padding-top:16px;display:grid;gap:14px"><button class="btn" data-a="qnext">${last ? "Ver los títulos" : "Siguiente frase"}</button>${last ? "" : `<button class="btn white sm" data-a="qend">Terminar y ver títulos</button>`}</div></div>`;
   },
   qend() {
-    const g = S.qg, R = qtitles(), top = R.filter(x => x.n && x.n === R[0].n); theme(MINT); stayOn(false);
-    app.innerHTML = `<div class="full" style="--bg:${MINT};--fg:${INK}"><div class="turn" style="flex:none;padding-top:8px"><div class="pop">${T(AV[P(top[0].id).c % AV.length], "yay", { arms: "up", hat: "mias" })}</div><h1 class="big" style="font-size:clamp(34px,10vw,50px)">${top.length > 1 ? "¡Empate de dedos!" : `¡${esc(P(top[0].id).name)}!`}</h1><p class="te">${top.length > 1 ? `${qnames(top.map(x => x.id))}, con ${top[0].n} ${top[0].n === 1 ? "frase" : "frases"} cada uno` : `La persona más señalada, con ${top[0].n} ${top[0].n === 1 ? "frase" : "frases"}`}</p></div>
+    const g = S.qg, R = qtitles(), top = R.filter(x => x.n && x.n === R[0].n); theme(FON); stayOn(false);
+    app.innerHTML = `<div class="full" style="--bg:${FON};--fg:${INK}"><div class="turn" style="flex:none;padding-top:8px"><div class="pop">${T(AV[P(top[0].id).c % AV.length], "yay", { arms: "up", hat: "mias" })}</div><h1 class="big" style="font-size:clamp(34px,10vw,50px)">${top.length > 1 ? "¡Empate de dedos!" : `¡${esc(P(top[0].id).name)}!`}</h1><p class="te">${top.length > 1 ? `${qnames(top.map(x => x.id))}, con ${top[0].n} ${top[0].n === 1 ? "frase" : "frases"} cada uno` : `La persona más señalada, con ${top[0].n} ${top[0].n === 1 ? "frase" : "frases"}`}</p></div>
       <h2 style="font-size:24px;margin:22px 0 10px">Los títulos de hoy</h2>
       <div class="rows lt full5">${R.map(x => `<div><div class="line">${av(P(x.id))}<div class="nm"><b>${esc(P(x.id).name)}</b><span>${x.title[0]}</span></div><strong>${x.n}</strong></div><p class="qt">${x.title[1]}</p>${x.why ? `<span class="left">Le tocó: que ${esc(x.why)}</span>` : ""}</div>`).join("")}</div>${endBtns("qstart", "Otra ronda", "qsetup")}</div>`;
   }
@@ -1157,10 +1158,10 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && S.s
 const vmini = () => { const r = [...S.vg.parts].sort(vsort).slice(0, 4); return `<div class="rank small">${r.map(p => `<div>${T(vcol(p), "side", { cls: "av" })}<span>${esc(vname(p).replace("Equipo ", "").replace(/^./, x => x.toUpperCase()))}</span><strong>${p.ok}</strong></div>`).join("")}</div>`; };
 
 function vsolo() {
-  const g = S.vg, p = g.parts[0], n = g.plan.length, b = g.best, x = p.ok / n; theme(MINT); stayOn(false);
+  const g = S.vg, p = g.parts[0], n = g.plan.length, b = g.best, x = p.ok / n; theme(FON); stayOn(false);
   const ac = k => `${k} ${k === 1 ? "acierto" : "aciertos"}`, tt = x === 1 ? "¡Perfecto!" : x >= .8 ? "¡Qué nivel!" : x >= .5 ? "¡Bien jugado!" : "¡Tú puedes más!";
   const why = !b ? "Es tu primera marca. ¡Ahora supérala!" : g.neu ? (p.ok > b.ok ? `¡Nuevo récord! El anterior era de ${ac(b.ok)}.` : p.bad < b.bad ? "¡Nuevo récord! Mismos aciertos con menos errores." : "¡Nuevo récord! Mismo puntaje en menos tiempo.") : vsort(p, b) === 0 ? "Igualaste tu récord." : p.ok === b.ok ? `Estuviste cerca: tu récord tiene ${b.bad < p.bad ? "menos errores" : "menos tiempo"}.` : `Tu récord es de ${ac(b.ok)}.`;
-  app.innerHTML = `<div class="full" style="--bg:${MINT};--fg:${INK}"><div class="turn vfin"><div class="pop">${T(RED, x >= .5 ? "yay" : "wink", { arms: x >= .5 ? "up" : "wave", hat: "birrete" })}</div><h1 class="big" style="font-size:clamp(36px,10.500vw,54px)">${tt}</h1><p class="vbig"><b>${p.ok}</b> de ${n}</p><p class="te" style="font-size:19px">${why}</p></div>
+  app.innerHTML = `<div class="full" style="--bg:${FON};--fg:${INK}"><div class="turn vfin"><div class="pop">${T(RED, x >= .5 ? "yay" : "wink", { arms: x >= .5 ? "up" : "wave", hat: "birrete" })}</div><h1 class="big" style="font-size:clamp(36px,10.500vw,54px)">${tt}</h1><p class="vbig"><b>${p.ok}</b> de ${n}</p><p class="te" style="font-size:19px">${why}</p></div>
     <div class="vseg">${g.log.map(l => `<i class="${l.ok ? "si" : l.v == null ? "" : "no"}"></i>`).join("")}</div>
     <div class="vst"><div><b>${p.bad}</b><span>${p.bad === 1 ? "error" : "errores"}</span></div><div><b>${p.pass}</b><span>sin responder</span></div><div><b>${vsec(p.ms)}</b><span>en total</span></div></div>
     <button class="btn white sm" data-a="vlog">Ver mis respuestas</button>${endBtns("vstart", "Otra partida", "vsetup")}</div>`;
@@ -1179,7 +1180,7 @@ Object.assign(SCR, {
       <div class="foot"><button class="btn" data-a="vstart" aria-disabled="${!on.length}">${on.length ? `Empezar, ${total} preguntas` : "Elige una categoría"}</button></div>`}</div>`;
   },
   vready() {
-    if (S.vg.solo) { theme(MINT); stayOn(true); const g = S.vg; app.innerHTML = `<div class="full" style="--bg:${MINT};--fg:${INK}"><div class="top"><button class="ico dk" data-a="vquit" aria-label="Salir">${I(IC.x)}</button></div><div class="turn"><div class="pop">${T(BLUE, "wink", { hat: "birrete" })}</div><h1 class="big" style="margin-top:8px">En pausa</h1><p>Vas en la pregunta ${g.r + 1} de ${g.plan.length}. Te daremos una nueva al volver.</p></div><button class="btn" data-a="vgo">Continuar</button></div>`; return; }
+    if (S.vg.solo) { theme(FON); stayOn(true); const g = S.vg; app.innerHTML = `<div class="full" style="--bg:${FON};--fg:${INK}"><div class="top"><button class="ico dk" data-a="vquit" aria-label="Salir">${I(IC.x)}</button></div><div class="turn"><div class="pop">${T(BLUE, "wink", { hat: "birrete" })}</div><h1 class="big" style="margin-top:8px">En pausa</h1><p>Vas en la pregunta ${g.r + 1} de ${g.plan.length}. Te daremos una nueva al volver.</p></div><button class="btn" data-a="vgo">Continuar</button></div>`; return; }
     const g = S.vg, p = g.parts[g.i], { c, d } = g.plan[g.r], bg = vcol(p), fg = lightBg(bg) ? INK : "#fff", m = p.t != null ? g.teams[p.t] : null; theme(bg); stayOn(true);
     app.innerHTML = `<div class="full" style="--bg:${bg};--fg:${fg}"><div class="top"><button class="ico dk" data-a="vquit" aria-label="Salir">${I(IC.x)}</button><span style="flex:1"></span><b>Vuelta ${g.r + 1} de ${g.plan.length}</b></div>
       <div class="turn"><div class="pop">${VC[c][3]().replace("<svg", `<svg style="background:${VC[c][1]};border-radius:34px;padding:18px 14px 0"`)}</div><p class="te">${VC[c][0]}</p><div class="dl">${vstars(d)}<b>${VDIF[d]}</b></div><h1 class="big" style="margin-top:8px">${esc(vname(p))}</h1><p>${m ? `Responde ${esc(P(m[g.r % m.length]).name)}. Su equipo puede ayudar.` : "Te toca responder."}${g.swap ? " Cambiamos la pregunta porque salieron de la app." : ""}</p></div>
@@ -1196,9 +1197,9 @@ Object.assign(SCR, {
   },
   vend() {
     if (S.vg.solo) return vsolo();
-    const g = S.vg, r = [...g.parts].sort(vsort), a = r[0], b = r[1], tie = vsort(a, b) === 0, c = vcol(a); theme(MINT); stayOn(false);
+    const g = S.vg, r = [...g.parts].sort(vsort), a = r[0], b = r[1], tie = vsort(a, b) === 0, c = vcol(a); theme(FON); stayOn(false);
     const why = tie ? "Empate total: mismos aciertos, errores y tiempo." : a.ok > b.ok ? `Ganó con ${a.ok} ${a.ok === 1 ? "acierto" : "aciertos"}.` : a.bad < b.bad ? "Empataron en aciertos. Decidió quien falló menos." : "Empataron en aciertos y errores. Decidió el tiempo.";
-    app.innerHTML = `<div class="full" style="--bg:${MINT};--fg:${INK}"><div class="turn" style="flex:none;padding-top:8px"><div class="pop">${T(c, "yay", { arms: "up", hat: c === INK ? "mias" : "birrete" })}</div><h1 class="big" style="font-size:clamp(36px,10.500vw,54px)">${tie ? "¡Empate!" : `¡Ganó ${esc(vname(a).replace("Equipo", "el equipo"))}!`}</h1><p class="te" style="font-size:21px">${why}</p></div>
+    app.innerHTML = `<div class="full" style="--bg:${FON};--fg:${INK}"><div class="turn" style="flex:none;padding-top:8px"><div class="pop">${T(c, "yay", { arms: "up", hat: c === INK ? "mias" : "birrete" })}</div><h1 class="big" style="font-size:clamp(36px,10.500vw,54px)">${tie ? "¡Empate!" : `¡Ganó ${esc(vname(a).replace("Equipo", "el equipo"))}!`}</h1><p class="te" style="font-size:21px">${why}</p></div>
       <div class="rows lt" style="margin-top:18px">${r.map((p, i) => `<div><strong style="width:1.3em;text-align:center">${i + 1}</strong>${T(vcol(p), i ? "side" : "yay", { cls: "av" })}<div class="nm"><b>${esc(vname(p))}</b><span>${p.bad} ${p.bad === 1 ? "error" : "errores"}, ${p.pass} sin responder, ${vsec(p.ms)}</span></div><strong style="font-size:28px">${p.ok}</strong></div>`).join("")}</div>${endBtns("vstart", "Revancha", "vsetup")}</div>`;
   }
 });
@@ -1449,7 +1450,7 @@ const nhave = c => { const n = BINGO.lado(S.bc.code); return ["lleno", "esquinas
 
 Object.assign(SCR, {
   nset() {
-    const s = S.set, sala = s.nrol === "sala", cant = s.nrol === "cantar", pz = nprz(), cr = s.rtipo !== "unir"; theme(MINT);
+    const s = S.set, sala = s.nrol === "sala", cant = s.nrol === "cantar", pz = nprz(), cr = s.rtipo !== "unir"; theme(FON);
     app.innerHTML = `<div class="scr"><div class="top"><button class="ico" data-a="home" aria-label="Volver">${I(IC.back)}</button><h1>Bingo</h1></div>${helpBtn("nhow")}
       <section class="sec" style="margin-top:18px"><div class="seg"><button data-a="nrol" data-v="sala" aria-pressed="${sala}">Con internet</button><button data-a="nrol" data-v="${s.nrol === "carton" ? "carton" : "cantar"}" aria-pressed="${!sala}">Sin internet</button></div><p style="margin-top:9px">${sala ? "Todos en una sala: los dibujos salen en cada celular y el ganador se revisa solo." : "Un celular canta y los demás marcan. Los une un código."}</p></section>
       ${sala ? `<section class="sec" style="margin-top:14px"><div class="nrol"><button data-a="rtipo" data-v="crear" aria-pressed="${cr}">${T(BLUE, "yay", { arms: "wave" })}<b>Crear sala</b><span>Recibes un código para invitar</span></button><button data-a="rtipo" data-v="unir" aria-pressed="${!cr}">${T(RED, "side", { hat: "bingo" })}<b>Unirme</b><span>Escribes el código de la sala</span></button></div></section>${rforma()}
@@ -1477,7 +1478,7 @@ Object.assign(SCR, {
     nclock();
   },
   nchk() {
-    const g = S.bn, v = g.chk; theme(MINT);
+    const g = S.bn, v = g.chk; theme(FON);
     if (!v) { app.innerHTML = `<div class="scr"><div class="top"><button class="ico" data-a="nback" aria-label="Volver a cantar">${I(IC.back)}</button><h1>¿Quién cantó bingo?</h1></div><section class="sec ncode"><p>Escribe el <b>número de su cartón</b>. Lo ve en grande al tocar ¡Bingo! en su celular.</p><form data-f="nnum"><input id="nnum" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" aria-label="Número del cartón"><button class="btn" style="margin-top:14px">Revisar cartón</button></form></section><div class="foot"><button class="btn white" data-a="nback">Fue falsa alarma, seguir</button></div></div>`; return; }
     const n = BINGO.lado(g.code), c = ncells(g.code, v), o = nout(g), m = c.map((x, i) => o.includes(x) ? i : -1).filter(i => i >= 0), w = BINGO.gana(m, n, g.prz[g.p]), last = g.p + 1 >= g.prz.length, bg = w ? SUN : "#FF9A3D"; theme(bg);
     app.innerHTML = `<div class="full" style="--bg:${bg};--fg:${INK}"><div class="top"><button class="ico dk" data-a="nback2" aria-label="Revisar otro número">${I(IC.back)}</button><b style="flex:1;font-size:19px">Cartón ${nnum(v)}</b></div><div class="turn" style="flex:none;padding:6px 0 12px"><h1 class="big" style="font-size:clamp(34px,10vw,50px)">${w ? "¡Bingo válido!" : "Todavía no"}</h1><p>${w ? `Tiene ${NPR[g.prz[g.p]][1]}.` : `Para ganar necesita ${NPR[g.prz[g.p]][1]}. Se ven a color los que ya salieron.`}</p></div>
@@ -1492,7 +1493,7 @@ Object.assign(SCR, {
       <p style="text-align:center;margin:14px 0 0">Para otra ronda con el código ${g.code}, cada uno toca <b>Cambiar cartón</b>.</p>${endBtns("nagain", "Otra ronda, mismo código", "nset")}</div>`;
   },
   ncard() {
-    const b = S.bc, n = BINGO.lado(b.code), c = b.cards[b.k], cs = ncells(b.code, c.num), h = nhave(c), w = h.length ? BINGO.gana(c.m, n, h[0]) : []; theme(MINT); stayOn(true);
+    const b = S.bc, n = BINGO.lado(b.code), c = b.cards[b.k], cs = ncells(b.code, c.num), h = nhave(c), w = h.length ? BINGO.gana(c.m, n, h[0]) : []; theme(FON); stayOn(true);
     app.innerHTML = `<div class="scr nmy"><div class="top"><button class="ico" data-a="nleave" aria-label="Salir">${I(IC.x)}</button><div class="vh"><b>Cartón ${nnum(c.num)}</b><span>Código ${b.code}</span></div><button class="ico" data-a="nmenu" aria-label="Opciones del cartón">${I("M5 12h.01M12 12h.01M19 12h.01", 28)}</button></div>
       ${b.cards.length > 1 ? `<div class="seg" style="margin-top:12px">${b.cards.map((x, i) => `<button data-a="ntab" data-v="${i}" aria-pressed="${i === b.k}">${nnum(x.num)}${nhave(x).length ? " ★" : ""}</button>`).join("")}</div>` : ""}
       ${ngrid(cs, n, "my", (x, i) => `<button data-a="nmark" data-v="${i}" aria-pressed="${c.m.includes(i)}" class="${w.includes(i) ? "win" : ""}"><i class="ph">${nfoto(x)}</i><b>${esc(NW[x])}</b>${c.m.includes(i) ? `<u>${T(AV[(b.k * 3) % AV.length], w.includes(i) ? "yay" : "wink")}</u>` : ""}</button>`)}
@@ -1622,8 +1623,8 @@ Object.assign(SCR, {
   rroom() {
     const d = RS.d; stayOn(true);
     if (!d) { // conectando
-      const s = (Date.now() - RS.t0) / 1000, j = S.rm && S.rm.j || RS.j, J = RJ[j], bg = J ? J.bg : MINT, [t1, t2] = ESP.frases(J && j), m = s < 4 ? ["Conectando…", t1] : s < 25 ? ["Preparando la sala…", t2] : s < 75 ? ["Ya casi está…", "La primera sala del día tarda un poquito. Las demás son al instante."] : ["Seguimos intentando", "Revisa que tengas internet."];
-      theme(bg); let w = $(".rwt"); if (!w || w.dataset.j !== String(j)) { app.innerHTML = `<div class="full rwt" data-j="${j}" style="--bg:${bg};--fg:${J ? J.fg || "#fff" : INK}"><div class="top"><button class="ico dk" data-a="rcancel" aria-label="Cancelar">${I(IC.x)}</button></div><div class="turn">${ESP.html(J && j)}<h1 class="big" style="font-size:clamp(34px,10vw,50px)"></h1><p></p></div></div>`; w = $(".rwt"); RS.wn = -1; ESP.suena(J && j); }
+      const s = (Date.now() - RS.t0) / 1000, j = S.rm && S.rm.j || RS.j, J = RJ[j], bg = J ? J.bg : FON, [t1, t2] = ESP.frases(J && j), m = s < 4 ? ["Conectando…", t1] : s < 25 ? ["Preparando la sala…", t2] : s < 75 ? ["Ya casi está…", "La primera sala del día tarda un poquito. Las demás son al instante."] : ["Seguimos intentando", "Revisa que tengas internet."];
+      theme(bg); let w = $(".rwt"); if (!w || w.dataset.j !== String(j)) { app.innerHTML = `<div class="full rwt" data-j="${j}" style="--bg:${bg};--fg:${J ? J.fg || "#fff" : INK}">${FE.lluvia()}<div class="top"><button class="ico dk" data-a="rcancel" aria-label="Cancelar">${I(IC.x)}</button></div><div class="turn">${ESP.html(J && j)}<h1 class="big" style="font-size:clamp(34px,10vw,50px)"></h1><p></p></div></div>`; w = $(".rwt"); RS.wn = -1; ESP.suena(J && j); }
       ESP.pinta(w, J && j, ++RS.wn); const h = $(".rwt h1"), p = $(".rwt .turn p"); if (h.textContent !== m[0]) { h.textContent = m[0]; p.textContent = m[1]; } clearTimeout(RS.wt); RS.wt = setTimeout(() => S.scr === "rroom" && !RS.d && draw(), 1000); return;
     }
     if (d.consulta) return rconsulta(d); if (d.faltan) return resperan(d); if (d.juego !== "bingo" && d.fase !== "espera") return d.pausa ? rpausa(d) : d.fase === "fin" ? RV[d.juego + "Fin"](d) : RV[d.juego](d);
@@ -1644,7 +1645,7 @@ Object.assign(SCR, {
       app.innerHTML = `<div class="full" style="--bg:${SUN};--fg:${INK}">${cabe(pr, `Salieron ${d.sal.length} de ${d.tot}`)}${pill}<div class="turn"><div class="rwin">${g.slice(0, 3).map(x => rT(x, "yay", { arms: "up", hat: "bingo" })).join("")}</div><h1 class="big">${yo && g.length === 1 ? "¡Ganaste!" : ly(g.map(x => esc(x.n)))}</h1><p class="te">${yo && g.length === 1 ? `Completaste ${NPR[d.cfg.prz[d.p]][1]}` : `${g.length > 1 ? "Empataron" : "Cantó bingo"}: ${pr.toLowerCase()}`}</p><p>${last ? "Era el último premio." : `Sigue ${NPR[d.cfg.prz[d.p + 1]][0].toLowerCase()}.`}</p></div>
         <div class="vbar rink"><i id="rb"></i></div><div class="nend" style="margin-top:14px!important">${puedo ? `<button class="btn" data-a="rbingo">¡Yo también tengo bingo!</button>` : ""}<button class="btn ${puedo ? "white sm" : "ink"}" data-a="rseg">${jefe ? "Seguir ahora" : d.pausa ? `En pausa: ${esc(rjefe(d).n)} la reanuda` : "Sigue solo en unos segundos"}</button></div></div>`; return;
     }
-    theme(MINT);
+    theme(FON);
     app.innerHTML = `<div class="scr nmy rpy">${cabe(pr, d.sal.length ? `${d.sal.length} de ${d.tot} dibujos` : "Va a empezar")}${pill}
       <div class="rcl"><div class="rim ${RS.pop ? "pop" : ""}">${u ? rfoto(u) : T(SUN, "yay", { hat: "bingo", arms: "wave" })}</div><div class="rin"><h1>${u ? rnom(u) : "¡Prepárense!"}</h1><div class="rmi">${d.sal.slice(-5, -1).reverse().map(s => `<div>${rfoto(s)}</div>`).join("")}<button data-a="rall">Todos</button></div></div>${au ? `<div class="vbar"><i id="rb" ${d.pausa ? 'style="visibility:hidden"' : ""}></i></div>` : ""}</div>
       ${d.car.length > 1 ? `<div class="seg" style="margin-top:12px">${d.car.map((x, i) => { const m = S.rm.m[x.id] || [], pe = !d.cfg.sola && x.k.some((s, q) => sal.has(s) && !m.includes(q)); return `<button data-a="rtab" data-v="${i}" aria-pressed="${i === (RS.k || 0)}">Cartón ${i + 1}${pe ? " •" : ""}</button>`; }).join("")}</div>` : ""}
@@ -1779,13 +1780,13 @@ const RV = {
       return rfull(bg, fg, `${cab}${rpill()}<div style="margin-top:10px">${rbarra()}</div><div class="rfr"><p class="te">¿Quién es más probable que</p><h1>${esc(d.t)}?</h1></div><div class="vote rvt ${d.jug.length < 7 ? "poc" : ""}">${d.jug.map(j => `<button data-a="rvoto" data-v="${j.id}" aria-pressed="${mio === j.id}" style="--bg:#fff;--fg:${INK}">${rT(j, mio === j.id ? "meh" : "side")}<b>${j.id === d.yo ? "Yo" : esc(j.n)}</b></button>`).join("")}</div>`,
         `<div style="display:grid;gap:12px"><p class="rav">${mio ? "Voto guardado. Puedes cambiarlo hasta que cierre." : "Toca un nombre. Tu voto es secreto."}</p>${rjefa() ? `<div class="row"><button class="btn ${bg === ORANGE ? "ink" : "sun"} sm" data-a="rac" data-v="cerrar">Cerrar votos</button><button class="btn white sm" data-a="rac" data-v="cambiar">Cambiar frase</button></div>` : ""}</div>`); }
     const h = d.hits.at(-1) || { ids: [], c: {} }, V = Object.entries(h.c).sort((a, b) => b[1] - a[1]), tot = V.reduce((a, x) => a + x[1], 0), ult = !d.inf && d.n >= d.tot;
-    rfull(MINT, INK, `${cab}${rpill()}<div class="turn" style="flex:none;padding:14px 0 4px">${h.ids.length ? `<div class="qcul ${rfresco() ? "pop" : ""}">${h.ids.slice(0, 3).map(i => rcara(i, "meh", { arms: "up" })).join("")}</div><h1 class="big" style="font-size:clamp(36px,10.500vw,56px)">¡${h.ids.length === 1 && h.ids[0] === d.yo ? "Tú" : ly(h.ids.map(i => esc(P(i).name)))}!</h1><p>Según la sala, es más probable que</p><p class="te">${esc(h.t)}</p><div class="bcard" style="margin-top:12px"><b style="font-size:21px">${h.ids.length > 1 ? "Tienen derecho a defenderse." : QDEF[h.d]}</b></div>` : `<div>${T(BLUE, "wink")}</div><h1 class="big">Nadie votó</h1>`}</div>
+    rfull(FON, INK, `${cab}${rpill()}<div class="turn" style="flex:none;padding:14px 0 4px">${h.ids.length ? `<div class="qcul ${rfresco() ? "pop" : ""}">${h.ids.slice(0, 3).map(i => rcara(i, "meh", { arms: "up" })).join("")}</div><h1 class="big" style="font-size:clamp(36px,10.500vw,56px)">¡${h.ids.length === 1 && h.ids[0] === d.yo ? "Tú" : ly(h.ids.map(i => esc(P(i).name)))}!</h1><p>Según la sala, es más probable que</p><p class="te">${esc(h.t)}</p><div class="bcard" style="margin-top:12px"><b style="font-size:21px">${h.ids.length > 1 ? "Tienen derecho a defenderse." : QDEF[h.d]}</b></div>` : `<div>${T(BLUE, "wink")}</div><h1 class="big">Nadie votó</h1>`}</div>
       <div class="rbs">${V.map(([i, n]) => `<div>${rcara(i, "side", { cls: "av" })}<span>${esc(P(i).name)}</span><i><u style="width:${n / tot * 100}%"></u></i><b>${n}</b></div>`).join("")}</div>`,
       rjefa() ? `<div style="display:grid;gap:12px"><button class="btn" data-a="rac" data-v="siguiente">${ult ? "Ver los títulos" : "Siguiente frase"}</button>${ult ? "" : `<button class="btn white sm" data-a="rac" data-v="terminar">Terminar y ver títulos</button>`}</div>` : respera(`${esc(rjefe(d).n)} pasa a la siguiente frase`, BLUE));
   },
   probableFin(d) {
     const g = { ids: d.jug.map(j => j.id), hits: d.hits }, R = qtitles(g), top = R.filter(x => x.n && x.n === R[0].n);
-    rfull(MINT, INK, `${rcabe("Los títulos de hoy", `${d.hits.length} ${d.hits.length === 1 ? "frase" : "frases"}`)}${rpill()}<div class="turn" style="flex:none;padding-top:8px"><div class="${rfresco() ? "pop" : ""}">${rcara((top[0] || R[0]).id, "yay", { arms: "up", hat: "mias" })}</div><h1 class="big" style="font-size:clamp(34px,10vw,50px)">${top.length > 1 ? "¡Empate de votos!" : top.length ? `¡${esc(P(top[0].id).name)}!` : "Nadie sumó"}</h1><p class="te">${top.length ? `${top.length > 1 ? `${ly(top.map(x => esc(P(x.id).name)))}, con ${top[0].n} cada uno` : `La persona más votada, con ${top[0].n} ${top[0].n === 1 ? "frase" : "frases"}`}` : "Todos salieron limpios."}</p></div>
+    rfull(FON, INK, `${rcabe("Los títulos de hoy", `${d.hits.length} ${d.hits.length === 1 ? "frase" : "frases"}`)}${rpill()}<div class="turn" style="flex:none;padding-top:8px"><div class="${rfresco() ? "pop" : ""}">${rcara((top[0] || R[0]).id, "yay", { arms: "up", hat: "mias" })}</div><h1 class="big" style="font-size:clamp(34px,10vw,50px)">${top.length > 1 ? "¡Empate de votos!" : top.length ? `¡${esc(P(top[0].id).name)}!` : "Nadie sumó"}</h1><p class="te">${top.length ? `${top.length > 1 ? `${ly(top.map(x => esc(P(x.id).name)))}, con ${top[0].n} cada uno` : `La persona más votada, con ${top[0].n} ${top[0].n === 1 ? "frase" : "frases"}`}` : "Todos salieron limpios."}</p></div>
       <div class="rows lt full5" style="margin-top:18px">${R.map(x => `<div><div class="line">${rcara(x.id, "side", { cls: "av" })}<div class="nm"><b>${esc(P(x.id).name)}</b><span>${x.title[0]}</span></div><strong>${x.n}</strong></div><p class="qt">${x.title[1]}</p>${x.why ? `<span class="left">Le tocó: que ${esc(x.why)}</span>` : ""}</div>`).join("")}</div>`, rpie("Otra ronda"));
   },
   // ---- Impostor
@@ -1798,7 +1799,7 @@ const RV = {
     if (d.fase === "charla") return rfull(INK, "#fff", `${cab("A conversar", qd)}<div class="turn">${T(AV[P(d.primero).c % AV.length] === INK ? MINT : AV[P(d.primero).c % AV.length], "yay", { arms: "wave" })}<p class="te">Empieza</p><h1 class="big">${d.primero === d.yo ? "¡Tú!" : esc(P(d.primero).name)}</h1><p>Cada uno dice una palabra relacionada con la secreta, sin delatarla.</p>${d.lim ? `<div class="clock" id="rclk"></div>` : ""}</div>`,
       nadie ? respera(yo.fuera ? "Te sacaron. No digas nada de lo que sabes." : "Miras esta ronda") : `<div class="hold2" id="hold" role="button" tabindex="0"><span class="back">Mantén presionado para ver tu palabra</span></div><button class="btn ${yo.ya ? "white" : "sun"}" style="margin-top:14px" data-a="rlisto">${yo.ya ? "Mejor esperar" : "Quiero votar"}</button><p class="rav">${van ? `${van} de ${nec} para abrir la votación` : `Se vota cuando lo pidan ${nec}`}</p>`);
     if (d.fase === "voto") { const mio = RS.voto && RS.voto.n === d.v0 ? RS.voto.x : d.mio, L = d.jug.filter(j => j.en && !j.fuera && j.id !== d.yo);
-      return rfull(MINT, INK, `${cab("¿Quién es?", falta)}<div style="margin-top:10px">${rbarra(1)}</div><p style="margin:14px 0">${nadie ? "Están votando." : "Toca a quien creas que es impostor. Tu voto es secreto."}</p><div class="vote rvt ${L.length < 7 ? "poc" : ""}">${L.map(j => { const c = AV[j.c % AV.length], cl = lightBg(c); return `<button data-a="rvoto" data-v="${j.id}" aria-pressed="${mio === j.id}" ${nadie ? "disabled" : ""} style="--bg:${c};--fg:${cl ? INK : "#fff"}">${T(cl ? INK : SUN, mio === j.id ? "meh" : "side")}<b>${esc(j.n)}</b></button>`; }).join("")}</div>`,
+      return rfull(FON, INK, `${cab("¿Quién es?", falta)}<div style="margin-top:10px">${rbarra(1)}</div><p style="margin:14px 0">${nadie ? "Están votando." : "Toca a quien creas que es impostor. Tu voto es secreto."}</p><div class="vote rvt ${L.length < 7 ? "poc" : ""}">${L.map(j => { const c = AV[j.c % AV.length], cl = lightBg(c); return `<button data-a="rvoto" data-v="${j.id}" aria-pressed="${mio === j.id}" ${nadie ? "disabled" : ""} style="--bg:${c};--fg:${cl ? INK : "#fff"}">${T(cl ? INK : SUN, mio === j.id ? "meh" : "side")}<b>${esc(j.n)}</b></button>`; }).join("")}</div>`,
         nadie || !mio ? `<p class="rav">${falta}</p>` : `<p class="rav">Votaste por ${esc(P(mio).name)}. Puedes cambiar hasta que voten todos.</p>`); }
     const u = d.ult || {}, votos = u.c ? `<div class="rbs claro">${Object.entries(u.c).sort((a, b) => b[1] - a[1]).map(([i, n]) => `<div>${rcara(i, "side", { cls: "av" })}<span>${esc(P(i).name)}</span><i><u style="width:${n / Object.values(u.c).reduce((a, b) => a + b, 0) * 100}%"></u></i><b>${n}</b></div>`).join("")}</div>` : "";
     if (d.fase === "sale") { const bg = u.id ? u.era ? GREEN : RED : ORANGE, fg = bg === ORANGE ? INK : "#fff";
@@ -1829,7 +1830,7 @@ const RV = {
   },
   triviaFin(d) {
     const r = [...d.jug].sort((a, b) => (b.p || 0) - (a.p || 0)), a = r[0], tie = r[1] && r[1].p === a.p, c = AV[a.c % AV.length];
-    rfull(MINT, INK, `${rcabe("Resultado", `${d.log.length} preguntas`)}${rpill()}<div class="turn" style="flex:none;padding-top:8px"><div class="${rfresco() ? "pop" : ""}">${T(c, "yay", { arms: "up", hat: c === INK ? "mias" : "birrete" })}</div><h1 class="big" style="font-size:clamp(36px,10.500vw,54px)">${tie ? "¡Empate!" : a.id === d.yo ? "¡Ganaste!" : `¡Ganó ${esc(a.n)}!`}</h1><p class="te">Con ${a.p || 0} puntos</p></div>
+    rfull(FON, INK, `${rcabe("Resultado", `${d.log.length} preguntas`)}${rpill()}<div class="turn" style="flex:none;padding-top:8px"><div class="${rfresco() ? "pop" : ""}">${T(c, "yay", { arms: "up", hat: c === INK ? "mias" : "birrete" })}</div><h1 class="big" style="font-size:clamp(36px,10.500vw,54px)">${tie ? "¡Empate!" : a.id === d.yo ? "¡Ganaste!" : `¡Ganó ${esc(a.n)}!`}</h1><p class="te">Con ${a.p || 0} puntos</p></div>
       <div class="rows lt" style="margin-top:16px">${r.map((p, i) => `<div><strong style="width:1.3em;text-align:center">${i + 1}</strong>${rT(p, i ? "side" : "yay", { cls: "av" })}<div class="nm"><b>${esc(p.n)}</b><span>${p.ok || 0} ${p.ok === 1 ? "acierto" : "aciertos"}, ${p.bad || 0} ${p.bad === 1 ? "error" : "errores"}</span></div><strong style="font-size:25px">${p.p || 0}</strong></div>`).join("")}</div><button class="btn white sm" style="margin-top:14px" data-a="rlog">Ver mis respuestas</button>`, rpie("Revancha"));
   },
   // ---- Poker
@@ -1849,11 +1850,11 @@ const RV = {
     const mios = yo ? `<div class="rmio"><p><b>${yo.retired ? "Estás descansando" : yo.stack ? `Tienes ${soles(yo.stack)}` : "Te quedaste sin dinero"}</b>${yo.added ? `, sumaste ${soles(yo.added)}` : ""}</p><div class="row"><button class="btn white sm" data-a="rsumar">Sumar ${soles(g.pozo)}</button><button class="btn white sm" data-a="rdesc">${yo.retired ? "Volver a jugar" : "Descansar"}</button></div></div>` : "";
     const pie = lim ? rjefa() ? `<div style="display:grid;gap:12px"><button class="btn" data-a="rac" data-v="terminar">Terminar y sacar cuentas</button><div class="row"><button class="btn white sm" data-a="rmasr" data-v="1">5 rondas más</button><button class="btn white sm" data-a="rmasr" data-v="0">Sin límite</button></div></div>` : respera(`Llegaron a la ronda ${g.rounds}. ${esc(rjefe(d).n)} decide si siguen`, BLUE)
       : rjefa() ? `<div style="display:grid;gap:12px"><button class="btn" data-a="rac" data-v="otra" aria-disabled="${hay < 3}">${hay < 3 ? "Se necesitan 3 con dinero" : `Repartir ronda ${sig}`}</button><button class="btn white sm" data-a="rac" data-v="terminar">Terminar y sacar cuentas</button></div>` : respera(hay < 3 ? "Se necesitan 3 con dinero para seguir" : `${esc(rjefe(d).n)} reparte la ronda ${sig}`, BLUE);
-    rfull(MINT, INK, `${rcabe(r ? `Ronda ${r.n}` : "Ronda anulada", r ? "Resultado" : "Se devolvieron las apuestas")}${rpill()}${r ? kresIn(g) : `<div class="turn">${T(BLUE, "side", { arms: "up" })}<h1 class="big">Ronda anulada</h1><p>Cada uno recuperó lo que apostó.</p></div>`}${mios}`, pie);
+    rfull(FON, INK, `${rcabe(r ? `Ronda ${r.n}` : "Ronda anulada", r ? "Resultado" : "Se devolvieron las apuestas")}${rpill()}${r ? kresIn(g) : `<div class="turn">${T(BLUE, "side", { arms: "up" })}<h1 class="big">Ronda anulada</h1><p>Cada uno recuperó lo que apostó.</p></div>`}${mios}`, pie);
   },
   pokerFin(d) {
     const g = d.g, N = PK.nets(g).sort((a, b) => b.net - a.net), pay = PK.pays(N, RS.dir ? null : g.casa);
-    rfull(MINT, INK, `${rcabe("Las cuentas", `${g.n} ${g.n === 1 ? "ronda" : "rondas"}`)}${rpill()}<div class="turn" style="flex:none;padding-top:8px">${rcara(N[0].id, "yay", { arms: "up", hat: "mias" })}<h1 class="big" style="font-size:clamp(32px,9.500vw,48px)">${N[0].net > 0 ? `¡${N[0].id === d.yo ? "Ganaste" : `Ganó ${esc(N[0].name)}`}!` : "Quedaron a mano"}</h1></div>
+    rfull(FON, INK, `${rcabe("Las cuentas", `${g.n} ${g.n === 1 ? "ronda" : "rondas"}`)}${rpill()}<div class="turn" style="flex:none;padding-top:8px">${rcara(N[0].id, "yay", { arms: "up", hat: "mias" })}<h1 class="big" style="font-size:clamp(32px,9.500vw,48px)">${N[0].net > 0 ? `¡${N[0].id === d.yo ? "Ganaste" : `Ganó ${esc(N[0].name)}`}!` : "Quedaron a mano"}</h1></div>
       <h2 style="font-size:22px;margin:16px 0 10px">Quién le paga a quién</h2><ul class="list" style="margin-top:0">${pay.map(p => `<li><button style="cursor:default" tabindex="-1"><span>${p.from === d.yo ? "<b>Tú</b> le pagas" : `${esc(g.info[p.from].name)} ${p.to === d.yo ? "te paga" : "le paga"}`}${p.to === d.yo ? "" : ` a ${esc(g.info[p.to].name)}`}</span><b style="font-size:22px;white-space:nowrap">${soles(p.amt)}</b></button></li>`).join("") || "<li><button><span>Nadie debe nada.</span></button></li>"}</ul>
       <div class="rows lt" style="margin-top:16px">${N.map(x => `<div>${rcara(x.id, x.net < 0 ? "meh" : "side", { cls: "av" })}<div class="nm"><b>${esc(x.name)}</b><span>${x.won} de ${x.played} rondas ganadas</span></div><strong class="${x.net > 0 ? "pos" : x.net < 0 ? "neg" : ""}">${plus(x.net)}</strong></div>`).join("")}</div><p class="rav">Quedó guardado en el Historial de poker de este celular, para marcar los pagos.</p>`, rpie("Otra partida"));
   }
@@ -1898,7 +1899,7 @@ const rck = d => d.consulta ? d.ronda + d.consulta.q.map(x => x.id).join() : "";
 function resperan(d) { const f = d.faltan; rfull(RJ[d.juego].bg, RJ[d.juego].fg || "#fff", `${rcabe("Esperando", RJ[d.juego].n)}${rpill()}<div style="margin-top:10px">${rbarra(!!RJ[d.juego].fg)}</div><div class="turn"><div class="qcul">${f.q.slice(0, 3).map(x => T(AV[x.c % AV.length], "meh")).join("")}</div><h1 class="big" style="font-size:clamp(30px,8.800vw,46px)">${rmot(f.q)}</h1><p class="te">Sin ${f.q.length > 1 ? "ellos" : esc(f.q[0].n)} no llegan al mínimo de ${d.min}</p><p>Si vuelve a tiempo, la partida sigue donde quedó.</p></div>`, rjefa() ? `<button class="btn white" data-a="rnoesp">No esperar más</button>` : respera("Dándole tiempo para volver")); }
 SH.rcierre = () => { const c = RS.d.cierre, v = c.m === "votos", pk = RS.d.juego === "poker" && RS.d.fase === "fin"; open("rcierre", v ? "La partida terminó" : "Hay que terminar la partida", `<div style="display:grid;place-items:center;margin:4px 0 10px">${T(v ? ORANGE : BLUE, "meh", { cls: "ask" })}</div><p style="text-align:center"><b>${rmot(c.q)}.</b></p><p style="text-align:center;margin:8px 0 20px">${v ? c.si + c.no === 0 ? "Nadie votó a tiempo, y el empate cuenta como no." : c.si === c.no ? `Quedaron ${c.si} a ${c.no}, y el empate cuenta como no.` : `Votaron terminar: ${c.no} contra ${c.si}.` : `Lamentablemente, se necesitan al menos ${c.min} jugadores para seguir.`}${RS.nuevoAdm ? " Ahora administras tú la sala." : ""}${pk ? " Si había una ronda a medias, sus apuestas se devolvieron." : ""}</p><button class="btn ink" data-a="close">Entendido</button>`); };
 function rpausa(d) { const on = d.jug.filter(j => j.on).length; rfull(RJ[d.juego].bg, RJ[d.juego].fg || "#fff", `${rcabe("En pausa", RJ[d.juego].n)}${rpill()}<div class="turn">${T(SUN, "wink", { arms: "wave" })}<h1 class="big">En pausa</h1><p>Están ${on} de ${d.jug.length}. La partida sigue donde la dejaron.</p></div><div class="rpl" style="flex:none">${d.jug.map(j => `<span class="${j.on ? "" : "off"}">${rT(j, j.on ? "side" : "meh", { cls: "av" })}${esc(j.n)}</span>`).join("")}</div>`, rjefa() ? `<button class="btn sun" data-a="rpause">Seguir</button>` : respera(`${esc(rjefe(d).n)} la reanuda`)); }
-SCR.runir = function () { theme(MINT); app.innerHTML = `<div class="scr"><div class="top"><button class="ico" data-a="home" aria-label="Volver">${I(IC.back)}</button><h1>Unirme a una sala</h1></div><p style="margin-top:14px">Quien creó la sala tiene un código de 4 letras y un QR. Sirven para cualquier juego.</p>${rforma()}${rcodigo()}${rvolv()}</div>`; };
+SCR.runir = function () { theme(FON); app.innerHTML = `<div class="scr"><div class="top"><button class="ico" data-a="home" aria-label="Volver">${I(IC.back)}</button><h1>Unirme a una sala</h1></div><p style="margin-top:14px">Quien creó la sala tiene un código de 4 letras y un QR. Sirven para cualquier juego.</p>${rforma()}${rcodigo()}${rvolv()}</div>`; };
 SH.rlog = () => { const L = RS.d.log || []; open("rlog", "Mis respuestas", `<div class="vlg">${L.map(l => `<div><i class="${l.ok ? "si" : l.v == null ? "" : "no"}">${I(l.ok ? IC.ok : IC.x, 20)}</i><p>${esc(l.t)}<b>${esc(l.a)}</b>${l.ok ? "" : `<span>${l.v == null ? "Sin responder" : `Marcaste ${esc(l.v)}`}</span>`}</p></div>`).join("")}</div><button class="btn ink" data-a="close">Cerrar</button>`); };
 const rnomb = () => { const e = $("#rnm"); if (e) rme().n = e.value.trim(); };
 Object.assign(A, {
@@ -2082,9 +2083,11 @@ A.instya = async () => {
   if (pideI) { const e = pideI; pideI = null; try { await e.prompt(); } catch { } return; }
   toast("En este celular se hace con los pasos de abajo", 1); const c = $(MANZ ? "#ip-i" : "#ip-a"); if (!c) return; c.scrollIntoView({ block: "center", behavior: AN.si() ? "smooth" : "auto" }); if (AN.si()) c.animate([{ scale: 1 }, { scale: 1.035, offset: .3 }, { scale: 1, offset: .6 }, { scale: 1.02, offset: .8 }, { scale: 1 }], { duration: 700, delay: 250 });
 };
-if (enPC) window.TTPC.abre({ T, I, INK, RED, SND, AN, CONVITE, esc, sala: /^[A-Z]{4}$/.test(INV) ? INV : "", nombre: j => (RJ[j] || TJ.J[j] || { n: { charadas: "Charadas", bomba: "Bomba", tabu: "Palabra prohibida", lobo: "Lobo", bingo: "Bingo" }[j] }).n, listo: () => { try { sessionStorage.setItem("tt.pc", "1"); } catch {} if (navigator.maxTouchPoints) { S.pcok = 1; save(); } if (S.scr === "rroom" && S.rm && rurl()) { RS.t0 = Date.now(); rcon(); } draw(); if (S.scr === "runir") llenacod(); guarda(); recuerda(); avisa(); } });
+if (enPC) window.TTPC.abre({ FE, T, I, INK, RED, SND, AN, CONVITE, esc, sala: /^[A-Z]{4}$/.test(INV) ? INV : "", nombre: j => (RJ[j] || TJ.J[j] || { n: { charadas: "Charadas", bomba: "Bomba", tabu: "Palabra prohibida", lobo: "Lobo", bingo: "Bingo" }[j] }).n, listo: () => { try { sessionStorage.setItem("tt.pc", "1"); } catch {} if (navigator.maxTouchPoints) { S.pcok = 1; save(); } if (S.scr === "rroom" && S.rm && rurl()) { RS.t0 = Date.now(); rcon(); } draw(); if (S.scr === "runir") llenacod(); guarda(); recuerda(); avisa(); } });
 else draw();
 const recuerda = () => { if (location.hostname === "localhost" && !/[?&]reto\b/.test(location.search)) return; REC.ok = true; if (!NUEVO && !new URLSearchParams(location.search).get("va")) REC.abrio(); }; // en localhost se prueba con ?reto
+// Llegó la medianoche o se volvió a la app otro día: si toca otra ropa, se cambia sin cortar nada
+FE.vigila(() => { if (quieta(S.scr) && sheet.hidden && !/INPUT/.test((document.activeElement || {}).tagName) && !document.querySelector("#pc")) draw(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden) { if (REC.lee()) REC.pon(); } else if (REC.ok) REC.abrio(); });
 if (!enPC) recuerda();
 // Página web propia: se guarda completa en el celular para jugar sin internet

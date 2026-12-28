@@ -115,12 +115,53 @@ window.TTF = ({ on, T, cols, buzz }) => {
     bombilla: L(() => { voz(700, 0, .24, .1, { f2: 1750, a: .03 }); cam(1760, .26, .12, .5); cam(2349, .33, .1, .7); }),
     guarda: L(() => { for (let i = 0; i < 5; i++) { golpe(i * .045, .06, .4, 1900 + i * 240, { hz2: 900, q: .8 }); } mad(700, .4, .3); golpe(.4, .05, .7, 1500); voz(150, .41, .09, .36, { f2: 80 }); cam(1319, .46, .07, .5); }),
     noche: L(() => { voz(290, 0, .5, .13, { a: .22, f2: 560, w: "triangle", lp: 1400, eco: .8 }); voz(560, .45, 1.1, .16, { a: .12, f2: 340, g: 1.2, w: "triangle", lp: 1400, vib: 5, eco: .9 }); }),
+    fes: L(k => { const f = JIN[k]; if (f) f(); }), // la música de cada festividad
     alba: L(() => { [[0, 2300], [.12, 2700], [.24, 2500], [.62, 2850], [.73, 2450]].forEach(([t, f]) => voz(f, t, .08, .08, { f2: f * 1.3, eco: .4 })); [392, 523, 659].forEach((f, i) => cam(f, .15 + i * .16, .1, 1)); }),
+  };
+
+  // ---------- las tonadas de las festividades (festivos.js) ----------
+  // toca una melodía: [nota, tiempos]; 0 es silencio. MI(60) es el do central
+  const MI = n => 440 * 2 ** ((n - 69) / 12), toca = (M, b, f, at = 0) => { let t = at; for (const [n, d] of M) { if (n) f(MI(n), t, d * b); t += d * b; } return t; };
+  const bajo = (at, v = .5) => { voz(98, at, .2, v, { f2: 52, g: .1 }); golpe(at, .04, v * .5, 300, { t: "lowpass" }); }, tapa = (at, v = .4) => { golpe(at, .05, v, 1900, { q: .8 }); golpe(at, .09, v * .5, 3600, { t: "highpass" }); voz(330, at, .04, v * .35, { f2: 210 }); }; // cajón
+  const casc = (at, v = .08) => { golpe(at, .05, v, 7600, { t: "highpass" }); voz(5200, at, .05, v * .16); }; // cascabel
+  const pum = at => { voz(900, at, .34, .06, { f2: 2300, a: .05 }); golpe(at + .36, .5, .32, 1500, { t: "lowpass", hz2: 200, eco: .25 }); for (let i = 0; i < 7; i++) golpe(at + .44 + i * .055, .03, .1, 4200 + i % 3 * 900, { t: "highpass" }); }; // cohete
+  const JIN = {
+    // "Auld Lang Syne", la canción de medianoche (tradicional)
+    anio: () => { const b = .27; toca([[60, 1], [65, 1.5], [65, .5], [65, 1], [69, 1], [67, 1.5], [65, .5], [67, 1], [69, 1], [65, 1.5], [65, .5], [69, 1], [72, 1], [74, 3]], b, (f, t, d) => { cam(f, t, .13, Math.max(.5, d)); mar(f / 2, t, .13); }); pum(.1); pum(1.7); pum(3.3); chis(4.1, .1); },
+    // "Jingle Bells" (1857), con cascabeles
+    navidad: () => { const b = .21; toca([[76, 1], [76, 1], [76, 2], [76, 1], [76, 1], [76, 2], [76, 1], [79, 1], [72, 1.5], [74, .5], [76, 4]], b, (f, t, d) => { cam(f, t, .13, Math.max(.5, d)); mar(f / 2, t, .1); }); for (let i = 0; i < 20; i++) casc(i * b, i % 2 ? .05 : .1); [523, 659, 784, 1047].forEach((f, i) => cam(f * 2, 3.4 + i * .06, .05, 1.2)); },
+    // un vals chiquito, con latidos
+    valentin: () => { const b = .3; [0, .18, 3.6, 3.78].forEach((t, i) => bajo(t, i % 2 ? .3 : .45)); toca([[0, 1], [67, 1], [76, 2], [74, 1], [72, 2], [69, 1], [67, 2], [65, 1], [64, 1], [65, 1], [67, 1], [72, 3]], b, (f, t, d) => { cam(f, t, .12, Math.max(.6, d)); cam(f * 2, t + .02, .03, .8); }); [[48, 1], [53, 4], [55, 7], [48, 13]].forEach(([n, k]) => { mar(MI(n), k * b, .16); [4, 7].forEach((z, i) => mar(MI(n + 12 + z), (k + 1 + i) * b, .08)); }); },
+    // Bach asusta y contesta una jarana con cajón
+    halloween: () => { const org = (f, t, d) => [1, 2, .5].forEach((m, i) => voz(f * m, t, Math.max(.16, d), [.07, .04, .06][i], { w: "triangle", a: .012 })); toca([[81, .2], [79, .2], [81, 2.2], [0, .3], [79, .22], [77, .22], [76, .22], [74, .22], [73, .9], [74, 1.6]], .36, org); const u = 2.7; [0, .3, .45, .75, .9, 1.2, 1.35, 1.65].forEach((t, i) => i % 3 === 0 ? bajo(u + t, .4) : tapa(u + t, .32)); toca([[62, 1], [65, 1], [69, 1], [74, 1], [73, 1], [69, 1], [70, 1], [67, 1], [64, 1], [62, 3]], .15, (f, t) => { mar(f, t, .17, .3); mar(f * 2, t, .05, .2); }, u); },
+    // marinera: guitarra, cajón y palmas (original)
+    patrias: () => { const b = .165; for (let k = 0; k < 4; k++) { const t = k * 6 * b; bajo(t, .42); tapa(t + 2 * b, .3); tapa(t + 3 * b, .22); bajo(t + 4 * b, .34); tapa(t + 5 * b, .3); } toca([[67, 1], [72, 1], [76, 1], [79, 2], [76, 1], [77, 1], [76, 1], [74, 1], [71, 2], [67, 1], [65, 1], [67, 1], [71, 1], [74, 2], [77, 1], [76, 1], [74, 1], [71, 1], [72, 3]], b, (f, t) => { mar(f, t, .18, .35); mar(f * 1.25, t, .06, .25); voz(f * 2, t, .1, .03, { w: "triangle" }); }); },
+    // brinquitos de conejo (original)
+    pascua: () => { const b = .17; toca([[72, 1], [76, 1], [79, 1], [76, 1], [81, 1], [79, 1], [76, 2], [74, 1], [77, 1], [81, 1], [77, 1], [79, 1], [74, 1], [72, 2]], b, (f, t, d) => { mar(f, t, .2, .3); voz(f, t, .07, .07, { f2: f * 1.4, w: "triangle" }); if (d > 1) cam(f * 2, t, .05, .7); }); [0, 2, 4, 6, 8, 10, 12, 14].forEach((k, i) => mad(i % 2 ? 392 : 262, k * b, .16)); },
+    // cajita de música (original)
+    madre: () => { const b = .3; toca([[79, 1.5], [76, .5], [72, 1], [77, 1.5], [74, .5], [71, 1], [76, 1], [79, 1], [84, 1], [83, 1.5], [79, .5], [84, 2.5]], b, (f, t, d) => { cam(f, t, .12, Math.max(.8, d)); }); [[60, 0], [59, 3], [57, 6], [55, 9], [60, 11]].forEach(([n, k]) => [0, 7, 12].forEach((z, i) => cam(MI(n + z), (k + i * .5) * b, .05, 1))); },
+    // "Es un muchacho excelente" (tradicional)
+    padre: () => { const b = .145; toca([[60, 1], [64, 2], [64, 1], [64, 1], [62, 1], [64, 1], [65, 3], [64, 2], [64, 1], [62, 2], [62, 1], [62, 1], [60, 1], [62, 1], [64, 3], [60, 2]], b, (f, t, d) => { bro(f, t, Math.max(.14, d * .9), .09); mar(f, t, .13, .3); }); [1, 4, 7, 10, 13, 16, 19, 22].forEach((k, i) => i % 2 ? tapa(k * b, .16) : bajo(k * b, .34)); },
+    // "Los tres Reyes" (1857)
+    reyes: () => { const b = .2; toca([[71, 2], [69, 1], [67, 2], [64, 1], [66, 1], [67, 1], [66, 1], [64, 3], [71, 2], [69, 1], [67, 2], [64, 1], [66, 1], [67, 1], [66, 1], [64, 4]], b, (f, t, d) => { mar(f, t, .16, .4); cam(f * 2, t, .035, Math.max(.4, d)); }); for (let k = 0; k < 8; k++) { bajo(k * 3 * b, k % 2 ? .22 : .32); golpe(k * 3 * b + 2 * b, .04, .06, 6200, { t: "highpass" }); } },
+    // comparsa con globazos (original)
+    carnaval: () => { const b = .14; for (let k = 0; k < 6; k++) { bajo(k * 4 * b, .4); tapa(k * 4 * b + 2 * b, .26); tapa(k * 4 * b + 3 * b, .18); } toca([[72, 2], [76, 1], [79, 1], [81, 2], [79, 2], [77, 1], [79, 1], [77, 1], [76, 1], [74, 4], [74, 1], [76, 1], [77, 1], [71, 1], [72, 4]], b, (f, t, d) => { bro(f / 2, t, Math.max(.1, d * .8), .08); mar(f, t, .13, .25); }); [1.95, 3.45].forEach(t => { voz(1200, t - .3, .3, .05, { f2: 500, a: .03 }); golpe(t, .24, .3, 2400, { t: "lowpass", hz2: 400 }); [0, .07, .13].forEach((z, i) => voz(700 + i * 260, t + .08 + z, .05, .07, { f2: 1300 + i * 200 })); }); },
+    // quena y tambor (original, en pentafónica)
+    inti: () => { const q = (f, t, d) => { voz(f, t, Math.max(.24, d * 1.05), .15, { a: .05 }); voz(f * 2, t, Math.max(.2, d), .03, { a: .06 }); golpe(t, Math.max(.16, d * .7), .035, f * 2, { q: 3, a: .04 }); }; toca([[69, 1], [72, 1], [74, 1], [76, 3], [79, 1], [76, 1], [74, 1], [72, 2], [69, 1], [67, 1], [69, 4]], .23, q); [0, 3, 6, 9, 12, 15].forEach((k, i) => { bajo(k * .23, .5); if (i % 2) tapa(k * .23 + .34, .12); }); },
+    // "Estrellita, ¿dónde estás?" (tradicional)
+    nino: () => { const b = .23; toca([[72, 1], [72, 1], [79, 1], [79, 1], [81, 1], [81, 1], [79, 2], [77, 1], [77, 1], [76, 1], [76, 1], [74, 1], [74, 1], [72, 2]], b, (f, t, d) => { cam(f, t, .11, Math.max(.6, d)); mar(f, t, .1, .25); }); [[48, 0], [52, 2], [53, 4], [48, 6], [50, 8], [48, 10], [55, 12], [48, 14]].forEach(([n, k]) => mar(MI(n + 12), k * b, .13)); },
+    // "La primavera", de Vivaldi
+    primavera: () => { const b = .36; toca([[72, .5], [76, .5], [76, .5], [76, .5], [74, .25], [72, .25], [79, 1.5], [79, .25], [77, .25], [76, .5], [76, .5], [76, .5], [74, .25], [72, .25], [79, 1.5], [79, .25], [77, .25], [76, .5], [77, .25], [79, .25], [77, .5], [76, .5], [74, .5], [72, 1.5]], b, (f, t, d) => { mar(f, t, .16, .3); voz(f, t, Math.max(.12, d), .05, { w: "triangle", a: .02 }); cam(f * 2, t, .025, .4); }); [[.9, 2700], [1.02, 3100], [3.1, 2900], [3.2, 2500], [3.3, 3200]].forEach(([t, f]) => voz(f, t, .07, .045, { f2: f * 1.3 })); },
+    // las chiquitas: un guiño corto
+    lima: () => { const b = .2; toca([[67, 1], [72, 1], [76, 1], [79, 2], [77, 1], [76, 1], [74, 1], [71, 1], [72, 3]], b, (f, t) => { mar(f, t, .18, .35); mar(f * 1.25, t, .05, .25); }); [0, 3, 6, 9].forEach(k => { bajo(k * b, .34); tapa((k + 1) * b, .16); tapa((k + 2) * b, .16); }); },
+    pisco: () => { cam(2093, 0, .12, 1.2); cam(2637, .03, .08, 1.2); toca([[72, 1], [76, 1], [79, 1], [84, 3]], .14, (f, t) => mar(f, t, .18, .35), .3); bajo(.3, .3); tapa(.58, .2); },
+    ceviche: () => { golpe(0, .26, .26, 2600, { t: "lowpass", hz2: 500 }); [0, .08, .17].forEach((t, i) => voz(500 + i * 220, t + .06, .06, .09, { f2: 1000 + i * 260 })); toca([[67, 1], [72, 1], [74, 1], [76, 1], [72, 1], [79, 3]], .14, (f, t) => mar(f, t, .18, .35), .4); [.4, .82].forEach(t => bajo(t, .3)); tapa(.61, .2); tapa(1.03, .2); }
   };
 
   // ---------- confeti ----------
   const cv = document.createElement("canvas"); cv.id = "fiesta"; cv.setAttribute("aria-hidden", "true"); cv.hidden = true; document.body.append(cv);
   const quieto = window.matchMedia("(prefers-reduced-motion:reduce)"), DIB = cols.flatMap(c => ["yay", "wink", "side"].map(f => { const i = new Image(); i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(T(c, f).replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="144"')); return { c, i }; }));
+  let EXT = null; const figuras = L => { EXT = L && L.map(([m, c]) => { const i = new Image(); i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(m); return { c, i, x: 1 }; }); }; // el día de una fiesta, sus figuras se mezclan con las T
   const lum = h => { const f = [1, 3, 5].map(i => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; };
   let F = null;
   const pinta = (x, p, z) => { // una T: el dibujo real, o una T simple si aún no carga
@@ -140,12 +181,12 @@ window.TTF = ({ on, T, cols, buzz }) => {
   };
   const apaga = () => { F = null; cv.hidden = true; cv.width = cv.height = 1; };
   const fiesta = (p = 1) => {
-    if (quieto.matches || document.hidden) return; const b = (getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [255, 255, 255]).slice(0, 3).map(Number), y = lum("#" + b.map(v => v.toString(16).padStart(2, "0")).join("")), d = DIB.filter(q => { const x = lum(q.c); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) > 1.3; }), nu = !F, m = Math.min(1.5, Math.max(.85, innerWidth * innerHeight / 300000));
+    if (quieto.matches || document.hidden) return; const b = (getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [255, 255, 255]).slice(0, 3).map(Number), y = lum("#" + b.map(v => v.toString(16).padStart(2, "0")).join("")), d = (EXT ? [...DIB, ...EXT, ...EXT, ...EXT] : DIB).filter(q => { const x = lum(q.c); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) > 1.3; }), nu = !F, m = Math.min(1.5, Math.max(.85, innerWidth * innerHeight / 300000));
     F = { p: F && !F.fin ? F.p : [], d, t: 0, a: 1, z: Math.min(2, devicePixelRatio || 1), ini: performance.now(), cola: p < 1 ? [[0, 18 * m * p * 1.6 | 0, -1], [0, 18 * m * p * 1.6 | 0, 1], [.25, 22 * m * p | 0, 0]] : [[0, 26 * m | 0, -1], [0, 26 * m | 0, 1], [.35, 26 * m | 0, 0], [.75, 16 * m | 0, -1], [.75, 16 * m | 0, 1], [1.5, 24 * m | 0, 0]] };
     cv.hidden = false; if (nu) requestAnimationFrame(cuadro);
   };
   // al pasar a otra pantalla el confeti se despide solo
   const corta = () => { if (F && performance.now() - F.ini > 350) F.fin = 1; };
   const gana = (p = 1) => { SND.win(p); if (p >= 1) SND.en(1150, "aplauso", 1.7); if (on()) SND.pop(); fiesta(p); buzz(p < 1 ? [50, 40, 110] : [80, 60, 80, 60, 220]); };
-  return { SND, wake, gana, fiesta, corta, arma, estado: () => F && { n: F.p.length, t: F.t } };
+  return { SND, wake, gana, fiesta, corta, arma, figuras, estado: () => F && { n: F.p.length, t: F.t } };
 };

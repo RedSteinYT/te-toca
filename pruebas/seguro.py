@@ -1,11 +1,11 @@
-# El seguro de construir.py: tiene que quejarse si a un juego con racha le falta cualquier pieza, y no quejarse si están todas
+# El seguro de construir.py: tiene que quejarse si a un juego con racha o a una festividad le falta cualquier pieza, y no quejarse si están todas
 import re,os,shutil,subprocess
 from diarios import J
 RAIZ=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D='/tmp/seguro'; mal=[]
 def arma(cambia=lambda:None):
   shutil.rmtree(D,ignore_errors=True); os.makedirs(D+'/pruebas')
   for f in('app','iconos'): shutil.copytree(f'{RAIZ}/{f}',f'{D}/{f}')
-  for f in('construir.py','pruebas/rachas.py','pruebas/dibujos_aviso.sha256'): shutil.copy(f'{RAIZ}/{f}',f'{D}/{f}')
+  for f in('construir.py','pruebas/rachas.py','pruebas/festivos.py','pruebas/dibujos_aviso.sha256'): shutil.copy(f'{RAIZ}/{f}',f'{D}/{f}')
   cambia(); r=subprocess.run(['python3','construir.py','','',D+'/sale'],cwd=D,capture_output=True,text=True); return r.returncode,r.stdout+r.stderr
 def edita(f,a,b,n=1):
   def x():
@@ -23,4 +23,7 @@ for q,c,dice in (('sin una etapa en los nombres',edita('app/racha.js',r'("Archim
   ('fuera de la lista',edita('app/letras.js',r'escalera: "up", seis: "wink"','escalera: "up", ocho: "wink"'),'no está en DIARIO')):
   r,s=arma(c); ok(f'{q}: no la arma y dice por qué',r!=0 and dice in s,f'{r} {s}')
 r,s=arma(edita('app/letras.js',r'(const DIARIO = \{)',r'\1 ajedrez: "up",')); n=len(re.findall(r'ajedrez: falta',s)); ok(f'un juego nuevo con racha y sin nada hecho: pide las {n} piezas',r!=0 and n==15,s)
+for q,c,dice in (('una fiesta sin tonada',edita('app/fiesta.js',r'\n    inti: \(\) =>','\n    intx: () =>'),'inti: falta su tonada'),('una fiesta sin diseño',edita('app/festivos.js',r'\n    pascua: \{','\n    pascux: {'),'pascua: está en el calendario'),
+  ('una fiesta sin paisaje',edita('app/festivos.js',r'(\n    padre: \{.*?\n      )esc: ',r'\1exc: '),'padre: falta el paisaje'),('una chiquita sin su dibujo en el logo',edita('app/festivos.js',r'(\n    ceviche: \{.*?\n      )o: ',r'\1x: '),'ceviche: falta el objeto'),('una fiesta sin su fecha en la prueba',edita('pruebas/festivos.py',"'primavera':",'"otra":'),'primavera: falta su fecha')):
+  r,s=arma(c); ok(f'{q}: no la arma y dice por qué',r!=0 and dice in s,f'{r} {s}')
 shutil.rmtree(D,ignore_errors=True); print('MAL',mal)

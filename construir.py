@@ -1,6 +1,6 @@
 # Arma la página web (carpeta docs) a partir de app/: agrega configuración, instalación y copia sin conexión.
 import os,shutil,hashlib,json,sys,datetime,glob
-NUM='1.3.2' # número de versión: se sube a mano cuando hay algo grande
+NUM='1.4.0' # número de versión: se sube a mano cuando hay algo grande
 # ---------- Protocolo: ningún juego se publica incompleto ----------
 # Con sala: su invitación (imagen en las tres mesas y mensaje) y su pantalla de "Conectando". Todos: su personaje en las imágenes de compartir la app
 def protocolo(d='app'):
@@ -42,9 +42,24 @@ def rachas(d='app',yo=None,raiz='.'):
     f=raiz+'/pruebas/dibujos_aviso.sha256'
     if not os.path.exists(f) or L(f).strip()!=firma(d): F.append('cambió racha.js y las notificaciones siguen con los dibujos de antes: python3 pruebas/dibujos_aviso.py')
     return con,F
-_c,_t,_f=protocolo(); _r,_g=rachas(); _f+=_g
+# ---------- Protocolo de las festividades: una fiesta se viste entera, o no se publica ----------
+# El calendario es CAL y los diseños son F, en festivos.js. La explicación está en el README, en "Agregar una festividad"
+def fiestas(d='app',raiz='.'):
+    import re
+    L=lambda f:open(f,encoding='utf-8').read(); S,M,P=L(f'{d}/festivos.js'),L(f'{d}/fiesta.js'),L(raiz+'/pruebas/festivos.py'); i=S.find('const CAL ='); c=S[i:S.find('\n  };',i)]; con=list(dict.fromkeys(re.findall(r'(?:\[|dos\()"(\w+)",',c)))
+    i=S.find('\n  const F = {'); f=S[i:S.find('\n  };',i)]; D={q[0]:q[1] for q in re.findall(r'\n    (\w+): \{(.*?)(?=\n    \w+: \{|\n    //|$)',f,re.S)}; i=M.find('const JIN = {'); j=set(re.findall(r'\n    (\w+): \(\) =>',M[i:M.find('\n  };',i)])); cal=re.search(r"E=\{'anio'.*",P); cal=cal[0] if cal else ''
+    TODO={'n':'su nombre','di':'lo que dice la cinta','cin':'los colores de la cinta','o':'el objeto que reemplaza a la "o" del logo','conf':'su confeti'}; GRAN={'fon':'el color de los menús','cie':'los dos colores del cielo','sue':'el color del suelo, que sigue hasta abajo en pantallas anchas','let':'los colores de las letras','bor':'el borde del logo','som':'la sombra del logo','esc':'el paisaje','duo':'los dos personajes','tira':'la tira de las tarjetas y ventanas','pat':'el dibujo de fondo de los menús','cae':'lo que cae del cielo'}
+    F=[] if len(con)>15 and len(D)>15 else [f'no pude leer las fiestas de festivos.js: {len(con)} en CAL, {len(D)} en F']
+    for k in con:
+        if k not in D: F.append(f'{k}: está en el calendario y no tiene diseño (F en festivos.js)'); continue
+        F+=[f'{k}: falta {t} ({q} en festivos.js)' for q,t in {**TODO,**({} if 'mini: 1' in D[k] else GRAN)}.items() if not re.search(r'(?:^|[\s,{])'+q+r'(?:: |\()',D[k])]
+        if k not in j: F.append(f'{k}: falta su tonada (JIN en fiesta.js)')
+        if f"'{k}':" not in cal and f"d['{k}']" not in P: F.append(f'{k}: falta su fecha en pruebas/festivos.py')
+    F+=[f'{k}: tiene diseño y no está en el calendario (CAL en festivos.js)' for k in D if k not in con]
+    return con,F
+_c,_t,_f=protocolo(); _r,_g=rachas(); _f+=_g; _d,_g=fiestas(); _f+=_g
 if _f: sys.exit('NO SE PUBLICA. Protocolo incompleto:\n  '+'\n  '.join(_f))
-print(f'protocolo completo: {len(_t)} juegos, {len(_c)} con sala, {len(_r)} con racha')
+print(f'protocolo completo: {len(_t)} juegos, {len(_c)} con sala, {len(_r)} con racha, {len(_d)} festividades')
 AVI=os.environ.get('TT_AVISOS','https://te-toca-avisos.netlify.app') # quién envía la notificación del reto del día (carpeta avisos)
 SALAS=sys.argv[1] if len(sys.argv)>1 else "https://te-toca-salas.onrender.com"; PAG=sys.argv[2] if len(sys.argv)>2 else "https://redsteinyt.github.io/te-toca/"; D=sys.argv[3] if len(sys.argv)>3 else "docs"
 _f=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-5))); VER=os.environ.get('TT_VER') or f"{_f.day} {'ene feb mar abr may jun jul ago sep oct nov dic'.split()[_f.month-1]}, {_f:%H:%M}"
