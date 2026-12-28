@@ -62,6 +62,14 @@ async def main():
           if await G(g,'fase')=='mano': await g.click('[data-a=kact][data-v=fold]'); await g.wait_for_timeout(50)
           if await G(g,'fase')=='mano': await foto(g,f'5_{w}_fuera'); await g.click('.pksa'); await g.wait_for_timeout(100); ok(f'{w}: saltar lleva al resultado',await G(g,'fase')=='res')
           await foto(g,f'6_{w}_res',False)
+    for w,h in((393,820),(360,640),(320,568)):
+      for pro in(0,1):
+        for z in range(6):
+          g=await cel(w,h,riv=4,pro=pro); await abre(g)
+          if not await toca(g): await g.context.close(); continue
+          M="[document.querySelector('.kpanel'),document.querySelector('.felt')].map(e=>Math.round(e.getBoundingClientRect().top)).join()"; a1=await g.evaluate(M); await g.click('[data-a=kact][data-v=fold]'); await g.wait_for_timeout(30)
+          if await G(g,'fase')!='mano': continue
+          a2=await g.evaluate(M); ok(f'{w}, probabilidad {pro}: al retirarse la mesa no se mueve',a1==a2,(a1,a2)); await foto(g,f'c_{w}_{pro}'); break
     # 8. una partida con final, entera: se gana o se pierde y se puede jugar otra
     vis=set()
     for q in range(14):
