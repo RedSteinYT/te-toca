@@ -455,6 +455,59 @@ const MO = (() => {
       const e = g.ev, o = e.id != null && e.id !== id && !g.fin ? { ...e, w: undefined } : e, yo = g.j[id]; return { ...b, ev: o, lim: g.lim, pri: g.pri || null, yo: yo ? { l: yo.l.map(w => ({ w, r: marca(w, g.w) })), ok: yo.ok, ya: !!yo.ya } : null, w: g.fin || yo && yo.ok ? g.w : null, r: Object.fromEntries(g.orden.map(i => { const q = g.j[i]; return [i, { l: q.l.map(w => g.fin ? { w, r: marca(w, g.w) } : { r: marca(w, g.w) }), ok: q.ok, fn: this.acabo(g, i), ms: g.fin ? q.ms : 0 }]; })) };
     }
   };
-  return { locos, dados, cuatro, damas, ajedrez, naval, ludo, bj, pinta, misterio, escalera, seis, U: { DI, veci, camino, difs, cam, marca, R, S, val, palo, num, BAR, celdas, cabe, SEG, abs, PTA, PAS, DIR, MAPA, ANC, VES, INI, esPas, TODAS, aj, dam, llano, suma } };
+  /* ================= Respuesta popular ================= */
+  // Todos responden lo mismo con una sola palabra, en secreto. Cada quien gana un punto por cada persona que puso lo mismo.
+  // Dos palabras son "la misma" aunque cambien las tildes, el plural o el diminutivo, o si son dos nombres de lo mismo (IGUAL). Lo demás lo decide el grupo: "juntar"
+  const IGUAL = "refri refrigerador refrigeradora nevera frigider frigo|tele tv television televisor|compu pc computadora computador ordenador|bici bicicleta|moto motocicleta|foto fotografia|cole colegio|carro auto coche automovil|bus omnibus autobus|celu cel celular|cumple cumpleaños|profe profesor profesora maestro maestra|poli policia tombo|peli pelicula|sanguche sandwich emparedado|champu shampoo|yogur yogurt|setiembre septiembre|ceviche cebiche seviche|doctor doctora medico medica|mama mami madre mamita|papi papito padre|bebe bebito nene|abuela abuelita|abuelo abuelito|quehaceres tareas|plata dinero|chela cerveza|zancudo mosquito|cancha canchita|panty panties|uni universidad|depa departamento apartamento|refresco gaseosa soda|wifi internet|gato gatito michi|chancho cerdo puerco|resfrio resfriado|gripe gripa|mechero encendedor|gafas lentes anteojos|bolso cartera|zapatilla tenis|fiaca flojera pereza|tapaboca mascarilla barbijo".split("|").map(l => l.split(" "));
+  const llana = w => String(w).toLowerCase().replace(/ñ/g, "\u0001").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\u0001/g, "ñ");
+  const limpia = t => typeof t !== "string" ? "" : t.slice(0, 60).normalize("NFC").toLowerCase().replace(/[^a-záéíóúüñ0-9\- ]/g, " ").replace(/\s+/g, " ").trim().replace(/^(el|la|los|las|un|una|unos|unas|mi|mis|su|sus|tu|tus) (?=\S)/, "").slice(0, 24);
+  const raices = t => { // todas las formas a las que se puede reducir: si dos palabras comparten una, son la misma
+    const w = llana(t), L = new Set([w]), una = q => { if (q.length > 3 && /[aeiou]s$/.test(q)) L.add(q.slice(0, -1)); if (q.length > 4 && /[^aeiou]es$/.test(q)) { L.add(q.slice(0, -2)); if (q.endsWith("ces")) L.add(q.slice(0, -3) + "z"); } }; una(w);
+    for (const q of [...L]) if (q.length > 5 && /it[oa]$/.test(q) && !/^(burrito|palito|mosquito|visita|favorit|señorit|infinit|margarit|cabrit|granit|bonit|maldit|exquisit|gratuit|requisit|deposit|transit)/.test(q)) { const f = q.at(-1), b = q.slice(0, -3); L.add(b + f); if (b.endsWith("c")) L.add(b.slice(0, -1)), L.add(b.slice(0, -1) + "z" + f), L.add(b.slice(0, -1) + "e"); if (b.endsWith("qu")) L.add(b.slice(0, -2) + "c" + f); if (b.endsWith("gu")) L.add(b.slice(0, -2) + "g" + f); }
+    IGUAL.forEach((G, i) => { if ([...L].some(q => G.includes(q))) L.add("#" + i); }); return L;
+  };
+  const iguales = (a, b) => { const A = raices(a); for (const q of raices(b)) if (A.has(q)) return true; return false; };
+  const popular = { ...base, min: 3, max: 12, cfg: { n: 8, s: 45 }, ops: { n: [5, 8, 12], s: [30, 45, 60] }, conMazo: true,
+    mazoOk: x => Array.isArray(x) && x.length >= 12 && x.length <= 40 && x.every(w => typeof w === "string" && w.length > 4 && w.length < 90),
+    crear(ids, cfg, az, mazo) { const g = { orden: [...ids], uno: !!cfg.uno, p0: Object.fromEntries(ids.map(i => [i, 0])), tot: cfg.n || 8, seg: cfg.s || 45, mazo: [...mazo].slice(0, cfg.n || 8), k: 0, nv: 0, turno: null, fin: null, top: null }; g.tot = g.mazo.length; this.otra(g); return g; },
+    otra(g) { g.k++; g.q = g.mazo[g.k - 1]; g.r = {}; g.gr = []; g.vo = null; g.vis = []; g.li = []; g.fase = "escribe"; g.turno = g.uno ? g.orden[(g.k - 1) % g.orden.length] : null; ev(g, "pregunta", null); },
+    faltan: g => g.orden.filter(i => g.r[i] == null), // quien no sabe qué poner manda una respuesta vacía: ya respondió
+    quien(g) { return g.fin ? [] : g.fase === "escribe" ? g.uno ? [g.turno] : this.faltan(g) : g.fase === "voto" ? g.orden.filter(i => g.vo.v[i] == null) : []; },
+    tapa: g => g.fase === "escribe", largo: () => true, clave: g => `${g.fase}${g.k}.${g.nv}`,
+    auto: g => g.fin || g.uno ? 0 : g.fase === "escribe" ? g.seg * 1000 : g.fase === "voto" ? 15000 : 45000,
+    tic(g) { if (g.fase === "escribe") { this.faltan(g).forEach(i => g.r[i] = ""); this.abre(g); } else if (g.fase === "voto") this.cuenta(g); else this.sigue(g); },
+    abre(g) { // las respuestas se juntan solas cuando son la misma palabra
+      const G = []; for (const i of g.orden) { const t = g.r[i]; if (!t) continue; const J = G.filter(q => q.w.some(w => iguales(w, t))); if (!J.length) { G.push({ w: [t], ids: [i] }); continue; } const a = J[0]; for (const b of J.slice(1)) { a.w.push(...b.w); a.ids.push(...b.ids); G.splice(G.indexOf(b), 1); } a.w.push(t); a.ids.push(i); }
+      g.gr = G.map((q, k) => ({ ...q, k })); g.fase = "muestra"; g.turno = null; this.ordena(g); ev(g, "muestra", null);
+    },
+    ordena(g) { for (const q of g.gr) { const rz = w => [...raices(w)].filter(x => x[0] !== "#"), n = {}, L = [...new Set(q.w)]; for (const w of L) { const A = rz(w); n[w] = q.w.filter(z => rz(z).some(r => A.includes(r))).length * 100 + q.w.filter(z => z === w).length; } q.v = L.sort((a, b) => n[b] - n[a]); } // primero, la que más gente escribió
+      g.gr.sort((a, b) => b.ids.length - a.ids.length || a.k - b.k); },
+    gana: (g, i) => { const q = g.gr.find(q => q.ids.includes(i)); return q ? q.ids.length - 1 : 0; },
+    junta(g, x, y) { const a = g.gr.find(q => q.k === x), b = g.gr.find(q => q.k === y); a.w.push(...b.w); a.ids.push(...b.ids); g.gr = g.gr.filter(q => q !== b); this.ordena(g); return a; },
+    cuenta(g) { const V = Object.values(g.vo.v), si = V.filter(x => x === 1).length, no = V.filter(x => x === 0).length, { x, y, tx, ty, por } = g.vo; g.vo = null; g.fase = "muestra"; g.nv++; g.li = []; const ok = si > no; if (ok) this.junta(g, x, y); ev(g, ok ? "junto" : "nojunto", null, { x: ok ? x : null, tx, ty, si, no, por }); }, // el empate es no
+    sigue(g) { for (const i of g.orden) g.p0[i] += this.gana(g, i); const t = g.gr[0]; if (t && t.ids.length > 1 && (!g.top || t.ids.length / g.orden.length > g.top.n / g.top.de)) g.top = { w: t.v[0], q: g.q, n: t.ids.length, de: g.orden.length }; if (g.k < g.tot) return this.otra(g); const m = Math.max(...g.orden.map(i => g.p0[i])); g.gr = []; g.fin = { g: m ? g.orden.filter(i => g.p0[i] === m) : [] }; },
+    puso(g, id, t) { const n = g.r[id] != null; g.r[id] = t; const F = this.faltan(g); if (g.uno) { if (F.length) { g.turno = sig(g.orden, id, i => g.r[i] == null); return void ev(g, "puso", id); } g.turno = null; g.fase = "listos"; return void ev(g, "listos", null); } if (!F.length) return this.abre(g); ev(g, n ? "cambio" : "puso", id); },
+    mover(g, id, x) {
+      if (g.fin) return "tarde"; if (!g.orden.includes(id) && !g.uno) return "miras";
+      if (x.a === "puso" || x.a === "paso") { if (g.fase !== "escribe") return "tarde"; if (g.uno && g.turno !== id) return "noturno"; const t = x.a === "paso" ? "" : limpia(x.t); if (x.a === "puso" && !t) return "vacia"; if (/ /.test(t)) return "unapalabra"; return void this.puso(g, id, t); }
+      if (x.a === "ver") { if (!g.uno || g.fase !== "listos") return "mal"; return void this.abre(g); }
+      if (x.a === "juntar") {
+        if (g.fase !== "muestra") return "tarde"; const a = g.gr.find(q => q.k === x.x), b = g.gr.find(q => q.k === x.y); if (!a || !b || a === b) return "mal"; if (g.uno) { const [tx, ty] = [a.v[0], b.v[0]]; this.junta(g, a.k, b.k); g.nv++; return void ev(g, "junto", null, { x: a.k, tx, ty }); }
+        const par = [a.k, b.k].sort((p, q) => p - q).join(); if (g.vis.includes(par)) return "yavotado"; g.vis.push(par); g.vo = { x: a.k, y: b.k, tx: a.v[0], ty: b.v[0], por: id, v: { [id]: 1 } }; g.fase = "voto"; g.nv++; ev(g, "propone", id, { tx: a.v[0], ty: b.v[0] }); return;
+      }
+      if (x.a === "voto") { if (g.fase !== "voto") return "tarde"; if (g.vo.v[id] != null) return "yavoto"; if (x.s !== 0 && x.s !== 1) return "mal"; g.vo.v[id] = x.s; ev(g, "voto", id); if (g.orden.every(i => g.vo.v[i] != null)) this.cuenta(g); return; }
+      if (x.a === "listo") { if (g.fase !== "muestra" || g.uno) return "tarde"; if (g.li.includes(id)) return "yalisto"; g.li.push(id); ev(g, "listo", id); if (g.orden.every(i => g.li.includes(i))) this.sigue(g); return; }
+      if (x.a === "seguir") { if (g.fase !== "muestra") return "tarde"; return void this.sigue(g); } return "mal";
+    },
+    solo(g, id) { if (g.fase === "escribe" && g.r[id] == null) this.puso(g, id, ""); else if (g.fase === "voto" && g.vo.v[id] == null) { g.vo.v[id] = -1; if (g.orden.every(i => g.vo.v[i] != null)) this.cuenta(g); } }, // -1: no votó, no cuenta
+    salir(g, id) {
+      const t = g.turno === id; g.orden = g.orden.filter(i => i !== id); delete g.r[id]; delete g.p0[id]; g.li = g.li.filter(i => i !== id); g.gr = g.gr.map(q => ({ ...q, ids: q.ids.filter(i => i !== id) })).filter(q => q.ids.length); this.ordena(g); if (g.vo) { delete g.vo.v[id]; if (!g.gr.some(q => q.k === g.vo.x) || !g.gr.some(q => q.k === g.vo.y)) { g.vo = null; g.fase = "muestra"; g.nv++; } } ev(g, "sale", id); if (!g.orden.length) return;
+      if (g.fase === "escribe" && !this.faltan(g).length) { if (g.uno) { g.turno = null; g.fase = "listos"; } else this.abre(g); } else if (t) g.turno = this.faltan(g)[0]; else if (g.fase === "voto" && g.orden.every(i => g.vo.v[i] != null)) this.cuenta(g); else if (g.fase === "muestra" && g.li.length && g.orden.every(i => g.li.includes(i))) this.sigue(g);
+    },
+    ver(g, id) { // mientras se escribe solo se sabe quién ya respondió; en la votación, quién ya votó
+      const mu = ["muestra", "voto"].includes(g.fase); return { orden: g.orden, uno: g.uno, turno: g.turno, fase: g.fase, ev: g.ev, fin: g.fin, k: g.k, tot: g.tot, seg: g.seg, q: g.q, ya: g.orden.filter(i => g.r[i] != null), mia: id != null && !g.uno && g.r[id] != null ? g.r[id] : null, gr: mu ? g.gr.map(q => ({ k: q.k, v: q.v, ids: q.ids })) : [], sin: mu ? g.orden.filter(i => !g.r[i]) : [], pt: Object.fromEntries(g.orden.map(i => [i, g.p0[i] + (mu ? this.gana(g, i) : 0)])), li: g.li, vis: g.vis, vo: g.vo ? { x: g.vo.x, y: g.vo.y, tx: g.vo.tx, ty: g.vo.ty, por: g.vo.por, n: Object.keys(g.vo.v).length, yo: id != null && g.vo.v[id] != null ? g.vo.v[id] : null } : null, top: g.top };
+    }
+  };
+  return { locos, dados, cuatro, damas, ajedrez, naval, ludo, bj, pinta, misterio, escalera, seis, popular, U: { DI, llana, limpia, iguales, veci, camino, difs, cam, marca, R, S, val, palo, num, BAR, celdas, cabe, SEG, abs, PTA, PAS, DIR, MAPA, ANC, VES, INI, esPas, TODAS, aj, dam, llano, suma } };
 })();
 if (typeof module !== "undefined") module.exports = MO;

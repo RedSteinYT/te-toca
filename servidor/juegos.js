@@ -274,5 +274,5 @@ const motor = k => { const M = MO[k]; return class extends Mesa {
   trazo(id, s) { const g = this.g; if (k !== "pinta" || this.fase !== "juego" || this.pausa || !g || g.fase !== "dibuja" || g.turno !== id || this.tr.length > 1600) return null; if (s === "borra") { this.tr = []; return s; } if (s === "atras") { let i = this.tr.length - 1; while (i > 0 && this.tr[i][0] !== 1) i--; this.tr = this.tr.slice(0, Math.max(0, i)); return s; } if (!Array.isArray(s) || s.length < 5 || s.length > 404 || !s.every(n => Number.isInteger(n) && n >= -50 && n <= 1100)) return null; this.tr.push(s); return s; }
   ver(id) { return this.g && this.fase !== "espera" ? { b: M.ver(this.g, id), libre: this.ajeno(id), nt: this.tr.length, casi: this.casi && this.casi.id === id ? this.casi.n : 0 } : { per: this.per }; }
 }; };
-const NUEVOS = Object.fromEntries(["locos", "dados", "cuatro", "damas", "ajedrez", "naval", "ludo", "bj", "pinta", "misterio", "escalera", "seis"].map(k => [k, motor(k)]));
+const NUEVOS = Object.fromEntries(["locos", "dados", "cuatro", "damas", "ajedrez", "naval", "ludo", "bj", "pinta", "misterio", "escalera", "seis", "popular"].map(k => [k, motor(k)]));
 module.exports = { JUEGOS: { ...NUEVOS, burra: Burra, bingo: Sala, probable: Probable, impostor: Impostor, trivia: Trivia, poker: Poker }, llano };

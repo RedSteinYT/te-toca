@@ -1,12 +1,12 @@
 # Te Toca
 
-Veintidós juegos para reuniones familiares en un solo celular, o en varios a la vez.
+Veintitrés juegos para reuniones familiares en un solo celular, o en varios a la vez.
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **1.8.0**
+Versión actual: **1.9.0**
 
-- **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Lobo, y Dibuja y adivina.
+- **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Respuesta popular, Lobo, y Dibuja y adivina.
 - **De palabras:** Escalera y Seis intentos.
 - **De cartas:** Poker, La Burra, 8 locos y Blackjack.
 - **De mesa:** Misterio en la mansión, Ludo, Dados mentirosos, Bingo, Cuatro en línea, Batalla naval, Damas y Ajedrez.
@@ -67,6 +67,16 @@ En Poker, "Un celular" tiene dos formas de jugar: **Entre nosotros**, la de siem
 
 Está en `app/poker-solo.js`, encima de las mismas reglas de `poker-motor.js` y `baraja.js`. La partida se guarda en `S.gm`, como los demás juegos de mesa; lo real vive en `S.pk`. Por dentro, 1 ficha es 0.01, para que todo reparto quede en fichas enteras. Se revisa con `node pruebas/poker_solo.js` (reglas y niveles) y `python3 pruebas/poker_solo.py` (pantallas, y que lo real quede idéntico).
 
+## Respuesta popular
+
+Todos responden la misma pregunta con una sola palabra, en secreto, y cada quien gana un punto por cada persona que puso lo mismo. Las reglas están en `motores.js` (`popular`) y las 305 preguntas en `app/popular.js`.
+
+- **Las palabras** están en `app/palabrero.js`: más de 45 000 formas con sus tildes, en 105 KB comprimidos. Si lo que alguien escribe no está, propone hasta tres parecidas por cómo suenan y cómo se escriben ("sebolla", "refrijerador", "bentana"). Nunca propone groserías, y siempre deja mandar la palabra tal cual.
+- **Dos respuestas son la misma** aunque cambien las tildes, el plural o el diminutivo, o si son dos nombres de lo mismo (la lista `IGUAL`: refri y refrigeradora). Lo demás lo decide el grupo: en sala se vota y el empate es no; en un celular se unen las dos y listo.
+- **Una pregunta nueva** tiene que tener muchas respuestas posibles de una palabra, ninguna obvia, y no hablar de nadie de la mesa.
+
+`node pruebas/popular.js` mide las sugerencias y juega miles de partidas.
+
 ## Sin internet
 
 La página se guarda completa en el celular la primera vez que se abre. Desde entonces, todo lo que se juega con un solo celular funciona sin conexión.
@@ -81,7 +91,7 @@ Te Toca está pensado para el celular y se maneja con el dedo. En una computador
 
 ## Salas con varios celulares
 
-Dieciocho de los veintidós juegos se pueden jugar en una sala: cada persona usa su celular y entra con un QR o un código de 4 letras.
+Diecinueve de los veintitrés juegos se pueden jugar en una sala: cada persona usa su celular y entra con un QR o un código de 4 letras.
 
 - **La partida no depende del celular de nadie.** Si quien creó la sala cierra la app, el juego sigue y otra persona pasa a administrar.
 - **El servidor decide.** Reparte, saca los dibujos y valida al ganador. Cada celular recibe solo sus propios cartones.
@@ -100,7 +110,7 @@ Dieciocho de los veintidós juegos se pueden jugar en una sala: cada persona usa
 | `pruebas/` | Pruebas automáticas: juegan de verdad en un navegador, con varios celulares a la vez |
 | `construir.py` | Arma `docs/` a partir de `app/` y revisa que ningún juego esté incompleto |
 
-Las reglas de los juegos de mesa y de palabras están en `motores.js`, un solo archivo que usan igual el celular y el servidor: `app/motores.js` y `servidor/motores.js` deben ser idénticos. Las palabras están en `dicc.js`, también compartido: una lista de 85 KB en lugar de un corrector completo.
+Las reglas de los juegos de mesa y de palabras están en `motores.js`, un solo archivo que usan igual el celular y el servidor: `app/motores.js` y `servidor/motores.js` deben ser idénticos. Las palabras de Escalera y Seis intentos están en `dicc.js`, también compartido: una lista de 85 KB en lugar de un corrector completo.
 
 ## Armar la página
 
@@ -215,6 +225,6 @@ SECRETO=una-clave-larga npm start
 
 Te Toca está hecho por RedStein: [YouTube](https://www.youtube.com/@RedStein), [TikTok](https://www.tiktok.com/@redstein_la) y [GitHub](https://github.com/RedSteinYT).
 
-La lista de palabras sale del diccionario español [RLA-ES](https://github.com/sbosio/rla-es) 2.9 (GPLv3+, LGPLv3+ o MPL 1.1+) y se comparte bajo MPL 1.1 o posterior. Las más conocidas se eligieron con las frecuencias de [wordfreq](https://github.com/rspeer/wordfreq) (CC BY-SA 4.0) y revisión a mano.
+La lista de palabras sale del diccionario español [RLA-ES](https://github.com/sbosio/rla-es) 2.9 (GPLv3+, LGPLv3+ o MPL 1.1+) y se comparte bajo MPL 1.1 o posterior. El banco de Respuesta popular sale del mismo diccionario y lleva la misma licencia. Las más conocidas se eligieron con las frecuencias de [wordfreq](https://github.com/rspeer/wordfreq) (CC BY-SA 4.0) y revisión a mano.
 
 Tipografía [Baloo 2](https://fonts.google.com/specimen/Baloo+2) (licencia OFL). Códigos QR con [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (licencia MIT).

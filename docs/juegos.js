@@ -503,9 +503,10 @@ window.TTJ = K => {
   A.gper = v => ract("per", +v); A.ghb = v => { const [b, x] = mv(); const W = [0, 1, 2, 3, 4, 5].filter(k => b.arm[k] === +v).map(k => ARTA[k]); toast(b.turno === x.yo && b.fase === "mueve" ? RE.nollega : `${HAB[+v]}${W.length ? `. Aquí ${W.length > 1 || W[0].startsWith("las") ? "están" : "está"} ${ly(W)}` : ""}`); };
 
   const reto = window.TTL({ ...K, alta, J, D, gm, vista, mover, seg2, cf, tit, panel, V, Q, E, todas, barraU, NOM, pl, cap, ORO, bt, para, sigue, sx, miro, reloj, az }); // letras.js
+  window.TTPOP({ ...K, alta, J, D, gm, vista, mover, tit, panel, V, Q, E, todas, NOM, pl, cap, ORO, bt, uev, miro, az }); // popular.js
 
   // Al abrir la app a media partida se sigue donde estaba
   if (["gmesa", "gpasa", "gfin"].includes(S.scr) && (!S.gm || !J[S.gm.j])) S.scr = "home"; if (S.scr === "gmesa") { const m = S.gm; if (!m.app && !alAire(m) && MO[m.j].quien(m.g)[0]) S.scr = "gpasa"; else setTimeout(() => { m.ck = null; sigue(); }, 700); }
-  const GRU = [["fiesta", "De fiesta", ["charadas", "impostor", "bomba", "tabu", "probable", "trivia", "lobo", "pinta"]], ["letras", "De palabras", ["escalera", "seis"]], ["cartas", "De cartas", ["poker", "burra", "locos", "bj"]], ["mesa", "De mesa", ["misterio", "ludo", "dados", "bingo", "cuatro", "naval", "damas", "ajedrez"]]];
+  const GRU = [["fiesta", "De fiesta", ["charadas", "impostor", "bomba", "tabu", "probable", "trivia", "popular", "lobo", "pinta"]], ["letras", "De palabras", ["escalera", "seis"]], ["cartas", "De cartas", ["poker", "burra", "locos", "bj"]], ["mesa", "De mesa", ["misterio", "ludo", "dados", "bingo", "cuatro", "naval", "damas", "ajedrez"]]];
   return { J, pokerApp: K.pokerApp, GRU, reto, pieza, dado, ficha, peon, cambio, traza, olvida, tarjeta: j => { const o = J[j], [b, s, c] = o.card; if (o.tarjeta && o.tarjeta()) return o.tarjeta(); return `<button class="gamecard nu nu-${j}" style="--gb:${b};--gs:${s};--gc:${c}" data-a="${j}"><div><h3>${o.n}</h3><p>${o.lema}</p></div>${o.fig()}</button>`; } };
 };

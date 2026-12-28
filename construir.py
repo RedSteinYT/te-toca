@@ -1,12 +1,12 @@
 # Arma la página web (carpeta docs) a partir de app/: agrega configuración, instalación y copia sin conexión.
 import os,shutil,hashlib,json,sys,datetime,glob
-NUM='1.8.0' # número de versión: se sube a mano cuando hay algo grande
+NUM='1.9.0' # número de versión: se sube a mano cuando hay algo grande
 # ---------- Protocolo: ningún juego se publica incompleto ----------
 # Con sala: su invitación (imagen en las tres mesas y mensaje) y su pantalla de "Conectando". Todos: su personaje en las imágenes de compartir la app
 def protocolo(d='app'):
     import re
     L=lambda f:open(f'{d}/{f}',encoding='utf-8').read(); A,J,T,I,E=(L(f) for f in('app.js','juegos.js','letras.js','invita.js','espera.js')); rj=A[A.index('const RJ = {'):]; rj=rj[:rj.index('\n};')]
-    con=set(re.findall(r'^  alta\("(\w+)"',J+'\n'+T,re.M))|set(re.findall(r'^  (\w+): \{ n:',rj,re.M))|set(re.findall(r'^RJ\.(\w+) = \{',A,re.M))
+    con=set(re.findall(r'^  alta\("(\w+)"','\n'.join(open(f,encoding='utf-8').read() for f in sorted(glob.glob(d+'/*.js'))),re.M))|set(re.findall(r'^  (\w+): \{ n:',rj,re.M))|set(re.findall(r'^RJ\.(\w+) = \{',A,re.M))
     gru=J[J.index('const GRU = '):]; gru=gru[:gru.index('\n')]; todos=set(re.findall(r'"(\w+)"',''.join(re.findall(r'\[("\w+"(?:, "\w+")*)\]\]',gru))))
     esc=lambda t:(lambda q:set(re.findall(r'"(\w+)"',q[:q.index('\n    }')])))(I[I.index('// '+t):]); el=I[I.index('EL = {'):]; el=set(re.findall(r'(\w+): \[\(?\w*\)? ?=>|(\w+): \[f =>',el[:el.index('\n  };')])); el={x or y for x,y in el}
     F=[f'{j}: falta {q}' for q,h,n in(('su invitación de sala (G en invita.js)',set(re.findall(r'^    (\w+): \{ f: \[',I,re.M)),con),('su pantalla de Conectando (E en espera.js)',set(re.findall(r'^    (\w+): \{ son:',E,re.M)),con),('su personaje (EL en invita.js)',el,todos),('salir en la imagen de la combi',esc('La combi'),todos),('salir en la imagen de Se fue la luz',esc('Se fue la luz'),todos)) for j in sorted(n-h)]
@@ -15,6 +15,9 @@ def protocolo(d='app'):
     F+=[f'{x}: ese nombre de acción ya existe y {f} lo pisa' for i,(x,f) in enumerate(otros) if x in pro or x in [y for y,_ in otros[:i]]]
     # Las clases de la página de computadora no se repiten en la app: sus estilos se pisan (pasó con .pcs y las cartas del Poker)
     pcl=lambda f:set(re.findall(r'\bpc[a-z0-9]+\b',' '.join(re.findall(r'class="([^"]*)"',open(f,encoding='utf-8').read())))); F+=[f'.{c}: la usan pc.js y {os.path.basename(f)}, y un estilo pisa al otro' for f in sorted(glob.glob(d+'/*.js')) if not f.endswith('/pc.js') for c in sorted(pcl(f)&pcl(d+'/pc.js'))]
+    # Un celular que aún no se actualizó no puede entrar a la sala de un juego que no conoce: el servidor le pide actualizar (PIDE en server.js)
+    V=open(d+'/../servidor/server.js',encoding='utf-8').read(); pide=dict(re.findall(r'(\w+): (\d+)',re.search(r'PIDE = \{([^}]*)\}',V)[1])); mio=int(re.search(r'JSON\.stringify\(\{ ver: (\d+),',A)[1]); VIE={'bingo','probable','impostor','trivia','poker','burra','locos','dados','cuatro','damas','ajedrez','naval','ludo','bj','pinta'}
+    F+=[f'{j}: falta en PIDE, en servidor/server.js, con la versión mínima del celular (y súbela en app.js: ver)' for j in sorted(con-VIE-set(pide))]+[f'{j}: PIDE pide la versión {n} y app.js dice que es la {mio}' for j,n in pide.items() if int(n)>mio]
     if len(pro)<200: F.append(f'no pude leer las acciones: {len(pro)}')
     if len(con)<18 or len(todos)<22: F.append(f'no pude leer la lista de juegos: {len(con)} con sala, {len(todos)} en total')
     return con,todos,F
@@ -23,7 +26,7 @@ def protocolo(d='app'):
 def firma(d='app'): return hashlib.sha256(open(f'{d}/racha.js','rb').read()).hexdigest() # con qué racha.js se dibujaron las notificaciones
 def rachas(d='app',yo=None,raiz='.'):
     import re
-    L=lambda f:open(f,encoding='utf-8').read(); R,T,J,E,V=(L(f'{d}/{f}') for f in('racha.js','letras.js','juegos.js','espera.js','avisos.js')); yo=yo or L(__file__); P=L(raiz+'/pruebas/rachas.py')
+    L=lambda f:open(f,encoding='utf-8').read(); R,T,J,E,V=(L(f'{d}/{f}') for f in('racha.js','letras.js','juegos.js','espera.js','avisos.js')); yo=yo or L(__file__); P=L(raiz+'/pruebas/rachas.py'); T='\n'.join([T]+[x for x in (L(f) for f in sorted(glob.glob(d+'/*.js')) if os.path.basename(f) not in('letras.js','juegos.js')) if '\n  alta("' in x]) # cada juego puede vivir en su propio archivo
     m=re.search(r'const DIARIO = \{([^}]*)\}',T); con=re.findall(r'(\w+):',m[1]) if m else []; F=[] if len(con)>1 else ['no pude leer los juegos con racha (DIARIO en letras.js)']
     # los que muestran un reto del día sin estar en la lista
     F+=[f'{j}: tiene reto del día, pero no está en DIARIO (letras.js)' for j in sorted(set(re.findall(r'(?:cuadroDia|bandaR)\("(\w+)"',T+J))-set(con))]
