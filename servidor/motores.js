@@ -10,9 +10,13 @@ const MO = (() => {
 
   /* ================= 8 locos ================= */
   const ESP = ["2", "8", "J", "Q", "K"]; // no se puede terminar con una de estas
-  const locos = { ...base, min: 2, max: 8,
+  // Espejo y escalera: reglas opcionales (cfg.ee) que se acuerdan antes de empezar. Salen varias cartas en un turno y ninguna hace su efecto
+  // Espejo: dos o más del mismo número, en el orden que quiera quien las tira. Escalera: tres o más del mismo palo, de menor a mayor; el as va antes del 2 o después de la K
+  const pega = (a, b) => palo(a) === palo(b) && (num(b) === num(a) + 1 || val(a) === "K" && val(b) === "A"), varias = L => L.length > 1 && L.every(c => val(c) === val(L[0])) ? "espejo" : L.length > 2 && L.every((c, i) => !i || pega(L[i - 1], c) && (val(c) !== "A" || i === L.length - 1)) ? "escalera" : null;
+  const subida = (M, c) => { const l = [c]; for (let k; l.length < 14 && (l.length < 2 || val(l.at(-1)) !== "A") && (k = M.find(o => pega(l.at(-1), o)));) l.push(k); return l; }; // la escalera más larga que empieza en esa carta
+  const locos = { ...base, min: 2, max: 8, cfg: { ee: 0 }, ops: { ee: [0, 1] },
     crear(ids, cfg, az) {
-      const g = { orden: [...ids], man: {}, turno: null, pend: 0, robo: null, fin: null }; let m = mez(ids.length > 5 ? [...baraja(), ...baraja()] : baraja(), az); ids.forEach(i => g.man[i] = m.splice(0, 7));
+      const g = { orden: [...ids], man: {}, turno: null, pend: 0, robo: null, fin: null, ee: cfg && cfg.ee ? 1 : 0 }; let m = mez(ids.length > 5 ? [...baraja(), ...baraja()] : baraja(), az); ids.forEach(i => g.man[i] = m.splice(0, 7));
       const k = m.findIndex(c => !ESP.includes(val(c))); g.pila = m.splice(k, 1); g.mazo = m; g.palo = palo(g.pila[0]); g.turno = uno(ids, az); ev(g, "abre", g.turno, { c: g.pila[0] }); return g;
     },
     top: g => g.pila.at(-1),
@@ -21,6 +25,11 @@ const MO = (() => {
     saca(g, id, n, az) { const l = []; for (let i = 0; i < n; i++) { if (!g.mazo.length && g.pila.length > 1) { const t = g.pila.pop(); g.mazo = mez(g.pila, az); g.pila = [t]; } if (!g.mazo.length) break; const c = g.mazo.pop(); g.man[id].push(c); l.push(c); } return l; },
     mover(g, id, x, az) {
       if (g.fin) return "tarde"; if (g.turno !== id) return "noturno"; const P = this.puede(g, id);
+      if (x.a === "tirar" && x.L != null) { // espejo o escalera
+        const L = x.L; if (!g.ee || !Array.isArray(L) || L.length > 14) return "mal"; let q = g.man[id]; for (const c of L) { if (!q.includes(c)) return "mal"; q = quita(q, c); } const m = varias(L); if (!m) return "novarias"; if (g.pend) return "solauna"; if (!P.includes(L[0])) return "primera";
+        const c = L.at(-1), e = ev(g, "tira", id, { c, L: [...L], m }); g.man[id] = q; g.pila.push(...L); g.palo = palo(c); g.robo = null;
+        if (!q.length) { const l = ESP.includes(val(c)) ? this.saca(g, id, 1, az) : []; if (!l.length) { g.fin = { g: [id] }; g.turno = null; return; } e.esp = 1; e.l = l; } g.turno = sig(g.orden, id); return;
+      }
       if (x.a === "tirar") {
         if (!g.man[id].includes(x.c)) return "mal"; if (!P.includes(x.c)) return g.pend ? "defiende" : "novale"; const v = val(x.c); if (v === "8" && !S.includes(x.p)) return "palo";
         g.man[id] = quita(g.man[id], x.c); g.pila.push(x.c); g.palo = v === "8" ? x.p : palo(x.c); g.robo = null; const e = ev(g, "tira", id, { c: x.c }); if (v === "8") e.p = x.p;
@@ -34,13 +43,17 @@ const MO = (() => {
       if (x.a === "pasar") { if (!g.robo) return "mal"; g.robo = null; ev(g, "pasa", id); g.turno = sig(g.orden, id); return; }
       return "mal";
     },
+    combos(g, id) { // todo lo que podría tirar junto
+      if (!g.ee || g.pend) return []; const M = g.man[id], r = []; for (const c of this.puede(g, id)) { const o = quita(M, c), i = o.filter(k => val(k) === val(c)), s = subida(M, c); if (i.length) for (const u of new Set(i)) r.push([c, ...quita(i, u), u]); for (let n = 3; n <= s.length; n++) r.push(s.slice(0, n)); } return r;
+    },
     solo(g, id, az) {
       const P = this.puede(g, id); if (!P.length) return this.mover(g, id, { a: "robar" }, az); if (g.robo && val(g.robo) === "J" && !g.mazo.length && g.pila.length < 3) return this.mover(g, id, { a: "pasar" }, az); /* sin mazo, tirar y recoger la misma J no acabaría nunca */ const n = {}; g.man[id].forEach(c => { if (val(c) !== "8") n[palo(c)] = (n[palo(c)] || 0) + 1; });
       const s = sig(g.orden, id), peligro = g.man[s].length < 3, nota = c => { const v = val(c); return (v === "8" ? -6 : 0) + (v === "J" ? g.man[id].some(o => o !== c && palo(o) === palo(c)) ? 5 : 1 : 0) + ("QK2".includes(v) ? peligro ? 8 : 1 : 0) + (n[palo(c)] || 0) * .5 + (v === "K" ? .3 : 0) - (g.man[id].length === 2 && ESP.includes(val(g.man[id].find(o => o !== c) || c)) ? 12 : 0); };
-      const c = P.sort((a, b) => nota(b) - nota(a))[0]; return this.mover(g, id, { a: "tirar", c, p: Object.keys(n).sort((a, b) => n[b] - n[a])[0] || uno(S, az) }, az);
+      const c = P.sort((a, b) => nota(b) - nota(a))[0], J = this.combos(g, id).map(L => { const q = L.reduce(quita, g.man[id]); return [L, (L.length - 1) * 4 + q.filter(k => palo(k) === palo(L.at(-1))).length * .5 - (q.length === 1 && ESP.includes(val(q[0])) ? 9 : 0) - (!q.length && ESP.includes(val(L.at(-1))) ? 5 : 0)]; }).sort((a, b) => b[1] - a[1])[0];
+      if (J && J[1] > nota(c)) return this.mover(g, id, { a: "tirar", L: J[0] }, az); return this.mover(g, id, { a: "tirar", c, p: Object.keys(n).sort((a, b) => n[b] - n[a])[0] || uno(S, az) }, az);
     },
     salir(g, id, az) { const m = g.man[id], t = g.turno === id ? sig(g.orden, id) : g.turno; if (g.turno === id) g.robo = null; delete g.man[id]; g.orden = g.orden.filter(i => i !== id); g.mazo = [...mez(m, az), ...g.mazo]; g.turno = t; ev(g, "sale", id); },
-    ver(g, id) { const { l, ...e } = g.ev, yo = e.id === id, m = g.man[id]; return { turno: g.turno, orden: g.orden, mano: m ? [...m].sort((a, b) => S.indexOf(palo(a)) - S.indexOf(palo(b)) || num(a) - num(b)) : null, cu: Object.fromEntries(g.orden.map(i => [i, g.man[i].length])), top: this.top(g), palo: g.palo, pend: g.pend, robo: g.turno === id ? g.robo : null, mz: g.mazo.length, ev: yo && l ? { ...e, l } : e, puede: m ? this.puede(g, id) : [], fin: g.fin }; }
+    ver(g, id) { const { l, ...e } = g.ev, yo = e.id === id, m = g.man[id]; return { turno: g.turno, orden: g.orden, mano: m ? [...m].sort((a, b) => S.indexOf(palo(a)) - S.indexOf(palo(b)) || num(a) - num(b)) : null, cu: Object.fromEntries(g.orden.map(i => [i, g.man[i].length])), top: this.top(g), palo: g.palo, pend: g.pend, ee: g.ee ? 1 : 0, robo: g.turno === id ? g.robo : null, mz: g.mazo.length, ev: yo && l ? { ...e, l } : e, puede: m ? this.puede(g, id) : [], fin: g.fin }; }
   };
 
   /* ================= Dados mentirosos ================= */
@@ -644,6 +657,6 @@ const MO = (() => {
       const y = g.j[id]; return { m: g.m, dia: g.dia, nv: g.nv, t: SOP.T[g.t][0], n: g.n, b: g.b, orden: g.orden, turno: null, fin: g.fin, ev: g.ev, w: g.w.map((q, i) => ({ x: q.x, q: g.h[i], ...(g.h[i] != null || g.fin ? { a: q.a, z: q.z } : {}) })), yo: y ? { p: y.p, ya: y.ya, pi: y.pi != null && g.h[y.pi] == null ? g.w[y.pi].a : null } : null, r: Object.fromEntries(g.orden.map(i => [i, { q: this.lleva(g, i), fn: g.j[i].ya }])), tot: g.w.length, lim: g.lim };
     }
   };
-  return { locos, dados, cuatro, damas, ajedrez, naval, ludo, bj, pinta, misterio, escalera, seis, popular, tele, sudoku, sopa: sopaL, U: { sopa, lineas, mayus, FEAS, SOP, suerte, VEC, tablero, DI, HOJA, dicho, llana, limpia, iguales, veci, camino, difs, cam, marca, R, S, val, palo, num, BAR, celdas, cabe, SEG, abs, PTA, PAS, DIR, MAPA, ANC, VES, INI, esPas, TODAS, aj, dam, llano, suma } };
+  return { locos, dados, cuatro, damas, ajedrez, naval, ludo, bj, pinta, misterio, escalera, seis, popular, tele, sudoku, sopa: sopaL, U: { varias, subida, sopa, lineas, mayus, FEAS, SOP, suerte, VEC, tablero, DI, HOJA, dicho, llana, limpia, iguales, veci, camino, difs, cam, marca, R, S, val, palo, num, BAR, celdas, cabe, SEG, abs, PTA, PAS, DIR, MAPA, ANC, VES, INI, esPas, TODAS, aj, dam, llano, suma } };
 })();
 if (typeof module !== "undefined") module.exports = MO;

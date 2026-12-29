@@ -4,7 +4,7 @@ Veinticuatro juegos para reuniones familiares en un solo celular, o en varios a 
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **1.12.0**
+Versión actual: **1.13.0**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Respuesta popular, Lobo, Dibuja y adivina, y Teléfono malogrado.
 - **De ingenio:** Escalera, Seis intentos, Sudoku y Sopa de letras.
@@ -66,6 +66,18 @@ En Poker, "Un celular" tiene dos formas de jugar: **Entre nosotros**, la de siem
 - Los rivales no hacen trampa: deciden solo con sus dos cartas y las de la mesa. Imaginan cientos de manos posibles, comparan su probabilidad con lo que cuesta pagar, y cada uno tiene su estilo (Chela finge más, Beto casi nunca).
 
 Está en `app/poker-solo.js`, encima de las mismas reglas de `poker-motor.js` y `baraja.js`. La partida se guarda en `S.gm`, como los demás juegos de mesa; lo real vive en `S.pk`. Por dentro, 1 ficha es 0.01, para que todo reparto quede en fichas enteras. Se revisa con `node pruebas/poker_solo.js` (reglas y niveles) y `python3 pruebas/poker_solo.py` (pantallas, y que lo real quede idéntico).
+
+## Espejo y escalera en 8 locos
+
+Son dos reglas opcionales, apagadas de entrada, que se acuerdan antes de repartir. Están en `motores.js` (`locos`, ajuste `ee`).
+
+- **Espejo:** dos o más cartas del mismo número en un solo turno, en el orden que elija quien las tira.
+- **Escalera:** tres o más seguidas del mismo palo, de menor a mayor. El as va antes del 2 o después de la K, sin dar la vuelta.
+- **La primera** tiene que ir con la de la mesa. **Ninguna hace su efecto** y sigue el palo de la última.
+- **Con un castigo encima** no valen: se responde con una sola Q o K.
+- **Si terminan en especial** (2, 8, J, Q o K) y no quedan cartas, no se gana: se roba otra.
+
+En la mano, las cartas que pueden salir con otras se ven dobles. Al tocar una se levanta y muestra con cuáles sigue; las demás salen de un toque, como siempre. `python3 pruebas/locos.py` lo juega con el dedo y en sala.
 
 ## Respuesta popular
 
