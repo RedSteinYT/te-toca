@@ -4,7 +4,7 @@ Treinta juegos para reuniones familiares en un solo celular, o en varios a la ve
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **1.17.0**
+Versión actual: **1.18.0**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Respuesta popular, Lobo, Dibuja y adivina, y Teléfono malogrado.
 - **De ingenio:** Escalera, Seis intentos, Sudoku y Sopa de letras.
@@ -19,7 +19,7 @@ Escalera, Seis intentos, Sudoku y Sopa de letras tienen un reto por día, igual 
 
 Si falta un reto, Te Toca lo recuerda al abrirse. En la campana del inicio, o en los ajustes de cada juego, se elige de qué juegos: el que no interesa no se nombra en la ventana ni en la notificación, y su racha no se toca. Quien quiera puede activar además la notificación: elige una hora en la misma campana (si no elige, las 7 p. m.) y la app calcula las demás, que salen solo si aún falta un reto y si valen la pena:
 
-- **"Se te olvidó"**, a medio camino entre su hora y las 10 p. m., si quedan al menos 2 horas libres a cada lado.
+- **Las de en medio**, repartidas parejo entre su hora y las 10 p. m.: una si quedan 4 horas o más, dos desde 12 y tres desde 15. Quien elige las 6 a. m. recibe cinco como máximo (6, 10, 2, 6 y 10); a las 9 a. m. son cuatro, a las 3 p. m. tres y a las 7 p. m. dos.
 - **"Antes de dormir"**, a las 10 p. m., si eligió una hora anterior.
 
 Así, con las 9 a. m. son hasta tres (9, 3 y 10), con las 7 p. m. son hasta dos y con las 11 p. m. es una sola. Al cumplir los retos o tocar "Hoy no", ese día no llega ninguna más. **Nunca llegan varias a la vez**: en cada hora sale una sola por celular, aunque falten muchos retos. Manda el de la racha más larga, los demás van nombrados en el texto, y si la anterior sigue ahí, la nueva la reemplaza. El servidor de `avisos/` guarda únicamente la dirección del celular, sus horas y si ya cumplió ese día: qué juegos eligió, el nombre del juego, la racha y el dibujo los pone el propio celular.
@@ -267,7 +267,7 @@ Un juego con reto diario cumple además con todo esto. La regla es una: **todo l
 
 **La notificación**
 
-15. Su nombre y una frase por etapa, en el tono de su mascota (`JUEGO` y `DICE` en `construir.py`). La misma frase acompaña a los tres avisos del día: su hora, "se te olvidó" y "antes de dormir".
+15. Su nombre y una frase por etapa, en el tono de su mascota (`JUEGO` y `DICE` en `construir.py`). La misma frase acompaña a todos los avisos del día: su hora, "se te olvidó", "¿sigues ahí?", "se va el día" y "antes de dormir".
 16. Sus dibujos por etapa: `python3 pruebas/dibujos_aviso.py`.
 17. Al tocarla se abre su reto. Si hay una partida a medias, pregunta antes. Si ya se cumplió, no molesta.
 18. Su ficha en "¿De qué juegos?", en la campana del inicio, para que quien no lo quiera lo quite. Sale sola al agregarlo a `DIARIO`. Empieza sin elegir y se elige sola cuando esa persona lo juega por primera vez: a nadie se le recuerda un juego que nunca ha abierto.

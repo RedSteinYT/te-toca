@@ -68,9 +68,9 @@ async def main():
     await c.set_offline(True); await g.click('[data-a=lavisa][data-v=true]'); await g.wait_for_timeout(500); ok('sin internet: lo explica','internet' in await toast(g),await toast(g)); await c.close()
     # sin permiso
     c,g,n,k=await cel(permiso=False); await ajustes(g); await g.click('[data-a=lavisa][data-v=true]'); await g.wait_for_timeout(700); ok('bloqueadas por el celular: enseña cómo permitirlas',await g.evaluate("document.querySelector('#sheet').dataset.k")=='avno',await toast(g)); await g.screenshot(path=O+'bloqueadas.png'); await c.close()
-    # los tres avisos del día, con el reloj del celular en cada hora
+    # los avisos del día, de uno a cinco, con el reloj del celular en cada hora
     D={'nid':1,'set':{'avisa':True}}
-    for hs,horas,r in(([9,15,22],[(9,'¡Te toca!','Buenos días'),(15,'¡Oye! Se te olvidó','hace 6 horas'),(22,'Antes de dormir','Quedan 2 horas')],12),([19,22],[(19,'¡Te toca!',''),(22,'Antes de dormir','Quedan 2 horas')],0),([23],[(23,'¡Te toca!','')],40),([12,17,22],[(17,'¡Te toca!',''),(22,'Antes de dormir','')],3)):
+    for hs,horas,r in(([9,13,18,22],[(9,'¡Te toca!','Buenos días'),(13,'¡Oye! Se te olvidó','hace 4 horas'),(18,'¿Sigues ahí?','Te guardé tu lugar'),(22,'Antes de dormir','Quedan 2 horas')],12),([6,10,14,18,22],[(6,'¡Te toca!','Buenos días'),(10,'¡Oye! Se te olvidó','hace 4 horas'),(14,'¿Sigues ahí?','Te guardé tu lugar'),(18,'Se va el día','Quedan 6 horas'),(22,'Antes de dormir','Quedan 2 horas')],0),([15,18,22],[(15,'¡Te toca!',''),(18,'¡Oye! Se te olvidó','hace 3 horas'),(22,'Antes de dormir','Quedan 2 horas')],365),([19,22],[(19,'¡Te toca!',''),(22,'Antes de dormir','Quedan 2 horas')],0),([23],[(23,'¡Te toca!','')],40),([12,17,22],[(17,'¡Te toca!',''),(22,'Antes de dormir','')],3)):
       c,g,n,k=await cel(est=lambda n,k:{**D,'set':{'avisa':True,'avh':hs[0]},'est':{'seis':R(r,n-1)}}); w=c.service_workers[0]; await g.wait_for_timeout(300)
       for h,t,x in horas:
         await w.evaluate("h=>{self.__h||(self.__h=Date.prototype.getHours);Date.prototype.getHours=()=>h}",h); N=await empuja(c,g); ok(f'eligió las {hs[0]}: a las {h} dice lo suyo',N[0]['t'].startswith(t) and x in N[0]['b'] and 'NaN' not in N[0]['b'] and 'undefined' not in N[0]['b'] and (r<2 or str(r) in N[0]['t']),N); print('   ',h,'|',N[0]['t'],'|',N[0]['b'])
