@@ -4,7 +4,7 @@ from PIL import Image
 from playwright.async_api import async_playwright
 from diarios import J
 # Una partida terminada de cada juego con racha
-PARTIDA={"escalera":{'a':'vino','b':'puma','par':6,'j':{'uyo':{'l':['vino'],'p':0,'mej':{'n':6,'l':[]}}}},"seis":{'w':'cobre','j':{'uyo':{'l':['perla','carne','cobre'],'ok':True}}}}
+PARTIDA={"escalera":{'a':'vino','b':'puma','par':6,'j':{'uyo':{'l':['vino'],'p':0,'mej':{'n':6,'l':[]}}}},"seis":{'w':'cobre','j':{'uyo':{'l':['perla','carne','cobre'],'ok':True}}},"sudoku":{'nv':1,'seg':754,'b':'600090702300467090900302040030006210180200007700045080070510900040003071060004823','s':(Z:='654891732328467195917352648435786219186239457792145386273518964849623571561974823'),'j':{'uyo':{'ok':True,'e':0,'a':Z}}}}
 async def main():
   S=subprocess.Popen(['python3','-m','http.server','8192','-d','app'],stdout=-3,stderr=-3); await asyncio.sleep(.8); er=[]
   aj=open('app/app.js',encoding='utf-8').read().replace('const rurl =','window.SS=S;window.AA=A;const rurl =',1); lj=open('app/letras.js',encoding='utf-8').read().replace('  let foto1 = null; const retrato','  window.VEST=vestida; let foto1 = null; const retrato',1)

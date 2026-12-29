@@ -1,0 +1,16 @@
+// Sudoku: cada tablero base tiene una sola solución y la dificultad que dice, las vueltas que se le dan no la cambian, y las reglas se cumplen en miles de partidas
+const A=require("assert"),MO=require("../servidor/motores.js"),SUD=require("../servidor/sudokus.js"),{cuenta,mide}=require("./sudoku_base.js"),{suerte,tablero}=MO.U,P=MO.sudoku,az=n=>Math.random()*n|0,MAL=[],mal=(...x)=>MAL.push(x.join(" ")),abre=s=>[...s.replace(/[a-z]/g,c=>"0".repeat(c.charCodeAt(0)-96))].map(Number);
+const revisa=(g,nv,q,tope=2)=>{if(g.length!==81)return mal(q,"no mide 81");if(cuenta(g)!==1)return mal(q,"no tiene una sola solución");const m=mide(g);if(!m)return mal(q,"obliga a adivinar");const{T}=m,duro=T.bloque+T.par*2+T.trio*3+T.equis*4;if(nv===1&&duro)mal(q,"es difícil para ser fácil");if(nv===2&&(T.par||T.trio||T.equis||T.bloque>tope))mal(q,"es difícil para ser medio");if(nv===3&&!(T.par+T.trio+T.equis))mal(q,"es fácil para ser difícil")};
+SUD.base.forEach((L,k)=>{A(new Set(L).size===L.length&&L.length>=120);L.forEach((s,i)=>revisa(abre(s),k+1,`base ${k+1}.${i}`))});console.log(SUD.base.map(l=>l.length).join(" + "),"tableros base revisados");
+const vis=new Set();for(let i=0;i<360;i++){const nv=1+i%3,t=tablero(nv,az);revisa([...t.b].map(Number),nv,"vuelta",6);A([...t.b].every((d,k)=>d==="0"||d===t.s[k]));vis.add(t.b)}A(vis.size===360);
+const dias=new Set();for(let n=20800;n<22600;n++){const t=P.deDia(n);A(t.s);A.deepEqual(P.deDia(n),t);dias.add(t.b)}console.log(dias.size,"retos del día distintos en 1800 días");if(dias.size<1800)mal("se repite un reto del día");
+let par=0;for(let q=0;q<1200;q++){const solo=!az(2),ids=solo?["uyo"]:"abcdefghijkl".slice(0,2+az(11)).split(""),g=P.crear(ids,{m:solo?"solo":"sala",nv:1+az(3),er:[0,3][az(2)]},az),T={};let k=0,t=0;A(solo||P.auto(g)>0);
+  while(!g.fin&&k++<4000){const id=g.orden[az(g.orden.length)];if(!solo){const x=JSON.stringify(P.ver(g,id));A(P.acabo(g,id)||!x.includes(g.s),"se ve la solución");A(P.ver(g,id).s===null);const o=P.ver(g,g.orden.find(i=>i!==id)||id);if(g.ev.id===id&&o.yo&&g.orden[0]!==id)A(o.ev.d===undefined||g.orden.length<2)}
+    if(P.acabo(g,id)){A(P.mover(g,id,{a:"pon",i:0,d:1},az,t)==="yalisto");if(!az(40)&&!solo){P.tic(g)}continue} if(!solo&&!az(300)&&g.orden.length>2){P.salir(g,id);continue}
+    const j=g.j[id],V=[...j.a].map((d,i)=>d!==g.s[i]?i:-1).filter(i=>i>=0),i=V[az(V.length)];t+=30;const r=az(30);
+    if(r<2){const d=1+az(9),e0=j.e,e=P.mover(g,id,{a:"pon",i,d},az,t);if(e){A(["helado","repetido"].includes(e),e);continue}if(String(d)!==g.s[i]){A(j.e===e0+1);if(!solo){A(P.mover(g,id,{a:"pon",i,d:+g.s[i]},az,t+500)==="helado")}if(solo&&g.er&&j.e>=3)A(g.fin&&!j.ok);else if(!az(2))A(!P.mover(g,id,{a:"quita",i},az,t))}}
+    else if(r===3){const e=P.mover(g,id,{a:"pista",i},az,t);A(solo?j.p<=3&&(!e||e==="sinpistas"):e==="sinpista")}
+    else{const e=P.mover(g,id,{a:"pon",i,d:+g.s[i]},az,t);A(!e||e==="helado",e);if(e)t+=2000;else A(P.mover(g,id,{a:"pon",i,d:1},az,t)!==undefined)}
+    A(P.mover(g,id,{a:"pon",i:[...g.b].findIndex(d=>d!=="0"),d:1},az,t)!==undefined);if(!g.fin&&g.k&&!T.k){T.k=1;t=0}}
+  A(g.fin,"no termina");par++;if(g.fin.g.length&&g.pri)A(g.fin.g.length===1&&g.j[g.fin.g[0]].ok)}
+console.log(par,"partidas completas");console.log("MAL",JSON.stringify(MAL.slice(0,8)));process.exitCode=MAL.length?1:0;

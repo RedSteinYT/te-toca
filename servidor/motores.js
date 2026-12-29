@@ -368,6 +368,7 @@ const MO = (() => {
 
   /* ================= Escalera de palabras ================= */
   // Una letra por paso, siempre palabras reales y sin repetir ninguna. reto: una persona, sin reloj, no se deshace. carrera: todos el mismo reto, sin pistas, y cada deshacer suma un paso. pasala: una sola escalera que va de mano en mano
+  const SUD = typeof module !== "undefined" ? require("./sudokus") : SUDOKUS;
   const DI = typeof module !== "undefined" ? require("./dicc") : DICC, ABC = [..."abcdefghijklmnñopqrstuvwxyz"], esL = c => typeof c === "string" && ABC.includes(c), cam = (w, i, c) => w.slice(0, i) + c + w.slice(i + 1), difs = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) n += a[i] !== b[i]; return n; };
   const veci = (w, Z, no) => { const L = []; for (let i = 0; i < w.length; i++) for (const c of ABC) if (c !== w[i]) { const q = cam(w, i, c); if (Z.has(q) && !(no && no.includes(q))) L.push(q); } return L; };
   const camino = (a, b, no, Z = DI.com(a.length)) => { // la ruta más corta con palabras conocidas, sin pasar por las que ya salieron
@@ -567,6 +568,42 @@ const MO = (() => {
       if (!c) return b; const u = g.fase === "escribe" ? this.ult(c, 1) : null; return { ...b, tx: g.fase === "dibuja" ? this.ult(c).t : null, h: u ? u.h : null };
     }
   };
-  return { locos, dados, cuatro, damas, ajedrez, naval, ludo, bj, pinta, misterio, escalera, seis, popular, tele, U: { DI, HOJA, dicho, llana, limpia, iguales, veci, camino, difs, cam, marca, R, S, val, palo, num, BAR, celdas, cabe, SEG, abs, PTA, PAS, DIR, MAPA, ANC, VES, INI, esPas, TODAS, aj, dam, llano, suma } };
+  /* ================= Sudoku ================= */
+  // Los tableros salen de una base medida por las técnicas que piden (sudokus.js): fácil y medio se resuelven poniendo números uno por uno; el difícil pide pares, tríos o bloques. Ninguno obliga a adivinar.
+  // De cada uno salen millones: cambiar los números entre sí, mover filas y columnas dentro de su banda o girar el tablero no cambia ni la dificultad ni que haya una sola solución
+  const suerte = n => { let a = n >>> 0; return m => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) % m; }; }; // sorteo con semilla: el mismo día da lo mismo en todos los celulares
+  const VEC = Array.from({ length: 81 }, (_, i) => { const f = i / 9 | 0, c = i % 9, L = new Set(); for (let k = 0; k < 9; k++) L.add(f * 9 + k).add(k * 9 + c).add((f - f % 3 + (k / 3 | 0)) * 9 + c - c % 3 + k % 3); L.delete(i); return [...L]; });
+  const resuelve = b => { // da la solución; con una base medida siempre hay una sola
+    const g = [...b].map(Number), va = () => { let bi = -1, bl = null; for (let i = 0; i < 81; i++) if (!g[i]) { const u = VEC[i].reduce((m, p) => m | 1 << g[p], 0), L = []; for (let d = 1; d < 10; d++) if (!(u >> d & 1)) L.push(d); if (!bl || L.length < bl.length) { bi = i; bl = L; if (L.length < 2) break; } } if (bi < 0) return true; for (const d of bl) { g[bi] = d; if (va()) return true; } g[bi] = 0; return false; }; return va() ? g.join("") : null;
+  };
+  const tablero = (nv, az) => {
+    const L = SUD.base[nv - 1], s = L[az(L.length)].replace(/[a-z]/g, c => "0".repeat(c.charCodeAt(0) - 96)), D = mez([1, 2, 3, 4, 5, 6, 7, 8, 9], az), orden = () => mez([0, 1, 2], az).flatMap(k => mez([0, 1, 2], az).map(q => k * 3 + q)), F = orden(), C = orden(), gira = az(2);
+    const b = Array.from({ length: 81 }, (_, i) => { const f = F[i / 9 | 0], c = C[i % 9], d = +s[gira ? c * 9 + f : f * 9 + c]; return d ? D[d - 1] : 0; }).join(""); return { b, s: resuelve(b) };
+  };
+  const HIELO = 10000, TOPES = [0, 15, 25, 40]; // cada error en la carrera congela 10 segundos. Minutos que dura como máximo cada nivel
+  const sudoku = { ...base, min: 2, max: 12, cfg: { m: "sala", nv: 1, er: 3 }, ops: { nv: [1, 2, 3] },
+    crear(ids, cfg, az, da) { const t = da || tablero(cfg.nv || 1, az), g = { m: cfg.m === "solo" ? "solo" : "sala", nv: t.nv || cfg.nv || 1, er: t.dia || cfg.er == null ? 3 : cfg.er, dia: t.dia || 0, orden: [...ids], b: t.b, s: t.s, j: Object.fromEntries(ids.map(i => [i, { a: t.b, e: 0, p: 0, ok: false, ya: false, h: 0, ms: 0 }])), turno: null, fin: null, ms: 0, k: 0, pri: null }; g.lim = TOPES[g.nv] * 60000; ev(g, "abre", null); return g; },
+    deDia(n) { const d = ((n + 3) % 7 + 7) % 7, nv = [1, 3, 5].includes(d) ? 2 : 1; return { ...tablero(nv, suerte(n * 7919 + 13)), nv, dia: 1 }; }, // martes, jueves y sábado son un poco más difíciles
+    acabo: (g, i) => { const j = g.j[i]; return !j || j.ok || j.ya; }, van: (g, i) => { let n = 0; for (let k = 0; k < 81; k++) if (g.b[k] === "0" && g.j[i].a[k] === g.s[k]) n++; return n; },
+    quien: g => g.fin ? [] : g.m === "solo" ? [] : [], vivos: g => g.orden, clave: g => `${g.m}${g.k}`, auto: g => g.fin || g.m === "solo" ? 0 : g.lim, largo: () => true,
+    cierra(g) { const L = [...g.orden].sort((a, b) => g.j[b].ok - g.j[a].ok || (g.j[a].ok ? g.j[a].ms - g.j[b].ms : this.van(g, b) - this.van(g, a))); g.fin = { g: L.length && (g.j[L[0]].ok || this.van(g, L[0])) ? L.filter(i => g.j[i].ok ? i === L[0] : !g.j[L[0]].ok && this.van(g, i) === this.van(g, L[0])) : [] }; },
+    tic(g) { this.cierra(g); },
+    mover(g, id, x, az, tr = 0) {
+      if (g.fin) return "tarde"; const j = g.j[id]; if (!j) return "miras"; if (this.acabo(g, id)) return "yalisto"; const i = x.i, T = g.ms + tr;
+      if (x.a === "listo") { j.ya = true; ev(g, "rinde", id); if (g.m === "solo" || g.orden.every(q => this.acabo(g, q))) this.cierra(g); return; }
+      if (!Number.isInteger(i) || i < 0 || i > 80 || g.b[i] !== "0") return "fija"; if (j.a[i] === g.s[i]) return "yaesta";
+      if (x.a === "quita") { if (j.a[i] === "0") return "mal"; j.a = j.a.slice(0, i) + "0" + j.a.slice(i + 1); return void ev(g, "quita", id, { i }); }
+      if (x.a === "pista") { if (g.m !== "solo" || g.dia) return "sinpista"; if (j.p >= 3) return "sinpistas"; j.p++; j.a = j.a.slice(0, i) + g.s[i] + j.a.slice(i + 1); ev(g, "pista", id, { i, d: +g.s[i] }); return this.lleno(g, id, T); }
+      if (x.a !== "pon" || !Number.isInteger(x.d) || x.d < 1 || x.d > 9) return "mal"; if (g.m === "sala" && T < j.h) return "helado"; if (j.a[i] === String(x.d)) return "repetido";
+      const ok = g.s[i] === String(x.d); j.a = j.a.slice(0, i) + x.d + j.a.slice(i + 1); if (ok) { ev(g, "pon", id, { i, d: x.d }); return this.lleno(g, id, T); }
+      j.e++; if (g.m === "sala") j.h = T + HIELO; ev(g, "error", id, { i, d: x.d, e: j.e }); if (g.m === "solo" && g.er && j.e >= g.er) { j.ya = true; this.cierra(g); }
+    },
+    lleno(g, id, T) { const j = g.j[id]; if (j.a !== g.s) return; j.ok = true; j.ms = T; ev(g, "llega", id, g.ev.i == null ? {} : { i: g.ev.i, d: g.ev.d }); if (g.m === "solo" || g.orden.every(q => this.acabo(g, q))) return this.cierra(g); if (!g.pri) { g.pri = id; const pas = T - g.ms; g.ms = T; g.k++; g.lim = Math.max(1000, Math.min(g.lim - pas, 180000)); g.ev.pri = 1; } }, // cuando llega el primero, a los demás les quedan 3 minutos
+    solo() {}, salir(g, id) { g.orden = g.orden.filter(i => i !== id); delete g.j[id]; ev(g, "sale", id); if (g.orden.length && g.orden.every(i => this.acabo(g, i))) this.cierra(g); },
+    ver(g, id) { // el número que puso otro no se ve; la solución, solo al final
+      const e = g.ev, y = g.j[id]; return { m: g.m, dia: g.dia, nv: g.nv, er: g.er, ms: g.ms, b: g.b, orden: g.orden, turno: null, fin: g.fin, k: g.k, lim: g.lim, pri: g.pri, ev: e.id != null && e.id !== id && !g.fin ? { ...e, i: undefined, d: undefined } : e, yo: y ? { ...y, mal: [...y.a].flatMap((d, i) => d !== "0" && d !== g.s[i] ? [i] : []), h: Math.max(0, y.h) } : null, s: g.fin ? g.s : null, r: Object.fromEntries(g.orden.map(i => [i, { q: this.van(g, i), e: g.j[i].e, ok: g.j[i].ok, fn: this.acabo(g, i), ms: g.j[i].ms }])), tot: [...g.b].filter(d => d === "0").length };
+    }
+  };
+  return { locos, dados, cuatro, damas, ajedrez, naval, ludo, bj, pinta, misterio, escalera, seis, popular, tele, sudoku, U: { suerte, VEC, tablero, DI, HOJA, dicho, llana, limpia, iguales, veci, camino, difs, cam, marca, R, S, val, palo, num, BAR, celdas, cabe, SEG, abs, PTA, PAS, DIR, MAPA, ANC, VES, INI, esPas, TODAS, aj, dam, llano, suma } };
 })();
 if (typeof module !== "undefined") module.exports = MO;

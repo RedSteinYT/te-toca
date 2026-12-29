@@ -2,7 +2,7 @@
 # Usa la versión 1.4.1 tal como se publicó y las funciones de verdad (avisos/banco.mts)
 import asyncio,subprocess,json,sys,shutil,urllib.request,datetime
 from playwright.async_api import async_playwright
-sys.path.insert(0,'pruebas'); import avisos as V
+sys.path.insert(0,'pruebas'); import avisos as V, diarios
 ANTES='8f6d0fa'; D='/tmp/webantes'; U='http://localhost:8231/'
 def pone(q):
   subprocess.run(f'rm -rf {D}.n && mkdir -p {D}.n {D}',shell=True,check=True)
@@ -44,8 +44,8 @@ async def main():
     for _ in range(10): await g.click('[data-a=lavhor][data-v="-1"]')
     await g.wait_for_timeout(2000); L=pide('_lista'); ok('cambia a las 9 a. m.: queda guardado en el mismo celular',len(L)==1 and L[0]['s']['endpoint']==dir0 and L[0]['a']==[9,15,22],L); ok('desde ahí le llega a las 9, 3 y 10, y ya no a las 7',sale(4,range(24))==[9,15,22]); await g.screenshot(path='pruebas/fotos/antes_9.png')
     await g.reload(); await g.wait_for_timeout(1500); await cierra(); ok('al abrir otra vez, recuerda sus 9 a. m.',(await st())['set']['avh']==9)
-    # de qué juegos: quien ya estaba empieza con todos
-    await g.wait_for_timeout(300); await g.click('.htp .rcm'); ok('empieza con todos los juegos elegidos',await g.locator('.avj[aria-pressed=true]').count()==await g.locator('.avj').count()==2); await g.click('.avj[data-v=seis]'); await g.wait_for_timeout(1500); L=pide('_lista'); ok('deja uno: sigue anotado y a sus horas',len(L)==1 and L[0]['s']['endpoint']==dir0 and sale(5,range(24))==[9,15,22],L); ok('y no viaja qué juegos eligió','seis' not in json.dumps(L) and 'escalera' not in json.dumps(L),L)
+    # de qué juegos: quien ya estaba empieza con los dos que jugaba; los que llegaron después salen, pero sin elegir
+    await g.wait_for_timeout(300); await g.click('.htp .rcm'); ok('empieza con sus dos juegos elegidos',await g.evaluate("[...document.querySelectorAll('.avj[aria-pressed=true]')].map(e=>e.dataset.v).join()")=='escalera,seis' and await g.locator('.avj').count()==len(diarios.J)); await g.click('.avj[data-v=seis]'); await g.wait_for_timeout(1500); L=pide('_lista'); ok('deja uno: sigue anotado y a sus horas',len(L)==1 and L[0]['s']['endpoint']==dir0 and sale(5,range(24))==[9,15,22],L); ok('y no viaja qué juegos eligió','seis' not in json.dumps(L) and 'escalera' not in json.dumps(L),L)
     await g.click('.avj[data-v=escalera]'); await g.wait_for_timeout(1500); ok('no deja ninguno: no le llega nada',pide('_lista')==[] and await g.get_attribute('#sheet [data-a=lavisa][data-v=false]','aria-pressed')=='true',pide('_lista')); await g.click('.avj[data-v=escalera]'); await g.wait_for_timeout(1800); L=pide('_lista'); ok('elige uno otra vez: vuelve solo, con sus horas y sin pedir permiso',len(L)==1 and L[0]['a']==[9,15,22] and not await g.evaluate("sessionStorage.pidio"),L); await cierra()
     await g.wait_for_timeout(300); await g.click('.htp .rcm'); await g.click('#sheet [data-a=lavisa][data-v=false]'); await g.wait_for_timeout(1200); ok('apagar lo borra del servicio',pide('_lista')==[]); await g.click('#sheet [data-a=lavisa][data-v=true]'); await g.wait_for_timeout(1800); L=pide('_lista'); ok('y encender de nuevo respeta su hora',len(L)==1 and L[0]['a']==[9,15,22],L); await b.close()
   finally: W.kill(); B.kill()

@@ -1,6 +1,7 @@
 # La ventana "¡Te toca!": cuándo aparece, cuándo no, y cómo se ve en cada caso. En localhost solo sale con ?reto
 import asyncio,subprocess,json,sys
 from playwright.async_api import async_playwright
+from diarios import J
 O='pruebas/fotos/reto_'
 HOY="(()=>{const d=new Date();return [Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`]})()"
 async def main():
@@ -35,7 +36,7 @@ async def main():
       await g.locator('.lrq').first.scroll_into_view_if_needed(); await g.screenshot(path=O+'ajuste_'+j+'.png')
     await g.locator('.lrq [data-a=lavjue]').nth(0).click(); s=await g.evaluate("localStorage['tetoca.v1']"); o=json.loads(s); o['scr']='home'; g=await cel(lambda n,k:o); ok('encendido otra vez: vuelve a salir',await ve(g))
     # de qué juegos: el que no le interesa no sale, ni solo ni acompañado
-    fil=lambda g:g.evaluate("[...document.querySelectorAll('[data-a=lrecva]')].map(e=>e.dataset.v).join()"); ok('salen los dos',await fil(g)=='escalera,seis'); await g.click('.lrz [data-a=lavcam]'); await g.wait_for_timeout(400); ok('desde la ventana se eligen los juegos',await g.locator('.avj').count()==2 and await g.evaluate("document.querySelector('#sheet').dataset.k")=='avcam')
+    fil=lambda g:g.evaluate("[...document.querySelectorAll('[data-a=lrecva]')].map(e=>e.dataset.v).join()"); ok('salen los dos',await fil(g)=='escalera,seis'); await g.click('.lrz [data-a=lavcam]'); await g.wait_for_timeout(400); ok('desde la ventana se eligen los juegos',await g.locator('.avj').count()==len(J) and await g.evaluate("document.querySelector('#sheet').dataset.k")=='avcam')
     await g.click('.avj[data-v=seis]'); s=json.loads(await g.evaluate("localStorage['tetoca.v1']")); g=await cel(lambda n,k:s); ok('sin Seis intentos: la ventana sale solo con Escalera',await ve(g) and await fil(g)=='escalera' and 'Seis' not in await g.inner_text('.sh')); await g.screenshot(path=O+'solo_uno.png'); s['set']['sin']=['escalera','seis']; g=await cel(lambda n,k:s); ok('sin ninguno: no sale',not await ve(g)); await g.evaluate("AA.lavcam()"); await g.wait_for_timeout(300); await g.click('[data-a=lavabr][data-v=true]'); ok('y pedir la ventana los vuelve a elegir',await g.locator('.avj[aria-pressed=true]').count()==2)
     s['set']['sin']=['escalera']; s['est']={'escalera':R(37,(await g.evaluate(HOY))[0]-1)}; g=await cel(lambda n,k:s); ok('la racha del que no le interesa no aparece',await ve(g) and '37' not in await g.inner_text('.sh')); s=json.loads(await g.evaluate("localStorage['tetoca.v1']")); ok('y su racha sigue guardada',s['est']['escalera']['racha']==37)
     # ¡Voy!
@@ -58,13 +59,13 @@ async def main():
       await g.evaluate("([j,b])=>{AA.gdia(j);const m=SS.gm,y=m.g.j.uyo;if(j==='seis'){y.l=b?[m.g.w]:Array(6).fill('perro');y.ok=b}else y.mej={n:4,l:[m.g.a,m.g.b]};m.g.fin=true;SS.dia[j]={k:m.cfg.dia,g:m.g};SS.gm=null;SS.scr='home';localStorage['tetoca.v1']=JSON.stringify(SS)}",[j,bien]); return json.loads(await g.evaluate("localStorage['tetoca.v1']"))
     g=await cel(nada); o=await hecho(g,'escalera'); g=await cel(lambda n,k:o); ok('con uno hecho recuerda el otro',await ve(g)); t=await g.inner_text('.lrh h3'); ok(t,'Seis intentos' in t); await g.click('[data-a=lrecva][data-v=escalera]'); await g.wait_for_timeout(300); ok('tocar el hecho no hace nada raro',await ve(g))
     o=await hecho(g,'seis',False); g=await cel(lambda n,k:o); ok('con los dos hechos no sale',not await ve(g))
-    CAS={'nada':nada,'racha1':lambda n,k:{'nid':1,'est':{'escalera':R(1,n-1)}},'racha5':lambda n,k:{'nid':1,'est':{'escalera':R(5,n-1),'seis':R(2,n-1)}},'racha37':lambda n,k:{'nid':1,'est':{'escalera':R(37,n-1),'seis':R(124,n-1)}},'perdida':lambda n,k:{'nid':1,'est':{'escalera':R(9,n-2)}}}
+    CAS={'nada':nada,'racha1':lambda n,k:{'nid':1,'est':{'escalera':R(1,n-1)}},'racha5':lambda n,k:{'nid':1,'est':{'escalera':R(5,n-1),'seis':R(2,n-1)}},'racha37':lambda n,k:{'nid':1,'est':{'escalera':R(37,n-1),'seis':R(124,n-1)}},'perdida':lambda n,k:{'nid':1,'est':{'escalera':R(9,n-2)}},'tres':lambda n,k:{'nid':1,'est':{'escalera':R(4,n-1),'seis':R(124,n-1),'sudoku':R(30,n-1)}}}
     def con(est,j,bien):
       return lambda n,k:{'nid':1,'est':est(n),'dia':{j:{'k':k,'g':{**o['dia'][j]['g'],'j':{'uyo':{**o['dia'][j]['g']['j']['uyo'],'ok':bien}}}}}}
     CAS['hecha']=con(lambda n:{'seis':R(4,n),'escalera':R(3,n-1)},'seis',True); CAS['fallada']=con(lambda n:{'seis':R(4,n-1),'escalera':R(0,0)},'seis',False)
     for w,h in ((390,780),(320,568),(360,640),(412,915),(800,1100),(740,360)):
       for q,est in CAS.items():
-        if (w,h) not in((390,780),(320,568)) and q not in('racha37','nada'): continue
+        if (w,h) not in((390,780),(320,568)) and q not in('racha37','nada','tres'): continue
         g=await cel(est,w,h); m=await g.evaluate("""()=>{const s=document.querySelector('.sh'),r=s.getBoundingClientRect(),o=[];for(const e of s.querySelectorAll('h2,h3,p,b,em,u,strong,button,i')){const q=e.getBoundingClientRect();if(q.width&&(q.right>r.right+.5||q.left<r.left-.5||e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).display!=='inline'))o.push(e.className||e.tagName)}return {alto:s.scrollHeight-s.clientHeight,o}}""")
         if m['o'] or m['alto']>2 and h>600: mal.append((w,h,q,m)); print('MAL ',w,h,q,m)
         elif m['alto']>2: print('     se desliza',w,h,q,m['alto'])

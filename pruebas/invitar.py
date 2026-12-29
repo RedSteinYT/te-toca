@@ -26,8 +26,8 @@ async def main():
     # la sala
     await A.locator('.gamecard[data-a=burra]').tap(); await A.locator('[data-a=modo][data-v=sala]').tap(); await A.fill('#rnm','Nico'); await A.locator('.foot [data-a=rcrear]').tap(); await A.wait_for_selector('.rlb'); cod=await A.inner_text('.rcod b'); print('sala',cod)
     await A.wait_for_timeout(2500); await A.locator('[data-a=rinv]').first.tap(); await A.wait_for_timeout(700); await A.screenshot(path='pruebas/fotos/rinv_393.png')
-    for _ in range(6): await A.locator('[data-a=rshare]').tap(); await A.wait_for_timeout(480)
-    E=await A.evaluate('EN'); ok(len(E)==6,f'sala: salieron {len(E)}'); T=[e['t'] for e in E]; print(T[0]); ok(all(e['f'] and e['f'][1]=='image/png' and e['f'][2]>150000 for e in E),f'sala: fotos {[e["f"] for e in E]}'); ok(all(x!=y for x,y in zip(T,T[1:])),'sala: repitió seguido'); ok(len(set(T))==3,'sala: faltan mesas'); ok(all(t.endswith(f'?sala={cod}') and f'*Sala {cod}*' in t and 'La Burra' in t for t in T),'sala: forma')
+    for _ in range(14): await A.locator('[data-a=rshare]').tap(); await A.wait_for_timeout(480)
+    E=await A.evaluate('EN'); ok(len(E)==14,f'sala: salieron {len(E)}'); T=[e['t'] for e in E]; print(T[0]); ok(all(e['f'] and e['f'][1]=='image/png' and e['f'][2]>150000 for e in E),f'sala: fotos {[e["f"] for e in E]}'); ok(all(x!=y for x,y in zip(T,T[1:])),'sala: repitió seguido'); ok(len(set(T))==3,'sala: faltan mesas'); ok(all(t.endswith(f'?sala={cod}') and f'*Sala {cod}*' in t and 'La Burra' in t for t in T),'sala: forma')
     # doble toque: una sola, sin aviso raro
     await A.evaluate("EN=[];CP=[]"); await A.evaluate("()=>{const q=document.querySelector('[data-a=rshare]');q.click();q.click()}"); await A.wait_for_timeout(700); ok(len(await A.evaluate('EN'))==1 and not await A.evaluate('CP.length'),f"doble toque: {await A.evaluate('[EN.length,CP.length]')}")
     await A.evaluate("EN=[];MODO='cancela'"); await A.locator('[data-a=rshare]').tap(); await A.wait_for_timeout(300); ok(await A.evaluate('EN.length+CP.length')==0,'cancelar: insistió')

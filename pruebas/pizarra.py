@@ -40,7 +40,7 @@ async def main():
           await g.wait_for_timeout(600)
         await g.wait_for_timeout(400); r,n=await dedo(g); bien=all(b-a>300 for a,b in zip(r,r[1:])); print('bien' if bien else 'FALLO',j,'|',nom,'|',r); bien or mal.append((j,nom,r)); await g.context.close()
     # y en sala, los demás lo ven igual que quien dibuja
-    for nom in ('normal','puntero cancelado al empezar','sin puntero'):
+    for nom in ('normal','puntero cancelado al empezar','sin pointermove','sin puntero','puntos juntos corridos','puntos juntos sin numero'):
       G=[await tel(i,'reduce') for i in range(3)]; A=G[0]
       if MAN[nom]:
         for f in G: await f.context.add_init_script(MAN[nom]); await f.reload(); await f.wait_for_timeout(900)
