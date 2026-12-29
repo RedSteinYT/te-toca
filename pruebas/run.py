@@ -1,5 +1,6 @@
 import asyncio,subprocess
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 O='pruebas/fotos/'
 async def main():
   srv=subprocess.Popen(['python3','-m','http.server','8123','-d','app'],stderr=subprocess.DEVNULL)

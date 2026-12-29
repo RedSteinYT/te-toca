@@ -1,6 +1,7 @@
 # Ve a pescar: elegir número y persona, pedir, pescar, los grupos, contra la app, entre varios con un celular y en sala. Fotos en pruebas/fotos/pes_*
 import asyncio,subprocess,os
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 O='pruebas/fotos/pes_'; URL='http://localhost:8281/'
 async def main():
   a=open('app/app.js',encoding='utf-8').read().replace('const rurl =','window.RS=RS;window.SS=S;window.AA=A;window.AAN=AN;window.__s=[];for(const k of["pop","ok","agua","silbido","carta","corona","acierta","boing","turno"]){const f=SND[k];SND[k]=(...a)=>{__s.push(k);return f(...a)}};const rurl =',1); u=open('app/juegos.js',encoding='utf-8').read().replace('function sigue() {','window.TM=x=>mover(x); function sigue() {',1); mal=[]; er=[]

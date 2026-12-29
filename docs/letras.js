@@ -80,6 +80,7 @@ window.TTL = K => {
     // De qué juegos quiere el recordatorio: vale para la notificación y para la ventana. Un juego que entra a DIARIO aparece aquí solo
     sigo, alguno: () => Object.keys(DIARIO).some(sigo), nombre: j => J[j].n, sigue: (j, si) => { const L = j ? [j] : Object.keys(DIARIO), sin = (S.set.sin || []).filter(x => !L.includes(x)), con = (S.set.con || []).filter(x => !L.includes(x)); S.set.sin = si ? sin : [...sin, ...L]; S.set.con = si ? j ? [...con, ...L.filter(nuevo)] : S.set.con || [] : con; },
     fichas: () => Object.keys(DIARIO).map(j => { const n = nv(j); return `<button class="avj" data-a="lavjue" data-v="${j}" aria-pressed="${sigo(j)}"><i class="rn" style="${RA.estilo(j, n)}">${RA.mundo(j, n, 104, 104)}${MA(j, "side")}</i><b>${J[j].n}</b><u>${I(IC.ok, 18, "#fff")}</u></button>`; }).join(""),
+    pend: () => FAL().length, traje: j => { const n = J[j] && J[j].tarjeta && Object.keys(DIARIO).includes(j) ? nv(j) : 0; return n ? { e: RA.estilo(j, n), m: RA.mundo(j, n, 110, 116), c: MA(j, "side") } : null; },
     falta: avi => (avi || S.set.recu !== false) && S.set.recno !== hoy().k && FAL().length > 0, abre: recuerda, dia: () => hoy().k };
   // En solitario, la mesa también lleva el mundo de la racha
   const viste = (j, x) => { const n = nv(j), m = RA.MUNDO[j][n]; return x.app && n ? { cls: `rn rj ${m.t === "#fff" ? "osc" : ""}`, bg: m.b[0], fg: m.t, css: RA.estilo(j, n), h: RA.mundo(j, n, 390, 620, "rjm") } : null; };

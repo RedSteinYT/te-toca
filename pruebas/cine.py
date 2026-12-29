@@ -1,6 +1,7 @@
 # Filma cada momento de Escalera y Seis intentos, con los sonidos que suenan y cuándo. uso: cine.py [escena,escena] [ancho alto]
 import asyncio,subprocess,sys,io,base64,json
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 from PIL import Image,ImageDraw,ImageFont
 W,H=(int(sys.argv[2]),int(sys.argv[3])) if len(sys.argv)>3 else (393,760)
 FT=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',15)

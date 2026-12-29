@@ -1,6 +1,7 @@
 # La notificación del reto del día, de punta a punta en un Chrome: el interruptor, lo que se le manda al servidor (simulado) y lo que muestra sw.js en cada caso
 import asyncio,subprocess,json,sys
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 O='pruebas/fotos/avisos_'; U='http://localhost:8194/'
 HOY="(()=>{const d=new Date();return [Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`]})()"
 # El buzón de verdad lo da Google: aquí se simula, lo demás es lo real

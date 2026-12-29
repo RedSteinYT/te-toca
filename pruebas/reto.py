@@ -1,6 +1,7 @@
 # La ventana "¡Te toca!": cuándo aparece, cuándo no, y cómo se ve en cada caso. En localhost solo sale con ?reto
 import asyncio,subprocess,json,sys
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 from diarios import J
 O='pruebas/fotos/reto_'
 HOY="(()=>{const d=new Date();return [Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`]})()"

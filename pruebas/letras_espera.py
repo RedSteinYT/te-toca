@@ -1,5 +1,6 @@
 import asyncio,subprocess,os
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 async def main():
   S=subprocess.Popen(['node','servidor/server.js'],env={**os.environ,'PORT':'8797','SECRETO':'p'},stdout=-3); web=subprocess.Popen(['python3','-m','http.server','8175','-d','app'],stdout=-3,stderr=-3); await asyncio.sleep(1); er=[]
   aj=open('app/app.js').read().replace('const rurl =','window.RS=RS;window.SS=S; const rurl =',1)

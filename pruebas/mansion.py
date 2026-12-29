@@ -1,6 +1,7 @@
 # El tablero nuevo en varios tamaños: vestíbulo, casillas iluminadas, seis en un cuarto, trampilla, toque cercano y partida vieja
 import asyncio,subprocess
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 TAM=[(393,736),(393,873),(360,640),(320,568),(768,1024)]
 async def main():
   W=subprocess.Popen(['python3','-m','http.server','8152','-d','app'],stdout=-3,stderr=-3); await asyncio.sleep(1); er=[];mal=[]

@@ -1,6 +1,7 @@
 # Imprime el mensaje de cada resultado posible, tal como sale de la app
 import asyncio,subprocess
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 async def main():
   srv=subprocess.Popen(['python3','-m','http.server','8181','-d','app'],stdout=-3,stderr=-3); await asyncio.sleep(.8); er=[]
   aj=open('app/app.js').read().replace('const rurl =','window.SS=S;const rurl =',1); lj=open('app/letras.js').read().replace('  A.lcom = async','  window.MENS=mensaje; A.lcom = async',1)

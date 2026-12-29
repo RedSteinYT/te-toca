@@ -1,5 +1,5 @@
 // Servidor de salas de Te Toca: junta celulares por WebSocket. No guarda nada en disco.
-const http = require("http"), crypto = require("crypto"), zlib = require("zlib"), { WebSocketServer } = require("ws"), { JUEGOS } = require("./juegos");
+const http = require("http"), crypto = require("crypto"), zlib = require("zlib"), { WebSocketServer } = require("ws"), { JUEGOS } = require("./juegos"), REA = require("./reacciones");
 const PUERTO = process.env.PORT || 8787, LETRAS = "BCDFGHJKLMNPQRSTVWXZ", TOPE = 400, PIDE = { backgammon: 16, casino: 15, pesca: 14, reversi: 13, locos: 12, misterio: 4, escalera: 6, seis: 5, popular: 7, tele: 9, sudoku: 10, sopa: 11 }; // PIDE: versión mínima del celular para cada juego
 if (!process.env.SECRETO) console.warn("Falta SECRETO: las partidas no sobrevivirán a un reinicio");
 const LLAVE = crypto.createHash("sha256").update(process.env.SECRETO || crypto.randomBytes(32)).digest();
@@ -10,7 +10,7 @@ const cifrar = o => { const iv = crypto.randomBytes(12), c = crypto.createCipher
 const abrir = s => { try { const b = Buffer.from(s, "base64"), d = crypto.createDecipheriv("aes-256-gcm", LLAVE, b.subarray(0, 12)); d.setAuthTag(b.subarray(12, 28)); const o = JSON.parse(zlib.inflateRawSync(Buffer.concat([d.update(b.subarray(28)), d.final()]), { maxOutputLength: 1e6 })); return Date.now() - o.hora < 12 * 3600e3 ? o : null; } catch { return null; } };
 
 const manda = (ws, o) => { if (ws.readyState === 1) ws.send(typeof o === "string" ? o : JSON.stringify(o)); };
-function avisar(s) { const m = socks.get(s.cod); if (!m || !m.size) return; const t = Date.now(), k = cifrar({ hora: t, s: s.datos() }); if (s.hojas) hojas(s, m, t); for (const [id, ws] of m) if (s.jug[id]) manda(ws, { t: "v", d: { ...s.vista(id, t), ...s.extra(id, t) }, k }); }
+function avisar(s, jugo) { const m = socks.get(s.cod); if (!m || !m.size) return; const t = Date.now(); REA.anota(s, t, jugo); const tq = REA.vista(s, t), k = cifrar({ hora: t, s: s.datos() }); if (s.hojas) hojas(s, m, t); for (const [id, ws] of m) if (s.jug[id]) manda(ws, { t: "v", d: { ...s.vista(id, t), ...s.extra(id, t), tq }, k }); }
 // Los dibujos de Teléfono malogrado pesan: a cada celular le llegan una sola vez y solo cuando le toca verlos (hj), y todos guardan una copia cifrada de cada uno (hc)
 function hojas(s, m, t) {
   const g = s.g; if (!g || !g.hj) return; const r = `${s.cod}/${s.ronda}`; for (const [id, ws] of m) { if (!s.jug[id]) continue; if (ws.hr !== r) { ws.hr = r; ws.hv = new Set(); ws.hc = new Set(); }
@@ -55,8 +55,9 @@ wss.on("connection", ws => {
     const s = ws.sala; if (!s) return;
     if (m.t === "salir") { socks.get(s.cod).delete(ws.id); s.irse(ws.id, t); ws.sala = null; manda(ws, { t: "adios" }); return s.orden.length ? avisar(s) : cerrar(s); }
     if (m.t === "tr") { const q = s.trazo && s.trazo(ws.id, m.s); if (q) { const o = JSON.stringify({ t: "tr", k: s.g.k, s: q }); for (const [i, w] of socks.get(s.cod)) if (i !== ws.id) manda(w, o); } return; }
+    if (m.t === "re") { const q = REA.pasa(s, ws.id, m, t); if (q) { const o = JSON.stringify(q); for (const [i, w] of socks.get(s.cod)) if (i !== ws.id) manda(w, o); } return; }
     if (m.t === "hc") { if (!s.hojas || !Array.isArray(m.l)) return; const r = `${s.cod}/${s.ronda}`, f = new Set(s.faltanHojas()); let n = 0; for (const q of m.l.slice(0, 80)) { if (!Array.isArray(q) || !f.has(q[0]) || typeof q[1] !== "string") continue; const o = abrir(q[1]); if (o && o.r === r && o.hoja === q[0] && typeof o.v === "string") { s.g.hj[q[0]] = o.v; n++; } } if (n) hojas(s, socks.get(s.cod), t); return; }
-    if (m.t === "a") { const e = s.hacer(ws.id, m.a, m.x, t); if (e) return manda(ws, { t: "no", a: m.a, e }); if (s.revivida && m.a !== "bingo") s.revivida = false; if (m.a === "sacar") { const w = socks.get(s.cod).get(m.x); if (w) { socks.get(s.cod).delete(m.x); w.sala = null; manda(w, { t: "e", e: "fuera" }); } } avisar(s); }
+    if (m.t === "a") { const e = s.hacer(ws.id, m.a, m.x, t); if (e) return manda(ws, { t: "no", a: m.a, e }); if (s.revivida && m.a !== "bingo") s.revivida = false; if (m.a === "sacar") { const w = socks.get(s.cod).get(m.x); if (w) { socks.get(s.cod).delete(m.x); w.sala = null; manda(w, { t: "e", e: "fuera" }); } } avisar(s, ws.id); }
   });
   ws.on("close", () => { const s = ws.sala; if (!s) return; const k = socks.get(s.cod); if (!k || k.get(ws.id) !== ws) return; k.delete(ws.id); s.cayo(ws.id, Date.now()); avisar(s); });
 });

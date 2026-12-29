@@ -1,0 +1,21 @@
+// Las reacciones no tocan la partida, tienen límites, y solo se despierta a quien la mesa espera de verdad
+const A = require("assert"), { JUEGOS } = require("./juegos"), MO = require("./motores"), { esperan, anota, vista, pasa, LISTA } = require("./reacciones");
+const pal = Array.from({ length: 120 }, (_, i) => "palabra " + i), T0 = 1e6;
+const MAZO = { pinta: pal, popular: pal.slice(0, 14), tele: pal.slice(0, 14), bingo: Array.from({ length: 54 }, (_, i) => "d-" + i), probable: [["frase uno", "a"], ["frase dos", "b"]], impostor: [{ w: "Gato", c: "animales", cn: "Animales", bg: "#112233" }], trivia: Array.from({ length: 10 }, (_, i) => ({ c: "geo", d: 1, t: "¿Pregunta " + i + "?", o: ["a", "b", "c", "d"], a: "a", img: null })) };
+const arma = (k, n = 3) => { const s = new JUEGOS[k]("ABCD", T0), I = []; for (let i = 0; i < Math.max(n, s.min); i++) I.push(s.entrar("J" + i, i, T0).id); const e = s.hacer(s.adm, "empezar", MAZO[k] || null, T0); A(!e, k + ": " + e); return [s, I]; };
+// 1. A quién se espera, en los 26 juegos. En los de "todos contra el reloj" no se espera a nadie
+const RELOJ = ["bingo", "seis", "sudoku", "sopa", "trivia", "escalera"]; let n = 0;
+for (const k of Object.keys(JUEGOS)) { const [s, I] = arma(k), E = esperan(s); n++; A(E.every(i => I.includes(i)), k); if (!RELOJ.includes(k)) A(E.length > 0, k + ": no se sabe a quién se espera"); else A.equal(E.length, 0, k); if (MO[k] && !RELOJ.includes(k)) A.deepEqual(E, MO[k].quien(s.g)); s.cayo(E[0] || I[0], T0); A(!esperan(s).includes(E[0] || I[0]), k + ": quien no tiene señal no demora"); s.pausa = true; A.deepEqual(esperan(s), []); }
+{ const [s] = arma("trivia"); s.a("pregunta", 20000, T0); A.equal(esperan(s).length, 3); s.hacer(s.orden[1], "resp", { i: 0, k: 1 }, T0 + 1); A.equal(esperan(s).length, 2); }
+{ const s = new JUEGOS.locos("ABCD", T0); s.entrar("A", 1, T0); A.deepEqual(esperan(s), []); s.entrar("B", 2, T0); A.deepEqual(esperan(s), [s.adm]); } // ya alcanzan: se espera a quien administra
+// 2. El tiempo corre por persona, y quien juega empieza de cero
+{ const [s, I] = arma("bj"); anota(s, T0); anota(s, T0 + 9000, I[0]); const v = Object.fromEntries(vista(s, T0 + 10000)); A.equal(v[I[0]], 1000); A.equal(v[I[1]], 10000); s.hacer(I[1], "j", { a: "apuesta", n: 10 }, T0 + 11000); anota(s, T0 + 11000, I[1]); A(!vista(s, T0 + 12000).some(x => x[0] === I[1])); }
+// 3. Límites
+{ const [s, I] = arma("locos"), q = esperan(s)[0], [a, b] = I.filter(i => i !== q); let t = T0; anota(s, t); const antes = JSON.stringify(s.datos());
+  A.deepEqual(pasa(s, a, { r: "risa" }, t), { t: "re", de: a, r: "risa", a: null }); A.equal(pasa(s, a, { r: "aplauso" }, t + 1500), null); A(pasa(s, b, { r: "aplauso", a }, t + 1500)); A(pasa(s, a, { r: "aplauso", a: b }, t + 3000));
+  for (const m of [{ r: "otra" }, { r: "__proto__" }, {}, { r: "risa", a }, { r: "risa", a: "nadie" }, { r: "risa", a: "__proto__" }, { r: "risa", a: 7 }, { r: "risa", a: {} }]) A.equal(pasa(s, a, m, t + 9000), null, JSON.stringify(m)); A.equal(pasa(s, "nadie", { r: "risa" }, t + 9000), null);
+  A.equal(pasa(s, a, { r: "toca", a: q }, t + 10000), null, "todavía no demora"); A.equal(pasa(s, a, { r: "toca" }, t + 25000), null, "sin decir a quién"); A.equal(pasa(s, a, { r: "toca", a: b }, t + 25000), null, "a quien no le toca"); A(pasa(s, a, { r: "toca", a: q }, t + 25000)); A.equal(pasa(s, a, { r: "toca", a: q }, t + 40000), null, "una llamada por minuto"); A(pasa(s, b, { r: "toca", a: q }, t + 40000)); A(pasa(s, a, { r: "toca", a: q }, t + 85000)); A.equal(JSON.stringify(s.datos()), antes, "la partida no cambia y las reacciones no se guardan"); A.equal(LISTA.length, 8); }
+{ const s = new JUEGOS.bingo("ABCD", T0); for (let i = 0; i < 20; i++) s.entrar("J" + i, i, T0); let k = 0; for (const i of s.orden) if (pasa(s, i, { r: "risa" }, T0 + 5)) k++; A.equal(k, 10, "no más de diez cada dos segundos"); }
+// 4. Quien dibuja no puede dar pistas con caras
+{ const [s] = arma("pinta"), d = s.g.turno; A(pasa(s, d, { r: "risa" }, T0)); s.hacer(d, "j", { a: "elige", w: s.g.op[0] }, T0 + 1); A.equal(s.g.fase, "dibuja"); A.equal(pasa(s, d, { r: "risa" }, T0 + 9000), null); A(pasa(s, s.orden.find(i => i !== d), { r: "risa" }, T0 + 9000)); }
+console.log("reacciones: " + n + " juegos OK");

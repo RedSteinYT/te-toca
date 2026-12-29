@@ -2,6 +2,7 @@
 # Y todo botón dibujado debe tener su acción
 import asyncio,subprocess,re,glob
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 async def main():
   W=subprocess.Popen(['python3','-m','http.server','8186','-d','app'],stdout=-3,stderr=-3); await asyncio.sleep(.8); er=[]; aj=open('app/app.js').read(); vig=[]
   for n in ('A','SCR','SH'):

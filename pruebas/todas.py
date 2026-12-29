@@ -4,8 +4,8 @@
 #   python3 pruebas/todas.py invita pc    solo esas
 # Aparte quedan las que filman para revisar a ojo animaciones y diseño: cine, cine_sala, escenas, fiestas, mov, real, reto_cine, burra_real, letras, logro, logro_racha, evolucion, oye, sonidos, tres_mesas y fotos_inst
 import subprocess,sys,os,re,time,signal
-RAPIDAS='seguro choques ayudas reto avisos avisos_antes campana tema avisos-envio bingo lobo.js manos mansion.js popular.js telefono.js invita invita_app espera conecta pc invitar offline actualiza mensajes run logro2 hist atras_sala ventanas qr'.split()
-LARGAS='locos.py reversi.py pesca.py casino.py backgammon.py festivos pizarra bj_seguro poker_solo.js poker_solo.py popular.py tele.py juegos-fiestas rachas rachas-chico servidor baraja centimos atras atras-viejo pausa ancho entra letras_sala letras_espera letras2 tramposo tramposo-chico lobo.py bin bom burra pok tab tri vir pro imp fin solo sala salas4 salas_mesas sinc mesas cambio dibujo reloj reglas mansion.py quedarse version insta toques'.split()
+RAPIDAS='seguro choques ayudas inicio reto avisos avisos_antes campana tema avisos-envio bingo lobo.js manos mansion.js popular.js telefono.js invita invita_app espera conecta pc invitar offline actualiza mensajes run logro2 hist atras_sala ventanas qr'.split()
+LARGAS='locos.py reversi.py pesca.py casino.py backgammon.py festivos pizarra bj_seguro poker_solo.js poker_solo.py popular.py tele.py juegos-fiestas rachas rachas-chico servidor baraja centimos atras atras-viejo pausa ancho entra reacciones.py letras_sala letras_espera letras2 tramposo tramposo-chico lobo.py bin bom burra pok tab tri vir pro imp fin solo sala salas4 salas_mesas sinc mesas cambio dibujo reloj reglas mansion.py quedarse version insta toques'.split()
 CON={'juegos-fiestas':['juego_fiestas.py','todos'],'rachas-chico':['rachas.py','320','568'],'atras-viejo':['atras.py','viejo'],'tramposo-chico':['tramposo.py','320','568']}
 RAIZ=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(RAIZ); os.makedirs('pruebas/fotos',exist_ok=True)
 def orden(n):

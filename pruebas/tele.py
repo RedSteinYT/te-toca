@@ -1,6 +1,7 @@
 # Teléfono malogrado: un celular que pasa de mano en mano, y salas con varios celulares. "fotos" en la línea de comandos solo deja las láminas
 import asyncio,subprocess,os,sys,math,json
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 O='pruebas/fotos/tel_'; URL='http://localhost:8271/'
 SOBRA="(()=>{const o=[],W=innerWidth;for(const e of document.querySelectorAll('.jg *')){const r=e.getBoundingClientRect();if(!r.width||e.closest('svg')&&e.tagName!=='svg')continue;if(r.right>W+1||r.left<-1)o.push(['fuera',e.className.baseVal||e.className||e.tagName]);if(/^(B|SPAN|EM|SMALL|BUTTON|P)$/.test(e.tagName)&&e.scrollWidth>e.clientWidth+1&&e.clientWidth&&!e.closest('.ppx,.rjb,.jco'))o.push(['cortado',e.tagName,e.textContent.slice(0,30)])}if(document.documentElement.scrollHeight>innerHeight+1)o.push(['baja',document.documentElement.scrollHeight-innerHeight]);return o})()"
 def aro(x,y,a,b=None,p=22,i=0,f=360): b=b or a; return [(x+a*math.cos(math.radians(i+(f-i)*k/p)),y+b*math.sin(math.radians(i+(f-i)*k/p))) for k in range(p+1)]

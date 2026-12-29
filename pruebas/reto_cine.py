@@ -2,6 +2,7 @@
 import asyncio,subprocess,json,io
 from PIL import Image
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 T=[0,120,300,420,520,640,760,900,1040,1200,1500,2300]
 async def main():
   W=subprocess.Popen(['python3','-m','http.server','8188','-d','app'],stdout=-3,stderr=-3); await asyncio.sleep(.8)

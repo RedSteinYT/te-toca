@@ -1,6 +1,7 @@
 # Dibuja y adivina en un celular: con una ventana encima el reloj se detiene y sigue desde el mismo segundo
 import asyncio,subprocess
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 async def main():
   W=subprocess.Popen(['python3','-m','http.server','8152','-d','app'],stdout=-3,stderr=-3); await asyncio.sleep(1); er=[];mal=[]
   aj=open('app/app.js').read().replace('const rurl =','window.SS=S; const rurl =',1)

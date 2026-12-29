@@ -1,6 +1,7 @@
 # La Burra con animaciones de verdad: una partida contra la app y otra pasando el celular, a ritmo normal
 import asyncio,subprocess,time
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 async def main():
   W=subprocess.Popen(['python3','-m','http.server','8163','-d','app'],stdout=-3,stderr=-3); await asyncio.sleep(1); er=[]; mal=[]
   aj=open('app/app.js').read().replace('const rurl =','window.SS=S;window.AAN=AN; const rurl =',1).replace('const burrito = () => {','const burrito = () => { window.__b=(window.__b||0)+1;',1)

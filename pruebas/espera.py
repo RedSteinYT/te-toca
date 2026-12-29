@@ -2,6 +2,7 @@
 import asyncio,subprocess,sys
 from PIL import Image
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 VW,VH=(int(sys.argv[1]),int(sys.argv[2])) if len(sys.argv)>2 else (393,760)
 async def main():
   srv=subprocess.Popen(['python3','-m','http.server','8182','-d','app'],stdout=-3,stderr=-3); await asyncio.sleep(.8); er=[]

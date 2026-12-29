@@ -1,5 +1,6 @@
 import asyncio,subprocess,random,json
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 O='pruebas/fotos/'; random.seed(3); CLOUD={}
 MOCK="""window.claude={use:async n=>{if(n==='user')return{id:async()=>'u1'};if(n==='db')return{doc:p=>({set:async v=>{await window.pyset(p,JSON.stringify(v))}}),collection:b=>({get:async()=>{const r=JSON.parse(await window.pyget(b));return{metadata:{fromCache:false},docs:r.map(v=>({data:()=>Object.freeze(v)}))}}})};return null}}"""
 async def main():

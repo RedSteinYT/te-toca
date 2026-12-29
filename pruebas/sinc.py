@@ -2,6 +2,7 @@
 # uso: sinc.py [juegos] [jugadas] [apurado]   (apurado: juegan sin esperar a que termine la animación)
 import asyncio,subprocess,os,sys
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 EST=open('pruebas/salas_mesas.py').read().split("EST='''")[1].split("'''")[0]
 J=sys.argv[1].split(',') if len(sys.argv)>1 and sys.argv[1] else ['burra','locos','pesca','casino','dados','ludo','cuatro','damas','reversi','backgammon','ajedrez','naval','bj','misterio','poker']; N=int(sys.argv[2]) if len(sys.argv)>2 else 24; AP='apurado' in sys.argv; M=2 if 0 else 4
 async def dale(g,m):

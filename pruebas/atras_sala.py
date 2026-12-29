@@ -1,6 +1,7 @@
 # El gesto de volver dentro de una sala: pregunta antes de salir y nunca saca a nadie sin querer
 import asyncio,subprocess,os
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 UA='Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36'
 async def main():
   S=subprocess.Popen(['node','servidor/server.js'],env={**os.environ,'PORT':'8797','SECRETO':'p'},stdout=-3); W=subprocess.Popen(['python3','-m','http.server','8175','-d','app'],stdout=-3,stderr=-3); await asyncio.sleep(1); er=[]

@@ -1,6 +1,7 @@
 # Intenta hacer trampa en Escalera y Seis intentos: deshacer, pedir más pistas, repetir el diario y repetir un reto ya visto. uso: tramposo.py [ancho alto]
 import asyncio,subprocess,sys
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 W,H=(int(sys.argv[1]),int(sys.argv[2])) if len(sys.argv)>2 else (393,760); O=f'pruebas/fotos/tr{W}_'
 RUTA="(()=>{const g=SS.gm.g,l=g.j.uyo.l;return MO.U.camino(l.at(-1),g.b,l)})()"
 async def main():

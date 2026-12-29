@@ -1,5 +1,6 @@
 import asyncio,subprocess,random,json,sys,collections
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 O='pruebas/fotos/lb_'; random.seed(5)
 NM=['Nicolás Alberto','Valentina','Ramiro','Cristóbal','José Ángel','Lola','Mamá','Tío Nino','Abuela Rosa','Bruno','Carla','Diego','Elena','Fabio','Gina','Hugo','Inés','Julio','Kiara']
 async def main():

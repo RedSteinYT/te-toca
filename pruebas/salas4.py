@@ -1,5 +1,6 @@
 import asyncio,subprocess,os,sys,random
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 O='pruebas/fotos/s4_'; N=['Nico','Valentina','Ramiro','Rosa']; JU=sys.argv[1].split(',') if len(sys.argv)>1 else ['probable','impostor','trivia','poker']; TAM=((390,780),(320,568)) if len(sys.argv)<3 else ((390,780),)
 CARD=dict(probable='probable',impostor='impostor',trivia='trivia',poker='poker')
 def sv(): return subprocess.Popen(['node','servidor/server.js'],env={**os.environ,'PORT':'8795','SECRETO':'prueba'},stdout=-3)

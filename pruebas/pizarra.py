@@ -2,6 +2,7 @@
 import asyncio,subprocess,sys,os
 from collections import Counter
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); mal=[]; er=[]
 TINTA="(()=>{const e=document.querySelector('#gcv');if(!e)return -1;const c=e.getContext('2d').getImageData(0,0,1000,1000).data;let n=0;for(let i=0;i<c.length;i+=40)n+=c[i]<200||c[i+1]<200;return n})()"
 async def main():

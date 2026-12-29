@@ -1,6 +1,7 @@
 # Juega tocando la pantalla de verdad, como lo haría una persona
 import asyncio,subprocess,sys
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 async def main():
   web=subprocess.Popen(['python3','-m','http.server','8152','-d','app'],stdout=-3,stderr=-3); await asyncio.sleep(1); er=[]
   async with async_playwright() as p:

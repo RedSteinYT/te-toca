@@ -70,7 +70,7 @@ const IC = { back: "M15 5l-7 7 7 7", x: "M6 6l12 12M18 6L6 18", ok: "M5 13l5 5L2
 // Mismo botón de ayuda en todos los juegos, debajo del título
 const helpBtn = (a, extra = "") => `<div class="help">${extra}<button class="btn white sm" data-a="${a}">${I(IC.help, 24)}Cómo se juega</button></div>`;
 // Cierre igual en todos los juegos: jugar de nuevo, ajustes e inicio
-const endBtns = (again, label, setup) => `<div class="ends3"><button class="btn" data-a="${again}">${label}</button><div><button class="btn white sm" data-a="${setup}">Ajustes</button><button class="btn white sm" data-a="home">${I(IC.home, 24)}Inicio</button></div></div>`;
+const JUEGOS = "M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z", endBtns = (again, label, setup) => `<div class="ends3"><button class="btn" data-a="${again}">${label}</button><div><button class="btn white sm" data-a="${setup}">Ajustes</button><button class="btn white sm" data-a="home">${I(JUEGOS, 24)}Otro juego</button></div></div>`;
 
 /* ---------- que ningún personaje se pierda en el fondo ---------- */
 const lumi = c => { const f = c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; }, aRGB = h => h.length === 4 ? [1, 2, 3].map(i => parseInt(h[i] + h[i], 16)) : [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -154,13 +154,14 @@ const fitStage = () => stage.classList.toggle("rot", innerHeight > innerWidth);
 addEventListener("resize", () => { fitStage(); if (!stage.hidden) fitWord(); });
 
 /* ---------- pantallas ---------- */
-const quieta = s => ["home", "runir", ...Object.values(PANT)].includes(s); // pantallas donde se puede poner la versión nueva sin cortar nada
+const quieta = s => ["home", "gcat", "runir", ...Object.values(PANT)].includes(s); // pantallas donde se puede poner la versión nueva sin cortar nada
 // Al abrir Te Toca, una vez por apertura: ¿falta un reto de hoy? Solo aparece donde no corta nada; si se abrió a media partida, espera al inicio.
 // Abrir es también volver después de media hora, o al día siguiente. Cerrarla con la X no la apaga: sale en la próxima apertura
+let INI = { sale() {}, listo() {}, empieza() {}, vuelve: () => 0 }; // inicio.js
 const REC = { pend: false, ok: false, lee: () => { try { return JSON.parse(sessionStorage.getItem("tt.rec")); } catch { return null; } }, pon: () => { try { sessionStorage.setItem("tt.rec", JSON.stringify([Date.now(), TJ.reto.dia()])); } catch {} },
   abrio: async () => { if (AVI) await AVI.deja(); if (sheet.dataset.k === "lrec") return TJ.reto.falta() ? TJ.reto.abre() : close(); const v = REC.lee(); if (!v || Date.now() - v[0] > 18e5 || v[1] !== TJ.reto.dia()) REC.pend = true; setTimeout(REC.ve, 700); },
   ve: () => { if (!REC.ok || !REC.pend || document.hidden || !sheet.hidden || !stage.hidden || S.scr === "runir" || !quieta(S.scr) || /INPUT/.test((document.activeElement || {}).tagName)) return; REC.pend = false; if (TJ.reto.falta()) TJ.reto.abre(); } };
-const go = s => { if (window.ttNueva && quieta(s)) { S.scr = s; save(); return location.reload(); } $("#toast").classList.remove("on"); corta(); if (s !== S.scr) { AN.limpia(); SND.calla(); BAILE = 0; } S.scr = s; save(); draw(); scrollTo(0, 0); if (s === "home" && REC.pend) setTimeout(REC.ve, 700); };
+const go = s => { if (window.ttNueva && quieta(s)) { S.scr = s; save(); return location.reload(); } $("#toast").classList.remove("on"); corta(); if (s !== S.scr) { AN.limpia(); SND.calla(); BAILE = 0; } if (s !== S.scr) { INI.sale(S.scr); if (S.scr === "gcat") INI.listo(s); if (s === "home") S.cat = null; } S.scr = s; INI.empieza(s); save(); draw(); scrollTo(0, INI.vuelve(s)); if (s === "home" && REC.pend) setTimeout(REC.ve, 700); };
 const theme = c => { document.body.style.background = c; $("meta[name=theme-color]").content = c; };
 // clave: cambia cuando lo que se ve es otra pantalla, y no solo la misma con algo distinto. LL: lo que se mueve al llegar a cada una
 const LL = {}, clave = () => { const d = RS.d, v = S.vg, l = S.lg; return S.scr !== "rroom" ? S.scr + (S.scr === "vask" && v ? `|${v.r}.${v.i}` : S.scr === "lnight" && l ? `|${l.n}.${l.s}` : S.scr === "qask" && S.qg ? `|${S.qg.n}` : S.scr === "ipass" && S.ig ? `|${S.ig.i}` : S.scr === "kgame" ? `|${K.open}` : S.scr === "lpass" && l ? `|${l.i}` : S.scr === "kpass" && K.g && K.g.round ? `|${K.g.round.n}.${K.g.round.pass}` : "") : !d ? "rcon" : ["r", d.juego, d.consulta ? "c" : d.faltan ? "f" : d.pausa ? "p" : d.fase, d.ronda, d.juego === "probable" ? d.n : d.juego === "trivia" ? d.i : ""].join(":"); };
@@ -196,7 +197,7 @@ const CARD = { // tarjetas del inicio
 const REDES = [["YouTube", "https://www.youtube.com/@RedStein", "M6.500 5h11A3.500 3.500 0 0 1 21 8.500v7a3.500 3.500 0 0 1-3.500 3.500h-11A3.500 3.500 0 0 1 3 15.500v-7A3.500 3.500 0 0 1 6.500 5M10.500 9.500v5l4-2.500z"], ["TikTok", "https://www.tiktok.com/@redstein_la", "M9.500 17.500V5.500L18 4v11.500M9.500 17.500a2.500 2.500 0 1 1-5 0a2.500 2.500 0 1 1 5 0M18 15.500a2.500 2.500 0 1 1-5 0a2.500 2.500 0 1 1 5 0"], ["GitHub", "https://github.com/RedSteinYT", "M8 7l-5 5 5 5M16 7l5 5-5 5M13.500 5l-3 14"]];
 const SCR = {
   home() {
-    const n = here().length;
+    S.cat = null;
     app.innerHTML = `<div class="scr home">
       <div class="top htp">${window.TT_WEB ? `<button class="btn white sm shr ins" data-a="insta">${I("M7 2.500h10a1.500 1.500 0 0 1 1.500 1.500v16a1.500 1.500 0 0 1-1.500 1.500H7A1.500 1.500 0 0 1 5.500 20V4A1.500 1.500 0 0 1 7 2.500M12 7v7M9 11.500l3 3 3-3", 24)}Instalar</button>` : ""}${window.TT_PAGINA ? `<button class="btn white sm shr" data-a="share">${I("M12 15V4M8 7.500L12 3.500l4 4M6 12H5v8h14v-8h-1", 24)}Compartir</button>` : "<claude-share></claude-share>"}${window.TT_WEB ? `<button class="ico rcm" data-a="lavcam" aria-pressed="${!!(AVI && AVI.on())}" aria-label="Notificaciones">${I("M6 16.500V11a6 6 0 0 1 12 0v5.500l2 2H4zM10 21.500h4", 26)}</button>` : ""}<button class="ico" data-a="sound" aria-label="${S.set.sound ? "Silenciar" : "Activar sonido"}">${I(S.set.sound ? IC.snd : IC.mute)}</button></div>
       <div class="hero"><h1 class="word">Te Toca</h1><div class="duo">${T(INK, "side", { arms: "wave" })}${T(RED, "wink", { arms: "up" })}</div></div>
@@ -205,7 +206,7 @@ const SCR = {
         <div class="chips">${S.players.map(p => `<button class="chip" data-a="toggle" data-v="${p.id}" aria-pressed="${!!p.on}">${av(p)}<span>${esc(p.name)}</span></button>`).join("")}
           <button class="chip add" data-a="people">${I(IC.plus, 22)}<span>${S.players.length ? "Editar lista" : "Agregar jugadores"}</span></button></div>
         <button class="debt unir" data-a="runir">${I("M10 4H5v16h5M10 12h10M16 8l4 4-4 4", 28)}<span><b>Unirme a una sala</b><em>Con el código de otro celular</em></span>${I("M9 5l7 7-7 7")}</button>
-        <h2>Elige un juego</h2><div class="gtab">${TJ.GRU.map(([k, t]) => `<button data-a="gru" data-v="${k}">${t.replace(/^De (.)/, (_, c) => c.toUpperCase())}</button>`).join("")}</div>${TJ.GRU.map(([k, t, L]) => `<h2 id="gru-${k}">${t}</h2><div class="games">${L.map(j => CARD[j] ? CARD[j](n) : TJ.tarjeta(j)).join("")}</div>`).join("")}
+        ${INI.casa()}
         <button class="debt" data-a="khist">${I(CLK, 28)}<span><b>Historial de poker</b><em>${owed() ? `${owed() === 1 ? "Falta 1 pago" : `Faltan ${owed()} pagos`}` : past().length ? "Todo está pagado" : "Aún no hay partidas"}</em></span>${I("M9 5l7 7-7 7")}</button>
         <button class="debt gui" data-a="guia">${I(IC.help, 28)}<span><b>Cómo funciona Te Toca</b><em>Salas, rachas, jugar sin internet</em></span>${I("M9 5l7 7-7 7")}</button>
         ${window.TT_WEB ? `<button class="nver" data-a="nvbusca">${I("M20 11a8 8 0 1 0-2.500 6.500M20 5v6h-6", 22)}<span>Versión ${window.TT_NUM}, ${window.TT_VER}</span><b id="nver">Buscar versión nueva</b></button>` : ""}
@@ -523,7 +524,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) pause
 
 /* ---------- acciones ---------- */
 const A = {
-  home: () => { upara(); TJ.olvida(); S.game = S.ig = S.bg = S.xg = S.qg = S.vg = S.lg = S.bn = S.ug = null; stayOn(false); go("home"); }, sound: () => { S.set.sound = !S.set.sound; if (!S.set.sound) SND.calla(); save(); wake(); SND.ok(); draw(); },
+  home: () => { upara(); TJ.olvida(); S.game = S.ig = S.bg = S.xg = S.qg = S.vg = S.lg = S.bn = S.ug = null; stayOn(false); go(S.cat && S.scr !== "gcat" ? "gcat" : "home"); }, sound: () => { S.set.sound = !S.set.sound; if (!S.set.sound) SND.calla(); save(); wake(); SND.ok(); draw(); },
   toggle: v => { const p = P(+v); p.on = !p.on; save(); draw(); },
   people: () => { SH.people(); $("#pname").focus(); }, mine: () => SH.mine(), how: () => SH.how(), tilt: () => { wake(); S.set.tap = false; SH.tilt(); }, close,
   charadas: () => { if (here().length < 2) { toast(S.players.length > 1 ? "Marca al menos 2 jugadores" : "Agrega al menos 2 jugadores"); if (S.players.length < 2) A.people(); return; } fixTeams(); go("setup"); },
@@ -703,7 +704,7 @@ Object.assign(SCR, {
   },
   kbreak() {
     const g = K.g, act = PK.active(g), lim = g.rounds && g.n >= g.rounds, broke = act.filter(id => !g.info[id].stack), gone = g.seating.filter(id => g.info[id].retired);
-    app.innerHTML = `<div class="scr"><div class="top"><button class="ico" data-a="home" aria-label="Ir al inicio">${I(IC.home)}</button><h1>${lim ? `¡Llegaron a la ronda ${g.rounds}!` : `Terminó la ronda ${g.n}`}</h1><button class="ico" data-a="khands" aria-label="Qué mano gana">${I("M5 7l8-3 5 13-8 3zM13 4l6 1-1 9")}</button></div>
+    app.innerHTML = `<div class="scr"><div class="top"><button class="ico" data-a="home" aria-label="Volver a los juegos">${I(IC.home)}</button><h1>${lim ? `¡Llegaron a la ronda ${g.rounds}!` : `Terminó la ronda ${g.n}`}</h1><button class="ico" data-a="khands" aria-label="Qué mano gana">${I("M5 7l8-3 5 13-8 3zM13 4l6 1-1 9")}</button></div>
       <p style="margin:8px 0 16px">${broke.length ? `${broke.map(kname).join(" y ")} se quedó sin dinero. Toca su nombre para sumarle o retirarlo.` : "Toca a alguien para sumarle dinero o retirarlo de la mesa."}</p>
       <div class="rows lt tap">${act.map(id => `<button data-a="kman" data-v="${id}" class="${g.info[id].stack ? "" : "broke"}">${kav(id, g.info[id].stack ? "side" : "meh")}<span class="nm"><b>${kname(id)}</b><span>${ganadas(g.info[id].won)}${g.casa === id ? ", es La Casa" : ""}</span></span><strong>${soles(g.info[id].stack)}</strong></button>`).join("")}</div>
       ${gone.length ? `<h2 style="font-size:20px;margin:20px 0 10px">Fuera de la mesa</h2><div class="rows lt tap">${gone.map(id => `<button data-a="kman" data-v="${id}">${kav(id, "meh")}<span class="nm"><b>${kname(id)}</b></span><strong>${soles(g.info[id].stack)}</strong></button>`).join("")}</div>` : ""}
@@ -741,7 +742,7 @@ Object.assign(SCR, {
       <button class="btn sun" data-a="kshare">Enviar las cuentas</button>
       <h2 style="font-size:22px;margin:26px 0 12px">Cómo le fue a cada uno</h2><div class="rows lt">${N.map(x => `<div>${kav(x.id, x.net < 0 ? "meh" : "side")}<div class="nm"><b>${esc(x.name)}</b><span>${x.won} de ${x.played} rondas ganadas</span></div><strong class="${x.net > 0 ? "pos" : x.net < 0 ? "neg" : ""}">${plus(x.net)}</strong></div>`).join("")}</div>
       <div style="margin:22px 0;text-align:center"><button class="link" data-a="kask2">Borrar esta partida</button></div>
-      <div class="ends3"><button class="btn" data-a="poker">${K.g ? "Volver a la partida" : "Nueva partida"}</button><div><button class="btn white sm" data-a="khist">Historial</button><button class="btn white sm" data-a="home">${I(IC.home, 24)}Inicio</button></div></div></div>`;
+      <div class="ends3"><button class="btn" data-a="poker">${K.g ? "Volver a la partida" : "Nueva partida"}</button><div><button class="btn white sm" data-a="khist">Historial</button><button class="btn white sm" data-a="home">${I(JUEGOS, 24)}Otro juego</button></div></div></div>`;
   }
 });
 function kresIn(g, yo) { // resultado de una ronda: ganador, mano y cartas de cada uno
@@ -1506,7 +1507,7 @@ Object.assign(SCR, {
     if (!v) { app.innerHTML = `<div class="scr"><div class="top"><button class="ico" data-a="nback" aria-label="Volver a cantar">${I(IC.back)}</button><h1>¿Quién cantó bingo?</h1></div><section class="sec ncode"><p>Escribe el <b>número de su cartón</b>. Lo ve en grande al tocar ¡Bingo! en su celular.</p><form data-f="nnum"><input id="nnum" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" aria-label="Número del cartón"><button class="btn" style="margin-top:14px">Revisar cartón</button></form></section><div class="foot"><button class="btn white" data-a="nback">Fue falsa alarma, seguir</button></div></div>`; return; }
     const n = BINGO.lado(g.code), c = ncells(g.code, v), o = nout(g), m = c.map((x, i) => o.includes(x) ? i : -1).filter(i => i >= 0), w = BINGO.gana(m, n, g.prz[g.p]), last = g.p + 1 >= g.prz.length, bg = w ? SUN : "#FF9A3D"; theme(bg);
     app.innerHTML = `<div class="full" style="--bg:${bg};--fg:${INK}"><div class="top"><button class="ico dk" data-a="nback2" aria-label="Revisar otro número">${I(IC.back)}</button><b style="flex:1;font-size:19px">Cartón ${nnum(v)}</b></div><div class="turn" style="flex:none;padding:6px 0 12px"><h1 class="big" style="font-size:clamp(34px,10vw,50px)">${w ? "¡Bingo válido!" : "Todavía no"}</h1><p>${w ? `Tiene ${NPR[g.prz[g.p]][1]}.` : `Para ganar necesita ${NPR[g.prz[g.p]][1]}. Se ven a color los que ya salieron.`}</p></div>
-      ${ngrid(c, n, "rev", (x, i) => `<div class="${m.includes(i) ? w && w.includes(i) ? "win" : "on" : ""}">${nfoto(x)}</div>`)}
+      ${ngrid(c, n, "rvs", (x, i) => `<div class="${m.includes(i) ? w && w.includes(i) ? "win" : "on" : ""}">${nfoto(x)}</div>`)}
       ${w ? `<p class="lb" style="margin:14px 0 8px;font-weight:700">¿Quién ganó? <span style="font-weight:500">(opcional)</span></p><div class="chips lch">${S.players.map(p => `<button class="chip" data-a="nwho" data-v="${p.id}" aria-pressed="${g.who === p.id}">${av(p)}<span>${esc(p.name)}</span></button>`).join("") || "<p>No hay nombres en la lista del inicio.</p>"}</div>` : ""}
       <div class="nend">${w ? `<button class="btn" data-a="nok">${last ? "Terminar partida" : `Seguir por ${NPR[g.prz[g.p + 1]][0].toLowerCase()}`}</button><button class="btn white sm" data-a="ntie">Alguien más cantó a la vez</button>` : `<button class="btn ink" data-a="nback">Seguir cantando</button><button class="btn white sm" data-a="nback2">Escribí mal el número</button>`}</div></div>`;
   },
@@ -1602,7 +1603,7 @@ const rdraw = () => { // redibuja sin perder lo que alguien está escribiendo ni
 };
 function rmsg(m) {
   if (m.t === "yo") { const o = S.rm; S.rm = { sala: m.sala, id: m.id, tok: m.tok, j: o && o.sala === m.sala ? o.j : null, k: o && o.sala === m.sala ? o.k : null, ck: o && o.sala === m.sala && o.id === m.id ? o.ck : null, nb: o && o.sala === m.sala && o.id === m.id ? o.nb : null, sn: o && o.sala === m.sala && o.id === m.id ? o.sn : null, m: o && o.sala === m.sala && o.id === m.id ? o.m : {} }; RS.req = null; RS.st = "on"; RS.n = 0; RS.vol = 1; save(); return; }
-  if (m.t === "v") return rcola(m); if (m.t === "tr" || m.t === "tr0") return TJ.traza(m); if (m.t[0] === "h") return TJ.tel.llega(m);
+  if (m.t === "v") return rcola(m); if (m.t === "re") return REA.llega(m); if (m.t === "tr" || m.t === "tr0") return TJ.traza(m); if (m.t[0] === "h") return TJ.tel.llega(m);
   if (m.t === "no") return m.e === "ya" || RE[m.e] ? toast(RE[m.e]) : 0;
   if (m.t === "otro") return rfuera("Abriste esta sala en otra pantalla");
   if (m.t === "e") { if (m.e === "nosala" && S.rm && !RS.req) return rfuera("Esa sala ya terminó"); return rfuera(RE[m.e] || "No se pudo entrar"); }
@@ -1614,7 +1615,8 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && RQ0
 function rview(d, k, at) {
   const a = RS.d && RS.d.sala === d.sala && RS.d.juego === d.juego ? RS.d : null; RS.d = d; RS.st = "on"; RS.en = at || Date.now(); RS.j = d.juego; S.rm.k = k; S.rm.j = d.juego; for (const j of d.jug) XP[j.id] = { name: j.n, c: j.c }; for (const i in d.ido) XP[i] = XP[i] || { name: d.ido[i].n, c: d.ido[i].c };
   const f = !a || a.fase !== d.fase || a.ronda !== d.ronda || a.pausa !== d.pausa || a.n !== d.n || a.i !== d.i || rck(a) !== rck(d) || !a.faltan !== !d.faltan; RS.fresco = f && !!a; if (f) RS.hold = false;
-  if (d.juego === "bingo") rbview(d, a); else rcambio(d, a); if (!d.consulta) RS.sig2 = null; rgente(d, a); save(); if (!a && ["espera"].includes(d.fase)) SND.ok(); if (f && sheet.dataset.k && a && (rck(a) !== rck(d) && d.consulta || !a.faltan && d.faltan || !["rjug", "rset"].includes(sheet.dataset.k) && a.fase !== d.fase)) shutSheet();
+  if (d.fase !== "espera") INI.jugo(d.juego);
+  if (d.juego === "bingo") rbview(d, a); else rcambio(d, a); if (!d.consulta) RS.sig2 = null; rgente(d, a); save(); if (!a && ["espera"].includes(d.fase)) SND.ok(); if (f && sheet.dataset.k && a && (rck(a) !== rck(d) && d.consulta || !a.faltan && d.faltan || !["rjug", "rset", "rea"].includes(sheet.dataset.k) && a.fase !== d.fase)) shutSheet();
   const ck = d.cierre ? d.cierre.k : 0, cv = S.rm.ck; S.rm.ck = ck; if (cv != null && ck > cv) { RS.verCierre = 1; SND.aviso(); buzz([200, 80, 200]); }
   if (S.scr !== "rroom") return; if (f && d.juego !== "bingo" && !((RJ[d.juego].mo || ["poker", "burra"].includes(d.juego)) && a && a.fase === d.fase)) scrollTo(0, 0); const bo = RS.pop; rdraw(); if (bo && d.juego === "bingo" && !document.hidden) nbola(".rim", "150px"); RS.pop = 0; RS.fresco = false; rtick(); if (RS.verCierre) { RS.verCierre = 0; $("#toast").classList.remove("on"); SH.rcierre(); }
 }
@@ -1652,7 +1654,7 @@ Object.assign(SCR, {
       ESP.pinta(w, J && j, ++RS.wn); const h = $(".rwt h1"), p = $(".rwt .turn p"); if (h.textContent !== m[0]) { h.textContent = m[0]; p.textContent = m[1]; } clearTimeout(RS.wt); RS.wt = setTimeout(() => S.scr === "rroom" && !RS.d && draw(), 1000); return;
     }
     if (d.consulta) return rconsulta(d); if (d.faltan) return resperan(d); if (d.juego !== "bingo" && d.fase !== "espera") return d.pausa ? rpausa(d) : d.fase === "fin" ? RV[d.juego + "Fin"](d) : RV[d.juego](d);
-    const J = RJ[d.juego], jefe = d.adm === d.yo, off = RS.st !== "on", pill = `<div class="roff" ${off ? "" : "hidden"}>${ESP.cara(RS.d.juego)}${Date.now() - RS.t0 > 6000 ? navigator.onLine === false ? "Sin internet…" : "Preparando la sala…" : "Reconectando…"}</div>`, cabe = (t, s) => `<div class="top"><button class="ico dk" data-a="rexit" aria-label="Salir">${I(IC.x)}</button><div class="vh"><b>${t}</b><span>${s}</span></div><button class="ico dk rjb" data-a="rjug" aria-label="Ver jugadores">${I("M8 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M2 20q0-6 6-6t6 6M16 4.500a3.300 3.300 0 0 1 0 6.200M18 14.300q4 1 4 5.700", 27)}<em>${d.jug.filter(j => j.on).length}</em></button></div>`;
+    const J = RJ[d.juego], jefe = d.adm === d.yo, off = RS.st !== "on", pill = `<div class="roff" ${off ? "" : "hidden"}>${ESP.cara(RS.d.juego)}${Date.now() - RS.t0 > 6000 ? navigator.onLine === false ? "Sin internet…" : "Preparando la sala…" : "Reconectando…"}</div>`, cabe = (t, s) => `<div class="top"><button class="ico dk" data-a="rexit" aria-label="Salir">${I(IC.x)}</button><div class="vh"><b>${t}</b><span>${s}</span></div>${REA.boton()}<button class="ico dk rjb" data-a="rjug" aria-label="Ver jugadores">${I("M8 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M2 20q0-6 6-6t6 6M16 4.500a3.300 3.300 0 0 1 0 6.200M18 14.300q4 1 4 5.700", 27)}<em>${d.jug.filter(j => j.on).length}</em></button></div>`;
     if (d.fase === "espera" || d.fase === "fin") {
       const fin = d.fase === "fin", c = d.cfg, bg = fin ? SUN : J.bg, bin = d.juego === "bingo", nf = Math.max(0, J.min - d.jug.length); theme(bg);
       app.innerHTML = `<div class="full rlb" style="--bg:${bg};--fg:${fin ? INK : J.fg || "#fff"}">${cabe(fin ? "Fin de la ronda" : bin ? "Sala de Bingo" : J.n, `${d.jug.length} ${d.jug.length === 1 ? "jugador" : "jugadores"}`)}${pill}
@@ -1707,7 +1709,6 @@ const compartir = async (t, u, foto) => {
   try { await navigator.clipboard.writeText(text); toast("Mensaje copiado. Pégalo donde quieras"); } catch { toast(RS.d ? "No se pudo compartir. Dicta el código" : "No se pudo compartir"); }
 };
 Object.assign(A, {
-  gru: v => { const e = $("#gru-" + v); scrollTo({ top: e.getBoundingClientRect().top + scrollY - 14, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); },
   share: async () => { prepapp(); const { n, f } = iapp; iapp = null; let q = null; try { q = await f; } catch {} if (!q || !await compartir(CONVITE.textoApp(n), window.TT_PAGINA, q)) await compartir(CONVITE.textoApp(n), window.TT_PAGINA); },
   rshare: async () => { const d = RS.d; if (!invi || invi.k !== d.sala + d.juego) prepinv(); const q = invi, t = CONVITE.texto(d.juego, d.sala, q.n), u = rlink(); let f = null; try { f = await q.f; } catch {} if (!f || !await compartir(t, u, f)) await compartir(t, u); if (RS.d) prepinv(); },
   rinv: () => { prepinv(400); const q = qrcode(0, "M"); q.addData(rlink()); q.make(); open("rinv", `Sala ${RS.d.sala}`, `<p>De cerca, que escaneen este QR con la cámara o desde Unirme a una sala. De lejos, envíales la invitación.</p><div class="qr">${q.createSvgTag({ cellSize: 8, margin: 0, scalable: true })}</div><div style="display:grid;gap:14px"><button class="btn" data-a="rshare">Enviar invitación</button><button class="btn ink" data-a="close">Volver a la sala</button></div>`); },
@@ -1787,7 +1788,7 @@ const RJ = {
     falta: () => "", nota: (j, d) => { const f = d.g && d.g.info[j.id]; return !f ? "" : f.retired ? "descansa" : `tiene ${soles(f.stack)}`; }, mazo: () => null }
 };
 const rfresco = () => RS.fresco; // recién cambió la pantalla: ahí sí se animan las cosas
-const rcabe = (t, s, mas = "") => { const d = RS.d; return `<div class="top"><button class="ico dk" data-a="rexit" aria-label="Salir">${I(IC.x)}</button><div class="vh"><b>${t}</b><span>${s}</span></div>${mas}<button class="ico dk rjb" data-a="rjug" aria-label="Ver jugadores">${I("M8 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M2 20q0-6 6-6t6 6M16 4.500a3.300 3.300 0 0 1 0 6.200M18 14.300q4 1 4 5.700", 27)}<em>${d.jug.filter(j => j.on).length}</em></button></div>`; };
+const rcabe = (t, s, mas = "") => { const d = RS.d; return `<div class="top"><button class="ico dk" data-a="rexit" aria-label="Salir">${I(IC.x)}</button><div class="vh"><b>${t}</b><span>${s}</span></div>${mas}${REA.boton()}<button class="ico dk rjb" data-a="rjug" aria-label="Ver jugadores">${I("M8 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M2 20q0-6 6-6t6 6M16 4.500a3.300 3.300 0 0 1 0 6.200M18 14.300q4 1 4 5.700", 27)}<em>${d.jug.filter(j => j.on).length}</em></button></div>`; };
 const rpill = () => `<div class="roff" ${RS.st !== "on" ? "" : "hidden"}>${ESP.cara(RS.d.juego)}${Date.now() - RS.t0 > 6000 ? navigator.onLine === false ? "Sin internet…" : "Preparando la sala…" : "Reconectando…"}</div>`;
 const rjefa = () => RS.d.adm === RS.d.yo, rbarra = oscuro => RS.d.lim || RS.d.consulta || RS.d.faltan ? `<div class="vbar ${oscuro ? "rink" : ""}" style="flex:none"><i id="rb"></i></div>` : "";
 const respera = (txt, c = SUN) => `<div class="rwtg">${T(c, "side", { cls: "av" })}<p>${txt}</p></div>`;
@@ -2068,6 +2069,8 @@ if (["umesa", "upasa", "ufin"].includes(S.scr) && !S.ug) S.scr = "home"; if (S.s
 const FORMAS = {}; document.addEventListener("submit", e => { const f = FORMAS[e.target.dataset.f]; if (f) { e.preventDefault(); f(e.target); } });
 let AVI = null; const TJ = window.TTJ({ pkr: { kmueve, kresIn, soles, FELT, brilla: () => LL.kres(), fon: () => FON }, AVI: () => AVI, AN, DORSO, mini, monedas, LL, $, app, S, A, SH, SCR, RV, RJ, RE, PANT, RS, T, I, IC, HAT, FACE, AV, INK, RED, SUN, MINT, BLUE, GREEN, P, XP, UBOT, esc, big, usvg, rcara, go, save, keep, open, close, shutSheet, theme, stayOn, wake, bigScreen, helpBtn, endBtns, modoSeg, enSala, rpanel, rcget, rcput, rcmod, ropt, rcabe, rpill, rfull, rpie, rbarra, ract, toast, SND, buzz, gana, rcorte, here, ly, lightBg, rwake, renv, CATS, sheet, shuffle, compartir, formas: FORMAS, dedo: () => YEMA.on });
 const CONVITE = window.TTINV({ T, FACE, HAT, SUIT, RJ, BOMB, pieza: TJ.pieza, moneda: TJ.rev.moneda, pez: TJ.pes.pez, disco: TJ.bac.disco, INK, RED, SUN, BLUE, GREEN, MINT }); // invita.js
+const REA = window.TTREA({ A, S, T, HAT, FACE, I, AV, RS, INK, RED, SUN, BLUE, GREEN, MINT, app, sheet, $, open, close, shutSheet, rdraw, save, keep, esc, renv, toast, SND, AN, buzz }); // reacciones.js
+INI = window.TTINI({ A, S, SCR, T, HAT, FACE, I, IC, SUIT, CARD, TJ, RJ, PANT, CONVITE, app, $, go, save, draw, esc, here, SND, AN, INK, RED, SUN, MINT, BLUE, GREEN }); // inicio.js
 const ESP = window.TTESP({ T, SUIT, AN, SND, CONVITE, TJ, INK, RED, SUN, MINT, BLUE, GREEN }); // espera.js: la escena de cada juego mientras conecta
 if (!S.vg && ["vready", "vask", "vend"].includes(S.scr)) S.scr = "home";
 if (!S.qg && ["qask", "qcount", "qpick", "qhit", "qend"].includes(S.scr)) S.scr = "home";

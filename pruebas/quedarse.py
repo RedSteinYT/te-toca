@@ -1,6 +1,7 @@
 # Ajuste "Quedarse en la habitación": pantalla, sala, y que llegue a la partida
 import asyncio,subprocess
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 async def main():
   W=subprocess.Popen(['python3','-m','http.server','8152','-d','app'],stdout=-3,stderr=-3); await asyncio.sleep(1); er=[]
   aj=open('app/app.js').read().replace('const rurl =','window.SS=S; const rurl =',1)

@@ -1,6 +1,7 @@
 # Sopa de letras: solitario con el dedo, reto del día, y sala con varios celulares. Deja láminas en pruebas/fotos/sop_*
 import asyncio,subprocess,os,json
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 O='pruebas/fotos/sop_'; URL='http://localhost:8265/'
 SOBRA="(()=>{const o=[],W=innerWidth,H=innerHeight;for(const e of document.querySelectorAll('.jg *')){const r=e.getBoundingClientRect();if(!r.width||e.closest('svg')&&e.tagName!=='svg'||e.closest('.lfi,.rmu'))continue;if(r.right>W+1||r.left<-1||r.bottom>H+1)o.push(['fuera',e.className.baseVal||e.className||e.tagName,Math.round(r.right),Math.round(r.bottom)]);if(/^(B|SPAN|EM|SMALL|BUTTON|P|U|LI|I)$/.test(e.tagName)&&e.scrollWidth>e.clientWidth+1&&e.clientWidth&&!e.closest('.rjb'))o.push(['cortado',e.className||e.tagName,e.textContent.slice(0,30)])}const t=document.querySelector('.slg'),p=document.querySelector('.kpanel'),i=document.querySelector('.slt');if(innerHeight>480&&t&&p&&t.getBoundingClientRect().bottom>p.getBoundingClientRect().top+1)o.push(['el panel tapa la sopa']);if(innerHeight>480&&t&&i&&i.getBoundingClientRect().bottom>t.getBoundingClientRect().top+1)o.push(['encima de la sopa']);return o})()"
 def fuentes():

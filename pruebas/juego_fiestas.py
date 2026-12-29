@@ -8,6 +8,7 @@
 import asyncio,subprocess,sys,io,json,os,hashlib,glob,re
 from PIL import Image,ImageChops,ImageDraw,ImageFont
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from festivos import MIDE,AZ
 from vestidos import vestidos,VISTAS

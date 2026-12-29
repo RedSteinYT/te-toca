@@ -1,6 +1,7 @@
 # Casos difíciles de Escalera y Seis intentos: dejar y seguir, recargar a media partida, volver a ver lo del día, racha, compartir, 12 personas, teclado físico, toques apurados
 import asyncio,subprocess,json
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 async def tecla(g,c): # el teclado simulado no conoce la ñ
   if c!='ñ': return await g.keyboard.press(c)
   await g.evaluate("document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'ñ',bubbles:true}))")

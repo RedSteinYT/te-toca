@@ -1,6 +1,7 @@
 # Dibuja las invitaciones: 18 juegos por 3 mesas. uso: invita.py [juegos] [mesas]
 import asyncio,subprocess,sys,base64
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 async def main():
   srv=subprocess.Popen(['python3','-m','http.server','8184','-d','app'],stdout=-3,stderr=-3); await asyncio.sleep(.8); er=[]
   aj=open('app/app.js').read().replace('const rurl =','window.XX={get INV(){return CONVITE},get RJ(){return RJ}}; const rurl =',1)

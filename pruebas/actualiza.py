@@ -1,6 +1,7 @@
 # Un celular con una versión vieja guardada: ¿llega la nueva?, ¿cuánto baja?
 import asyncio,subprocess,os,shutil,threading,http.server,functools,time,re
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 D='/tmp/pag'; B=[0,0]; LENTO=[0]
 class H(http.server.SimpleHTTPRequestHandler):
   def log_message(s,*a): pass

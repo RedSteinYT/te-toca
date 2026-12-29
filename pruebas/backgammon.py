@@ -1,6 +1,7 @@
 # Backgammon: tirar, mover, seguir con la misma ficha, comer, entrar, sacar, deshacer, contra la app, entre dos con un celular y en sala. Fotos en pruebas/fotos/bac_*
 import asyncio,subprocess,os
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 O='pruebas/fotos/bac_'; URL='http://localhost:8285/'
 async def main():
   a=open('app/app.js',encoding='utf-8').read().replace('const rurl =','window.RS=RS;window.SS=S;window.AA=A;window.AAN=AN;window.__s=[];for(const k of["pieza","come","dado","ficha","corona","boing","turno"]){const f=SND[k];SND[k]=(...a)=>{__s.push(k);return f(...a)}};const rurl =',1); u=open('app/juegos.js',encoding='utf-8').read().replace('function sigue() {','window.TM=x=>mover(x); function sigue() {',1); mal=[]; er=[]

@@ -1,6 +1,7 @@
 # 8 locos con espejo y escalera: el ajuste, elegir varias cartas con el dedo, contra la app, entre varios con un celular y en sala. Láminas en pruebas/fotos/loc_*
 import asyncio,subprocess,os,json
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 O='pruebas/fotos/loc_'; URL='http://localhost:8278/'
 async def main():
   a=open('app/app.js',encoding='utf-8').read().replace('const rurl =','window.RS=RS;window.SS=S;window.AA=A;window.__s=[];for(const k of["nota","acierta","ok","nop","bad","turno"]){const f=SND[k];SND[k]=(...z)=>{window.__s.push(k);return f(...z)}}const rurl =',1); mal=[]; er=[]

@@ -1,5 +1,6 @@
 import asyncio,subprocess,os,re
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 def sv(): return subprocess.Popen(['node','servidor/server.js'],env={**os.environ,'PORT':'8795','SECRETO':'prueba'},stdout=-3)
 async def main():
   subprocess.run(['python3','construir.py','http://localhost:8795','','/tmp/web2'],check=True,cwd='.'); S=sv(); web=subprocess.Popen(['python3','-m','http.server','8160','-d','/tmp/web2'],stdout=-3,stderr=-3); await asyncio.sleep(1)

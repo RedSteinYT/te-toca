@@ -1,6 +1,7 @@
 # Filma en tiempo real los juegos de fiesta, el poker y los menús. uso: fiestas.py [grupo,...]  -> /tmp/re_<nombre>.png
 import asyncio,subprocess,sys,io,base64,json
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 from PIL import Image
 N=['Lola','Nico','Dante','Mamá','Nino','Abuela Rosa','Diego','Carla','Papá']
 async def main(G):

@@ -1,6 +1,7 @@
 # Poker contra la app: se juega entero, no toca nada de lo real (historial, cuentas, partida en curso) y entra en todos los tamaños
 import asyncio,subprocess,sys,json
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 from PIL import Image
 O='pruebas/fotos/pks_'
 def js():

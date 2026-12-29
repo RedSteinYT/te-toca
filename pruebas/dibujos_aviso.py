@@ -3,6 +3,7 @@ import asyncio,subprocess,os,io,base64,hashlib
 from diarios import J,NOMBRE
 from PIL import Image
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 async def main():
   os.makedirs('iconos/aviso',exist_ok=True); S=subprocess.Popen(['python3','-m','http.server','8193','-d','app'],stdout=-3,stderr=-3); await asyncio.sleep(.8)
   aj=open('app/app.js',encoding='utf-8').read().replace('const rurl =','window.TTT=T;window.HHH=HAT;const rurl =',1)

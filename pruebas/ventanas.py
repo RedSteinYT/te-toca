@@ -1,6 +1,7 @@
 # Te Toca abierto a la vez en Chrome y en la app instalada: nada se pisa. ventanas.py [carpeta] para probar otra versión
 import asyncio,subprocess,sys,json,os
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 D=sys.argv[1] if len(sys.argv)>1 else 'app'
 OCULTA="window.__h=false;Object.defineProperty(document,'hidden',{get:()=>window.__h});Object.defineProperty(document,'visibilityState',{get:()=>window.__h?'hidden':'visible'});"
 async def main():

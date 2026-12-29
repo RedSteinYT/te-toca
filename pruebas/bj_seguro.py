@@ -1,6 +1,7 @@
 # El seguro del Blackjack: contra la app, entre varios con un celular y en una sala. Se arma el mazo para que la casa muestre un as, con y sin blackjack
 import asyncio,subprocess,sys,json,os
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 from PIL import Image
 O='pruebas/fotos/bj_'
 def js():

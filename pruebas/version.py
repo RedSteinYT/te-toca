@@ -1,5 +1,6 @@
 import asyncio,subprocess,shutil,os
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 D='/tmp/ver'; H='.'
 def arma(txt):
   os.chdir(H); s=open('app/app.js').read(); open('/tmp/orig.js','w').write(s)

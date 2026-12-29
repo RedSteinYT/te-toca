@@ -2,6 +2,7 @@
 import asyncio,subprocess,sys
 from diarios import J,NOMBRE
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 HOJA='''<!doctype html><meta charset=utf-8><style>@font-face{font-family:B;src:url(baloo2.woff2);font-weight:400 800}body{margin:0;background:#8FE3C4;font-family:B;padding:14px;width:1420px}.f{display:flex;gap:12px;margin-bottom:16px}.c{position:relative;width:166px;height:222px;border-radius:28px;overflow:hidden;background:var(--rb);box-shadow:0 7px 0 var(--rs);color:var(--rt)}.c h3{position:relative;margin:14px 0 0 14px;font-size:25px;line-height:1;font-weight:800;z-index:2}.c p{position:relative;margin:5px 10px 0 14px;font-size:14px;line-height:1.1;font-weight:600;z-index:2}.rmu{position:absolute;inset:0;width:100%;height:100%}.c>.rmas,.c>svg[data-t]{position:absolute;left:50%;bottom:-6px;width:92px;margin-left:-46px;overflow:visible;height:auto}</style><body></body>'''
 async def main():
   W=subprocess.Popen(['python3','-m','http.server','8190','-d','app'],stdout=-3,stderr=-3); await asyncio.sleep(.8); er=[]

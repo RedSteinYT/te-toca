@@ -1,6 +1,7 @@
 # Quién entra a la app y a quién se le invita a seguir en el celular. Usa la página ya armada (docs) en una dirección que no es localhost
 import asyncio,subprocess
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 U={'Windows':("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Safari/537.36",0,1366,650,1),
 'Laptop táctil':("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/143.0 Safari/537.36",10,1366,650,1),
 'Mac':("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15",0,1440,800,1),

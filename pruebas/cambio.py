@@ -1,6 +1,7 @@
 # Terminar un juego, salir y abrir otro: siempre debe abrirse el elegido. Sin internet y en salas
 import asyncio,subprocess,os,sys
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 J='locos pesca casino dados cuatro damas reversi backgammon ajedrez naval ludo bj pinta misterio'.split(); VIEJO='viejo' in sys.argv
 async def main():
   ap='app' ; jf='respaldo_juegos_2210.js' if VIEJO else 'app/juegos.js'; af='respaldo_app_2210.js' if VIEJO else 'app/app.js'

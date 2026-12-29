@@ -8,13 +8,19 @@
 import asyncio,subprocess,sys,io,json
 from PIL import Image,ImageChops
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 N=['Lola','Nico','Dante','Mamá','Nino','Abuela Rosa','Diego','Carla']; AZ="{let s=7;Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647}}"
 # Todo lo que se ve o se toca: qué dice, dónde está y cuánto mide
 MIDE="""()=>{const o=[];for(const R of ['#app','#sheet'])for(const e of document.querySelectorAll(R+' button,'+R+' a,'+R+' input,'+R+' h1,'+R+' h2,'+R+' h3,'+R+' p,'+R+' [data-a],'+R+' section,'+R+' .panel,'+R+' .foot')){const r=e.getBoundingClientRect();if(!r.width)continue;o.push([e.tagName,e.dataset.a||'',e.dataset.v||'',e.textContent.slice(0,40),e.disabled||e.getAttribute('aria-disabled')||'',Math.round(r.left*2)/2,Math.round((r.top+scrollY)*2)/2,Math.round(r.width*2)/2,Math.round(r.height*2)/2])}return JSON.stringify(o)}"""
 async def recorre(g,mira,corto=False):
   await mira('inicio'); L=await g.evaluate("[...document.querySelectorAll('.gamecard')].map(e=>e.dataset.a)")
+  if await g.locator('[data-a=busver]').count(): # las categorías y lo que hay dentro de cada una
+    await g.evaluate("document.querySelector('[data-a=busver][data-v=cat]').click()"); await mira('categorias')
+    for k in (await g.evaluate("[...document.querySelectorAll('.ctj')].map(e=>e.dataset.v)"))[:3 if corto else None]: await g.evaluate("k=>document.querySelector(`.ctj[data-v=${k}]`).click()",k); await mira('cat_'+k); await g.evaluate("document.querySelector('[data-a=home]').click()")
+    await g.evaluate("document.querySelector('[data-a=busver][data-v=todos]').click()")
   for k in (L if not corto else ['charadas','impostor','bingo','escalera','seis','poker','ajedrez']):
     if k not in L: continue
+    await g.evaluate("()=>"+AZ) # el mismo azar para cada juego, sin importar cuántas pantallas se vieron antes
     await g.evaluate("k=>document.querySelector(`.gamecard[data-a=${k}]`).click()",k); await mira(k)
     if await g.locator('button:has-text("Cómo se juega")').count(): await g.evaluate("[...document.querySelectorAll('button')].find(b=>/Cómo se juega/.test(b.textContent)).click()"); await mira(k+'_ayuda'); await g.evaluate("[...document.querySelectorAll('.sh [data-a=close]')].pop().click()")
     if await g.locator('[data-a=modo][data-v=sala]').count(): await g.evaluate("document.querySelector('[data-a=modo][data-v=sala]').click()"); await mira(k+'_sala'); await g.evaluate("document.querySelector('[data-a=modo]').click()")

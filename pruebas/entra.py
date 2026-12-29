@@ -1,6 +1,7 @@
 # Todas las pantallas y hojas, en 5 tamaños: al terminar la entrada nada queda a medias (invisible, corrido o girado) ni se desborda
 import asyncio,subprocess,sys
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 N=['Lola','Nico','Dante','Mamá','Nino','Abuela Rosa','Diego','Carla']
 JS='''()=>{const o=[];for(const e of document.querySelectorAll('#app *')){const a=e.getAnimations().filter(x=>!(x instanceof CSSAnimation)&&!(x instanceof CSSTransition)&&x.playState!=='finished');if(a.length)o.push(e.className||e.tagName)}
 const hid=[...document.querySelectorAll('#app .btn,#app h1,#app .chip,#app .cat')].filter(e=>{let x=e,q=1;while(x&&x!==document.body){q*=+getComputedStyle(x).opacity;x=x.parentElement}return q<.3&&getComputedStyle(e).visibility!=='hidden'}).map(e=>e.textContent.slice(0,20));

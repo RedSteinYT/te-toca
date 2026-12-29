@@ -1,6 +1,7 @@
 # Invitar a la sala y compartir la app, como lo hacen los dedos: con fotos, sin fotos, cancelando, con doble toque y sin poder compartir
 import asyncio,subprocess,os,base64,re
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 MOCK="""window.EN=[];window.CP=[];window.MODO='foto';navigator.canShare=d=>MODO!=='sinfoto';navigator.share=async d=>{if(MODO==='niega')throw new DOMException('x','NotAllowedError');if(MODO==='cancela')throw new DOMException('x','AbortError');if(window.OC)throw new DOMException('x','InvalidStateError');window.OC=1;await new Promise(r=>setTimeout(r,250));window.OC=0;const f=d.files&&d.files[0];EN.push({t:d.text,url:d.url,f:f&&[f.name,f.type,f.size]})};
 Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{if(window.SINP)throw new Error('x');CP.push(t)}},configurable:true});"""
 async def main():

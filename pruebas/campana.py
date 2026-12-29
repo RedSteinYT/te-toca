@@ -1,6 +1,7 @@
 # La campana del inicio: cabe en todos los anchos, enseña la notificación de cada etapa y enciende y apaga. También: si la versión nueva recarga con "¡Te toca!" abierta, la ventana vuelve
 import asyncio,subprocess,sys
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 sys.path.insert(0,'pruebas'); import avisos as V
 RECORRE="""()=>{const o={};for(let i=0;i<18;i++){document.querySelector('[data-a=lavhor][data-v="1"]').click();const n=t=>{const m=t.match(/^(\\d+)\\s([ap])/);return m?+m[1]%12+(m[2]=='p'?12:0):0},L=[...document.querySelectorAll('.avg .avd')].map(e=>[n(e.querySelector('strong').textContent),e.dataset.on]),h=+document.querySelector('#avr').value;if(L.some(x=>(x[1]=='true')!==(x[0]>0)))throw 'encendido';o[h]=[L.map(x=>x[0]).filter(x=>x),document.querySelector('.avx').className.match(/av-(\\w)/)[1],L.length,[...document.querySelectorAll('.avg .avd p')].map(e=>e.textContent)]}return o}"""
 async def main():

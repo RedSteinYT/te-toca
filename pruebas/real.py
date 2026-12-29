@@ -1,6 +1,7 @@
 # En tiempo real: cuántas cosas quedan volando después de cada jugada (deben ser cero) y fotos seguidas. uso: real.py juego [n] [riv]
 import asyncio,subprocess,sys,io
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 from PIL import Image
 AUTO=open('pruebas/mesas.py').read().split("AUTO='''")[1].split("'''")[0]
 async def main(j,n,riv,fil):

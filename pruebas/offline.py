@@ -1,5 +1,6 @@
 import asyncio,subprocess,os,json
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 N=['Nico','Valentina','Ramiro','Cristóbal','Lola','José','Mamá']
 async def main():
   subprocess.run(['python3','construir.py','https://te-toca-salas.onrender.com','https://redsteinyt.github.io/te-toca/','/tmp/web'],check=True,cwd='.')

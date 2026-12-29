@@ -1,6 +1,7 @@
 # Escenas armadas a mano, filmadas. uso: escenas.py nombre,nombre
 import asyncio,subprocess,sys,io,base64
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 from PIL import Image
 E={ # nombre: (juego, rivales, preparar, jugada, ms)
 'naval_da':('naval',1,"G.fase='tiros';G.turno='uyo';const b=G.f.u0[0];window.X={a:'tiro',i:b.y*10+b.x}","TM(X)",900),

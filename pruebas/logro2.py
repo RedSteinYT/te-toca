@@ -1,6 +1,7 @@
 # Juega los retos del día y prueba el botón Compartir: con fotos, sin fotos y cancelando. uso: logro2.py [ancho] [alto]
 import asyncio,subprocess,sys,json
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 W,H=(int(sys.argv[1]),int(sys.argv[2])) if len(sys.argv)>2 else (393,760)
 O=f'pruebas/fotos/lo{W}_'
 BASE={'scr':'home','nid':5,'players':[{'id':1,'name':'Nico','c':0,'on':True}]}

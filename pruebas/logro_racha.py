@@ -2,6 +2,7 @@
 import asyncio,subprocess,sys,base64,io
 from PIL import Image
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 from diarios import J
 # Una partida terminada de cada juego con racha
 PARTIDA={"sopa":{'t':'mar','n':10,'b':'A'*100,'nv':2,'seg':131,'w':[{'x':x,'w':x.upper(),'a':0,'z':1} for x in 'ballena delfín tiburón pulpo cangrejo estrella medusa coral tortuga caballito'.split()],'h':['uyo']*10,'j':{'uyo':{'p':0}}},"escalera":{'a':'vino','b':'puma','par':6,'j':{'uyo':{'l':['vino'],'p':0,'mej':{'n':6,'l':[]}}}},"seis":{'w':'cobre','j':{'uyo':{'l':['perla','carne','cobre'],'ok':True}}},"sudoku":{'nv':1,'seg':754,'b':'600090702300467090900302040030006210180200007700045080070510900040003071060004823','s':(Z:='654891732328467195917352648435786219186239457792145386273518964849623571561974823'),'j':{'uyo':{'ok':True,'e':0,'a':Z}}}}

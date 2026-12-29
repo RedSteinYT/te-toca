@@ -1,5 +1,6 @@
 import asyncio,subprocess,random
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 O='pruebas/fotos/'
 async def main():
   srv=subprocess.Popen(['python3','-m','http.server','8126','-d','app'],stdout=-3,stderr=-3); await asyncio.sleep(1)

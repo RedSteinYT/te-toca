@@ -1,6 +1,7 @@
 # Botón Instalar y gesto de volver: fotos en varios tamaños y comportamiento. Usa la página armada
 import asyncio,subprocess,sys
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 UA='Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36'; IP='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
 async def main():
   subprocess.run(['python3','construir.py','https://te-toca-salas.onrender.com','https://redsteinyt.github.io/te-toca/','/tmp/webi'],check=True); W=subprocess.Popen(['python3','-m','http.server','8172','-d','/tmp/webi'],stdout=-3,stderr=-3); await asyncio.sleep(1); er=[]

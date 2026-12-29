@@ -1,6 +1,7 @@
 # Tres celulares en una sala, un juego tras otro: crear, jugar hasta el final, reinicio del servidor, revancha y salida
 import asyncio,subprocess,os,sys
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 O='/tmp/s_'; J=sys.argv[1].split(',') if len(sys.argv)>1 else ['locos','pesca','casino','dados','cuatro','damas','reversi','backgammon','ajedrez','naval','ludo','bj','pinta','misterio']
 EST='''()=>{const d=RS.d,b=d&&d.b;if(!b||d.fase!=='juego'||d.consulta||RS.st!=='on')return null;const yo=d.yo,az=n=>Math.random()*n|0,el=a=>a[az(a.length)],mi=b.turno===yo;const k=d.juego;if(!b.orden.includes(yo))return null;
 if(k==='locos')return mi?b.puede.length?{a:'tirar',c:b.puede[0],p:'h'}:{a:'robar'}:null;if(k==='dados')return mi&&b.fase==='apuesta'?b.ap&&az(3)?{a:'mentira'}:b.ap?{a:'apuesta',n:Math.min(b.tot,b.ap.n+1),c:b.ap.c}:{a:'apuesta',n:1,c:3}:null;

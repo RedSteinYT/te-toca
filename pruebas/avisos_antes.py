@@ -2,6 +2,7 @@
 # Usa la versión 1.4.1 tal como se publicó y las funciones de verdad (avisos/banco.mts)
 import asyncio,subprocess,json,sys,shutil,urllib.request,datetime
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 sys.path.insert(0,'pruebas'); import avisos as V, diarios
 ANTES='8f6d0fa'; D='/tmp/webantes'; U='http://localhost:8231/'
 def pone(q):

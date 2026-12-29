@@ -1,6 +1,7 @@
 # El servidor tarda en despertar: cada juego muestra su propia espera, y al llegar entra sola. También al unirse con código, al volver y al recargar
 import asyncio,subprocess,os
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 async def main():
   web=subprocess.Popen(['python3','-m','http.server','8174','-d','app'],stdout=-3,stderr=-3); await asyncio.sleep(.8); er=[]; mal=[]; S=None
   def ok(c,m): print('bien' if c else 'MAL',m); c or mal.append(m)

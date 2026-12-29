@@ -1,5 +1,6 @@
 import asyncio,subprocess,os,signal,json
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 O='pruebas/fotos/rs_'; N=['Nico','Valentina','Ramiro','Abuela Rosa']
 def sv(): return subprocess.Popen(['node','servidor/server.js'],env={**os.environ,'PORT':'8795','SECRETO':'prueba'},stdout=-3)
 async def main():

@@ -1,6 +1,7 @@
 # Fotos en cámara lenta de las animaciones. uso: mov.py juego [turnos] [modo]
 import asyncio,subprocess,sys
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 from PIL import Image
 import io
 AUTO=open('pruebas/mesas.py').read().split("AUTO='''")[1].split("'''")[0]

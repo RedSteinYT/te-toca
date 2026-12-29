@@ -1,6 +1,7 @@
 # Respuesta popular: un celular que pasa de mano en mano, y salas con varios celulares. "fotos" solo deja las láminas
 import asyncio,subprocess,os,sys
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 O='pruebas/fotos/pop_'; URL='http://localhost:8261/'
 SOBRA="(()=>{const o=[],W=innerWidth;for(const e of document.querySelectorAll('.jg *')){const r=e.getBoundingClientRect();if(!r.width||e.closest('svg')&&e.tagName!=='svg')continue;if(r.right>W+1||r.left<-1)o.push(['fuera',e.className.baseVal||e.className||e.tagName]);if(/^(B|SPAN|EM|SMALL|BUTTON|P)$/.test(e.tagName)&&e.scrollWidth>e.clientWidth+1&&e.clientWidth&&!e.closest('.ppx,.rjb'))o.push(['cortado',e.tagName,e.textContent.slice(0,30)])}return o})()"
 def fuentes():

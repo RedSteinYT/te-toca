@@ -1,6 +1,7 @@
 # Sudoku: solitario, reto del día, y carrera en sala con varios celulares. "fotos" no hace falta: siempre deja láminas en pruebas/fotos/sud_*
 import asyncio,subprocess,os,json
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 O='pruebas/fotos/sud_'; URL='http://localhost:8263/'
 SOBRA="(()=>{const o=[],W=innerWidth,H=innerHeight;for(const e of document.querySelectorAll('.jg *')){const r=e.getBoundingClientRect();if(!r.width||e.closest('svg')&&e.tagName!=='svg'||e.closest('.lfi,.rmu'))continue;if(r.right>W+1||r.left<-1||r.bottom>H+1)o.push(['fuera',e.className.baseVal||e.className||e.tagName,Math.round(r.right),Math.round(r.bottom)]);if(/^(B|SPAN|EM|SMALL|BUTTON|P|U)$/.test(e.tagName)&&e.scrollWidth>e.clientWidth+1&&e.clientWidth&&!e.matches('.sdc,.rjb'))o.push(['cortado',e.className||e.tagName,e.textContent.slice(0,30)])}const t=document.querySelector('.sdb'),p=document.querySelector('.kpanel'),i=document.querySelector('.sdi,.lfi');if(innerHeight>480&&t&&p&&t.getBoundingClientRect().bottom>p.getBoundingClientRect().top+1)o.push(['el panel tapa el tablero']);if(innerHeight>480&&t&&i&&i.getBoundingClientRect().bottom>t.getBoundingClientRect().top+1)o.push(['encima del tablero']);return o})()"
 def fuentes():

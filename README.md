@@ -4,14 +4,16 @@ Treinta juegos para reuniones familiares en un solo celular, o en varios a la ve
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **1.19.0**
+Versión actual: **1.21.0**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Respuesta popular, Lobo, Dibuja y adivina, y Teléfono malogrado.
-- **De ingenio:** Escalera, Seis intentos, Sudoku y Sopa de letras.
-- **De cartas:** Poker, La Burra, 8 locos, Blackjack, Ve a pescar y Casino.
-- **De mesa:** Misterio en la mansión, Ludo, Dados mentirosos, Bingo, Cuatro en línea, Reversi, Batalla naval, Damas, Ajedrez y Backgammon.
+- **Ingenio:** Escalera, Seis intentos, Sudoku y Sopa de letras.
+- **Cartas:** Poker, La Burra, 8 locos, Blackjack, Ve a pescar y Casino.
+- **Clásicos de mesa:** Misterio en la mansión, Ludo, Dados mentirosos, Bingo, Cuatro en línea, Reversi, Batalla naval, Damas, Ajedrez y Backgammon.
 
 Los juegos de mesa y de cartas también se pueden jugar contra la app.
+
+En el inicio hay ocho categorías, cada una con su mascota, y un juego puede estar en varias. El interruptor **Todos** muestra la lista completa. El buscador no necesita internet, perdona los errores de dedo y entiende otros nombres: "Wordle" encuentra Seis intentos y "Clue", Misterio en la mansión. Los tres últimos juegos quedan siempre a la mano.
 
 ## Retos diarios
 
@@ -194,6 +196,17 @@ Todos menos Charadas, Bomba, Palabra prohibida y Lobo se pueden jugar en una sal
 - **Sobrevive a reinicios.** No usa base de datos. Cada celular guarda una copia de la partida cifrada con AES-256-GCM, que solo el servidor puede abrir. Si se reinicia o se duerme, esa copia revive la sala.
 - **Límites.** Tamaño y cantidad de mensajes, jugadores por sala y validación de cada acción.
 
+### Reacciones
+
+La carita de la barra de arriba abre ocho reacciones: aplausos, "¡Qué jugada!" y "¡Bien ahí!" para felicitar; risa, "¡Uy, casi!", bostezo y "Pura suerte" para molestar un poquito; y "¡Te toca!", para despertar a quien demora. Cada una es la mascota de quien la manda, con su gesto y su sonido. Va para todos o para una persona, sale un par de segundos sobre la ficha de quien reacciona y no bloquea nada.
+
+- **No tocan la partida.** Viajan aparte, en un mensaje `re`, y no se guardan. Un celular sin actualizar las ignora.
+- **Límites.** Una cada tres segundos por persona, diez cada dos segundos por sala. En Dibuja y adivina, quien dibuja no puede reaccionar mientras dibuja.
+- **¡Te toca!** El servidor sabe a quién espera la mesa y desde cuándo (`esperan`, en `servidor/reacciones.js`). Se enciende a los 20 segundos, una llamada por minuto. En el celular de esa persona canta el gallo, vibra y se sacude la pantalla; si lo tenía guardado, la ve al sacarlo. Un juego nuevo no tiene que hacer nada: se usa `quien`, de su motor.
+- **Se pueden callar o apagar** en la misma bandeja, sin tocar los sonidos del juego.
+
+Las mascotas y la bandeja están en `app/reacciones.js`, y sus sonidos en `app/fiesta.js`. Se revisan con `python3 pruebas/reacciones.py` y `node servidor/reacciones-prueba.js`.
+
 ## Estructura
 
 | Carpeta o archivo | Contenido |
@@ -229,8 +242,9 @@ Un juego nuevo no se publica hasta cumplir con todo esto:
 7. Si tiene sala, la versión mínima del celular en `PIDE` (`servidor/server.js`) y la nueva en `ver` (`app/app.js`): un celular que todavía no se actualizó recibe el aviso de hacerlo, en lugar de entrar a un juego que no conoce.
 
 8. Su "Cómo se juega", corto: solo lo propio de ese juego, con cada texto en dos o tres líneas. Lo que comparten todos (salas, turnos, jugar solo, racha, sin internet) vive una sola vez en la guía, `app/guia.js`; ahí mismo se anota en `DE` cuántos juegan y cómo.
+9. Su categoría en el inicio (`CATE`, en `app/inicio.js`), una por lo menos, y los otros nombres con que la gente lo busca (`ALIAS`). "Para jugar solo" y "De a dos" se arman solas con lo que dice `DE`.
 
-`construir.py` comprueba que existan las piezas de los puntos 2, 3, 4, 7 y 8, y que el juego esté anotado en el punto 6. Si falta algo, dice qué y no arma la página.
+`construir.py` comprueba que existan las piezas de los puntos 2, 3, 4, 7, 8 y 9, y que el juego esté anotado en el punto 6. Si falta algo, dice qué y no arma la página.
 
 ### Cómo se mira un juego en cada fecha
 

@@ -1,6 +1,6 @@
 # Arma la página web (carpeta docs) a partir de app/: agrega configuración, instalación y copia sin conexión.
 import os,shutil,hashlib,json,sys,datetime,glob
-NUM='1.19.0' # número de versión: se sube a mano cuando hay algo grande
+NUM='1.21.0' # número de versión: se sube a mano cuando hay algo grande
 # ---------- Protocolo: ningún juego se publica incompleto ----------
 # Con sala: su invitación (imagen en las tres mesas y mensaje) y su pantalla de "Conectando". Todos: su personaje en las imágenes de compartir la app
 def protocolo(d='app'):
@@ -12,6 +12,9 @@ def protocolo(d='app'):
     F=[f'{j}: falta {q}' for q,h,n in(('su invitación de sala (G en invita.js)',set(re.findall(r'^    (\w+): \{ f: \[',I,re.M)),con),('su pantalla de Conectando (E en espera.js)',set(re.findall(r'^    (\w+): \{ son:',E,re.M)),con),('su personaje (EL en invita.js)',el,todos),('salir en la imagen de la combi',esc('La combi'),todos),('salir en la imagen de Se fue la luz',esc('Se fue la luz'),todos)) for j in sorted(n-h)]
     # Lo que comparten los juegos se explica una sola vez, en la guía. Cada ayuda dice arriba cuántos juegan y cómo, y cuenta solo lo suyo
     U=L("guia.js"); de=U[U.index("const DE = {"):]; de=set(re.findall(r'(\w+): "',de[:de.index("\n  const DATO")])); F+=[f'{j}: falta cuántos juegan y cómo, para su "Cómo se juega" (DE en guia.js)' for j in sorted(todos-de)]
+    # Todo juego se encuentra: en una categoría del inicio, por lo menos ("Para jugar solo" y "De a dos" se arman solas y no cuentan), y con los otros nombres con que la gente lo busca
+    N=L('inicio.js'); ca=re.findall(r'\n    \["(\w+)", "([^"]+)", \(\) => \[([^\]]*)\]',N); en={x for _,_,l in ca for x in re.findall(r'"(\w+)"',l)}; al=N[N.index('const ALIAS = {'):]; al=dict(re.findall(r'(\w+): "([^"]*)"',al[:al.index('\n  };')])); cara=N[N.index('const CARA = {'):]; cara=set(re.findall(r'\n    (\w+): \(\) =>',cara[:cara.index('\n  };')])); todas=re.findall(r'\n    \["(\w+)", "',N)
+    F+=[f'{j}: falta su categoría en el inicio (CATE en inicio.js)' for j in sorted(todos-en)]+[f'{j}: está en una categoría y no es un juego (CATE en inicio.js)' for j in sorted(en-todos)]+[f'{j}: falta con qué otros nombres lo busca la gente (ALIAS en inicio.js)' for j in sorted(todos) if not al.get(j)]+[f'{k}: falta la mascota de esa categoría (CARA en inicio.js)' for k in todas if k not in cara]+([] if len(todas)>7 and len(ca)>5 else [f'no pude leer las categorías del inicio: {len(todas)}'])
     # Dos juegos con el mismo nombre de acción: el segundo anula al primero sin avisar (pasó con Lobo y Escalera)
     B=''.join(re.findall(r'^(?:const A = |Object\.assign\(A, )\{$.*?^\}\)?;',A,re.M|re.S)); pro=set(re.findall(r'(?:^  |[;})\]\w"], )(\w+): (?:async )?(?:\(|\w+ =>)',B,re.M)); otros=[(x,os.path.basename(f)) for f in sorted(glob.glob(d+'/*.js')) for x in re.findall(r'\bA\.(\w+) = (?!=)',open(f,encoding='utf-8').read())]
     F+=[f'{x}: ese nombre de acción ya existe y {f} lo pisa' for i,(x,f) in enumerate(otros) if x in pro or x in [y for y,_ in otros[:i]]]

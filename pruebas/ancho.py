@@ -1,6 +1,7 @@
 # Mientras todo se mueve, la pantalla nunca se ensancha ni hace scroll de costado
 import asyncio,subprocess
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 N=['Lola','Nico','Dante','Mamá','Nino','Abuela Rosa','Diego']
 V="()=>{window.__w=0;window.__q=[];(function f(){const e=document.documentElement,x=Math.max(e.scrollWidth-innerWidth,document.body.scrollWidth-innerWidth,scrollX);if(x>window.__w){window.__w=x;window.__q.push([SS.scr,x])}requestAnimationFrame(f)})()}"
 async def main():

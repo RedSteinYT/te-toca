@@ -1,6 +1,7 @@
 # Reversi: tocar solo donde se puede, las marcas, el turno que pasa, el final, contra la app, entre dos con un celular y en sala. Fotos en pruebas/fotos/rev_*
 import asyncio,subprocess,os
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 O='pruebas/fotos/rev_'; URL='http://localhost:8279/'
 async def main():
   a=open('app/app.js',encoding='utf-8').read().replace('const rurl =','window.RS=RS;window.SS=S;window.AA=A;window.AAN=AN;window.__s=[];for(const k of["pieza","brinco","silbido","turno"]){const f=SND[k];SND[k]=(...a)=>{__s.push(k);return f(...a)}};const rurl =',1); u=open('app/juegos.js',encoding='utf-8').read().replace('function sigue() {','window.TM=x=>mover(x); function sigue() {',1); mal=[]; er=[]

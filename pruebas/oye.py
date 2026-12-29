@@ -1,6 +1,7 @@
 # Graba los sonidos en archivos para medirlos y verlos
 import asyncio,subprocess,sys,base64,numpy as np
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 JS='''async([k,a,s])=>{const SR=44100,o=new OfflineAudioContext(1,SR*s,SR);const X=window.TTF({on:()=>true,T:()=>'<svg></svg>',cols:['#D93A30'],buzz(){}});X.arma(o);X.SND[k](...a);const b=await o.startRendering();const d=b.getChannelData(0);const u=new Uint8Array(d.buffer);let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(t)}'''
 async def main(L):
   W=subprocess.Popen(['python3','-m','http.server','8161','-d','app'],stdout=-3,stderr=-3); await asyncio.sleep(.8); R={}

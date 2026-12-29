@@ -1,6 +1,7 @@
 # Instalar (aviso del navegador, app ya instalada) y gesto de volver en cada juego. atras.py [viejo] prueba navegadores sin CloseWatcher
 import asyncio,subprocess,sys
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 UA='Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36'; N=['Lola','Nico','Dante','Mamá','Nino','Abuela Rosa','Diego']; V='viejo' in sys.argv
 async def main():
   subprocess.run(['python3','construir.py','','https://redsteinyt.github.io/te-toca/','/tmp/webi'],check=True,stdout=-3); W=subprocess.Popen(['python3','-m','http.server','8173','-d','/tmp/webi'],stdout=-3,stderr=-3); await asyncio.sleep(1); er=[]; mal=[]

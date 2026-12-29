@@ -1,6 +1,7 @@
 # Fotos para el aviso de instalación (iconos/foto-N.webp)
 import asyncio,subprocess,io
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 from PIL import Image
 N=['Lola','Nico','Dante','Mamá','Papá']
 async def main():

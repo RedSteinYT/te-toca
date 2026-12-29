@@ -1,5 +1,6 @@
 # Filma las salas de Escalera y Seis intentos vistas por quien espera y por quien juega. uso: cine_sala.py [carrera,pasala,seis]
 import asyncio,subprocess,os,sys
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 Q=(sys.argv[1] if len(sys.argv)>1 else 'carrera,pasala,seis').split(','); sys.argv=['x','nada']
 exec(open('pruebas/cine.py').read().replace('asyncio.run(main())',''))
 RU="(()=>{const b=RS.d.b;return MO.U.camino(b.yo.l.at(-1),b.b,b.yo.l)})()"; VE="(()=>{const b=RS.d.b;return [b.w,MO.U.veci(b.w,MO.U.DI.com(b.n),b.us)[0]]})()"

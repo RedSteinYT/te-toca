@@ -1,6 +1,7 @@
 # La melodía de Te Toca: suena y bailan al tocar el logo o a las mascotas en un día normal, no se encima, se apaga al salir y al final todo queda igual
 import asyncio,subprocess,json
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 from PIL import Image
 AJ=lambda:open('app/app.js',encoding='utf-8').read().replace('const rurl =','window.SS=S;window.AA=A;window.SNDX=SND;window.WAKEX=wake;window.__tema=0;{const f=SND.tema;SND.tema=()=>{window.__tema++;f()};const g=SND.fes;SND.fes=k=>{window.__fes=k;g(k)}}const rurl =',1)
 # cuenta las notas que de verdad se programan
@@ -18,9 +19,9 @@ async def main():
       await g.route('**/app.js',lambda r:r.fulfill(body=aj,content_type='text/javascript')); await g.goto(U+'config.js'); await g.evaluate("o=>localStorage['tetoca.v1']=JSON.stringify(o)",est); await g.goto(U+q); await g.wait_for_timeout(700); return g
     toca=lambda g,s='.home .duo':g.evaluate("s=>document.querySelector(s).dispatchEvent(new MouseEvent('click',{bubbles:true}))",s)
     for w,h in((320,568),(393,820),(768,1024)):
-      g=await cel(w,h); html=await g.evaluate("document.querySelector('.hero').innerHTML"); m0=await g.evaluate(MIDE); o0=await g.evaluate('__osc'); await toca(g); await g.wait_for_timeout(120); o1=await g.evaluate('__osc'); ok(f'{w}: tocar a las mascotas toca la melodía',await g.evaluate('__tema')==1 and o1-o0>60,(o0,o1)); ok(f'{w}: y bailan',await g.evaluate("document.querySelectorAll('.duo g').length>=4&&!!document.querySelector('.choca')"))
+      g=await cel(w,h); html=await g.evaluate("document.querySelector('.hero').innerHTML"); SIN=MIDE.replace('#app h1,',''); m0=await g.evaluate(SIN); o0=await g.evaluate('__osc'); await toca(g); await g.wait_for_timeout(120); o1=await g.evaluate('__osc'); ok(f'{w}: tocar a las mascotas toca la melodía',await g.evaluate('__tema')==1 and o1-o0>60,(o0,o1)); ok(f'{w}: y bailan',await g.evaluate("document.querySelectorAll('.duo g').length>=4&&!!document.querySelector('.choca')"))
       for _ in range(3): await toca(g,'.home .word'); await toca(g)
-      ok(f'{w}: tocar varias veces no encima otra',await g.evaluate('__osc')==o1 and await g.evaluate('__tema')==1); ok(f'{w}: nada más se mueve de su sitio',await g.evaluate(MIDE.replace('#app h1,',''))==json.dumps([x for x in json.loads(m0)],separators=(',',':')) or await g.evaluate(MIDE)==m0,'')
+      ok(f'{w}: tocar varias veces no encima otra',await g.evaluate('__osc')==o1 and await g.evaluate('__tema')==1); ok(f'{w}: nada más se mueve de su sitio',await g.evaluate(SIN)==m0,'')
       if w!=768: # una foto en cada momento, con el baile detenido
         F=[]
         for t in (0,155+110,465+110,775,775+80,930,1085,1240+60,17*155+60,22*155+110,27*155,28*155):

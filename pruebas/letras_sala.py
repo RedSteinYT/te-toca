@@ -1,6 +1,7 @@
 # Cuatro celulares en una sala de Escalera (Carrera y Pásala) y Seis intentos. Todos ven lo mismo, nadie ve lo ajeno, y termina igual para todos.
 import asyncio,subprocess,os,sys,random
 from playwright.async_api import async_playwright
+import todos # las tarjetas de todos los juegos, a la vista en el inicio
 Q=sys.argv[1].split(',') if len(sys.argv)>1 else ['carrera','pasala','seis']
 VP=[(393,760),(360,640),(320,568),(412,820)]
 async def main():
