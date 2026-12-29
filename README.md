@@ -4,7 +4,7 @@ Treinta juegos para reuniones familiares en un solo celular, o en varios a la ve
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **1.21.0**
+Versión actual: **2.0.0**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Respuesta popular, Lobo, Dibuja y adivina, y Teléfono malogrado.
 - **Ingenio:** Escalera, Seis intentos, Sudoku y Sopa de letras.
@@ -175,6 +175,20 @@ Una lista de palabras escondidas entre letras, siempre en línea recta. Las regl
 
 `node pruebas/sopa.js` revisa miles de sopas y juega miles de partidas, y `python3 pruebas/sopa.py` la juega con el dedo en celulares de verdad.
 
+## Modo noche
+
+Al final del inicio, en **Apariencia**, hay un cielo con tres partes iguales: el sol, mitad y mitad, y la luna. El elegido está despierto. De fábrica está en el del medio, que sigue al celular: se oscurece cuando el celular pasa a modo oscuro. Al cambiarlo, la noche se abre como un círculo desde el botón.
+
+De noche nada cambia de sitio ni de tamaño: solo los colores.
+
+- **`app/noche.css`** son los mismos estilos de `app/app.css`, en el mismo orden, con los colores de noche. La escribe `noche.py`: no se edita a mano. Lo que necesita un toque especial va en `noche-extra.css`. De día está apagada entera, así que el diseño de siempre no puede cambiar por culpa de la noche.
+- **`app/noche.js`** se ocupa de los colores que cada pantalla trae escritos: fondos, tarjetas y botones. Baja la luz y conserva el tono. El amarillo se corre hacia el ámbar, porque oscurecido se ve verdoso.
+- **Las cartas, los tableros y el papel de dibujo siguen claros**, un poco más suaves: así se reconocen.
+- **Las 16 festividades** también anochecen.
+- **Las imágenes que se comparten** son siempre las de día.
+
+Después de tocar los estilos: `python3 noche.py`. Si se olvida, `construir.py` no arma la página.
+
 ## Sin internet
 
 La página se guarda completa en el celular la primera vez que se abre. Desde entonces, todo lo que se juega con un solo celular funciona sin conexión.
@@ -217,6 +231,7 @@ Las mascotas y la bandeja están en `app/reacciones.js`, y sus sonidos en `app/f
 | `avisos/` | Funciones que envían la notificación del reto diario. Es lo único que vive en Netlify |
 | `iconos/` | Íconos y fotos para instalar |
 | `pruebas/` | Pruebas automáticas: juegan de verdad en un navegador, con varios celulares a la vez |
+| `noche.py`, `noche-extra.css` | Los colores del modo noche |
 | `construir.py` | Arma `docs/` a partir de `app/` y revisa que ningún juego esté incompleto |
 
 Las reglas de los juegos de mesa y de palabras están en `motores.js`, un solo archivo que usan igual el celular y el servidor: `app/motores.js` y `servidor/motores.js` deben ser idénticos. Los tableros de Sudoku (`sudokus.js`) y los temas de la Sopa de letras (`sopas.js`) también se comparten, y las palabras de Escalera y Seis intentos, en `dicc.js`: una lista de 85 KB en lugar de un corrector completo.
@@ -243,8 +258,13 @@ Un juego nuevo no se publica hasta cumplir con todo esto:
 
 8. Su "Cómo se juega", corto: solo lo propio de ese juego, con cada texto en dos o tres líneas. Lo que comparten todos (salas, turnos, jugar solo, racha, sin internet) vive una sola vez en la guía, `app/guia.js`; ahí mismo se anota en `DE` cuántos juegan y cómo.
 9. Su categoría en el inicio (`CATE`, en `app/inicio.js`), una por lo menos, y los otros nombres con que la gente lo busca (`ALIAS`). "Para jugar solo" y "De a dos" se arman solas con lo que dice `DE`.
+10. Que se vea bien de noche: `python3 noche.py`, y mirar su lámina.
 
-`construir.py` comprueba que existan las piezas de los puntos 2, 3, 4, 7, 8 y 9, y que el juego esté anotado en el punto 6. Si falta algo, dice qué y no arma la página.
+`construir.py` comprueba que existan las piezas de los puntos 2, 3, 4, 7, 8 y 9, y que el juego esté anotado en los puntos 6 y 10. Si falta algo, dice qué y no arma la página.
+
+### Cómo se mira un juego de noche
+
+`python3 pruebas/noche.py <juego>` recorre sus pantallas de día y de noche, mide que nada se mueva y que todo texto e ícono se lea, y deja la lámina en `pruebas/fotos/noche_<juego>.png`. Que se vea lindo lo decide quien mira. `python3 pruebas/hondo.py <prueba>` corre cualquier otra prueba de noche y revisa las medias partidas. `construir.py` no publica un juego que no pasó por ahí.
 
 ### Cómo se mira un juego en cada fecha
 

@@ -10,7 +10,7 @@ window.TTAN = ({ app, sheet }) => {
 
   // Animar algo de la pantalla. Se guarda por su selector: si la pantalla se redibuja a la mitad, sigue desde donde iba
   const pon = a => { const e = app.querySelector(a.s), t = ya() - a.t0; if (!e || t >= a.o.duration + a.o.delay) return; const n = e.animate(a.k, a.o); if (t > 4) n.currentTime = t; };
-  const mueve = (s, k, o = {}) => { if (!si()) return 0; const a = { s, k, t0: ya(), o: { duration: o.d || 300, delay: o.at || 0, easing: o.e || "ease-out", fill: "backwards" } }; act.push(a); pon(a); const t = a.o.duration + a.o.delay; if (!o.libre) ocupa(t); return t; };
+  const mueve = (s, k, o = {}) => { if (!si()) return 0; const a = { s, k: window.ttPaso ? k.map(window.ttPaso) : k, t0: ya(), o: { duration: o.d || 300, delay: o.at || 0, easing: o.e || "ease-out", fill: "backwards" } }; act.push(a); pon(a); const t = a.o.duration + a.o.delay; if (!o.libre) ocupa(t); return t; };
   const esconde = (s, ms) => ms > 0 && mueve(s, [{ opacity: 0 }, { opacity: 0 }], { d: ms });
   const golpe = (s, at = 0, f = 1.09) => mueve(s, [{ scale: f }, { scale: 1 }], { d: 170, at, libre: 1 }), late = (s, at = 0, f = 1.22, d = 380) => mueve(s, [{ scale: 1 }, { scale: f, offset: .35 }, { scale: 1 }], { d, at, libre: 1 });
   const tiembla = (s, at = 0, f = 6, d = 360) => mueve(s, [0, -1, 1, -.7, .6, -.3, 0].map(q => ({ translate: `${q * f}px 0` })), { d, at, libre: 1 });

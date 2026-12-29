@@ -1,6 +1,6 @@
 # Arma la página web (carpeta docs) a partir de app/: agrega configuración, instalación y copia sin conexión.
-import os,shutil,hashlib,json,sys,datetime,glob
-NUM='1.21.0' # número de versión: se sube a mano cuando hay algo grande
+import os,re,shutil,hashlib,json,sys,datetime,glob
+NUM='2.0.0' # número de versión: se sube a mano cuando hay algo grande
 # ---------- Protocolo: ningún juego se publica incompleto ----------
 # Con sala: su invitación (imagen en las tres mesas y mensaje) y su pantalla de "Conectando". Todos: su personaje en las imágenes de compartir la app
 def protocolo(d='app'):
@@ -20,6 +20,18 @@ def protocolo(d='app'):
     F+=[f'{x}: ese nombre de acción ya existe y {f} lo pisa' for i,(x,f) in enumerate(otros) if x in pro or x in [y for y,_ in otros[:i]]]
     # Dos mensajes con la misma clave: el segundo tapa al primero (la pista de Sopa de letras tapó la de Escalera)
     men=[(k,os.path.basename(f)) for f in sorted(glob.glob(d+'/*.js')) for q in re.findall(r'(?:Object\.assign\(RE, \{|const RE = \{)(.*?)\}\)?;',open(f,encoding='utf-8').read(),re.S) for k in re.findall(r'(\w+): "',q)]; F+=[f'{k}: {f} tiene un mensaje con una clave que ya existe, y tapa al otro' for i,(k,f) in enumerate(men) if k in [x for x,_ in men[:i]]]
+    # Una clase que se pone con condición (${x ? "clase" : ""}) y que en app.css ya es otra cosa: la viste de esa otra cosa (pasó con .lle, que pintaba de amarillo la escalera al llegar, y con .rev en Bingo)
+    css=re.sub(r'@keyframes [\w-]+\{(?:[^{}]*\{[^{}]*\})*\}','',L('app.css')); solas={q[1] for m in re.finditer(r'([^{};]+)\{[^}]*\}',css) for x in m[1].split(',') if (q:=re.fullmatch(r'\s*\.([\w-]+)\s*',x))}; BIEN={'pop','pc mine','pc now2','btn rok','ppg top','sdc fi'}
+    for f in sorted(glob.glob(d+'/*.js')):
+        t=open(f,encoding='utf-8').read()
+        for m in re.finditer(r'class="([\w-]+)[\w -]*(\$\{)',t):
+            j=i=m.start(2); n=0
+            while j<min(len(t),i+400) and not(t[j]=='"' and not n): n+=(t[j]=='{')-(t[j]=='}'); j+=1
+            for b in re.findall(r'["\' ]([a-z][a-z0-9-]*)(?=["\' ])',t[i:j]):
+                q=f'{m[1]} {b}'
+                if b in solas and b!=m[1] and b not in BIEN and q not in BIEN: BIEN.add(q); F.append(f'.{b}: {os.path.basename(f)} se la pone a .{m[1]}, y en app.css .{b} ya es otra cosa')
+    # Dos animaciones con el mismo nombre: vale la última y la otra se mueve mal sin avisar (pasó con el 3, 2, 1 y con las letras de Conectando)
+    kf=re.findall(r'@keyframes ([\w-]+)',L('app.css')); F+=[f'{k}: hay dos animaciones con ese nombre en app.css, y la segunda anula a la primera' for k in sorted({k for k in kf if kf.count(k)>1})]
     if len(men)<60: F.append(f'no pude leer los mensajes de error: {len(men)}')
     # Las clases de la página de computadora no se repiten en la app: sus estilos se pisan (pasó con .pcs y las cartas del Poker)
     pcl=lambda f:set(re.findall(r'\bpc[a-z0-9]+\b',' '.join(re.findall(r'class="([^"]*)"',open(f,encoding='utf-8').read())))); F+=[f'.{c}: la usan pc.js y {os.path.basename(f)}, y un estilo pisa al otro' for f in sorted(glob.glob(d+'/*.js')) if not f.endswith('/pc.js') for c in sorted(pcl(f)&pcl(d+'/pc.js'))]
@@ -80,7 +92,15 @@ def vistas(todos,d='app',raiz='.'):
         x=[k for k in F if V.get(j,{}).get(k)!=F[k]]
         if x: M.append(f"{j}: falta mirarlo con {'todas las fiestas' if len(x)==len(F) else ', '.join(x)} (python3 pruebas/juego_fiestas.py {j})")
     return M
-_c,_t,_f=protocolo(); _r,_g=rachas(); _f+=_g; _d,_g=fiestas(); _f+=_g; _f+=vistas(_t)
+# ---------- De noche ----------
+# app/noche.css sale de app/app.css (noche.py) y se guarda ya hecho: si cambian los estilos de día y nadie lo rehace, lo nuevo se queda sin su noche. Está en el README, en "Modo noche"
+def denoche(todos,d='app',raiz='.'):
+    import sys; sys.path.insert(0,raiz); import noche as N
+    L=lambda f:open(f,encoding='utf-8').read(); H=L(d+'/index.html'); F=[] if L(d+'/noche.css')==N.arma(d) else ['cambiaron los estilos y la noche quedó atrás: python3 noche.py']
+    if not re.search(r'href="app\.css"><link rel="stylesheet" href="noche\.css" id="noche" media="not all">\n<script>',H): F.append('index.html: noche.css va justo después de app.css, apagada, y con la línea que la enciende antes de dibujar')
+    f=raiz+'/pruebas/noche_vistas.json'; V=json.load(open(f,encoding='utf-8')) if os.path.exists(f) else []
+    return F+[f'{j}: falta mirarlo de noche (python3 pruebas/noche.py {j}, y ver pruebas/fotos/noche_{j}.png)' for j in sorted(set(todos)-set(V))]
+_c,_t,_f=protocolo(); _r,_g=rachas(); _f+=_g; _d,_g=fiestas(); _f+=_g; _f+=vistas(_t)+denoche(_t)
 if _f: sys.exit('NO SE PUBLICA. Protocolo incompleto:\n  '+'\n  '.join(_f))
 print(f'protocolo completo: {len(_t)} juegos, {len(_c)} con sala, {len(_r)} con racha, {len(_d)} festividades')
 AVI=os.environ.get('TT_AVISOS','https://te-toca-avisos.netlify.app') # quién envía la notificación del reto del día (carpeta avisos)

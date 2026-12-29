@@ -13,7 +13,8 @@
 <meta name="apple-mobile-web-app-title" content="Te Toca">
 <meta name="description" content="Muchos juegos para reuniones familiares, con o sin internet.">
 <meta property="og:title" content="Te Toca"><meta property="og:description" content="Muchos juegos para reuniones familiares, con o sin internet."><meta property="og:image" content="https://redsteinyt.github.io/te-toca/iconos/vista.png">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css"><link rel="stylesheet" href="noche.css" id="noche" media="not all">
+<script>/* de noche, la página nace oscura: sin un destello blanco antes de que cargue lo demás */try{var L=(JSON.parse(localStorage["tetoca.v1"]||"{}").set||{}).luz;if(L=="noche"||L!="dia"&&matchMedia("(prefers-color-scheme:dark)").matches){document.getElementById("noche").media="all";document.documentElement.setAttribute("data-noche","")}}catch(e){}</script>
 </head>
 <body>
 <main id="app"></main>
@@ -48,7 +49,7 @@
 <script src="letras.js"></script>
 <script src="palabrero.js"></script>
 <script src="sudoku.js"></script>
-<script src="sopa.js"></script><script src="popular.js"></script><script src="telefono.js"></script><script src="reversi.js"></script><script src="pesca.js"></script><script src="casino.js"></script><script src="backgammon.js"></script><script src="guia.js"></script><script src="inicio.js"></script><script src="reacciones.js"></script>
+<script src="sopa.js"></script><script src="popular.js"></script><script src="telefono.js"></script><script src="reversi.js"></script><script src="pesca.js"></script><script src="casino.js"></script><script src="backgammon.js"></script><script src="guia.js"></script><script src="inicio.js"></script><script src="reacciones.js"></script><script src="noche.js"></script>
 <script src="avisos.js"></script>
 <script src="juegos.js"></script>
 <script src="app.js"></script>

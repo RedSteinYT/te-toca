@@ -157,12 +157,13 @@ addEventListener("resize", () => { fitStage(); if (!stage.hidden) fitWord(); });
 const quieta = s => ["home", "gcat", "runir", ...Object.values(PANT)].includes(s); // pantallas donde se puede poner la versión nueva sin cortar nada
 // Al abrir Te Toca, una vez por apertura: ¿falta un reto de hoy? Solo aparece donde no corta nada; si se abrió a media partida, espera al inicio.
 // Abrir es también volver después de media hora, o al día siguiente. Cerrarla con la X no la apaga: sale en la próxima apertura
+let NO = { fondo: c => c, control: () => "" }; // noche.js
 let INI = { sale() {}, listo() {}, empieza() {}, vuelve: () => 0 }; // inicio.js
 const REC = { pend: false, ok: false, lee: () => { try { return JSON.parse(sessionStorage.getItem("tt.rec")); } catch { return null; } }, pon: () => { try { sessionStorage.setItem("tt.rec", JSON.stringify([Date.now(), TJ.reto.dia()])); } catch {} },
   abrio: async () => { if (AVI) await AVI.deja(); if (sheet.dataset.k === "lrec") return TJ.reto.falta() ? TJ.reto.abre() : close(); const v = REC.lee(); if (!v || Date.now() - v[0] > 18e5 || v[1] !== TJ.reto.dia()) REC.pend = true; setTimeout(REC.ve, 700); },
   ve: () => { if (!REC.ok || !REC.pend || document.hidden || !sheet.hidden || !stage.hidden || S.scr === "runir" || !quieta(S.scr) || /INPUT/.test((document.activeElement || {}).tagName)) return; REC.pend = false; if (TJ.reto.falta()) TJ.reto.abre(); } };
 const go = s => { if (window.ttNueva && quieta(s)) { S.scr = s; save(); return location.reload(); } $("#toast").classList.remove("on"); corta(); if (s !== S.scr) { AN.limpia(); SND.calla(); BAILE = 0; } if (s !== S.scr) { INI.sale(S.scr); if (S.scr === "gcat") INI.listo(s); if (s === "home") S.cat = null; } S.scr = s; INI.empieza(s); save(); draw(); scrollTo(0, INI.vuelve(s)); if (s === "home" && REC.pend) setTimeout(REC.ve, 700); };
-const theme = c => { document.body.style.background = c; $("meta[name=theme-color]").content = c; };
+const theme = c => { theme.c = c; c = NO.fondo(c); document.body.style.background = c; $("meta[name=theme-color]").content = c; };
 // clave: cambia cuando lo que se ve es otra pantalla, y no solo la misma con algo distinto. LL: lo que se mueve al llegar a cada una
 const LL = {}, clave = () => { const d = RS.d, v = S.vg, l = S.lg; return S.scr !== "rroom" ? S.scr + (S.scr === "vask" && v ? `|${v.r}.${v.i}` : S.scr === "lnight" && l ? `|${l.n}.${l.s}` : S.scr === "qask" && S.qg ? `|${S.qg.n}` : S.scr === "ipass" && S.ig ? `|${S.ig.i}` : S.scr === "kgame" ? `|${K.open}` : S.scr === "lpass" && l ? `|${l.i}` : S.scr === "kpass" && K.g && K.g.round ? `|${K.g.round.n}.${K.g.round.pass}` : "") : !d ? "rcon" : ["r", d.juego, d.consulta ? "c" : d.faltan ? "f" : d.pausa ? "p" : d.fase, d.ronda, d.juego === "probable" ? d.n : d.juego === "trivia" ? d.i : ""].join(":"); };
 function draw() { AN.antes(); FON = FE.fon; theme(FON); (SCR[S.scr] || SCR.home)(); FE.viste(SCR[S.scr] ? S.scr : "home"); const k = clave(); if (AN.despues(k)) { const f = LL[k.split("|")[0]] || LL[k.split(":").slice(0, 3).join(":")]; if (f) f(); } }
@@ -200,7 +201,7 @@ const SCR = {
     S.cat = null;
     app.innerHTML = `<div class="scr home">
       <div class="top htp">${window.TT_WEB ? `<button class="btn white sm shr ins" data-a="insta">${I("M7 2.500h10a1.500 1.500 0 0 1 1.500 1.500v16a1.500 1.500 0 0 1-1.500 1.500H7A1.500 1.500 0 0 1 5.500 20V4A1.500 1.500 0 0 1 7 2.500M12 7v7M9 11.500l3 3 3-3", 24)}Instalar</button>` : ""}${window.TT_PAGINA ? `<button class="btn white sm shr" data-a="share">${I("M12 15V4M8 7.500L12 3.500l4 4M6 12H5v8h14v-8h-1", 24)}Compartir</button>` : "<claude-share></claude-share>"}${window.TT_WEB ? `<button class="ico rcm" data-a="lavcam" aria-pressed="${!!(AVI && AVI.on())}" aria-label="Notificaciones">${I("M6 16.500V11a6 6 0 0 1 12 0v5.500l2 2H4zM10 21.500h4", 26)}</button>` : ""}<button class="ico" data-a="sound" aria-label="${S.set.sound ? "Silenciar" : "Activar sonido"}">${I(S.set.sound ? IC.snd : IC.mute)}</button></div>
-      <div class="hero"><h1 class="word">Te Toca</h1><div class="duo">${T(INK, "side", { arms: "wave" })}${T(RED, "wink", { arms: "up" })}</div></div>
+      <div class="hero"><h1 class="word">Te Toca</h1><div class="duo">${T(INK, "side", { arms: "wave", hat: NO.on && "dormir" })}${T(RED, "wink", { arms: "up" })}</div></div>
       <div class="panel">
         <h2>¿Quiénes juegan hoy?</h2>
         <div class="chips">${S.players.map(p => `<button class="chip" data-a="toggle" data-v="${p.id}" aria-pressed="${!!p.on}">${av(p)}<span>${esc(p.name)}</span></button>`).join("")}
@@ -210,6 +211,7 @@ const SCR = {
         <button class="debt" data-a="khist">${I(CLK, 28)}<span><b>Historial de poker</b><em>${owed() ? `${owed() === 1 ? "Falta 1 pago" : `Faltan ${owed()} pagos`}` : past().length ? "Todo está pagado" : "Aún no hay partidas"}</em></span>${I("M9 5l7 7-7 7")}</button>
         <button class="debt gui" data-a="guia">${I(IC.help, 28)}<span><b>Cómo funciona Te Toca</b><em>Salas, rachas, jugar sin internet</em></span>${I("M9 5l7 7-7 7")}</button>
         ${window.TT_WEB ? `<button class="nver" data-a="nvbusca">${I("M20 11a8 8 0 1 0-2.500 6.500M20 5v6h-6", 22)}<span>Versión ${window.TT_NUM}, ${window.TT_VER}</span><b id="nver">Buscar versión nueva</b></button>` : ""}
+        ${NO.control()}
         <footer class="cred">${T(RED, "yay")}<p>Hecho por <b>RedStein</b></p><nav aria-label="RedStein en internet">${REDES.map(([n, u, d]) => `<a href="${u}" target="_blank" rel="noopener">${I(d, 24)}${n}</a>`).join("")}</nav></footer>
       </div></div>`;
   },
@@ -468,7 +470,7 @@ function fitWord() {
   tx.style.flex = "none"; tx.style.width = maxW + "px"; let s = H * .36;
   for (; s > 16; s *= .93) { w.style.fontSize = s + "px"; if (w.scrollWidth <= maxW + 1 && tx.offsetHeight <= maxH) break; }
 }
-const paint = c => { stage.style.setProperty("--bg", c.bg); stage.style.setProperty("--fg", c.ink); };
+const paint = c => { stage.style.setProperty("--bg", NO.carta(c.bg)); stage.style.setProperty("--fg", NO.letra(c.ink)); };
 function ready() {
   wake(); bigScreen(); lockLand(); stayOn(true);
   R = { st: "wait", left: S.set.time * 1000, sensor: sensorOn(), since: 0 };
@@ -2069,6 +2071,7 @@ if (["umesa", "upasa", "ufin"].includes(S.scr) && !S.ug) S.scr = "home"; if (S.s
 const FORMAS = {}; document.addEventListener("submit", e => { const f = FORMAS[e.target.dataset.f]; if (f) { e.preventDefault(); f(e.target); } });
 let AVI = null; const TJ = window.TTJ({ pkr: { kmueve, kresIn, soles, FELT, brilla: () => LL.kres(), fon: () => FON }, AVI: () => AVI, AN, DORSO, mini, monedas, LL, $, app, S, A, SH, SCR, RV, RJ, RE, PANT, RS, T, I, IC, HAT, FACE, AV, INK, RED, SUN, MINT, BLUE, GREEN, P, XP, UBOT, esc, big, usvg, rcara, go, save, keep, open, close, shutSheet, theme, stayOn, wake, bigScreen, helpBtn, endBtns, modoSeg, enSala, rpanel, rcget, rcput, rcmod, ropt, rcabe, rpill, rfull, rpie, rbarra, ract, toast, SND, buzz, gana, rcorte, here, ly, lightBg, rwake, renv, CATS, sheet, shuffle, compartir, formas: FORMAS, dedo: () => YEMA.on });
 const CONVITE = window.TTINV({ T, FACE, HAT, SUIT, RJ, BOMB, pieza: TJ.pieza, moneda: TJ.rev.moneda, pez: TJ.pes.pez, disco: TJ.bac.disco, INK, RED, SUN, BLUE, GREEN, MINT }); // invita.js
+NO = window.TTNO({ S, A, I, HAT, SND, AN, save, draw, pinta: () => { if (theme.c) { theme(theme.c); FE.viste(SCR[S.scr] ? S.scr : "home"); } } }); // noche.js
 const REA = window.TTREA({ A, S, T, HAT, FACE, I, AV, RS, INK, RED, SUN, BLUE, GREEN, MINT, app, sheet, $, open, close, shutSheet, rdraw, save, keep, esc, renv, toast, SND, AN, buzz }); // reacciones.js
 INI = window.TTINI({ A, S, SCR, T, HAT, FACE, I, IC, SUIT, CARD, TJ, RJ, PANT, CONVITE, app, $, go, save, draw, esc, here, SND, AN, INK, RED, SUN, MINT, BLUE, GREEN }); // inicio.js
 const ESP = window.TTESP({ T, SUIT, AN, SND, CONVITE, TJ, INK, RED, SUN, MINT, BLUE, GREEN }); // espera.js: la escena de cada juego mientras conecta
