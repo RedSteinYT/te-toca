@@ -3,7 +3,7 @@
 import asyncio,subprocess,os,sys
 from playwright.async_api import async_playwright
 EST=open('pruebas/salas_mesas.py').read().split("EST='''")[1].split("'''")[0]
-J=sys.argv[1].split(',') if len(sys.argv)>1 and sys.argv[1] else ['burra','locos','pesca','casino','dados','ludo','cuatro','damas','reversi','ajedrez','naval','bj','misterio','poker']; N=int(sys.argv[2]) if len(sys.argv)>2 else 24; AP='apurado' in sys.argv; M=2 if 0 else 4
+J=sys.argv[1].split(',') if len(sys.argv)>1 and sys.argv[1] else ['burra','locos','pesca','casino','dados','ludo','cuatro','damas','reversi','backgammon','ajedrez','naval','bj','misterio','poker']; N=int(sys.argv[2]) if len(sys.argv)>2 else 24; AP='apurado' in sys.argv; M=2 if 0 else 4
 async def dale(g,m):
   try: await g.click('[data-a=rap][data-v=call]' if m%7!=5 else '[data-a=rap][data-v=fold]',timeout=3000)
   except Exception as e:
@@ -15,7 +15,7 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path='/usr/bin/google-chrome')
     for j in J:
-      nj=2 if j in('cuatro','damas','reversi','ajedrez','naval') else 3; G=[]; ro=0
+      nj=2 if j in('cuatro','damas','reversi','backgammon','ajedrez','naval') else 3; G=[]; ro=0
       for i,nm in enumerate(['Nico','Valentina','Ramiro','Quieta'][:4]):
         c=await b.new_context(user_agent='Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36',viewport=[{'width':390,'height':780},{'width':360,'height':640},{'width':320,'height':568},{'width':390,'height':780}][i],has_touch=True,is_mobile=True,reduced_motion='reduce' if i==3 else 'no-preference'); g=await c.new_page(); g.set_default_timeout(9000); g.on('pageerror',lambda e,j=j:er.append(j+': '+str(e)[:300]))
         await g.route('**/config.js',lambda r:r.fulfill(body='window.TT_SALAS="http://localhost:8795";',content_type='text/javascript')); await g.route('**/app.js',lambda r:r.fulfill(body=aj,content_type='text/javascript')); await g.route('**/juegos.js',lambda r:r.fulfill(body=ju,content_type='text/javascript')); await g.goto('http://localhost:8152')

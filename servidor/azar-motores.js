@@ -1,6 +1,6 @@
 // Salas de los juegos de motores.js: partidas completas con caídas, salidas, gente que llega tarde y reinicios
 const { JUEGOS } = require("./juegos"), MO = require("./motores"), A = require("assert"), R = n => Math.floor(Math.random() * n), el = a => a[R(a.length)];
-const mazo = Array.from({ length: 120 }, (_, i) => "palabra " + i), J = process.argv[2] ? [process.argv[2]] : ["locos", "pesca", "casino", "dados", "cuatro", "damas", "reversi", "naval", "ludo", "bj", "pinta", "misterio", "popular", "tele", "ajedrez"];
+const mazo = Array.from({ length: 120 }, (_, i) => "palabra " + i), J = process.argv[2] ? [process.argv[2]] : ["locos", "pesca", "casino", "dados", "cuatro", "damas", "reversi", "backgammon", "naval", "ludo", "bj", "pinta", "misterio", "popular", "tele", "ajedrez"];
 // Todo juego de motores.js con sala tiene que estar en esa lista. Los de palabras y números se revisan en letras-prueba.js, porque ahí cada quien juega lo suyo
 if (!process.argv[2]) for (const k of Object.keys(MO)) if (MO[k].solo && JUEGOS[k]) A(J.includes(k) || ["escalera", "seis", "sudoku", "sopa"].includes(k), "falta " + k + " en azar-motores.js");
 const M0 = k => ["pinta", "popular", "tele"].includes(k);

@@ -1,15 +1,15 @@
 # Te Toca
 
-Veintinueve juegos para reuniones familiares en un solo celular, o en varios a la vez.
+Treinta juegos para reuniones familiares en un solo celular, o en varios a la vez.
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **1.16.0**
+Versión actual: **1.17.0**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Respuesta popular, Lobo, Dibuja y adivina, y Teléfono malogrado.
 - **De ingenio:** Escalera, Seis intentos, Sudoku y Sopa de letras.
 - **De cartas:** Poker, La Burra, 8 locos, Blackjack, Ve a pescar y Casino.
-- **De mesa:** Misterio en la mansión, Ludo, Dados mentirosos, Bingo, Cuatro en línea, Reversi, Batalla naval, Damas y Ajedrez.
+- **De mesa:** Misterio en la mansión, Ludo, Dados mentirosos, Bingo, Cuatro en línea, Reversi, Batalla naval, Damas, Ajedrez y Backgammon.
 
 Los juegos de mesa y de cartas también se pueden jugar contra la app.
 
@@ -78,6 +78,18 @@ Son dos reglas opcionales, apagadas de entrada, que se acuerdan antes de reparti
 - **Si terminan en especial** (2, 8, J, Q o K) y no quedan cartas, no se gana: se roba otra.
 
 En la mano, las cartas que pueden salir con otras se ven dobles. Al tocar una se levanta y muestra con cuáles sigue; las demás salen de un toque, como siempre. `python3 pruebas/locos.py` lo juega con el dedo y en sala.
+
+## Backgammon
+
+Una carrera de a dos con 15 fichas cada uno. Las reglas y la app rival están en `motores.js` (`backgammon`), y las pantallas en `app/backgammon.js`.
+
+- **El tablero va de pie,** para que las fichas se vean y se toquen bien en un celular. Cada quien ve su casa abajo a la derecha; entre dos con el mismo celular, no gira.
+- **Reglas:** para empezar cada uno tira un dado y sale el mayor con los dos. Hay que usar todos los dados que se pueda y, si solo entra uno, el mayor. Con dobles se juega cuatro veces. Una ficha sola se come y va a la barra, y hay que entrarla antes de mover otra. Se sacan fichas cuando las 15 están en casa. Ganar sin que el rival saque ninguna es gammon, y backgammon si además le queda una en la barra o en la casa contraria. No tiene el dado de apuestas.
+- **Al tocar una ficha se marcan todos los lugares a donde llega,** también usando varios dados seguidos. Si solo hay uno, va de un toque. Hasta tocar "Listo" se puede deshacer.
+- **La app** tiene tres niveles. El difícil mira además qué puede contestar su rival con cada tirada.
+- **En sala** juegan dos y los demás miran.
+
+`python3 pruebas/backgammon.py` lo juega tocando. En `servidor/motores-prueba.js`, las jugadas posibles de miles de tiradas se comparan con las de otra versión de las reglas escrita aparte.
 
 ## Casino
 

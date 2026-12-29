@@ -56,7 +56,7 @@ async def revisa(js):
       mal=[]; er=[]; filas=[]; hubo=set(); junta={}
       c=await b.new_context(viewport={'width':393,'height':820},has_touch=True,is_mobile=True,reduced_motion='reduce',locale='es-PE',timezone_id='America/Lima',service_workers='block'); await c.add_init_script(AZ); g=await c.new_page(); g.set_default_timeout(5000); g.on('pageerror',lambda e:er.append(str(e)[:250])); await g.clock.install(time='2027-03-10T15:00:00-05:00'); await g.clock.pause_at('2027-03-10T15:00:05-05:00')
       for f,t in(('festivos.js',fj),('app.js',aj),('juegos.js',ju),('config.js','window.TT_SALAS="http://localhost:8799";window.TT_PAGINA="https://redsteinyt.github.io/te-toca/";window.TT_AVISOS="";window.TT_WEB=true;window.TT_VER="x";window.TT_NUM="x";')): await g.route('**/'+f,sirve(t))
-      nom=N[:2] if j in('cuatro','damas','reversi','ajedrez','naval') else N[:6]
+      nom=N[:2] if j in('cuatro','damas','reversi','backgammon','ajedrez','naval') else N[:6]
       async def abre():
         await g.goto('http://localhost:8214/config.js'); await g.evaluate("N=>{localStorage.clear();localStorage['tetoca.v1']=JSON.stringify({players:N.map((n,i)=>({id:i+1,name:n,on:true,c:i%8})),nid:30,scr:'home',set:{},yo:'Lola',ver:'x'})}",nom); await g.goto('http://localhost:8214/'); await asyncio.sleep(.4); await g.clock.run_for(600)
       await abre(); PATS=await g.evaluate("Object.fromEntries(Object.entries(window.TTFE.ultimo.F).filter(([k,f])=>f.pat).map(([k,f])=>[k,f.pat[0]]))")

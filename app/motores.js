@@ -290,6 +290,58 @@ const MO = (() => {
     ver: g => ({ ...g, cu: rv.cu(g.t), movs: g.turno ? rv.movs(rv.de(g.t), g.orden.indexOf(g.turno)).map(m => m.i) : [] })
   };
 
+  /* ================= Backgammon ================= */
+  // Cada quien cuenta las puntas desde su casa: f[k][0] es su punta 1 y f[k][23] la 24; f[k][24] es la barra. La punta p de uno es la 23 - p del otro. Lo que falta para 15 ya salió
+  const bgm = (() => {
+    const SAL = () => { const a = Array(25).fill(0); a[23] = 2; a[12] = 5; a[7] = 3; a[5] = 5; return a; }, suma = a => a.reduce((x, y) => x + y, 0), fuera = a => 15 - suma(a), pasos = a => a.reduce((x, n, i) => x + n * (i + 1), 0);
+    const va = (Y, E, de, d) => { // a dónde llega: -1 si sale del tablero, null si no puede
+      if (!Y[de] || Y[24] && de !== 24) return null; const a = de - d; if (a >= 0) return E[23 - a] > 1 ? null : a; for (let i = 6; i < 25; i++) if (Y[i]) return null; if (a === -1) return -1; for (let i = de + 1; i < 6; i++) if (Y[i]) return null; return -1;
+    };
+    const haz = (Y, E, de, a) => { Y = Y.slice(); Y[de]--; if (a >= 0) { Y[a]++; if (E[23 - a] === 1) { E = E.slice(); E[23 - a] = 0; E[24]++; } } return [Y, E]; };
+    const D = da => [...new Set(da)], menos = (da, d) => { const i = da.indexOf(d); return [...da.slice(0, i), ...da.slice(i + 1)]; };
+    const tope = (Y, E, da, M = new Map()) => { // cuántos dados se pueden usar como máximo
+      if (!da.length || !suma(Y)) return 0; const k = Y.join() + "|" + E[24] + "|" + E.join("") + "|" + da.join(); if (M.has(k)) return M.get(k); let m = 0; for (const d of D(da)) { for (let i = 24; i >= 0 && m < da.length; i--) { const a = va(Y, E, i, d); if (a != null) m = Math.max(m, 1 + tope(...haz(Y, E, i, a), menos(da, d), M)); } if (m === da.length) break; } M.set(k, m); return m;
+    };
+    // Las jugadas que valen con los dados que quedan: hay que usar todos los que se pueda, y si solo entra uno de los dos, el mayor
+    const legal = (Y, E, da) => { const M = new Map(), t = tope(Y, E, da, M), r = []; if (!t) return r; for (const d of D(da)) for (let i = 24; i >= 0; i--) { const a = va(Y, E, i, d); if (a != null && 1 + tope(...haz(Y, E, i, a), menos(da, d), M) === t) r.push({ de: i, d, a }); } if (t === 1 && D(da).length > 1) { const x = Math.max(...r.map(m => m.d)); return r.filter(m => m.d === x); } return r; };
+    // Una ficha puede seguir con otro dado en el mismo toque: todos los lugares a donde llega, con los dados que gasta
+    const llega = (Y, E, da, de) => { const r = new Map(); (function f(Y, E, da, i, p) { for (const m of legal(Y, E, da)) if (m.de === i) { const q = [...p, m.d]; if (!r.has(m.a) || r.get(m.a).length > q.length) r.set(m.a, q); if (m.a >= 0) f(...haz(Y, E, i, m.a), menos(da, m.d), m.a, q); } })(Y, E, da, de, []); return r; };
+    // Todas las posiciones a las que se puede llegar con la tirada, y la primera jugada de cada una
+    const finales = (Y, E, da, tm = 4000) => { const R1 = new Map(), V = new Set(), t = tope(Y, E, da); (function f(Y, E, da, n, p) { const k = Y.join() + "|" + E.join() + "|" + da.length; if (V.has(k) || R1.size > tm) return; V.add(k); if (n === t || !suma(Y)) { const q = Y.join() + "|" + E.join(); if (!R1.has(q)) R1.set(q, { Y, E, p }); return; } for (const m of legal(Y, E, da)) f(...haz(Y, E, m.de, m.a), menos(da, m.d), n + 1, p || m); })(Y, E, da, 0, null); return [...R1.values()]; };
+    const TIR = []; for (let a = 1; a < 7; a++) for (let b = a; b < 7; b++) TIR.push([a, b, a === b ? 1 : 2]);
+    // De cuántas de las 36 tiradas alcanzan a una ficha sola que está a esa distancia
+    const DIR = [0, 11, 12, 14, 15, 15, 17, 6, 6, 5, 3, 2, 3]; const alc = n => n < 13 ? DIR[n] : { 15: 1, 16: 1, 18: 1, 20: 1, 24: 1 }[n] || 0;
+    const nota = (Y, E) => { // qué tan buena queda la mesa para Y cuando le toca al otro
+      const py = pasos(Y), pe = pasos(E); if (!suma(Y)) return 1e4 + (fuera(E) ? 0 : 500); let v = (pe - py) * 1; let my = -1, me = -1; for (let i = 24; i >= 0; i--) { if (my < 0 && Y[i]) my = i; if (me < 0 && E[i]) me = i; } if (my + me < 23) return v * 1.6 + (fuera(Y) - fuera(E)) * 6 - Y.slice(0, 6).reduce((s, n, i) => s + (n > 3 ? (n - 3) * 1.5 : 0) + (n ? 0 : i < 4 ? .7 : 0), 0) - Y.slice(6, 24).reduce((s, n, i) => s + n * .4 * (i > 5 ? 1.5 : 1), 0); // ya se cruzaron: es una carrera
+      let casa = 0; for (let i = 0; i < 6; i++) if (Y[i] > 1) casa++; let casE = 0; for (let i = 0; i < 6; i++) if (E[i] > 1) casE++;
+      for (let i = 0; i < 24; i++) { if (Y[i] === 1) { let p = 0; const mio = 23 - i; for (let j = mio + 1; j < 25; j++) if (E[j]) p = Math.max(p, 0) + alc(j - mio) * (1 - p / 36) * (j === 24 ? 1.1 : 1); v -= Math.min(33, p) / 36 * (24 - i) * (.8 + casE * .22) + (i < 6 ? 2 : 0); } else if (Y[i] > 1) { v += [3, 4, 7, 9, 11, 10, 8, 5, 4, 3, 2, 2, 1, 1, 1, 2, 2, 3, 5, 7, 7, 5, 2, 0][i] * .9; if (Y[i] > 3) v -= (Y[i] - 3) * 1.6; } }
+      let s = 0, mx = 0; for (let i = 0; i < 24; i++) { s = Y[i] > 1 ? s + 1 : 0; mx = Math.max(mx, s); } let atras = 0; for (let i = 18; i < 25; i++) atras += E[i]; v += mx > 2 ? (mx - 2) * (4 + atras * 2) : 0; v += E[24] * (9 + casa * 5) - Y[24] * (9 + casE * 5); return v;
+    };
+    const mejor = (Y, E, da) => { let b = null, m = -1e9; for (const f of finales(Y, E, da, 700)) { const n = nota(f.Y, f.E); if (n > m) { m = n; b = f; } } return [b, m]; };
+    const piensa = (Y, E, da, niv, az) => { // la primera jugada de lo que conviene
+      const F = finales(Y, E, da).map(f => ({ ...f, n: nota(f.Y, f.E) })).sort((a, b) => b.n - a.n); if (!F.length) return null; if (niv < 2) return F[az(3) ? Math.min(F.length - 1, az(Math.max(1, Math.ceil(F.length * .6)))) : 0].p; if (niv < 3 || F.length < 2) return F[F.length > 1 && !az(6) ? 1 : 0].p;
+      const T1 = F.slice(0, 4).filter(f => f.n > F[0].n - 14); if (T1.length < 2) return F[0].p; let b = T1[0], m = -1e9; for (const f of T1) { let s = 0; for (const [x, y, w] of TIR) { const [, r] = mejor(f.E, f.Y, x === y ? [x, x, x, x] : [y, x]); s += w * (r === -1e9 ? nota(f.E, f.Y) : r); } if (-s / 36 > m) { m = -s / 36; b = f; } } return b.p; // el difícil mira además qué puede contestar el otro con cada tirada
+    };
+    return { SAL, suma, fuera, pasos, va, haz, menos, tope, legal, llega, finales, nota, piensa };
+  })();
+  const backgammon = { ...dos,
+    crear(ids, cfg, az) { let a, b; do { a = az(6) + 1; b = az(6) + 1; } while (a === b); const q = a > b ? 0 : 1, g = { orden: [...ids], f: [bgm.SAL(), bgm.SAL()], turno: ids[q], fase: "mueve", tir: [Math.max(a, b), Math.min(a, b)], da: [Math.max(a, b), Math.min(a, b)], de: [], fin: null }; ev(g, "abre", ids[q], { d: [a, b] }); return g; }, // cada uno tira un dado: empieza el mayor, con los dos
+    yo: (g, id) => { const k = g.orden.indexOf(id); return [g.f[k], g.f[1 - k], k]; },
+    pon(g, k, Y, E) { g.f = k ? [E, Y] : [Y, E]; },
+    mover(g, id, x, az) {
+      if (g.fin) return "tarde"; if (x.a === "rendir") return this.rinde(g, id); if (g.turno !== id) return "noturno"; let [Y, E, k] = this.yo(g, id); const otro = g.orden[1 - k];
+      if (x.a === "tira") { if (g.fase !== "tira") return "yatiraste"; const a = az(6) + 1, b = az(6) + 1; g.tir = [a, b]; g.da = a === b ? [a, a, a, a] : [Math.max(a, b), Math.min(a, b)]; g.de = []; const e = ev(g, "tira", id, { d: [a, b] }); if (bgm.legal(Y, E, g.da).length) g.fase = "mueve"; else { e.no = 1; g.da = []; g.turno = otro; } return; }
+      if (g.fase !== "mueve") return "tiradado";
+      if (x.a === "deshace") { if (!g.de.length) return "nadades"; const q = g.de.at(-1); g.de = g.de.slice(0, -1); g.f = q.f; g.da = q.da; ev(g, "deshace", id, q.m); return; }
+      if (x.a === "listo") { if (bgm.legal(Y, E, g.da).length) return "faltamover"; g.turno = otro; g.fase = "tira"; g.da = []; g.de = []; ev(g, "listo", id); return; }
+      if (x.a !== "mueve" || !Array.isArray(x.d) || !x.d.length || x.d.length > 4 || !Number.isInteger(x.de) || x.de < 0 || x.de > 24) return "mal";
+      const f0 = g.f, d0 = g.da, p = [], h = []; let i = x.de, da = g.da; for (const d of x.d) { const m = i >= 0 && bgm.legal(Y, E, da).find(q => q.de === i && q.d === d); if (!m) { if (p.length) return "nopuede"; return !Y[i] ? "nofichas" : Y[24] && i !== 24 ? "enbarra" : "nopuede"; } h.push(m.a >= 0 && E[23 - m.a] === 1 ? 1 : 0); [Y, E] = bgm.haz(Y, E, i, m.a); da = bgm.menos(da, d); i = m.a; p.push(i); }
+      this.pon(g, k, Y, E); g.da = da; g.de = [...g.de, { f: f0, da: d0, m: { de: x.de, p, h } }]; const e = ev(g, "mueve", id, { de: x.de, p, h, d: x.d }); if (!bgm.suma(Y)) { g.fin = { g: [id], k: bgm.fuera(E) ? "normal" : E.slice(18).some(n => n) ? "triple" : "doble" }; g.turno = null; g.de = []; } else if (!bgm.legal(Y, E, da).length) e.ya = 1;
+    },
+    solo(g, id, az, niv = 2) { if (g.fase === "tira") return this.mover(g, id, { a: "tira" }, az); const [Y, E] = this.yo(g, id), m = bgm.piensa(Y, E, g.da, niv, az); return this.mover(g, id, m && g.da.length ? { a: "mueve", de: m.de, d: [m.d] } : { a: "listo" }, az); },
+    ver(g, id) { const { de, ...o } = g, t = g.turno && g.fase === "mueve" ? bgm.legal(...this.yo(g, g.turno).slice(0, 2), g.da) : []; return { ...o, des: de.length, mov: t, ya: g.fase === "mueve" && !g.fin && !t.length, pas: g.f.map(bgm.pasos), sal: g.f.map(bgm.fuera) }; }
+  };
+
   /* ================= Batalla naval ================= */
   const BAR = [5, 4, 3, 3, 2], celdas = (b, l) => Array.from({ length: l }, (_, k) => b.h ? b.y * 10 + b.x + k : (b.y + k) * 10 + b.x), cabe = (b, l) => Number.isInteger(b.x) && Number.isInteger(b.y) && b.x >= 0 && b.y >= 0 && (b.h ? b.x + l <= 10 && b.y < 10 : b.y + l <= 10 && b.x < 10);
   const flota = az => { for (;;) { const F = [], u = new Set(); for (const l of BAR) { for (let q = 0; q < 99; q++) { const b = { x: az(10), y: az(10), h: az(2) }; if (cabe(b, l) && celdas(b, l).every(c => !u.has(c))) { celdas(b, l).forEach(c => u.add(c)); F.push(b); break; } } } if (F.length === 5) return F; } };
@@ -771,6 +823,6 @@ const MO = (() => {
       const y = g.j[id]; return { m: g.m, dia: g.dia, nv: g.nv, t: SOP.T[g.t][0], n: g.n, b: g.b, orden: g.orden, turno: null, fin: g.fin, ev: g.ev, w: g.w.map((q, i) => ({ x: q.x, q: g.h[i], ...(g.h[i] != null || g.fin ? { a: q.a, z: q.z } : {}) })), yo: y ? { p: y.p, ya: y.ya, pi: y.pi != null && g.h[y.pi] == null ? g.w[y.pi].a : null } : null, r: Object.fromEntries(g.orden.map(i => [i, { q: this.lleva(g, i), fn: g.j[i].ya }])), tot: g.w.length, lim: g.lim };
     }
   };
-  return { locos, pesca, casino, dados, cuatro, damas, ajedrez, reversi, naval, ludo, bj, pinta, misterio, escalera, seis, popular, tele, sudoku, sopa: sopaL, U: { varias, subida, sopa, lineas, mayus, FEAS, SOP, suerte, VEC, tablero, DI, HOJA, dicho, llana, limpia, iguales, veci, camino, difs, cam, marca, R, S, val, palo, num, BAR, celdas, cabe, SEG, abs, PTA, PAS, DIR, MAPA, ANC, VES, INI, esPas, TODAS, aj, dam, rv, cas, llano, suma } };
+  return { locos, pesca, casino, dados, cuatro, damas, ajedrez, reversi, backgammon, naval, ludo, bj, pinta, misterio, escalera, seis, popular, tele, sudoku, sopa: sopaL, U: { varias, subida, sopa, lineas, mayus, FEAS, SOP, suerte, VEC, tablero, DI, HOJA, dicho, llana, limpia, iguales, veci, camino, difs, cam, marca, R, S, val, palo, num, BAR, celdas, cabe, SEG, abs, PTA, PAS, DIR, MAPA, ANC, VES, INI, esPas, TODAS, aj, dam, rv, bgm, cas, llano, suma } };
 })();
 if (typeof module !== "undefined") module.exports = MO;
