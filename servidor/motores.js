@@ -814,7 +814,7 @@ const MO = (() => {
     mover(g, id, x, az) {
       if (g.fin) return "tarde"; const j = g.j[id]; if (!j) return "miras"; if (j.ya) return "yalisto";
       if (x.a === "listo") { j.ya = true; ev(g, "rinde", id); if (g.orden.every(i => g.j[i].ya)) this.cierra(g); return; }
-      if (x.a === "pista") { if (g.m !== "solo" || g.dia) return "sinpista"; if (j.pi != null && g.h[j.pi] == null) return "yapista"; if (j.p >= 3) return "sinpistas"; j.pi = uno(g.h.flatMap((q, i) => q == null ? [i] : []), az); j.p++; return void ev(g, "pista", id, { i: j.pi, a: g.w[j.pi].a }); }
+      if (x.a === "pista") { if (g.m !== "solo" || g.dia) return "sinpista"; if (j.pi != null && g.h[j.pi] == null) return "yamarque"; if (j.p >= 3) return "sinpistas"; j.pi = uno(g.h.flatMap((q, i) => q == null ? [i] : []), az); j.p++; return void ev(g, "pista", id, { i: j.pi, a: g.w[j.pi].a }); }
       if (x.a !== "halla") return "mal"; const i = g.w.findIndex(q => q.a === x.i && q.z === x.f || q.a === x.f && q.z === x.i); if (i < 0) return "noesta"; if (g.h[i] != null) return "yahallada";
       g.h[i] = id; ev(g, "halla", id, { i, a: g.w[i].a, z: g.w[i].z }); if (!this.faltan(g)) { if (g.m === "solo") j.ok = true; this.cierra(g); }
     },

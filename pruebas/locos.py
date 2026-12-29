@@ -26,7 +26,7 @@ async def main():
     # el ajuste
     for w,h in ((393,820),(320,568)):
       g=await cel(w,h); await g.evaluate("AA.locos()"); await g.wait_for_timeout(200); ok(f'{w}: empieza apagado',await g.get_attribute('[data-k=ee][data-v="0"]','aria-pressed')=='true' and 'una carta por turno' in await g.inner_text('#app')); await g.locator('[data-k=ee][data-v="1"]').tap(); await g.wait_for_timeout(150); ok(f'{w}: se enciende y lo explica','varias cartas en un turno' in await g.inner_text('#app')); await g.locator('.mre').scroll_into_view_if_needed(); await foto(g,f'{w}_ajuste'); await g.reload(); await g.wait_for_timeout(300); ok(f'{w}: y se queda guardado',await g.get_attribute('[data-k=ee][data-v="1"]','aria-pressed')=='true')
-      await g.locator('[data-a=ghow]').tap(); await g.wait_for_timeout(250); await g.locator('.how section',has_text='Escalera, opcional').scroll_into_view_if_needed(); await foto(g,f'{w}_ayuda'); await g.locator('.sh .btn').last.tap(); await g.context.close()
+      await g.locator('[data-a=ghow]').tap(); await g.wait_for_timeout(250); await g.locator('.how section',has_text='Tirar varias, opcional').scroll_into_view_if_needed(); await foto(g,f'{w}_ayuda'); await g.locator('.sh .btn').last.tap(); await g.context.close()
     ALTO='document.querySelector(".kpanel").getBoundingClientRect().top+"|"+document.querySelector(".um [data-fl=\'9c#1\']").getBoundingClientRect().top'
     for w,h in ((393,820),(360,640),(320,568)):
       t=str(w); g=await cel(w,h)

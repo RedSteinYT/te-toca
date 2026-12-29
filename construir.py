@@ -1,6 +1,6 @@
 # Arma la página web (carpeta docs) a partir de app/: agrega configuración, instalación y copia sin conexión.
 import os,shutil,hashlib,json,sys,datetime,glob
-NUM='1.18.0' # número de versión: se sube a mano cuando hay algo grande
+NUM='1.19.0' # número de versión: se sube a mano cuando hay algo grande
 # ---------- Protocolo: ningún juego se publica incompleto ----------
 # Con sala: su invitación (imagen en las tres mesas y mensaje) y su pantalla de "Conectando". Todos: su personaje en las imágenes de compartir la app
 def protocolo(d='app'):
@@ -10,9 +10,14 @@ def protocolo(d='app'):
     gru=J[J.index('const GRU = '):]; gru=gru[:gru.index('\n')]; todos=set(re.findall(r'"(\w+)"',''.join(re.findall(r'\[("\w+"(?:, "\w+")*)\]\]',gru))))
     esc=lambda t:(lambda q:set(re.findall(r'"(\w+)"',q[:q.index('\n    }')])))(I[I.index('// '+t):]); el=I[I.index('EL = {'):]; el=set(re.findall(r'(\w+): \[\(?\w*\)? ?=>|(\w+): \[f =>',el[:el.index('\n  };')])); el={x or y for x,y in el}
     F=[f'{j}: falta {q}' for q,h,n in(('su invitación de sala (G en invita.js)',set(re.findall(r'^    (\w+): \{ f: \[',I,re.M)),con),('su pantalla de Conectando (E en espera.js)',set(re.findall(r'^    (\w+): \{ son:',E,re.M)),con),('su personaje (EL en invita.js)',el,todos),('salir en la imagen de la combi',esc('La combi'),todos),('salir en la imagen de Se fue la luz',esc('Se fue la luz'),todos)) for j in sorted(n-h)]
+    # Lo que comparten los juegos se explica una sola vez, en la guía. Cada ayuda dice arriba cuántos juegan y cómo, y cuenta solo lo suyo
+    U=L("guia.js"); de=U[U.index("const DE = {"):]; de=set(re.findall(r'(\w+): "',de[:de.index("\n  const DATO")])); F+=[f'{j}: falta cuántos juegan y cómo, para su "Cómo se juega" (DE en guia.js)' for j in sorted(todos-de)]
     # Dos juegos con el mismo nombre de acción: el segundo anula al primero sin avisar (pasó con Lobo y Escalera)
     B=''.join(re.findall(r'^(?:const A = |Object\.assign\(A, )\{$.*?^\}\)?;',A,re.M|re.S)); pro=set(re.findall(r'(?:^  |[;})\]\w"], )(\w+): (?:async )?(?:\(|\w+ =>)',B,re.M)); otros=[(x,os.path.basename(f)) for f in sorted(glob.glob(d+'/*.js')) for x in re.findall(r'\bA\.(\w+) = (?!=)',open(f,encoding='utf-8').read())]
     F+=[f'{x}: ese nombre de acción ya existe y {f} lo pisa' for i,(x,f) in enumerate(otros) if x in pro or x in [y for y,_ in otros[:i]]]
+    # Dos mensajes con la misma clave: el segundo tapa al primero (la pista de Sopa de letras tapó la de Escalera)
+    men=[(k,os.path.basename(f)) for f in sorted(glob.glob(d+'/*.js')) for q in re.findall(r'(?:Object\.assign\(RE, \{|const RE = \{)(.*?)\}\)?;',open(f,encoding='utf-8').read(),re.S) for k in re.findall(r'(\w+): "',q)]; F+=[f'{k}: {f} tiene un mensaje con una clave que ya existe, y tapa al otro' for i,(k,f) in enumerate(men) if k in [x for x,_ in men[:i]]]
+    if len(men)<60: F.append(f'no pude leer los mensajes de error: {len(men)}')
     # Las clases de la página de computadora no se repiten en la app: sus estilos se pisan (pasó con .pcs y las cartas del Poker)
     pcl=lambda f:set(re.findall(r'\bpc[a-z0-9]+\b',' '.join(re.findall(r'class="([^"]*)"',open(f,encoding='utf-8').read())))); F+=[f'.{c}: la usan pc.js y {os.path.basename(f)}, y un estilo pisa al otro' for f in sorted(glob.glob(d+'/*.js')) if not f.endswith('/pc.js') for c in sorted(pcl(f)&pcl(d+'/pc.js'))]
     # Un celular que aún no se actualizó no puede entrar a la sala de un juego que no conoce: el servidor le pide actualizar (PIDE en server.js)
@@ -39,7 +44,7 @@ def rachas(d='app',yo=None,raiz='.'):
         o=trozo(J+'\n'+T,f'\n  alta("{j}"','\n  });'); n=re.search(r'\bn: "([^"]+)"',o); n=n[1] if n else '?'; pi,mu=trozo(piel,f'\n    {j}: [','\n    ]'),trozo(mun,f'\n    {j}: [','\n    ]'); lle=trozo(V,'const lleva =',';')
         for b,q in((len(set(lista(nom,j)))==n8,f'{n8} nombres de etapa distintos (NOMB en racha.js)'),
           (pi.count('\n      { c: ')==n8-1 and '[null' in pi,f'el traje de su mascota en las {n8} etapas (PIEL en racha.js)'),(len(re.findall(r'\n      \{ (?:m|b): ',mu))==n8,f'su mundo en las {n8} etapas (MUNDO en racha.js)'),(f'{j}:' in base,'el color de su mascota (BASE en racha.js)'),
-          (f'cuadroDia("{j}"' in o,'el reto del día y su racha en los ajustes (cuadroDia)'),(f'bandaR("{j}"' in o,'la racha en la pantalla final (bandaR)'),(f'MA("{j}", "yay"' in o,'su mascota evolucionada en la pantalla final (MA)'),('"Tu racha", RACHT' in o,'"Tu racha" en Cómo se juega (RACHT)'),
+          (f'cuadroDia("{j}"' in o,'el reto del día y su racha en los ajustes (cuadroDia)'),(f'bandaR("{j}"' in o,'la racha en la pantalla final (bandaR)'),(f'MA("{j}", "yay"' in o,'su mascota evolucionada en la pantalla final (MA)'),('K.retos()' in L(d+'/guia.js') and 'lista: () => Object.keys(DIARIO)' in T,'su racha en la guía y en su ayuda (K.retos en guia.js)'),
           (f'TJ.reto.mascota("{j}"' in E,'su mascota evolucionada en la pantalla de Conectando (espera.js)'),(f'"{j}"' in lle,'abrir el reto desde la notificación (lleva en avisos.js)'),('RETO.fichas()' in trozo(V,'A.lavcam =','\n') and 'Object.keys(DIARIO)' in trozo(T,'fichas: () =>','\n'),'su ficha en la campana, para elegir si se lo recuerdan (RETO.fichas en A.lavcam)'),
           (f'{j}: "{n}"' in jue,'su nombre en la notificación, igual que en el juego (JUEGO en construir.py)'),(len(set(lista(dice,j)))==n8,f'una frase de notificación por etapa (DICE en construir.py)'),
           (all(os.path.exists(f'{raiz}/iconos/aviso/{j}-{i}.{x}') for i in range(n8) for x in('png','jpg')),'los dibujos de su notificación: python3 pruebas/dibujos_aviso.py'),(f"'{j}':" in trozo(P,'ACABA={','}'),'su forma de terminar el reto (ACABA en pruebas/rachas.py)')):

@@ -4,7 +4,7 @@ Treinta juegos para reuniones familiares en un solo celular, o en varios a la ve
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **1.18.0**
+Versión actual: **1.19.0**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Respuesta popular, Lobo, Dibuja y adivina, y Teléfono malogrado.
 - **De ingenio:** Escalera, Seis intentos, Sudoku y Sopa de letras.
@@ -228,7 +228,9 @@ Un juego nuevo no se publica hasta cumplir con todo esto:
 6. Que se vea bien en todas las fechas: un día normal y con cada festividad.
 7. Si tiene sala, la versión mínima del celular en `PIDE` (`servidor/server.js`) y la nueva en `ver` (`app/app.js`): un celular que todavía no se actualizó recibe el aviso de hacerlo, en lugar de entrar a un juego que no conoce.
 
-`construir.py` comprueba que existan las piezas de los puntos 2, 3, 4 y 7, y que el juego esté anotado en el punto 6. Si falta algo, dice qué y no arma la página.
+8. Su "Cómo se juega", corto: solo lo propio de ese juego, con cada texto en dos o tres líneas. Lo que comparten todos (salas, turnos, jugar solo, racha, sin internet) vive una sola vez en la guía, `app/guia.js`; ahí mismo se anota en `DE` cuántos juegan y cómo.
+
+`construir.py` comprueba que existan las piezas de los puntos 2, 3, 4, 7 y 8, y que el juego esté anotado en el punto 6. Si falta algo, dice qué y no arma la página.
 
 ### Cómo se mira un juego en cada fecha
 
@@ -263,7 +265,7 @@ Un juego con reto diario cumple además con todo esto. La regla es una: **todo l
 11. La pantalla final: la mascota, la racha que sube y la celebración a pantalla completa, con sonido, al cambiar de etapa.
 12. La imagen para compartir el logro.
 13. Su pantalla de "Conectando".
-14. "Tu racha" en Cómo se juega.
+14. Su racha en la guía "Cómo funciona Te Toca" y el acceso directo desde su ayuda. Sale solo al agregarlo a `DIARIO`.
 
 **La notificación**
 

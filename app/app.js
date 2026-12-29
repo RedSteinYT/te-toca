@@ -207,6 +207,7 @@ const SCR = {
         <button class="debt unir" data-a="runir">${I("M10 4H5v16h5M10 12h10M16 8l4 4-4 4", 28)}<span><b>Unirme a una sala</b><em>Con el código de otro celular</em></span>${I("M9 5l7 7-7 7")}</button>
         <h2>Elige un juego</h2><div class="gtab">${TJ.GRU.map(([k, t]) => `<button data-a="gru" data-v="${k}">${t.replace(/^De (.)/, (_, c) => c.toUpperCase())}</button>`).join("")}</div>${TJ.GRU.map(([k, t, L]) => `<h2 id="gru-${k}">${t}</h2><div class="games">${L.map(j => CARD[j] ? CARD[j](n) : TJ.tarjeta(j)).join("")}</div>`).join("")}
         <button class="debt" data-a="khist">${I(CLK, 28)}<span><b>Historial de poker</b><em>${owed() ? `${owed() === 1 ? "Falta 1 pago" : `Faltan ${owed()} pagos`}` : past().length ? "Todo está pagado" : "Aún no hay partidas"}</em></span>${I("M9 5l7 7-7 7")}</button>
+        <button class="debt gui" data-a="guia">${I(IC.help, 28)}<span><b>Cómo funciona Te Toca</b><em>Salas, rachas, jugar sin internet</em></span>${I("M9 5l7 7-7 7")}</button>
         ${window.TT_WEB ? `<button class="nver" data-a="nvbusca">${I("M20 11a8 8 0 1 0-2.500 6.500M20 5v6h-6", 22)}<span>Versión ${window.TT_NUM}, ${window.TT_VER}</span><b id="nver">Buscar versión nueva</b></button>` : ""}
         <footer class="cred">${T(RED, "yay")}<p>Hecho por <b>RedStein</b></p><nav aria-label="RedStein en internet">${REDES.map(([n, u, d]) => `<a href="${u}" target="_blank" rel="noopener">${I(d, 24)}${n}</a>`).join("")}</nav></footer>
       </div></div>`;
@@ -394,20 +395,21 @@ const SH = {
       ${S.mine.length ? `<button class="btn ink" data-a="close">Listo</button>` : ""}`);
   },
   how() {
-    open("how", "Cómo se juega", `<ul class="how">
-      <li>${T(RED, "up", { arms: "hold", phone: GREEN })}<span>Ponte el celular en la frente, echado y con la pantalla hacia los demás.</span></li>
-      <li>${T(INK, "side", { arms: "wave" })}<span>Te dan pistas <b>hablando</b>, sin decir la palabra, o <b>con mímica</b>, sin hablar. Lo eligen antes de empezar.</span></li>
-      <li>${T(GREEN, "yay", { arms: "up" })}<span><b>¿Acertaste?</b> Gira la pantalla hacia el techo.</span></li>
-      <li>${T("#B57A00", "down")}<span><b>¿No sale?</b> Gira la pantalla hacia el piso y pasa a otra.</span></li></ul>
-      <p>Después de cada giro, vuelve a ponerlo derecho para ver la siguiente palabra.</p><button class="btn ink" data-a="close">Entendido</button>`);
+    TJ.hoja("how", "charadas", [
+      [T(RED, "up", { arms: "hold", phone: GREEN }), "En la frente", "Ponte el celular en la frente, echado y con la pantalla hacia los demás."],
+      [T(INK, "side", { arms: "wave" }), "Las pistas", "Te las dan <b>hablando</b>, sin decir la palabra, o <b>con mímica</b>, sin hablar. Lo eligen antes."],
+      [T(GREEN, "yay", { arms: "up" }), "¿Acertaste?", "Gira la pantalla hacia el <b>techo</b>."],
+      [T("#B57A00", "down"), "¿No sale?", "Gírala hacia el <b>piso</b> y pasa a otra."],
+      [T(BLUE, "side"), "Después de cada giro", "Vuelve a ponerla derecha para ver la siguiente."]]);
   },
   ihow() {
-    open("ihow", "Cómo se juega", `<ul class="how">
-      <li>${T(INK, "side")}<span>El celular pasa por todos. Cada uno ve en secreto la <b>misma palabra</b>, menos el impostor.</span></li>
-      <li>${T(GREEN, "wink", { arms: "wave" })}<span>Por turnos, digan <b>una palabra relacionada</b>. Ni muy obvia ni muy rara.</span></li>
-      <li>${T(RED, "mask")}<span>El impostor <b>disimula</b> y trata de descubrir cuál es.</span></li>
-      <li>${T("#B57A00", "up", { arms: "up" })}<span>Voten. Si lo atrapan, todavía puede ganar si <b>adivina la palabra</b>.</span></li></ul>
-      <p>Si ganan los inocentes, 1 punto para cada uno. Si gana el impostor, 2 puntos para él.</p><div class="ej"><b>Con varios celulares</b><p>Cada uno ve su palabra en el suyo y el voto es secreto. Se vota cuando lo pide más de la mitad, y si hay empate no sale nadie. Al impostor descubierto le toca escribir la palabra: tiene un solo intento. Si alguien se va, los demás votan si siguen: el empate termina la partida, y también si no llegan al mínimo.</p></div><button class="btn ink" data-a="close">Entendido</button>`);
+    TJ.hoja("ihow", "impostor", [
+      [T(INK, "side"), "La palabra", "Cada uno ve en secreto la <b>misma palabra</b>, menos el impostor."],
+      [T(GREEN, "wink", { arms: "wave" }), "Las pistas", "Por turnos, digan <b>una palabra relacionada</b>: ni muy obvia ni muy rara."],
+      [T(RED, "mask"), "El impostor", "<b>Disimula</b> y trata de descubrir cuál es."],
+      [T("#B57A00", "up", { arms: "up" }), "La votación", "Si lo atrapan, todavía puede ganar si <b>adivina la palabra</b>."],
+      [T(BLUE, "yay"), "Los puntos", "Si ganan los inocentes, 1 para cada uno. Si gana el impostor, 2 para él."],
+      [T("#7A4BD8", "yay", { arms: "up" }), "En salas", "Se vota en secreto, cuando lo pide más de la mitad. Si hay empate, no sale nadie. El impostor descubierto escribe la palabra, con un solo intento."]]);
   },
   tilt() {
     const on = G.live;
@@ -779,12 +781,13 @@ const kwon = r => { const w = r.winners[0], sum = a => a.reduce((x, y) => PK.r2(
 const kval = (v, x) => { const n = PK.r2(Number(String(v).replace(",", "."))); return n > 0 ? n : x; };
 Object.assign(SH, {
   khow() {
-    open("khow", "Cómo se juega", `<ul class="how">
-      <li>${T(INK, "side", { arms: "wave" })}<span>Cada uno recibe <b>2 cartas</b> secretas. En la mesa se voltean <b>5</b> para todos: tres, una y una.</span></li>
-      <li>${T(GREEN, "up", { arms: "up" })}<span>Gana la <b>mejor mano de 5</b>, combinando las tuyas con las de la mesa.</span></li>
-      <li>${T(RED, "wink")}<span>Antes de cada volteada se apuesta: <b>pasar</b>, <b>pagar</b> lo que falta, <b>subir</b>, <b>all-in</b> (todo) o <b>retirarse</b>.</span></li>
-      <li>${T("#B57A00", "side")}<span>Las <b>ciegas</b> son apuestas obligatorias de los dos que siguen al que reparte. Así siempre hay algo en juego.</span></li></ul><div class="ej"><b>Contra la app</b><p>Juegas tú solo, con fichas de mentira, y nada va al historial. Todos empiezan con 1,000. Puedes jugar hasta que quede uno, con ciegas que suben cada 6 rondas, o sin final, para practicar. Los rivales solo ven sus cartas y las de la mesa.</p></div><div class="ej"><b>Con varios celulares</b><p>Cada uno tiene sus cartas y apuesta desde el suyo. La mesa se voltea sola y la app dice quién ganó. Si alguien se queda sin conexión, después de 30 segundos pasa o se retira solo. Si alguien se va, los demás votan si siguen: el empate termina la partida, y también si no llegan al mínimo.</p></div>
-      <button class="btn sun" data-a="khands">Ver qué mano gana</button><div style="margin-top:16px"><button class="btn ink" data-a="close">Entendido</button></div>`);
+    TJ.hoja("khow", "poker", [
+      [T(INK, "side", { arms: "wave" }), "Las cartas", "Cada uno recibe <b>2</b> en secreto. En la mesa se voltean <b>5</b> para todos: tres, una y una."],
+      [T(GREEN, "up", { arms: "up" }), "Quién gana", "La <b>mejor mano de 5</b>, combinando las tuyas con las de la mesa."],
+      [T(RED, "wink"), "Apostar", "Antes de cada volteada: <b>pasar</b>, <b>pagar</b> lo que falta, <b>subir</b>, <b>all-in</b> (todo) o <b>retirarse</b>."],
+      [T("#B57A00", "side"), "Las ciegas", "Son apuestas obligatorias de los dos que siguen a quien reparte."],
+      [T(BLUE, "side", { hat: "poker" }), "Contra la app", "Con 1,000 fichas de mentira, y nada va al historial. Hasta que quede uno, con ciegas que suben cada 6 rondas, o sin final."],
+      [T("#7A4BD8", "yay", { arms: "up" }), "En salas", "La mesa se voltea sola y la app dice quién ganó. Si alguien pierde la señal, a los 30 segundos pasa o se retira solo."]], `<button class="btn sun hma" data-a="khands">Ver qué mano gana</button>`);
   },
   ksee() { const R = K.g.round, L = [...R.order].sort((a, b) => (b === R.turn) - (a === R.turn)); open("ksee", "¿Quién eres?", `<p>Toca tu nombre para ver tus cartas.</p><div class="rows lt gy tap">${L.map(id => `<button data-a="kask" data-v="${id}">${kav(id)}<span class="nm"><b>${kname(id)}</b>${id === R.turn ? "<span>Es su turno</span>" : ""}</span>${I("M9 5l7 7-7 7")}</button>`).join("")}</div>`); },
   kask(id) { open("kask", `¿Seguro que eres ${kname(id)}?`, `<div style="display:grid;place-items:center">${T(AV[P(id).c % AV.length], "side", { cls: "ask" })}</div><p style="text-align:center;margin:10px 0 18px">Que nadie más mire la pantalla.</p><div style="display:grid;gap:16px"><button class="btn sun" data-a="kmine" data-v="${id}">Sí, soy ${kname(id)}</button><button class="btn white" style="box-shadow:inset 0 0 0 3px ${INK}" data-a="close">No, volver</button></div>`); },
@@ -929,11 +932,11 @@ const bvuela = l => { AN.mueve(".hot .bomb", [{ translate: `${l * 70}vw -30px`, 
 LL.bboom = () => { const n = bafter(S.bg.hit); AN.late(".bl>div:first-child .hearts", 620, 1.4, 460); if (AN.si()) SND.en(700, n ? "ay" : "pierde"); };
 const onRed = id => { const c = AV[P(id).c % AV.length]; return c; };
 Object.assign(SH, {
-  bhow() { open("bhow", "Cómo se juega", `<ul class="how">
-      <li>${T(INK, "side", { arms: "wave" })}<span>Sale una consigna y se enciende la mecha. Quien tiene el celular <b>responde en voz alta</b>.</span></li>
-      <li>${T(GREEN, "wink", { arms: "up" })}<span><b>Toca la bomba</b> y pasa el celular al siguiente. No vale repetir respuestas.</span></li>
-      <li>${BOMB("#141A40", "up")}<span>Nadie sabe cuándo explota: el tiempo es <b>secreto</b> y cambia en cada ronda. A quien le explote, pierde una vida.</span></li>
-      <li>${T(RED, "yay")}<span>Si una respuesta no convence, el grupo decide y la bomba <b>regresa</b>. Gana el último en pie.</span></li></ul><button class="btn ink" data-a="close">Entendido</button>`); },
+  bhow() { TJ.hoja("bhow", "bomba", [
+      [T(INK, "side", { arms: "wave" }), "La mecha", "Sale una consigna y quien tiene el celular <b>responde en voz alta</b>."],
+      [T(GREEN, "wink", { arms: "up" }), "Pásala", "<b>Toca la bomba</b> y dale el celular al siguiente. No vale repetir respuestas."],
+      [BOMB("#141A40", "up"), "¡Bum!", "Nadie sabe cuándo explota: el tiempo es <b>secreto</b>. A quien le explote, pierde una vida."],
+      [T(RED, "yay"), "¿No convence?", "El grupo decide y la bomba <b>regresa</b>. Gana el último en pie."]]); },
   bwho() { const g = S.bg; open("bwho", "¿Quién tenía la bomba?", `<div class="chips" style="margin:14px 0">${blive().map(i => `<button class="chip" data-a="bhit" data-v="${i}" aria-pressed="${g.hit === i}">${av(P(i))}<span>${esc(P(i).name)}</span></button>`).join("")}</div>`); }
 });
 const bround = () => { const g = S.bg, [a, b] = FUSE[S.set.bfuse]; g.n++; g.h = []; g.hit = null; g.on = false; g.total = g.left = (a + Math.random() * (b - a)) * 1000; g.beat = 850 + Math.random() * 350; g.curve = .8 + Math.random() * 1.8; bdraw(); go("bready"); };
@@ -1019,12 +1022,12 @@ Object.assign(SCR, {
       <div class="rank">${r.map(x => `<div>${T(TEAMS[x.i][1], x.s === r[0].s ? "yay" : "side")}<span>${TEAMS[x.i][0]}</span><strong>${xsign(x.s)}</strong></div>`).join("")}</div>${endBtns("xstart", "Revancha", "xsetup")}</div>`;
   }
 });
-SH.xhow = () => open("xhow", "Cómo se juega", `<ul class="how">
-    <li>${T(INK, "side", { arms: "wave" })}<span>Uno ve la palabra y se la <b>describe a su equipo</b> hablando. No vale hacer gestos, deletrear, traducir ni decir una parte de ella.</span></li>
-    <li>${T(RED, "shh")}<span>Tampoco puede decir las <b>prohibidas</b> ni sus derivadas. Su equipo sí puede decir lo que quiera.</span></li>
-    <li>${T(BLUE, "left", { arms: "up" })}<span>Alguien del otro equipo <b>vigila la pantalla</b>. Si se escapa una prohibida, pierden 1 punto.</span></li></ul>
-  <div class="ej"><b>Ejemplo: PLAYA</b><p class="no">Prohibidas: mar, arena, sol, verano, bañarse</p><p><b>Pista:</b> “Fuimos en enero, con sombrilla, y volvimos rojos como camarones”.</p><p><b>Equipo:</b> “¿La piscina?”</p><p><b>Pista:</b> “No, donde hay olas y venden helados”.</p><p><b>Equipo:</b> “¡La playa!”</p></div>
-  <p>Cada acierto suma 1. Pasar no resta, pero solo hay 3 por turno.</p><button class="btn ink" style="margin-top:14px" data-a="close">Entendido</button>`);
+SH.xhow = () => TJ.hoja("xhow", "tabu", [
+    [T(INK, "side", { arms: "wave" }), "Las pistas", "<b>Descríbele</b> la palabra a tu equipo. No vale hacer gestos, deletrear, traducir ni decir una parte de ella."],
+    [T(RED, "shh"), "Las prohibidas", "Tampoco esas, ni sus derivadas. Tu equipo sí puede decir lo que quiera."],
+    [T(BLUE, "left", { arms: "up" }), "Quien vigila", "Alguien del otro equipo mira la pantalla. Si se te escapa una prohibida, pierden 1 punto."],
+    [T(GREEN, "yay"), "Los puntos", "Cada acierto suma 1. Pasar no resta, pero solo hay 3 por turno."],
+    [T(SUN, "side"), "Un ejemplo", "<b>PLAYA</b>, sin decir mar, arena, sol, verano ni bañarse: “Fuimos en enero, con sombrilla, y volvimos rojos como camarones”."]]);
 Object.assign(A, {
   tabu: () => { if (here().length < 4) { toast(S.players.length > 3 ? "Marca al menos 4 jugadores" : "Agrega al menos 4 jugadores"); if (S.players.length < 4) A.people(); return; } go("xsetup"); },
   xsetup: () => { S.xg = null; go("xsetup"); }, xhow: () => SH.xhow(),
@@ -1111,11 +1114,12 @@ function qtitles(g = S.qg) {
   R.forEach(x => { const t = x.tags.find(k => !used.has(k)) || x.tags[0]; if (t) { used.add(t); x.title = RASGO[t]; x.why = x.h.filter(k => k.r === t).at(-1).t; } else x.title = ["Expediente limpio", "Nadie le señaló nada. Sospechoso."]; }); return R;
 }
 Object.assign(SH, {
-  qhow() { open("qhow", "Cómo se juega", `<ul class="how">
-      <li>${T(INK, "side", { arms: "wave" })}<span>Alguien lee la frase en voz alta. Piensen rápido a quién le queda.</span></li>
-      <li>${DEDO(SUN)}<span>A la cuenta de tres, <b>todos señalan a la vez</b>. También vale señalarse a uno mismo.</span></li>
-      <li>${T(RED, "meh", { arms: "up" })}<span>Quien reciba <b>más dedos</b> se lleva la frase. Puede defenderse o confesar.</span></li>
-      <li>${T(GREEN, "yay", { hat: "mias" })}<span>Al final cada uno recibe <b>un título</b>. Nadie gana ni pierde: es para reírse.</span></li></ul><div class="ej"><b>Con varios celulares</b><p>En vez de señalar, cada uno vota en secreto desde el suyo. El resultado sale cuando votan todos o se acaba el tiempo. Si alguien se va, los demás votan si siguen: el empate termina la partida, y también si no llegan al mínimo.</p></div><button class="btn ink" data-a="close">Entendido</button>`); },
+  qhow() { TJ.hoja("qhow", "probable", [
+      [T(INK, "side", { arms: "wave" }), "La frase", "Alguien la lee en voz alta. Piensen rápido a quién le queda."],
+      [DEDO(SUN), "¡Señalen!", "A la cuenta de tres, <b>todos a la vez</b>. También vale señalarse a uno mismo."],
+      [T(RED, "meh", { arms: "up" }), "Más dedos", "Esa persona se lleva la frase. Puede defenderse o confesar."],
+      [T(GREEN, "yay", { hat: "mias" }), "El título", "Al final cada uno recibe el suyo. Nadie gana ni pierde: es para reírse."],
+      [T("#7A4BD8", "yay", { arms: "up" }), "En salas", "En vez de señalar, votan en secreto. El resultado sale cuando votan todos o se acaba el tiempo."]]); },
   qmine() { open("qmine", "Nuestras frases", `<p><b>¿Quién es más probable que…</b></p><form class="field" data-f="qmine"><input id="qin" maxlength="80" placeholder="se robe el pavo" autocomplete="off" aria-label="Completa la frase"><button class="btn sun">Agregar</button></form>
       <div class="qown">${qown().map((x, i) => `<div><span>${esc(x)}</span><button data-a="qdel" data-v="${i}" aria-label="Borrar">${I(IC.trash, 22)}</button></div>`).join("") || `<p>Aún no hay frases. Las bromas internas son las mejores.</p>`}</div><button class="btn ink" data-a="close">Listo</button>`); }
 });
@@ -1224,14 +1228,14 @@ Object.assign(SCR, {
       <div class="rows lt" style="margin-top:18px">${r.map((p, i) => `<div><strong style="width:1.3em;text-align:center">${i + 1}</strong>${T(vcol(p), i ? "side" : "yay", { cls: "av" })}<div class="nm"><b>${esc(vname(p))}</b><span>${p.bad} ${p.bad === 1 ? "error" : "errores"}, ${p.pass} sin responder, ${vsec(p.ms)}</span></div><strong style="font-size:28px">${p.ok}</strong></div>`).join("")}</div>${endBtns("vstart", "Revancha", "vsetup")}</div>`;
   }
 });
-SH.vhow = () => open("vhow", "Cómo se juega", `<div class="how vhw">
-    <section><h3>En todos los modos</h3><p>Elige la respuesta correcta entre cuatro antes de que se acabe el tiempo. <b>Paso</b> no cuenta como error, pero gasta el tiempo completo. Si sales de la app a media pregunta, te toca otra.</p></section>
-    <section>${T(MINT, "side", { hat: "birrete" })}<div><h3>Solo</h3><p>Las preguntas salen una tras otra y juegas contra <b>tu récord</b>. Hay uno por cada cantidad de preguntas y tiempo.</p></div></section>
-    <section>${T(BLUE, "side", { arms: "wave" })}<div><h3>Cada uno</h3><p>Responden <b>por turnos</b>. En cada vuelta, a todos les toca la misma categoría y dificultad, con preguntas distintas.</p></div></section>
-    <section><span class="vduo">${T(RED, "side")}${T(BLUE, "wink")}</span><div><h3>Equipos</h3><p>Igual que Cada uno, pero por equipo. En cada vuelta responde <b>alguien distinto</b> y su equipo puede ayudar.</p></div></section>
-    <section>${T(PURP, "yay", { arms: "wave" })}<div><h3>Varios celulares</h3><p>Todos responden <b>la misma pregunta a la vez</b>. Acertar da entre 500 y 1000 puntos: mientras más rápido, más. Gana quien suma más puntos. Si alguien se va, los demás votan si siguen: el empate termina la partida, y también si no llegan al mínimo.</p></div></section>
-    <section>${T(GREEN, "up", { arms: "up" })}<div><h3>Quién gana en un solo celular</h3><p>Más <b>aciertos</b>. Si empatan, menos <b>errores</b>. Si siguen igual, menos <b>tiempo</b>. El récord se decide igual.</p></div></section>
-    <section><h3>¿Pregunta discutida?</h3><p>En Cada uno y Equipos, <b>Anular y cambiar</b> la reemplaza por otra.</p></section></div><button class="btn ink" data-a="close">Entendido</button>`);
+SH.vhow = () => TJ.hoja("vhow", "trivia", [
+    [T(SUN, "side", { arms: "wave" }), "Responde", "Elige entre cuatro antes de que se acabe el tiempo. <b>Paso</b> no es error, pero gasta todo el tiempo. Si sales de la app, te toca otra."],
+    [T(MINT, "side", { hat: "birrete" }), "Solo", "Juegas contra <b>tu récord</b>. Hay uno por cada cantidad de preguntas y tiempo."],
+    [T(BLUE, "side", { arms: "wave" }), "Cada uno", "<b>Por turnos</b>, con la misma categoría y dificultad para todos en cada vuelta."],
+    [`<span class="vduo">${T(RED, "side")}${T(BLUE, "wink")}</span>`, "Equipos", "Igual, pero en cada vuelta responde <b>alguien distinto</b> y su equipo ayuda."],
+    [T(PURP, "yay", { arms: "wave" }), "En salas", "<b>Todos a la vez.</b> Cada acierto da entre 500 y 1000 puntos: mientras más rápido, más."],
+    [T(GREEN, "up", { arms: "up" }), "Quién gana", "En un celular, quien tenga más <b>aciertos</b>. Si empatan, menos errores, y después menos tiempo."],
+    [T(RED, "meh"), "¿Pregunta discutida?", "En Cada uno y Equipos, <b>Anular y cambiar</b> pone otra."]]);
 Object.assign(A, {
   trivia: () => { if (enSala("trivia")) rwake(); go("vsetup"); },
   vmode: v => { const n = here().length; if (v === "uno" && n < 2) return toast("Marca al menos 2 jugadores en el inicio"); if (v === "equipos" && n < 4) return toast("Para equipos, marca al menos 4 jugadores"); S.set.vmode = v; keep(); },
@@ -1391,14 +1395,13 @@ Object.assign(SCR, {
       <button class="btn white sm" style="margin-top:14px" data-a="llog">Ver qué pasó cada noche</button>${endBtns("lagain", "Otra partida", "lsetup")}</div>`;
   }
 });
-SH.lhow = () => open("lhow", "Cómo se juega", `<div class="how vhw lhw">
-    <section><h3>La idea</h3><p>Hay lobos escondidos entre los aldeanos. Una persona <b>administra</b>: maneja el celular, lo sabe todo y no recibe personaje.</p></section>
-    <section><h3>Reparto</h3><p>El celular pasa una sola vez para que cada uno vea su personaje. Luego se queda con quien administra.</p></section>
-    <section>${lim("lobo")}<div><h3>De noche</h3><p>Todos cierran los ojos. La app dice a quién llamar y qué leer. Los lobos, que <b>se conocen desde el reparto</b>, eligen a una <b>víctima</b> y los personajes especiales actúan señalando, en silencio.</p></div></section>
-    <section>${lim("aldeano")}<div><h3>De día</h3><p>Se anuncia quién cayó, debaten y <b>votan señalando</b>. El más señalado sale. Los que salen ya no hablan.</p></div></section>
-    <section><h3>Quién gana</h3><p><b>El pueblo</b>, si saca a todos los lobos. <b>Los lobos</b>, cuando son tantos como el resto.</p></section>
-    ${["vidente", "cazador", "bruja", "nina", "protector", "alcalde"].map(k => `<section>${lim(k)}<div><h3>${LR[k][0]}</h3><p>${{ bruja: "Tiene una poción para salvar a la víctima y otra para eliminar a alguien. Cada una se usa una sola vez.", nina: "Puede espiar con los ojos entreabiertos cuando despiertan los lobos, sin señalar. No puede hacerse pasar por uno: ellos ya saben quiénes son. Si la descubren, pueden elegirla.", alcalde: "Lo eligen el primer día y rompe los empates. Si cae, nombra a otro. Es un cargo: también tiene su personaje secreto." }[k] || LR[k][1]}</p></div></section>`).join("")}
-    <section>${lim("cupido")}<div><h3>Cupido y los enamorados</h3><p>La primera noche enamora a dos, que se conocen entre sí. Si uno cae, el otro también. Si uno es lobo y el otro no, solo ganan <b>quedando los dos al final</b>.</p></div></section></div><button class="btn ink" data-a="close">Entendido</button>`);
+SH.lhow = () => TJ.hoja("lhow", "lobo", [
+    [T("#8A93B8", "lobo", { hat: "lobo" }), "La idea", "Hay lobos escondidos entre los aldeanos. Alguien <b>administra</b>: maneja el celular, lo sabe todo y no recibe personaje."],
+    [T(BLUE, "side", { phone: GREEN }), "Reparto", "El celular pasa una sola vez, para que cada uno vea su personaje."],
+    [lim("lobo"), "De noche", "Todos cierran los ojos y la app dice a quién llamar. Los lobos, que <b>ya se conocen</b>, señalan a una <b>víctima</b>, y los personajes especiales actúan. Todo en silencio."],
+    [lim("aldeano"), "De día", "Se anuncia quién cayó, debaten y <b>votan señalando</b>. El más señalado sale, y quien sale ya no habla."],
+    [T(GREEN, "yay", { arms: "up" }), "Quién gana", "<b>El pueblo</b>, si saca a todos los lobos. <b>Los lobos</b>, cuando son tantos como el resto."],
+    ...["vidente", "cazador", "bruja", "nina", "protector", "alcalde", "cupido"].map(k => [lim(k), LR[k][0], { bruja: "Una poción salva a la víctima y otra elimina a alguien. Cada una se usa una sola vez.", nina: "Puede espiar con los ojos entreabiertos cuando despiertan los lobos, sin señalar ni hacerse pasar por uno. Si la descubren, pueden elegirla.", alcalde: "Lo eligen el primer día y rompe los empates. Si cae, nombra a otro. También tiene su personaje secreto.", cupido: "La primera noche enamora a dos, que se conocen entre sí. Si uno cae, el otro también. Si uno es lobo y el otro no, solo ganan <b>si quedan los dos</b>." }[k] || LR[k][1]])], "", "lhw");
 Object.assign(A, {
   lobo: () => { if (here().length < 6) { toast(S.players.length > 5 ? "Marca al menos 6: 5 jugadores y quien administra" : "Agrega al menos 6: 5 jugadores y quien administra"); if (S.players.length < 6) A.people(); return; } if (here().length > 19) return toast("Máximo 19: 18 jugadores y quien administra"); if (!pre.lobo) (pre.lobo = new Image()).src = "hojas/lobo.webp"; go("lsetup"); },
   lsetup: () => { S.lg = null; if (here().length < 6) return A.home(); go("lsetup"); }, lhow: () => SH.lhow(), ladmin: v => { S.set.ladm = +v; keep(); },
@@ -1522,13 +1525,13 @@ Object.assign(SCR, {
       <div class="foot"><button class="btn" data-a="nshout">¡Bingo!</button></div></div>`;
   }
 });
-SH.nhow = () => open("nhow", "Cómo se juega", `<div class="how vhw">
-    <section>${T(BLUE, "yay", { arms: "up" })}<div><h3>Con internet</h3><p>Alguien crea una <b>sala</b> y los demás entran con su código de 4 letras. Los dibujos salen en todos los celulares y la app revisa al ganador. Si alguien se va, los demás votan si siguen: el empate termina la partida, y también si queda una sola persona.</p></div></section>
-    <section><h3>Sin internet</h3><p>Un celular <b>canta</b> y otro por persona <b>juega</b>. No se conectan: los une un código de 5 números.</p></section>
-    <section>${T(SUN, "yay", { arms: "wave" })}<div><h3>Cantar</h3><p>Crea la partida, comparte el código y va mostrando los dibujos, a mano o en automático.</p></div></section>
-    <section>${T(RED, "side", { hat: "bingo" })}<div><h3>Jugar</h3><p>Escribe el código y recibe un <b>cartón al azar</b>. Toca cada dibujo cuando lo canten. Se pueden tener hasta 4 cartones por celular.</p></div></section>
-    <section><h3>Cómo se gana</h3><p><b>Línea:</b> una fila, columna o diagonal. <b>Cuatro esquinas:</b> las de las puntas. <b>Cartón lleno:</b> todo. Si eligen varios, se juegan en ese orden.</p></section>
-    <section>${T(GREEN, "up", { arms: "up" })}<div><h3>¡Bingo!</h3><p>En una sala, basta con tocar <b>¡Bingo!</b>. Sin internet, tócalo y di el número de tu cartón: quien canta lo escribe y la app lo revisa.</p></div></section></div><button class="btn ink" data-a="close">Entendido</button>`);
+SH.nhow = () => TJ.hoja("nhow", "bingo", [
+    [T(BLUE, "yay", { arms: "up" }), "En una sala", "Los dibujos salen en todos los celulares y la app revisa al ganador."],
+    [T(INK, "side"), "Sin internet", "Un celular <b>canta</b> y otro por persona <b>juega</b>. Los une un código de 5 números."],
+    [T(SUN, "yay", { arms: "wave" }), "Cantar", "Crea la partida, comparte el código y muestra los dibujos, a mano o en automático."],
+    [T(RED, "side", { hat: "bingo" }), "Jugar", "Recibes un <b>cartón al azar</b>. Toca cada dibujo cuando lo canten. Puedes tener hasta 4 cartones."],
+    [T(PURP, "wink"), "Cómo se gana", "<b>Línea:</b> una fila, columna o diagonal. <b>Cuatro esquinas:</b> las de las puntas. <b>Cartón lleno:</b> todo. Si eligen varios, se juegan en ese orden."],
+    [T(GREEN, "up", { arms: "up" }), "¡Bingo!", "Toca el botón. Sin internet, di además el número de tu cartón, y quien canta lo revisa."]]);
 const nbola = (s, h) => { SND.bolillero(); AN.mueve(s, [{ translate: `0 -${h}`, rotate: "-160deg", easing: "cubic-bezier(.5,0,.9,.6)" }, { translate: "0 0", rotate: "0deg", offset: .5, easing: "cubic-bezier(.2,.6,.5,1)" }, { translate: "0 -7%", rotate: "7deg", offset: .68, easing: "cubic-bezier(.5,0,.9,.6)" }, { translate: "0 0", rotate: "0deg", offset: .84 }, { translate: "0 -2%", offset: .92 }, { translate: "0 0", rotate: "0deg" }], { d: 560, e: "linear", libre: 1 }); }; // el dibujo cae como una bolilla
   const nsella = i => { SND.sello(); AN.mueve(`.ncart.my button:nth-child(${i + 1}) u`, [{ scale: 2.4, rotate: "-35deg", opacity: 0 }, { scale: .9, rotate: "4deg", opacity: 1, offset: .6 }, { scale: 1, rotate: "0deg" }], { d: 230, libre: 1 }); AN.mueve(`.ncart.my button:nth-child(${i + 1})`, [{ scale: 1 }, { scale: .93 }, { scale: 1 }], { d: 200, at: 90, libre: 1 }); }, nfila = l => l.forEach((i, k) => AN.brinca(`.ncart.my button:nth-child(${i + 1})`, 200 + k * 80, 14, 420)); // marcar es dar un sello; la línea completa salta en ola
 const nadd = b => { let k; do k = 1000 + Math.floor(Math.random() * 9000); while (b.cards.some(c => c.num === k)); b.cards.push({ num: k, m: [] }); };
@@ -2043,12 +2046,11 @@ Object.assign(SCR, {
 RV.burra = d => { const v = { ...d.b, yo: d.yo, lim: d.lim, off: d.jug.filter(j => !j.on).map(j => j.id) }; theme(UBG); RS.unue = RS.unue2; app.innerHTML = `<div class="full ktab rkt ums" style="--bg:${UBG};--fg:#fff">${rcabe("La Burra", v.turno === d.yo ? "¡Te toca!" : `Quedan ${v.orden.filter(i => v.cu[i]).length} con cartas`)}${rpill()}${umesaIn(v)}</div>`; if (RS.unue) uanima(v); RS.unue = RS.unue2 = 0; };
 LL.ufin = LL["r:burra:fin"] = () => rebuzna(() => app, 4);
 RV.burraFin = d => { const p = Object.fromEntries(d.jug.map(j => [j.id, j.p])); rfull(SUN, INK, `${rcabe("Fin de la ronda", "La Burra")}${rpill()}${ufinIn(d.b.burra, d.b.sal, d.yo)}${utabla(d.b.sal, d.b.burra, p)}`, rpie("Otra ronda")); };
-SH.uhow = () => open("uhow", "Cómo se juega", `<div class="how vhw">
-    <section>${BURRA()}<div><h3>De qué trata</h3><p>La Burra es el <b>as de espadas</b>. Nadie gana: quien se queda sin cartas <b>se salva</b>, y el último, con La Burra en la mano, <b>pierde</b>.</p></div></section>
-    <section>${T(SUN, "side", { arms: "wave" })}<div><h3>La escalera</h3><p>Se reparten todas las cartas. Entre todos arman <b>una sola escalera, de un palo a la vez y siempre hacia arriba</b>. Quien tenga el as de ese palo lo baja y empieza. En espadas se empieza con el 2, porque el as es La Burra. Al llegar al rey sigue otro palo, al azar.</p></div></section>
-    <section>${T(GREEN, "wink")}<div><h3>Tu turno</h3><p>Baja la carta que sigue, y la siguiente, y todas las que puedas. Cuando no la tengas, <b>róbale una</b> al jugador anterior, sin verla. <b>¿Acertaste?</b> Se baja y sigues jugando. <b>¿Fallaste?</b> Te quedas con esa carta y termina tu turno.</p></div></section>
-    <section>${T(BLUE, "side", { phone: GREEN })}<div><h3>Un celular</h3><p>Sin internet. Juegas <b>contra la app</b>, o <b>entre ustedes</b> pasando el celular: antes de cada turno se tapan las cartas.</p></div></section>
-    <section>${T(PURP, "yay", { arms: "up" })}<div><h3>Varios celulares</h3><p>De 2 a 12 personas, cada una con sus cartas. Si alguien pierde la conexión, la app juega por esa persona. Si alguien se va, los demás votan si siguen y sus cartas se reparten; el empate termina la partida.</p></div></section></div><button class="btn ink" data-a="close">Entendido</button>`);
+SH.uhow = () => TJ.hoja("uhow", "burra", [
+    [BURRA(), "De qué trata", "La Burra es el <b>as de espadas</b>. Quien se queda sin cartas <b>se salva</b>; el último, con ella en la mano, <b>pierde</b>."],
+    [T(SUN, "side", { arms: "wave" }), "La escalera", "Entre todos arman <b>un palo a la vez, del as al rey</b>. Empieza quien tenga el as; en espadas, el 2. Al llegar al rey sigue otro palo, al azar."],
+    [T(GREEN, "wink"), "Tu turno", "Baja todas las cartas que sigan. Cuando no tengas la que toca, <b>róbale una</b> al jugador anterior, sin verla. Si sirve, se baja y sigues; si no, te la quedas y termina tu turno."],
+    [T("#7A4BD8", "meh"), "Si alguien se va", "Sus cartas se reparten entre los que siguen."]]);
 Object.assign(A, {
   burra: () => { if (enSala("burra")) rwake(); go("uset"); }, uset: () => { upara(); S.ug = null; go("uset"); }, uhow: () => SH.uhow(),
   ustart: () => {
