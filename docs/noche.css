@@ -919,4 +919,4 @@ svg[stroke="#1F2A6B"]{stroke:var(--tx)}
 input::placeholder,textarea::placeholder{color:#9AA5DF;opacity:1}.ncode input::placeholder{color:#7D89C6}
 .uh i.va{background:#F7F0DF}
 /* el gorro de dormir no toca las letras del logo: en pantallas bajas la copa se achata, y en las muy bajas se lo quita */
-.copa{transform-origin:60px 41px}@media(max-height:790px){.copa{transform:scale(1,.68)}}@media(max-height:560px),(min-width:560px) and (max-height:920px){.gorro{display:none}}
+.copa{transform-origin:60px 41px}@media(max-height:850px),(min-width:420px) and (max-height:920px){.copa{transform:scale(1,.82)}}@media(max-height:790px),(min-width:420px) and (max-height:860px){.copa{transform:scale(1,.68)}}@media(max-height:560px),(min-width:440px) and (max-height:860px),(min-width:560px) and (max-height:920px){.gorro{display:none}}
