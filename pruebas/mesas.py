@@ -1,7 +1,7 @@
 # Juega cada juego nuevo contra la app y pasando el celular; toma pantallas en dos tamaños
 import asyncio,subprocess,os,sys
 from playwright.async_api import async_playwright
-O='/tmp/m_'; J=(sys.argv[1].split(',') if len(sys.argv)>1 and sys.argv[1] else ['locos','pesca','dados','cuatro','damas','reversi','ajedrez','naval','ludo','bj','pinta','misterio']); TAM=[(390,780),(320,568)] if 'dos' in sys.argv else [(390,780)]
+O='/tmp/m_'; J=(sys.argv[1].split(',') if len(sys.argv)>1 and sys.argv[1] else ['locos','pesca','casino','dados','cuatro','damas','reversi','ajedrez','naval','ludo','bj','pinta','misterio']); TAM=[(390,780),(320,568)] if 'dos' in sys.argv else [(390,780)]
 PASO='''()=>{const m=SS.gm;if(SS.scr==='gfin')return 'fin';if(SS.scr==='gpasa'){document.querySelector('[data-a=gver]').click();return 'pasa'}if(!m||SS.scr!=='gmesa')return SS.scr;const M=MO[m.j],q=M.quien(m.g),id=m.app?'uyo':M.abierto?q[0]:m.ve;if(!q.includes(id))return M.auto(m.g)?'auto':'espera';const n=m.g.ev.n;return {n,f:m.g.fase||'',id}}'''
 AUTO='''()=>{const m=SS.gm,M=MO[m.j],id=m.app?'uyo':M.abierto?M.quien(m.g)[0]:m.ve,g2=JSON.parse(JSON.stringify(m.g));let x=null;const o=M.mover;M.mover=function(g,i,mv,az){if(!x)x=mv;return o.call(this,g,i,mv,az)};try{M.solo(g2,id,n=>Math.random()*n|0,1)}finally{M.mover=o}if(m.j==='misterio'&&m.g.fase==='muestra')x={a:'mostrar',c:m.g.pre.c[0]};if(m.j==='pinta')x={a:'elige',w:m.g.op[0]};TM(x);return x}'''
 async def main():

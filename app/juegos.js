@@ -544,10 +544,11 @@ window.TTJ = K => {
   window.TTSOP({ ...K, alta, J, D, gm, vista, mover, tit, panel, V, Q, E, todas, NOM, pl, cap, ORO, bt, miro, az, kit: reto.kit }); // sopa.js
   window.TTPOP({ ...K, alta, J, D, gm, vista, mover, tit, panel, V, Q, E, todas, NOM, pl, cap, ORO, bt, uev, miro, az }); // popular.js
   const pes = window.TTPES({ ...K, alta, D, U, gm, vista, mover, toca, tit, panel, miro, uev, Q, V, E, NOM, pl, cap, ORO, todas, PLU }); // pesca.js
+  const casi = window.TTCAS({ ...K, alta, D, U, gm, vista, mover, toca, tit, panel, miro, uev, bt, Q, V, E, NOM, pl, cap, ORO, todas, PLU, espe }); // casino.js
   const rev = window.TTREV({ ...K, alta, toca, pie2, Q, E, todas, NOM, pl, ORO }); // reversi.js
 
   // Al abrir la app a media partida se sigue donde estaba
   if (["gmesa", "gpasa", "gfin"].includes(S.scr) && (!S.gm || !J[S.gm.j])) S.scr = "home"; if (S.scr === "gmesa") { const m = S.gm; if (!m.app && !alAire(m) && MO[m.j].quien(m.g)[0]) S.scr = "gpasa"; else setTimeout(() => { m.ck = null; sigue(); }, 700); }
-  const GRU = [["fiesta", "De fiesta", ["charadas", "impostor", "bomba", "tabu", "probable", "trivia", "popular", "lobo", "pinta", "tele"]], ["letras", "De ingenio", ["escalera", "seis", "sudoku", "sopa"]], ["cartas", "De cartas", ["poker", "burra", "locos", "bj", "pesca"]], ["mesa", "De mesa", ["misterio", "ludo", "dados", "bingo", "cuatro", "reversi", "naval", "damas", "ajedrez"]]];
+  const GRU = [["fiesta", "De fiesta", ["charadas", "impostor", "bomba", "tabu", "probable", "trivia", "popular", "lobo", "pinta", "tele"]], ["letras", "De ingenio", ["escalera", "seis", "sudoku", "sopa"]], ["cartas", "De cartas", ["poker", "burra", "locos", "bj", "pesca", "casino"]], ["mesa", "De mesa", ["misterio", "ludo", "dados", "bingo", "cuatro", "reversi", "naval", "damas", "ajedrez"]]];
   return { J, pokerApp: K.pokerApp, GRU, tel, reto, rev, pes, pieza, dado, ficha, peon, cambio, traza, olvida, tarjeta: j => { const o = J[j], [b, s, c] = o.card; if (o.tarjeta && o.tarjeta()) return o.tarjeta(); return `<button class="gamecard nu nu-${j}" style="--gb:${b};--gs:${s};--gc:${c}" data-a="${j}"><div><h3>${o.n}</h3><p>${o.lema}</p></div>${o.fig()}</button>`; } };
 };

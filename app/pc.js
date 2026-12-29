@@ -27,6 +27,6 @@ window.TTPC = {
     e.addEventListener("click", async v => { const b = v.target.closest("[data-p]"); if (!b) return; const k = b.dataset.p, t = b.querySelector("span");
       if (k === "copia") { try { await navigator.clipboard.writeText(U); SND.ok(); t.textContent = "Link copiado"; } catch { SND.nop(); t.textContent = U.replace(/^https:\/\//, ""); } clearTimeout(b.t); b.t = setTimeout(() => t.textContent = "Copiar el link", 4000); return; }
       if (k === "pasa") { clearInterval(vida); e.remove(); document.body.classList.remove("enpc"); document.title = "Te Toca"; return listo(); }
-      brinca(b); (SND[{ burra: "burra", bomba: "mecha", lobo: "misterio", dados: "dado", ludo: "dado", bingo: "bolillero", naval: "agua", poker: "fichas", bj: "baraja", locos: "baraja", damas: "pieza", ajedrez: "pieza", cuatro: "cae", reversi: "brinco", pesca: "agua", trivia: "ok", escalera: "letra", seis: "letra", sudoku: "clac", sopa: "agua", popular: "corcho", tele: "risa" }[k]] || SND.boing)(); });
+      brinca(b); (SND[{ burra: "burra", bomba: "mecha", lobo: "misterio", dados: "dado", ludo: "dado", bingo: "bolillero", naval: "agua", poker: "fichas", bj: "baraja", locos: "baraja", damas: "pieza", ajedrez: "pieza", cuatro: "cae", reversi: "brinco", pesca: "agua", casino: "arrebata", trivia: "ok", escalera: "letra", seis: "letra", sudoku: "clac", sopa: "agua", popular: "corcho", tele: "risa" }[k]] || SND.boing)(); });
   }
 };

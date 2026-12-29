@@ -1,14 +1,14 @@
 # Te Toca
 
-Veintiocho juegos para reuniones familiares en un solo celular, o en varios a la vez.
+Veintinueve juegos para reuniones familiares en un solo celular, o en varios a la vez.
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **1.15.0**
+Versión actual: **1.16.0**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Respuesta popular, Lobo, Dibuja y adivina, y Teléfono malogrado.
 - **De ingenio:** Escalera, Seis intentos, Sudoku y Sopa de letras.
-- **De cartas:** Poker, La Burra, 8 locos, Blackjack y Ve a pescar.
+- **De cartas:** Poker, La Burra, 8 locos, Blackjack, Ve a pescar y Casino.
 - **De mesa:** Misterio en la mansión, Ludo, Dados mentirosos, Bingo, Cuatro en línea, Reversi, Batalla naval, Damas y Ajedrez.
 
 Los juegos de mesa y de cartas también se pueden jugar contra la app.
@@ -78,6 +78,18 @@ Son dos reglas opcionales, apagadas de entrada, que se acuerdan antes de reparti
 - **Si terminan en especial** (2, 8, J, Q o K) y no quedan cartas, no se gana: se roba otra.
 
 En la mano, las cartas que pueden salir con otras se ven dobles. Al tocar una se levanta y muestra con cuáles sigue; las demás salen de un toque, como siempre. `python3 pruebas/locos.py` lo juega con el dedo y en sala.
+
+## Casino
+
+El juego de cartas, no la sala de juegos: con las cartas de la mano se recogen las de la mesa. De 2 a 4 personas, cada quien por su cuenta. Las reglas están en `motores.js` (`casino`) y las pantallas en `app/casino.js`.
+
+- **Reglas:** una carta se lleva las de su mismo número y las que suman ese número. J, Q y K solo se llevan una figura igual, de a una. Quien no se lleva nada deja una carta en la mesa. Lo que queda al final es de quien se llevó algo por última vez.
+- **Armar montones** es sumar una carta de la mano a las de la mesa para recogerlas en otro turno. Hay que tener la carta que los recoge, cualquiera con ese número se los puede llevar, y uno de un solo grupo se puede subir de número con una carta de la mano. Con un montón propio en la mesa no se puede dejar cartas. Se puede jugar sin esta parte.
+- **Puntos de cada ronda:** más cartas 3, más espadas 1, 10 de diamantes 2, 2 de espadas 1, cada as 1 y cada barrida 1. En cartas y espadas, un empate no da puntos. Se juega a una ronda, a 11 o a 21; si hay empate en la meta, se juega otra ronda.
+- **Al elegir una carta, la app marca lo más que se puede llevar.** Tocando la mesa se cambia. Si no se puede, dice por qué.
+- **Al terminar cada ronda sale la cuenta,** renglón por renglón.
+
+`python3 pruebas/casino.py` lo juega tocando, contra la app, pasando el celular y en sala.
 
 ## Ve a pescar
 

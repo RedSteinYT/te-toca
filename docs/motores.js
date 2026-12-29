@@ -83,6 +83,68 @@ const MO = (() => {
     ver(g, id) { const { c, rep, ...e } = g.ev, m = g.man[id]; if (c) { e.saca = 1; if (e.suerte || e.id === id) e.c = c; } if (rep) e.rep = rep.map(([i, k]) => i === id ? [i, k] : [i]); return { turno: g.turno, orden: g.orden, mano: m ? [...m].sort((a, b) => num(a) - num(b) || S.indexOf(palo(a)) - S.indexOf(palo(b))) : null, cu: Object.fromEntries(g.orden.map(i => [i, g.man[i].length])), gr: g.gr, mz: g.mazo.length, ev: e, fin: g.fin }; }
   };
 
+  /* ================= Casino ================= */
+  // La mesa tiene cartas sueltas (me) y construcciones (bu): montones que solo se llevan con su número. Una construcción sencilla es un solo grupo que suma v; una doble (m) tiene varios y ya no cambia de número
+  const cas = (() => {
+    const nu = c => num(c) + 1, fig = c => num(c) > 9, val2 = c => (c === "10d" ? 2 : 0) + (c === "2s" ? 1 : 0) + (val(c) === "A" ? 1 : 0), vale = c => .35 + (palo(c) === "s" ? .2 : 0) + val2(c); // vale: cuánto aporta llevarse esa carta, en puntos
+    const parte = (L, t) => { if (!L.length) return true; const [a, ...r] = L; if (a > t) return false; const busca = (k, q, d) => { if (!q) return parte(d, t); for (let i = k; i < r.length; i++) if (r[i] <= q && busca(i + 1, q - r[i], d.filter(x => x !== i))) return true; return false; }; return (function f(k, q, us) { if (!q) return parte(r.filter((_, i) => !us.includes(i)), t); for (let i = k; i < r.length; i++) if (r[i] <= q && f(i + 1, q - r[i], [...us, i])) return true; return false; })(0, t - a, []); }; // ¿se pueden repartir todas en grupos que sumen t?
+    const bus = (g, ids) => ids.map(i => g.bu.find(b => b.i === i)), uni = L => new Set(L).size === L.length, bien = (g, x) => Array.isArray(x.m) && Array.isArray(x.b) && uni(x.m) && uni(x.b) && x.m.every(c => g.me.includes(c)) && x.b.every(i => g.bu.some(b => b.i === i)) && x.m.length + x.b.length > 0;
+    // Quien tiene una construcción en la mesa no puede quedarse sin la carta que la recoge
+    const cuida = (g, id, M, c, fuera) => { const q = quita(M, c); return g.bu.every(b => b.o !== id || fuera.includes(b.i) || q.some(k => nu(k) === b.v && !fig(k))); };
+    const lleva = (g, id, M, x) => { const { c, m, b } = x; if (!bien(g, x)) return "mal"; if (fig(c)) { if (b.length || m.length !== 1 || val(m[0]) !== val(c)) return "figura"; } else { const v = nu(c); if (m.some(fig) || !parte(m.map(nu).sort((p, q) => q - p), v) || bus(g, b).some(k => k.v !== v)) return "nosuma"; } return cuida(g, id, M, c, b) ? null : "cuida"; };
+    // Los números que se pueden construir con esa carta y lo elegido de la mesa. La carta de la mano siempre entra en uno de los grupos
+    const arma = (g, id, M, x) => {
+      const { c, m, b } = x; if (!bien(g, x) || fig(c) || m.some(fig)) return []; const q = quita(M, c), B = bus(g, b), r = [];
+      for (const t of new Set(q.filter(k => !fig(k)).map(nu))) { const o = B.filter(k => k.v !== t), L = m.map(nu); if (!cuida(g, id, M, c, b)) continue; if (o.length > 1) continue; if (o.length) { if (o[0].m || o[0].v + nu(c) !== t || !parte(L.sort((p, z) => z - p), t)) continue; } else if (!parte([...L, nu(c)].sort((p, z) => z - p), t)) continue; r.push(t); } return r.sort((p, z) => p - z);
+    };
+    // Todos los grupos de cartas sueltas que suman v
+    const sumas = (L, v) => { const r = []; (function f(k, q, us) { if (!q) return r.push(us); for (let i = k; i < L.length; i++) { const n = nu(L[i]); if (!fig(L[i]) && n <= q) f(i + 1, q - n, [...us, L[i]]); } })(0, v, []); return r; };
+    const junta = (G, nota) => { let me = [], mx = -1; const f = (k, us, s) => { if (s > mx) { mx = s; me = us; } for (let i = k; i < G.length; i++) if (!G[i].some(c => us.includes(c))) f(i + 1, [...us, ...G[i]], s + G[i].reduce((a, c) => a + nota(c), 0)); }; f(0, [], 0); return me; };
+    const mejor = (g, id, M, c) => { // lo más que se puede llevar con esa carta
+      let x; if (fig(c)) { const L = g.me.filter(k => val(k) === val(c)).sort((a, b) => vale(b) - vale(a)); if (!L.length) return null; x = { c, m: [L[0]], b: [] }; } else { const v = nu(c), b = g.bu.filter(k => k.v === v).map(k => k.i), S1 = sumas(g.me, v); x = { c, m: junta(S1.length > 24 ? S1.sort((p, q) => q.length - p.length).slice(0, 24) : S1, vale), b }; if (!x.m.length && !b.length) return null; } return lleva(g, id, M, x) ? null : x;
+    };
+    return { nu, fig, vale, val2, parte, lleva, arma, sumas, mejor };
+  })();
+  const casino = { ...base, min: 2, max: 4, despide: 7500, /* en sala, lo que se queda la cuenta antes del final */ cfg: { p: 21, k: 1 }, ops: { p: [1, 11, 21], k: [0, 1] },
+    crear(ids, cfg, az) { const g = { orden: [...ids], pt: Object.fromEntries(ids.map(i => [i, 0])), meta: cfg && this.ops.p.includes(cfg.p) ? cfg.p : 21, k: cfg && cfg.k === 0 ? 0 : 1, fin: null, r: 0, da: az(ids.length) }; this.ronda(g, az); return g; },
+    ronda(g, az) { // el reparto pasa al siguiente en cada ronda, y empieza quien está después de quien reparte
+      g.r++; g.fase = "juego"; g.cta = null; g.mazo = mez(baraja(), az); g.man = {}; g.lle = {}; g.esc = {}; g.bu = []; g.nb = 0; g.ult = null; g.orden.forEach(i => { g.lle[i] = []; g.esc[i] = 0; }); g.me = g.mazo.splice(0, 4); this.reparte(g); g.da = (g.da + 1) % g.orden.length; g.turno = g.orden[g.da]; ev(g, "abre", g.turno, { r: g.r });
+    },
+    // cuatro a cada uno. Si alguien salió de la sala, sus cartas volvieron al mazo y el último reparto puede ser de menos, pero siempre parejo
+    reparte(g) { const n = Math.min(4, Math.floor(g.mazo.length / g.orden.length)); g.orden.forEach(i => { g.man[i] = g.mazo.splice(0, n); }); }, hay: g => g.mazo.length >= g.orden.length,
+    quien: g => g.fin || g.fase !== "juego" ? [] : [g.turno], auto: g => g.fin ? 0 : g.fase === "cuenta" ? 16000 : 0, tic(g, az) { if (g.fase === "cuenta") this.ronda(g, az); },
+    mover(g, id, x, az) {
+      if (g.fin) return "tarde"; if (x.a === "seguir") { if (g.fase !== "cuenta") return "mal"; this.ronda(g, az); return; } if (g.fase !== "juego") return "tarde"; if (g.turno !== id) return "noturno"; const M = g.man[id], c = x.c; if (!M.includes(c)) return "mal"; let e;
+      if (x.a === "deja") { if (g.bu.some(b => b.o === id)) return "tuya"; g.man[id] = quita(M, c); g.me = [...g.me, c]; e = ev(g, "deja", id, { c }); }
+      else if (x.a === "lleva") {
+        const er = cas.lleva(g, id, M, x); if (er) return er; const B = g.bu.filter(b => x.b.includes(b.i)); g.man[id] = quita(M, c); g.me = g.me.filter(k => !x.m.includes(k)); g.bu = g.bu.filter(b => !x.b.includes(b.i)); g.lle[id] = [...g.lle[id], c, ...x.m, ...B.flatMap(b => b.c)]; g.ult = id; e = ev(g, "lleva", id, { c, m: [...x.m], b: B.map(b => ({ i: b.i, v: b.v, c: b.c, o: b.o })) }); if (!g.me.length && !g.bu.length) { g.esc[id]++; e.esc = 1; }
+      } else if (x.a === "arma") {
+        if (!g.k) return "mal"; const T = cas.arma(g, id, M, x); if (!T.length || !T.includes(x.v)) return "noarma"; const B = g.bu.filter(b => x.b.includes(b.i)), sube = B.find(b => b.v !== x.v), L = [...B.flatMap(b => b.c), ...x.m, c], su = L.reduce((a, k) => a + cas.nu(k), 0);
+        g.man[id] = quita(M, c); g.me = g.me.filter(k => !x.m.includes(k)); g.bu = g.bu.filter(b => !x.b.includes(b.i)); const n = { i: ++g.nb, v: x.v, c: L, m: su > x.v ? 1 : 0, o: id }; g.bu.push(n); e = ev(g, "arma", id, { c, m: [...x.m], b: B.map(b => ({ i: b.i, v: b.v, c: b.c, o: b.o })), v: x.v, i: n.i, d: n.m }); if (sube) e.sube = sube.v;
+      } else return "mal";
+      const s = sig(g.orden, id, i => g.man[i].length); if (s) { g.turno = s; return; } if (this.hay(g)) { this.reparte(g); e.rep = 1; g.turno = sig(g.orden, id); return; } this.cuenta(g, e);
+    },
+    cuenta(g, e) { // lo que queda en la mesa (y en el mazo, si no alcanzó para otro reparto) es de quien se llevó algo por última vez, y no cuenta como barrida
+      if (g.mazo.length) e.mz = g.mazo.length; const q = [...g.me, ...g.bu.flatMap(b => b.c), ...g.mazo.splice(0)]; if (q.length) { e.resto = q; if (g.ult != null) g.lle[g.ult] = [...g.lle[g.ult], ...q]; } e.u = g.ult; g.me = []; g.bu = []; g.fase = "cuenta"; g.turno = null; const C = {}, mx = f => { const L = g.orden.map(i => [i, f(g.lle[i])]).sort((a, b) => b[1] - a[1]); return L[0][1] && (!L[1] || L[0][1] > L[1][1]) ? L[0][0] : null; }, mc = mx(l => l.length), ms = mx(l => l.filter(c => palo(c) === "s").length);
+      for (const i of g.orden) { const l = g.lle[i], k = C[i] = { n: l.length, s: l.filter(c => palo(c) === "s").length, a: l.filter(c => val(c) === "A").length, d: l.includes("10d") ? 2 : 0, p: l.includes("2s") ? 1 : 0, e: g.esc[i], mc: mc === i ? 3 : 0, ms: ms === i ? 1 : 0 }; k.t = k.a + k.d + k.p + k.e + k.mc + k.ms; g.pt[i] += k.t; }
+      g.cta = C; const m = Math.max(...g.orden.map(i => g.pt[i])), w = g.orden.filter(i => g.pt[i] === m); if (g.meta === 1 || m >= g.meta && w.length === 1) g.fin = { g: w }; // si empatan, otra ronda
+    },
+    solo(g, id, az) {
+      const M = g.man[id], F = [], nr = g.orden.length, V = L => L.reduce((a, c) => a + cas.vale(c), 0), mia = g.bu.some(b => b.o === id), riesgo = (me, bu) => { if (bu.length || !me.length) return 0; const s = me.reduce((a, c) => a + (cas.fig(c) ? 99 : cas.nu(c)), 0); return me.length === 1 ? .35 : s <= 10 ? .3 : 0; }; // dejar la mesa fácil de barrer
+      for (const c of new Set(M)) {
+        const k = cas.mejor(g, id, M, c); if (k) { const B = g.bu.filter(b => k.b.includes(b.i)), q = g.me.filter(z => !k.m.includes(z)), R1 = g.bu.filter(b => !k.b.includes(b.i)); F.push([{ a: "lleva", ...k }, V([c, ...k.m, ...B.flatMap(b => b.c)]) + (!q.length && !R1.length ? 1.2 : 0) - riesgo(q, R1)]); }
+        if (!mia) { const q = [...g.me, c], abre = cas.fig(c) ? 0 : g.me.filter(z => !cas.fig(z) && cas.nu(z) + cas.nu(c) <= 10).length * .06; F.push([{ a: "deja", c }, -cas.vale(c) * .8 - abre - riesgo(q, g.bu) + (g.me.some(z => val(z) === val(c)) ? -.3 : 0)]); }
+        if (g.k && !cas.fig(c)) for (const t of new Set(quita(M, c).filter(z => !cas.fig(z)).map(cas.nu))) { // construir para el turno siguiente: vale menos, porque se la pueden ganar
+          const P1 = []; for (const m of cas.sumas(g.me, t - cas.nu(c))) if (m.length) P1.push({ c, m, b: [] }); if (t === cas.nu(c)) { const m = g.me.filter(z => val(z) === val(c)); if (m.length) P1.push({ c, m, b: [] }); } for (const b of g.bu) if (b.v !== t && !b.m && b.v + cas.nu(c) === t || b.v === t && cas.nu(c) === t) P1.push({ c, m: [], b: [b.i] });
+          for (const p of P1.slice(0, 12)) { const r = g.me.filter(z => !p.m.includes(z) && !cas.fig(z) && cas.nu(z) === t); if (r.length) p.m = [...p.m, ...r]; const ot = g.bu.filter(b => b.v === t && !p.b.includes(b.i)); if (ot.length) p.b = [...p.b, ...ot.map(b => b.i)]; if (!cas.arma(g, id, M, p).includes(t)) continue; const B = g.bu.filter(b => p.b.includes(b.i)); F.push([{ a: "arma", v: t, ...p }, V([c, ...p.m, ...B.flatMap(b => b.c), M.find(z => cas.nu(z) === t && z !== c)]) * (nr === 2 ? .62 : .5) - .2]); }
+        }
+      }
+      const x = F.map(([m, n]) => [m, n + az(20) / 100]).sort((a, b) => b[1] - a[1])[0][0]; return this.mover(g, id, x, az);
+    },
+    salir(g, id, az) { const t = g.turno === id ? sig(g.orden, id) : g.turno; g.bu.forEach(b => { if (b.o === id) b.o = null; }); g.mazo = mez([...g.mazo, ...g.man[id], ...g.lle[id]], az); const k = g.orden.indexOf(id); if (g.da > k) g.da--; ["man", "lle", "esc", "pt"].forEach(q => delete g[q][id]); if (g.cta) delete g.cta[id]; g.orden = g.orden.filter(i => i !== id); g.da %= Math.max(1, g.orden.length); if (g.ult === id) g.ult = null; const e = ev(g, "sale", id); if (g.fase !== "juego" || !g.orden.length) return; if (g.orden.some(i => g.man[i].length)) { g.turno = g.man[t].length ? t : sig(g.orden, t, i => g.man[i].length); return; } if (!this.hay(g)) return this.cuenta(g, e); g.turno = t; this.reparte(g); e.rep = 1; },
+    ver(g, id) { const m = g.man[id]; return { fase: g.fase, turno: g.turno, orden: g.orden, mano: m ? [...m].sort((a, b) => num(a) - num(b)) : null, cu: Object.fromEntries(g.orden.map(i => [i, g.man[i].length])), me: g.me, bu: g.bu, ga: Object.fromEntries(g.orden.map(i => [i, g.lle[i].length])), esc: g.esc, pt: g.pt, meta: g.meta, k: g.k, r: g.r, ult: g.ult, mz: g.mazo.length, cta: g.cta, ev: g.ev, fin: g.fin }; }
+  };
+
   /* ================= Dados mentirosos ================= */
   const bin = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; }, exac = (n, k) => k < 0 || k > n ? 0 : bin(n, k) * (1 / 6) ** k * (5 / 6) ** (n - k), alMenos = (n, k) => { let s = 0; for (let i = Math.max(0, k); i <= n; i++) s += exac(n, i); return s; };
   const dados = { ...base, min: 2, max: 8,
@@ -709,6 +771,6 @@ const MO = (() => {
       const y = g.j[id]; return { m: g.m, dia: g.dia, nv: g.nv, t: SOP.T[g.t][0], n: g.n, b: g.b, orden: g.orden, turno: null, fin: g.fin, ev: g.ev, w: g.w.map((q, i) => ({ x: q.x, q: g.h[i], ...(g.h[i] != null || g.fin ? { a: q.a, z: q.z } : {}) })), yo: y ? { p: y.p, ya: y.ya, pi: y.pi != null && g.h[y.pi] == null ? g.w[y.pi].a : null } : null, r: Object.fromEntries(g.orden.map(i => [i, { q: this.lleva(g, i), fn: g.j[i].ya }])), tot: g.w.length, lim: g.lim };
     }
   };
-  return { locos, pesca, dados, cuatro, damas, ajedrez, reversi, naval, ludo, bj, pinta, misterio, escalera, seis, popular, tele, sudoku, sopa: sopaL, U: { varias, subida, sopa, lineas, mayus, FEAS, SOP, suerte, VEC, tablero, DI, HOJA, dicho, llana, limpia, iguales, veci, camino, difs, cam, marca, R, S, val, palo, num, BAR, celdas, cabe, SEG, abs, PTA, PAS, DIR, MAPA, ANC, VES, INI, esPas, TODAS, aj, dam, rv, llano, suma } };
+  return { locos, pesca, casino, dados, cuatro, damas, ajedrez, reversi, naval, ludo, bj, pinta, misterio, escalera, seis, popular, tele, sudoku, sopa: sopaL, U: { varias, subida, sopa, lineas, mayus, FEAS, SOP, suerte, VEC, tablero, DI, HOJA, dicho, llana, limpia, iguales, veci, camino, difs, cam, marca, R, S, val, palo, num, BAR, celdas, cabe, SEG, abs, PTA, PAS, DIR, MAPA, ANC, VES, INI, esPas, TODAS, aj, dam, rv, cas, llano, suma } };
 })();
 if (typeof module !== "undefined") module.exports = MO;

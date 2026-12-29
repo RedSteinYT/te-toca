@@ -16,7 +16,7 @@ async def main():
         await g.evaluate("()=>{const o=JSON.parse(localStorage['tetoca.v1']);o.scr='home';for(const k of['ug','game','ig','bg','xg','qg','vg','lg','bn','gm'])o[k]=null;localStorage['tetoca.v1']=JSON.stringify(o)}"); await g.reload()
         if await g.locator('.gamecard').count(): break
       await g.click(f'.gamecard[data-a={a}]'); await g.wait_for_timeout(250)
-    J=[('charadas','.foot .btn'),('impostor','.foot .btn'),('poker','.foot .btn'),('bomba','.foot .btn'),('tabu','.foot .btn'),('probable','.foot .btn'),('trivia','.foot .btn'),('lobo','.foot .btn'),('bingo','.foot .btn'),('burra','.foot .btn')]+[(j,'.foot .btn') for j in('locos','pesca','dados','cuatro','damas','reversi','ajedrez','naval','ludo','bj','pinta','misterio','popular','tele','escalera','seis')]
+    J=[('charadas','.foot .btn'),('impostor','.foot .btn'),('poker','.foot .btn'),('bomba','.foot .btn'),('tabu','.foot .btn'),('probable','.foot .btn'),('trivia','.foot .btn'),('lobo','.foot .btn'),('bingo','.foot .btn'),('burra','.foot .btn')]+[(j,'.foot .btn') for j in('locos','pesca','casino','dados','cuatro','damas','reversi','ajedrez','naval','ludo','bj','pinta','misterio','popular','tele','escalera','seis')]
     for a,s in J:
       await ini(a); sc0=(await g.evaluate("JSON.parse(localStorage['tetoca.v1']).scr"))
       if s: await g.locator(s).last.click(); await g.wait_for_timeout(500)
