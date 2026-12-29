@@ -521,7 +521,7 @@ const MO = (() => {
       const g = { orden: [...ids], uno: u, seg: cfg.s || 90, T, cad: (u ? [k] : ids.map((_, c) => c)).map(c => ({ d: ids[c], r: ruta(c), l: [] })), mazo: mez([...new Set(mazo.map(dicho))], az).slice(0, u ? 1 : n), paso: 0, fase: "frase", ya: [], bo: {}, hj: {}, vi: 0, rc: 0, rs: 0, turno: null, fin: null }; g.turno = u ? g.cad[0].d : null; ev(g, "frase", g.turno); return g;
     },
     quien: g => g.fin ? [] : g.fase === "revela" ? g.uno ? [] : [g.turno] : g.uno ? [g.turno] : g.orden.filter(i => !g.ya.includes(i)),
-    clave: g => `${g.fase}${g.paso}.${g.rc}.${g.rs}.${g.vi}`, tapa: g => ["frase", "dibuja", "escribe"].includes(g.fase), largo: g => g.fase !== "revela",
+    clave: g => `${g.fase}${g.paso}.${g.rc}.${g.rs}.${g.vi}${g.fase === "revela" && g.cad[g.rc].v != null ? "v" : ""}`, tapa: g => ["frase", "dibuja", "escribe"].includes(g.fase), largo: g => g.fase !== "revela",
     auto: g => g.fin ? 0 : g.uno ? g.fase === "dibuja" && g.vi ? g.seg * 1000 : 0 : g.fase === "frase" ? 45000 : g.fase === "dibuja" ? g.seg * 1000 : g.fase === "escribe" ? 45000 : 0,
     tope: g => g.fase === "revela" ? 60000 : 0, // hay tiempo para reírse; si quien muestra la frase se distrae, el viaje sigue
     va: (g, id) => g.cad.findIndex(c => g.paso ? c.r[g.paso - 1] === id : c.d === id), // la frase que tiene en las manos
@@ -529,17 +529,23 @@ const MO = (() => {
     cierra(g) { // todos entregaron, o se acabó el tiempo: cada hoja pasa a la siguiente persona
       g.cad.forEach((c, k) => { const id = g.paso ? c.r[g.paso - 1] : c.d, b = g.bo[id]; if (!g.orden.includes(id)) { if (!g.paso) c.l.push({ k: "f", id, t: g.mazo[k] }); return; } // quien se fue no deja nada: la hoja sigue de largo
         if (!g.paso) c.l.push({ k: "f", id, t: dicho(b) || g.mazo[k] }); else if (g.paso % 2) { const h = HOJA.test(b || "") ? `${k}.${g.paso}` : null; if (h) g.hj[h] = b; c.l.push({ k: "d", id, h }); } else c.l.push({ k: "a", id, t: dicho(b) || null }); });
-      g.paso++; g.ya = []; g.bo = {}; g.vi = 0; if (g.paso > g.T) { g.fase = "revela"; g.rc = 0; g.rs = g.uno ? 0 : 1; this.toca(g); return ev(g, "cadena", g.turno); } // en un celular, primero lo ponen al centro
+      g.paso++; g.ya = []; g.bo = {}; g.vi = 0; if (g.paso > g.T) { g.fase = "revela"; g.rc = 0; g.rs = g.uno ? 0 : 1; this.llega(g); this.toca(g); return ev(g, "cadena", g.turno); } // en un celular, primero lo ponen al centro
       g.fase = g.paso % 2 ? "dibuja" : "escribe"; g.turno = g.uno ? g.cad[0].r[g.paso - 1] : null; ev(g, "paso", g.turno);
     },
+    // Cómo llegó cada frase lo decide quien la empezó, porque dos frases distintas pueden decir lo mismo. v: 2 intacta, 1 más o menos, 0 se malogró
+    hubo: c => c.l.some(q => q.k === "a" && q.t), igual: c => { const a = c.l[0].t, z = [...c.l].reverse().find(q => q.k !== "d" && q.t).t, l = t => llana(t).replace(/[^a-zñ0-9]/g, ""); return iguales(a, z) || l(a) === l(z) ? 2 : 0; }, // letra por letra: solo si esa persona se distrae
+    juzga: g => g.fase === "revela" && !g.fin && g.rs >= g.cad[g.rc].l.length && g.cad[g.rc].v == null,
+    llega(g) { const c = g.cad[g.rc]; if (this.juzga(g) && !this.hubo(c)) c.v = 0; }, // nadie supo qué decir: no hay nada que decidir
+    decide(g, id, v) { g.cad[g.rc].v = v; ev(g, "juicio", id, { v }); },
     toca(g) { const d = g.cad[g.rc].d; g.turno = g.uno ? null : g.orden.includes(d) ? d : g.orden[g.rc % g.orden.length]; }, // quien empezó la frase la va mostrando
-    pasa(g) { if (g.rs < g.cad[g.rc].l.length) { g.rs++; return void ev(g, "muestra", g.turno); } if (g.rc < g.cad.length - 1) { g.rc++; g.rs = 1; this.toca(g); return void ev(g, "cadena", g.turno); } g.turno = null; g.fin = { g: [] }; ev(g, "fin", null); },
+    pasa(g) { if (g.rs < g.cad[g.rc].l.length) { g.rs++; this.llega(g); return void ev(g, "muestra", g.turno); } if (this.juzga(g)) return void this.decide(g, null, this.igual(g.cad[g.rc])); if (g.rc < g.cad.length - 1) { g.rc++; g.rs = 1; this.llega(g); this.toca(g); return void ev(g, "cadena", g.turno); } g.turno = null; g.fin = { g: [] }; ev(g, "fin", null); },
     tic(g) { if (g.fase === "revela") this.pasa(g); else this.cierra(g); },
     listo(g, id) { g.ya.push(id); if (g.uno || g.orden.every(i => g.ya.includes(i))) this.cierra(g); else ev(g, "listo", id); },
     borra(g, id, v) { if (g.fin || g.fase === "revela" || !g.orden.includes(id) || g.ya.includes(id) || typeof v !== "string") return false; if (g.paso % 2 ? v !== "" && !HOJA.test(v) : v.length > 200) return false; g.bo[id] = v; return true; }, // lo que lleva hecho, por si se acaba el tiempo o se le corta la conexión
     mover(g, id, x) {
       if (g.fin) return "tarde"; if (!g.orden.includes(id)) return "miras";
-      if (x.a === "pasa") { if (g.fase !== "revela") return "tarde"; if (!g.uno && g.turno !== id) return "noturno"; return void this.pasa(g); }
+      if (x.a === "pasa") { if (g.fase !== "revela") return "tarde"; if (!g.uno && g.turno !== id) return "noturno"; if (this.juzga(g)) return "juzga"; return void this.pasa(g); }
+      if (x.a === "juzga") { if (!this.juzga(g)) return "tarde"; if (!g.uno && g.turno !== id) return "noturno"; if (![0, 1, 2].includes(x.v)) return "mal"; return void this.decide(g, id, x.v); }
       if (g.fase === "revela") return "tarde"; if (g.uno && g.turno !== id) return "noturno";
       if (x.a === "abre") { if (!g.uno || g.fase !== "dibuja" || g.vi) return "mal"; g.vi = 1; return void ev(g, "abre", id); }
       if (x.a === "sigo") { if (!g.ya.includes(id)) return "mal"; g.ya = quita(g.ya, id); return void ev(g, "sigo", id); }
@@ -557,7 +563,7 @@ const MO = (() => {
     },
     ver(g, id) {
       const k = g.fase === "revela" || g.fin || !g.orden.includes(id) || g.uno && g.turno !== id ? -1 : this.va(g, id), c = g.cad[k], b = { orden: g.orden, uno: g.uno, turno: g.turno, fase: g.fase, ev: g.ev, fin: g.fin, paso: g.paso, T: g.T, seg: g.seg, ya: g.ya, vi: g.vi, n: g.cad.length };
-      if (g.fin) return { ...b, album: g.cad.map(q => ({ d: q.d, l: q.l })) }; if (g.fase === "revela") return { ...b, rc: g.rc, rs: g.rs, de: g.cad[g.rc].d, l: g.cad[g.rc].l.slice(0, g.rs), nl: g.cad[g.rc].l.length, sg: g.rs < g.cad[g.rc].l.length ? g.cad[g.rc].l[g.rs].id : null }; // sg: de quién es la hoja que sigue
+      if (g.fin) return { ...b, album: g.cad.map(q => ({ d: q.d, l: q.l, v: q.v == null ? this.igual(q) : q.v })) }; if (g.fase === "revela") return { ...b, rc: g.rc, rs: g.rs, de: g.cad[g.rc].d, l: g.cad[g.rc].l.slice(0, g.rs), nl: g.cad[g.rc].l.length, jz: this.juzga(g), vd: g.cad[g.rc].v == null ? null : g.cad[g.rc].v, sg: g.rs < g.cad[g.rc].l.length ? g.cad[g.rc].l[g.rs].id : null }; // sg: de quién es la hoja que sigue
       if (!c) return b; const u = g.fase === "escribe" ? this.ult(c, 1) : null; return { ...b, tx: g.fase === "dibuja" ? this.ult(c).t : null, h: u ? u.h : null };
     }
   };

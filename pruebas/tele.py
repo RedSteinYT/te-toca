@@ -68,8 +68,11 @@ async def main():
         await g.wait_for_timeout(150)
       ok(t+': al centro',await g.evaluate("SS.gm.g.rs")==0 and 'centro' in await txt(g,'.jg')); await foto(g,t+'_6centro')
       z=0; await g.click('.tlp [data-a=gm]'); await g.wait_for_timeout(180); await foto(g,t+'_7viaje0')
-      while await g.evaluate("!SS.gm.g.fin"): await g.click('.tlp [data-a=gm]'); await g.wait_for_timeout(180); z+=1; await foto(g,t+f'_7viaje{z}')
-      await g.wait_for_function("SS.scr==='gfin'"); await g.wait_for_timeout(250); await foto(g,t+'_8final',False); s=await txt(g,'#app'); ok(t+': final completo','undefined' not in s and 'NaN' not in s and 'victoria' not in s and 'malogr' in s,s[:300]); await g.click('[data-a=telv]'); await g.wait_for_timeout(300); await foto(g,t+'_9tira',False); ok(t+': la tira tiene todos los pasos',await g.evaluate("document.querySelectorAll('.tla>*').length")==T+1); await g.click('#sheet .ico'); await g.wait_for_timeout(300)
+      while await g.evaluate("!SS.gm.g.fin"):
+        if await g.evaluate("MO.tele.juzga(SS.gm.g)"):
+          j={'uno':1}; s=await txt(g,'.tlp'); ok(t+': vuelve a quien empezó y le preguntan','¿cómo llegó tu frase?' in s and await g.locator('.tlv3 button').count()==3 and await txt(g,'.tlg.arr b')==await g.evaluate("SS.gm.g.cad[0].l[0].t"),s); ok(t+': sin sello hasta que decida',await g.locator('.tlz').count()==0); await foto(g,t+'_7juicio'); ve=[2,1,0][w%3]; await g.click(f'[data-a=telj][data-v="{ve}"]'); await g.wait_for_timeout(180); ok(t+': el sello es el que eligió',await txt(g,'.tlz')==['¡Se malogró!','Más o menos','¡Intacta!'][ve] and await g.evaluate("SS.gm.g.cad[0].v")==ve,await txt(g,'.tlz')); await foto(g,t+'_7sello'); continue
+        await g.click('.tlp [data-a=gm]'); await g.wait_for_timeout(180); z+=1; await foto(g,t+f'_7viaje{z}')
+      await g.wait_for_function("SS.scr==='gfin'"); await g.wait_for_timeout(250); await foto(g,t+'_8final',False); s=await txt(g,'#app'); ok(t+': final completo','undefined' not in s and 'NaN' not in s and 'victoria' not in s and ['malogr','más o menos','intacta'][ve] in s,s[:300]); await g.click('[data-a=telv]'); await g.wait_for_timeout(300); await foto(g,t+'_9tira',False); ok(t+': la tira tiene todos los pasos',await g.evaluate("document.querySelectorAll('.tla>*').length")==T+1); await g.click('#sheet .ico'); await g.wait_for_timeout(300)
       await g.click('[data-a=gstart]'); await g.wait_for_timeout(120); ok(t+': la otra partida la empieza otra persona',await g.evaluate("SS.gm.g.cad[0].d")!=1,await g.evaluate("SS.gm.g.cad[0].d"))
     # se acaba el tiempo: vale lo que se llegó a dibujar
     g=await cel(n=4); await g.evaluate("AA.tele();AA.gstart();AA.gver();AA.teli(0,{dataset:{n:0}})"); await g.wait_for_timeout(150); await g.evaluate("TM({a:'abre'})"); await g.wait_for_timeout(100); await traza(g,'casa'); await g.wait_for_timeout(2700); await g.evaluate("SS.gm.hasta=Date.now()+300;SS.gm.queda=300;AA.ghow();AA.close()"); await g.wait_for_timeout(1800); r=await g.evaluate("[SS.gm.g.fase,Object.keys(SS.gm.g.hj)]"); ok('al acabarse el tiempo queda lo dibujado',r[0]=='escribe' and r[1]==['0.1'],r)
@@ -111,6 +114,12 @@ async def main():
     while await A.evaluate("RS.d.fase")=='juego':
       e0=await A.evaluate("RS.d.b.ev.n"); T=[g for g in G if await g.evaluate("RS.d.b.turno===RS.d.yo")]
       if not T: await A.wait_for_timeout(80); continue
+      if await A.evaluate("RS.d.b.jz"):
+        q=await A.evaluate("RS.d.b.rc"); [await g.wait_for_function("RS.d.b.jz") for g in G]; ok(f'frase {q+1}: decide quien la empezó, y nadie más',await T[0].locator('button[data-a=telj]').count()==3 and all([await g.locator('button[data-a=telj]').count()==0 and 'decide cómo llegó' in await txt(g,'.tlp') for g in G if g is not T[0]]) and await T[0].evaluate("RS.d.b.de===RS.d.yo"))
+        if q<2: await A.wait_for_timeout(1700); await foto(A,f's9_juicio{q}'); await foto(G[2],f's9_juicio{q}_320')
+        await T[0].click(f'[data-a=telj][data-v="{[2,1,0,0,2][q]}"]'); [await g.wait_for_function("RS.d.b.ev.k==='juicio'&&RS.d.b.vd!=null") for g in G]
+        if q<3: await A.wait_for_timeout(1100); await foto(A,f's9_sello{q}'); await foto(G[2],f's9_sello{q}_320'); ok(f'frase {q+1}: todos ven el mismo sello',len({await txt(g,'.tlz') for g in G})==1)
+        continue
       await T[0].evaluate("TM({a:'pasa'})"); await A.wait_for_function("n=>RS.d.b.ev.n>n",arg=e0); n+=1
       if n<5: await A.wait_for_timeout(2300); await foto(A,f's9_viaje{n}'); await foto(G[2],f's9_viaje{n}_320'); ok(f'viaje {n}: todos ven la hoja',all([await g.evaluate("[...document.querySelectorAll('canvas[data-h]')].every(c=>!c.classList.contains('falta'))") for g in G]))
       if n>60: break

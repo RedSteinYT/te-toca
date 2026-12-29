@@ -4,7 +4,7 @@ Veinticuatro juegos para reuniones familiares en un solo celular, o en varios a 
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **1.10.0**
+Versión actual: **1.10.1**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Respuesta popular, Lobo, Dibuja y adivina, y Teléfono malogrado.
 - **De palabras:** Escalera y Seis intentos.
@@ -83,6 +83,7 @@ Una frase viaja de mano en mano: uno la dibuja, el siguiente escribe lo que ve e
 
 - **En sala** hay una frase por persona y todas viajan a la vez, así que nadie espera su turno. A nadie le toca dos veces la misma. **En un celular** hay una sola, y cada partida la empieza otra persona.
 - **Los pasos son siempre pares**, para que cada viaje termine en palabras. Con un grupo par, cada quien dibuja su propia frase; con uno impar, la dibuja la siguiente persona.
+- **Quien empezó la frase decide cómo llegó**: lo último que se dijo vuelve a esa persona, junto a la frase original, y elige intacta, más o menos o se malogró. La app no compara palabras, porque dos frases distintas pueden decir lo mismo. Solo si esa persona no contesta en un minuto se compara letra por letra, para que la partida siga.
 - **Las frases** salen de una lista escrita a mano y de piezas que se combinan (quién, qué hace, dónde): más de 400 000. También se puede escribir una propia.
 - **Los dibujos** se guardan en pocas letras (`guarda` y `lee`): se quitan los puntos que no cambian la forma y cada uno se anota como distancia al anterior. Un dibujo normal pesa menos de 3 KB y nunca pasa de 9.
 - **En sala, los dibujos viajan aparte** del estado de la partida: a cada celular le llega cada uno una sola vez, y solo cuando le toca verlo. Todos guardan una copia cifrada de cada dibujo; si el servidor se reinicia, se los devuelven.
