@@ -877,7 +877,7 @@ svg.av{--tx:#F7F0DF;--t2:#B9C1EE;background:var(--s1);box-shadow:inset 0 0 0 2px
 /* ---------- Retoques de la noche ---------- */
 body{background-color:var(--fnn)}
 /* el cielo del inicio */
-body:has(.home){background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='360'%3E%3Cg fill='%23FFF6D8'%3E%3Ccircle cx='32' cy='38' r='1.6'/%3E%3Ccircle cx='96' cy='22' r='1'/%3E%3Ccircle cx='150' cy='54' r='1.3' opacity='.7'/%3E%3Ccircle cx='214' cy='18' r='1.7'/%3E%3Ccircle cx='262' cy='66' r='1' opacity='.8'/%3E%3Ccircle cx='352' cy='128' r='1.4'/%3E%3Ccircle cx='18' cy='126' r='1.1' opacity='.7'/%3E%3Ccircle cx='58' cy='182' r='1.5'/%3E%3Ccircle cx='332' cy='206' r='1.6'/%3E%3Ccircle cx='368' cy='34' r='1.1' opacity='.8'/%3E%3Ccircle cx='24' cy='236' r='1.2' opacity='.6'/%3E%3Ccircle cx='372' cy='262' r='1.2' opacity='.6'/%3E%3C/g%3E%3C/svg%3E") 50% 0/390px 360px repeat-x,linear-gradient(#080C2E,#1A2470 330px,#2B3790 420px)!important}
+body:has(.home){background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='360'%3E%3Cg fill='%23FFF6D8'%3E%3Ccircle cx='32' cy='38' r='1.6'/%3E%3Ccircle cx='96' cy='22' r='1'/%3E%3Ccircle cx='150' cy='54' r='1.3' opacity='.7'/%3E%3Ccircle cx='214' cy='18' r='1.7'/%3E%3Ccircle cx='262' cy='66' r='1' opacity='.8'/%3E%3Ccircle cx='352' cy='128' r='1.4'/%3E%3Ccircle cx='18' cy='126' r='1.1' opacity='.7'/%3E%3Ccircle cx='58' cy='182' r='1.5'/%3E%3Ccircle cx='332' cy='206' r='1.6'/%3E%3Ccircle cx='368' cy='34' r='1.1' opacity='.8'/%3E%3Ccircle cx='24' cy='236' r='1.2' opacity='.6'/%3E%3Ccircle cx='372' cy='262' r='1.2' opacity='.6'/%3E%3C/g%3E%3C/svg%3E") 50% 0/390px 360px repeat-x,linear-gradient(#080C2E,#1A2470 330px,#2B3790 420px) 0 0/100% 420px no-repeat #2B3790!important}
 .hero::before{content:"";position:absolute;right:max(7%,calc(50% - 200px));top:46px;width:58px;height:58px;border-radius:50%;box-shadow:inset -15px -7px 0 0 #FFE7A0;transform:rotate(-18deg);filter:drop-shadow(0 0 16px rgba(255,226,140,.55))}
 .hero .word{color:var(--tx)}
 /* mascotas azul noche: se aclaran para no perderse */
@@ -918,3 +918,5 @@ svg[stroke="#1F2A6B"]{stroke:var(--tx)}
 .front,.wincards,.answer,.ppr{background:#2B3890;--tx:#F7F0DF;--t2:#B9C1EE;color:var(--tx)}.pause{background:#141C52;--tx:#F7F0DF;--t2:#B9C1EE;color:var(--tx)}.answer svg:not(.av){background:#F3ECDC}
 input::placeholder,textarea::placeholder{color:#9AA5DF;opacity:1}.ncode input::placeholder{color:#7D89C6}
 .uh i.va{background:#F7F0DF}
+/* el gorro de dormir no toca las letras del logo: en pantallas bajas se achata, y en las muy bajas se lo quita */
+.gorro{transform-origin:60px 36px}@media(max-height:790px){.gorro{transform:scale(1,.7)}}@media(max-height:560px),(min-width:560px) and (max-height:920px){.gorro{display:none}}
