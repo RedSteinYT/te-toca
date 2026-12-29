@@ -1,15 +1,15 @@
 # Te Toca
 
-Veinticuatro juegos para reuniones familiares en un solo celular, o en varios a la vez.
+Veintisiete juegos para reuniones familiares en un solo celular, o en varios a la vez.
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **1.13.0**
+Versión actual: **1.14.0**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Respuesta popular, Lobo, Dibuja y adivina, y Teléfono malogrado.
 - **De ingenio:** Escalera, Seis intentos, Sudoku y Sopa de letras.
 - **De cartas:** Poker, La Burra, 8 locos y Blackjack.
-- **De mesa:** Misterio en la mansión, Ludo, Dados mentirosos, Bingo, Cuatro en línea, Batalla naval, Damas y Ajedrez.
+- **De mesa:** Misterio en la mansión, Ludo, Dados mentirosos, Bingo, Cuatro en línea, Reversi, Batalla naval, Damas y Ajedrez.
 
 Los juegos de mesa y de cartas también se pueden jugar contra la app.
 
@@ -79,6 +79,17 @@ Son dos reglas opcionales, apagadas de entrada, que se acuerdan antes de reparti
 
 En la mano, las cartas que pueden salir con otras se ven dobles. Al tocar una se levanta y muestra con cuáles sigue; las demás salen de un toque, como siempre. `python3 pruebas/locos.py` lo juega con el dedo y en sala.
 
+## Reversi
+
+Un tablero de 8 × 8 y fichas de dos caras: la negra duerme y la blanca está despierta. Las reglas y la app rival están en `motores.js` (`reversi`), y las pantallas en `app/reversi.js`.
+
+- **Reglas:** empiezan las negras con cuatro fichas cruzadas en el centro. Cada ficha tiene que encerrar al menos una rival en línea recta, en cualquiera de las ocho direcciones, y todas las encerradas se voltean. Quien no puede jugar pasa solo; si nadie puede, se cuentan las fichas y puede haber empate.
+- **Las casillas que sirven** siempre están marcadas, con el color de quien juega. La barra de arriba muestra cuánto tablero tiene cada uno y cuánto falta por llenar.
+- **La app** tiene tres niveles. El difícil mira varias jugadas adelante, cuida las esquinas y juega perfecto las últimas diez.
+- **En sala** juegan dos y los demás miran.
+
+`python3 pruebas/reversi.py` lo juega tocando, con un celular y en sala. En `servidor/motores-prueba.js` las jugadas se comparan con los conteos conocidos del juego.
+
 ## Respuesta popular
 
 Todos responden la misma pregunta con una sola palabra, en secreto, y cada quien gana un punto por cada persona que puso lo mismo. Las reglas están en `motores.js` (`popular`) y las 305 preguntas en `app/popular.js`.
@@ -141,7 +152,7 @@ Te Toca está pensado para el celular y se maneja con el dedo. En una computador
 
 ## Salas con varios celulares
 
-Veinte de los veinticuatro juegos se pueden jugar en una sala: cada persona usa su celular y entra con un QR o un código de 4 letras.
+Todos menos Charadas, Bomba, Palabra prohibida y Lobo se pueden jugar en una sala: cada persona usa su celular y entra con un QR o un código de 4 letras.
 
 - **La partida no depende del celular de nadie.** Si quien creó la sala cierra la app, el juego sigue y otra persona pasa a administrar.
 - **El servidor decide.** Reparte, saca los dibujos y valida al ganador. Cada celular recibe solo sus propios cartones.

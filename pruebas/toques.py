@@ -6,7 +6,7 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path='/usr/bin/google-chrome'); aj=open('app/app.js').read().replace('const rurl =','window.SS=S; const rurl ='); ju=open('app/juegos.js').read().replace(': 950); return; }',': 60); return; }').replace('o.ritmo ? o.ritmo(g, b) : 60','60')
     for w,h in ((390,780),(320,568)):
-      for j in (sys.argv[1] if len(sys.argv)>1 else 'locos dados cuatro damas ajedrez naval ludo bj misterio').split():
+      for j in (sys.argv[1] if len(sys.argv)>1 else 'locos dados cuatro damas reversi ajedrez naval ludo bj misterio').split():
         c=await b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=True,reduced_motion='reduce'); g=await c.new_page(); g.set_default_timeout(4000); g.on('pageerror',lambda e,j=j:er.append(j+' '+str(e)[:200])); await g.route('**/app.js',lambda r:r.fulfill(body=aj,content_type='text/javascript')); await g.route('**/juegos.js',lambda r:r.fulfill(body=ju,content_type='text/javascript')); await g.goto('http://localhost:8152')
         await g.evaluate("j=>localStorage['tetoca.v1']=JSON.stringify({scr:'home',set:{gset:{[j]:{modo:'app',niv:1,riv:2}}}})",j); await g.reload(); await g.locator(f'.gamecard[data-a={j}]').tap(); await g.locator('.foot [data-a=gstart]').tap(); n=0; hecho={}
         async def tap(s,i=0):
@@ -34,6 +34,8 @@ async def main():
             if n%3==2 and await hay('.jap') : await tap('.jr2 .btn.ink')
             else: await tap('.jst .ico',1); await tap('.jcs button',3); await tap('.jab')
           elif j=='cuatro': await tap('.j4 button',[3,2,4,1,5,0,6][n%7])
+          elif j=='reversi':
+            await tap('.jrv button:not(.si)'); assert not await g.evaluate("SS.gm.g.ev.n!==%d"%s['n']); await tap('.jrv .si',n*3%await hay('.jrv .si'))
           elif j=='damas':
             await tap('.jd .pu'); assert await hay('.jd .de'),'sin destinos'; k=0
             while await hay('.jd .de') and k<6: await tap('.jd .de'); k+=1

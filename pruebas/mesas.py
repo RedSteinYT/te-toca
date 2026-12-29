@@ -1,7 +1,7 @@
 # Juega cada juego nuevo contra la app y pasando el celular; toma pantallas en dos tamaños
 import asyncio,subprocess,os,sys
 from playwright.async_api import async_playwright
-O='/tmp/m_'; J=(sys.argv[1].split(',') if len(sys.argv)>1 and sys.argv[1] else ['locos','dados','cuatro','damas','ajedrez','naval','ludo','bj','pinta','misterio']); TAM=[(390,780),(320,568)] if 'dos' in sys.argv else [(390,780)]
+O='/tmp/m_'; J=(sys.argv[1].split(',') if len(sys.argv)>1 and sys.argv[1] else ['locos','dados','cuatro','damas','reversi','ajedrez','naval','ludo','bj','pinta','misterio']); TAM=[(390,780),(320,568)] if 'dos' in sys.argv else [(390,780)]
 PASO='''()=>{const m=SS.gm;if(SS.scr==='gfin')return 'fin';if(SS.scr==='gpasa'){document.querySelector('[data-a=gver]').click();return 'pasa'}if(!m||SS.scr!=='gmesa')return SS.scr;const M=MO[m.j],q=M.quien(m.g),id=m.app?'uyo':M.abierto?q[0]:m.ve;if(!q.includes(id))return M.auto(m.g)?'auto':'espera';const n=m.g.ev.n;return {n,f:m.g.fase||'',id}}'''
 AUTO='''()=>{const m=SS.gm,M=MO[m.j],id=m.app?'uyo':M.abierto?M.quien(m.g)[0]:m.ve,g2=JSON.parse(JSON.stringify(m.g));let x=null;const o=M.mover;M.mover=function(g,i,mv,az){if(!x)x=mv;return o.call(this,g,i,mv,az)};try{M.solo(g2,id,n=>Math.random()*n|0,1)}finally{M.mover=o}if(m.j==='misterio'&&m.g.fase==='muestra')x={a:'mostrar',c:m.g.pre.c[0]};if(m.j==='pinta')x={a:'elige',w:m.g.op[0]};TM(x);return x}'''
 async def main():
@@ -14,7 +14,7 @@ async def main():
         for j in J:
           if j=='pinta' and modo=='app': continue
           c=await b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=True,reduced_motion='reduce',device_scale_factor=1); g=await c.new_page(); g.set_default_timeout(8000); g.on('pageerror',lambda e,j=j:er.append(j+': '+str(e)[:300]))
-          await g.route('**/config.js',lambda r:r.fulfill(body='window.RAP=.03;',content_type='text/javascript')); await g.route('**/app.js',lambda r:r.fulfill(body=aj,content_type='text/javascript')); await g.route('**/juegos.js',lambda r:r.fulfill(body=ju,content_type='text/javascript')); await g.goto('http://localhost:8152'); N=['Lola','Nico'] if j in('cuatro','damas','ajedrez','naval') else ['Lola','Nico','Eva','Cristóbal']
+          await g.route('**/config.js',lambda r:r.fulfill(body='window.RAP=.03;',content_type='text/javascript')); await g.route('**/app.js',lambda r:r.fulfill(body=aj,content_type='text/javascript')); await g.route('**/juegos.js',lambda r:r.fulfill(body=ju,content_type='text/javascript')); await g.goto('http://localhost:8152'); N=['Lola','Nico'] if j in('cuatro','damas','reversi','ajedrez','naval') else ['Lola','Nico','Eva','Cristóbal']
           await g.evaluate("([P,j,m])=>localStorage['tetoca.v1']=JSON.stringify({players:P.map((n,i)=>({id:i+1,name:n,on:true,c:i})),nid:9,scr:'home',set:{gset:{[j]:{modo:m,niv:1,riv:3}}}})",[N,j,modo]); await g.reload(); vis=set()
           async def shot(k,full=False):
             if k in vis: return

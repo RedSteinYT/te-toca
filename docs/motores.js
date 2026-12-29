@@ -176,6 +176,31 @@ const MO = (() => {
     ver(g, id) { return { orden: g.orden, t: g.s.b, turno: g.turno, ult: g.ult, com: g.com, ev: g.ev, fin: g.fin, jq: aj.jaque(g.s), movs: g.turno === id ? aj.legales(g.s) : [] }; }
   };
 
+  /* ================= Reversi ================= */
+  const rv = (() => {
+    const RA = Array.from({ length: 64 }, (_, i) => [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => { const l = []; let r = (i >> 3) + a, c = (i & 7) + b; while (r >= 0 && r < 8 && c >= 0 && c < 8) { l.push(r * 8 + c); r += a; c += b; } return l; }).filter(l => l.length > 1)); // lo que se ve desde cada casilla, en las ocho direcciones
+    const de = t => Int8Array.from(t, v => v == null ? -1 : v), vol = (t, i, k) => { const v = []; if (t[i] >= 0) return v; for (const l of RA[i]) { let n = 0; while (n < l.length && t[l[n]] === 1 - k) n++; if (n && n < l.length && t[l[n]] === k) for (let j = 0; j < n; j++) v.push(l[j]); } return v; };
+    const movs = (t, k) => { const M = []; for (let i = 0; i < 64; i++) if (t[i] < 0) { const v = vol(t, i, k); if (v.length) M.push({ i, v }); } return M; }, haz = (t, m, k) => { t = t.slice(); t[m.i] = k; for (const i of m.v) t[i] = k; return t; };
+    // Lo que vale cada casilla: las esquinas son oro, y las que las regalan, un peligro mientras la esquina siga libre
+    const F = [120, -25, 18, 6, -25, -45, -4, -4, 18, -4, 12, 3, 6, -4, 3, 2], PE = Array.from({ length: 64 }, (_, i) => { const r = i >> 3, c = i & 7; return F[Math.min(r, 7 - r) * 4 + Math.min(c, 7 - c)]; }), ESQ = Array.from({ length: 64 }, (_, i) => { const r = i >> 3, c = i & 7, a = Math.min(r, 7 - r), b = Math.min(c, 7 - c); return a < 2 && b < 2 && a + b ? (r > 3 ? 56 : 0) + (c > 3 ? 7 : 0) : -1; }), ORD = Array.from({ length: 64 }, (_, i) => i).sort((a, b) => PE[b] - PE[a]), PO = ORD.reduce((o, i, k) => (o[i] = k, o), []);
+    const nota = (t, k) => { let s = 0; for (let i = 0; i < 64; i++) if (t[i] >= 0) { const e = ESQ[i], v = e >= 0 && t[e] >= 0 ? 10 : PE[i]; s += t[i] === k ? v : -v; } return s + 9 * (movs(t, k).length - movs(t, 1 - k).length); };
+    const bus = (t, k, d, al, be, paso) => { const M = movs(t, k); if (!M.length) { if (paso) { let s = 0; for (const v of t) s += v < 0 ? 0 : v === k ? 1 : -1; return s * 1000; } return -bus(t, 1 - k, d, -be, -al, 1); } if (d <= 0) return nota(t, k); M.sort((a, b) => PO[a.i] - PO[b.i]); for (const m of M) { const v = -bus(haz(t, m, k), 1 - k, d - 1, -be, -al); if (v > al) al = v; if (al >= be) break; } return al; };
+    return { de, vol, movs, haz, bus, cu: t => [0, 1].map(k => t.filter(v => v === k).length) };
+  })();
+  const reversi = { ...dos,
+    crear(ids) { const t = Array(64).fill(null); t[28] = t[35] = 0; t[27] = t[36] = 1; return { orden: [...ids], t, turno: ids[0], ult: null, fin: null, ev: { n: 1, k: "abre", id: ids[0] } }; },
+    mover(g, id, x) {
+      if (g.fin) return "tarde"; if (x.a === "rendir") return this.rinde(g, id); if (g.turno !== id) return "noturno"; if (x.a !== "pone" || !Number.isInteger(x.i) || x.i < 0 || x.i > 63) return "mal"; if (g.t[x.i] != null) return "ocupada"; const k = g.orden.indexOf(id), v = rv.vol(rv.de(g.t), x.i, k); if (!v.length) return "novoltea";
+      g.t = [...g.t]; g.t[x.i] = k; for (const i of v) g.t[i] = k; g.ult = x.i; const e = ev(g, "pone", id, { i: x.i, v }), t = rv.de(g.t);
+      if (rv.movs(t, 1 - k).length) g.turno = g.orden[1 - k]; else if (rv.movs(t, k).length) e.pasa = g.orden[1 - k]; /* no tiene dónde: sigue el mismo */ else { const [a, b] = rv.cu(g.t); g.fin = { g: a === b ? [] : [g.orden[a > b ? 0 : 1]], k: !a || !b ? "todas" : a + b === 64 ? "lleno" : "nadie" }; g.turno = null; }
+    },
+    solo(g, id, az, niv = 2) {
+      const k = g.orden.indexOf(id), t = rv.de(g.t), M = mez(rv.movs(t, k), az), lib = t.filter(v => v < 0).length; if (!M.length) return "mal";
+      const n = M.map(m => [m.i, niv < 2 ? m.v.length + az(5) : -rv.bus(rv.haz(t, m, k), 1 - k, niv < 3 ? 1 : lib < 11 ? 20 : 3, -1e9, 1e9) + (niv < 3 ? az(26) : 0)]).sort((a, b) => b[1] - a[1])[0][0]; return this.mover(g, id, { a: "pone", i: n });
+    },
+    ver: g => ({ ...g, cu: rv.cu(g.t), movs: g.turno ? rv.movs(rv.de(g.t), g.orden.indexOf(g.turno)).map(m => m.i) : [] })
+  };
+
   /* ================= Batalla naval ================= */
   const BAR = [5, 4, 3, 3, 2], celdas = (b, l) => Array.from({ length: l }, (_, k) => b.h ? b.y * 10 + b.x + k : (b.y + k) * 10 + b.x), cabe = (b, l) => Number.isInteger(b.x) && Number.isInteger(b.y) && b.x >= 0 && b.y >= 0 && (b.h ? b.x + l <= 10 && b.y < 10 : b.y + l <= 10 && b.x < 10);
   const flota = az => { for (;;) { const F = [], u = new Set(); for (const l of BAR) { for (let q = 0; q < 99; q++) { const b = { x: az(10), y: az(10), h: az(2) }; if (cabe(b, l) && celdas(b, l).every(c => !u.has(c))) { celdas(b, l).forEach(c => u.add(c)); F.push(b); break; } } } if (F.length === 5) return F; } };
@@ -657,6 +682,6 @@ const MO = (() => {
       const y = g.j[id]; return { m: g.m, dia: g.dia, nv: g.nv, t: SOP.T[g.t][0], n: g.n, b: g.b, orden: g.orden, turno: null, fin: g.fin, ev: g.ev, w: g.w.map((q, i) => ({ x: q.x, q: g.h[i], ...(g.h[i] != null || g.fin ? { a: q.a, z: q.z } : {}) })), yo: y ? { p: y.p, ya: y.ya, pi: y.pi != null && g.h[y.pi] == null ? g.w[y.pi].a : null } : null, r: Object.fromEntries(g.orden.map(i => [i, { q: this.lleva(g, i), fn: g.j[i].ya }])), tot: g.w.length, lim: g.lim };
     }
   };
-  return { locos, dados, cuatro, damas, ajedrez, naval, ludo, bj, pinta, misterio, escalera, seis, popular, tele, sudoku, sopa: sopaL, U: { varias, subida, sopa, lineas, mayus, FEAS, SOP, suerte, VEC, tablero, DI, HOJA, dicho, llana, limpia, iguales, veci, camino, difs, cam, marca, R, S, val, palo, num, BAR, celdas, cabe, SEG, abs, PTA, PAS, DIR, MAPA, ANC, VES, INI, esPas, TODAS, aj, dam, llano, suma } };
+  return { locos, dados, cuatro, damas, ajedrez, reversi, naval, ludo, bj, pinta, misterio, escalera, seis, popular, tele, sudoku, sopa: sopaL, U: { varias, subida, sopa, lineas, mayus, FEAS, SOP, suerte, VEC, tablero, DI, HOJA, dicho, llana, limpia, iguales, veci, camino, difs, cam, marca, R, S, val, palo, num, BAR, celdas, cabe, SEG, abs, PTA, PAS, DIR, MAPA, ANC, VES, INI, esPas, TODAS, aj, dam, rv, llano, suma } };
 })();
 if (typeof module !== "undefined") module.exports = MO;

@@ -202,7 +202,7 @@ window.TTJ = K => {
 
   /* ================= Cuatro en línea ================= */
   const lado2 = (v, x, col, extra = () => "") => `<div class="jve">${v.orden.map((i, k) => `<div class="${i === v.turno ? "now" : ""}">${ficha(col[k])}<div><b>${Q(i, x)}</b><span>${x.off.includes(i) ? "Ausente" : extra(i, k)}</span></div></div>`).join("")}</div>`;
-  const pie2 = (v, x, t, s) => panel(`${v.orden.includes(x.yo) || x.uno ? tit(t, s) + (v.fin ? "" : rinde()) : miro(v)}`, "jpi");
+  const pie2 = (v, x, t, s) => panel(`${v.orden.includes(x.yo) || x.uno ? tit(t, s || "&nbsp;") + (v.fin ? rinde().replace("<button", '<button style="visibility:hidden" tabindex="-1" aria-hidden="true"') : rinde()) /* al terminar guarda su lugar, para que el tablero no salte */ : miro(v)}`, "jpi");
   const C4 = [RED, SUN];
   alta("cuatro", {
     n: "Cuatro en línea", lema: "Junta cuatro antes que tu rival", bg: "#163A9C", card: ["#1B3FA8", "#122C78", "#fff"], hat: "cuatro", fig: () => T(SUN, "side", { hat: "cuatro", arms: "up" }), final: 2300,
@@ -543,9 +543,10 @@ window.TTJ = K => {
   window.TTSUD({ ...K, alta, J, D, gm, vista, mover, tit, panel, V, Q, E, todas, NOM, pl, cap, ORO, bt, miro, az, kit: reto.kit }); // sudoku.js
   window.TTSOP({ ...K, alta, J, D, gm, vista, mover, tit, panel, V, Q, E, todas, NOM, pl, cap, ORO, bt, miro, az, kit: reto.kit }); // sopa.js
   window.TTPOP({ ...K, alta, J, D, gm, vista, mover, tit, panel, V, Q, E, todas, NOM, pl, cap, ORO, bt, uev, miro, az }); // popular.js
+  const rev = window.TTREV({ ...K, alta, toca, pie2, Q, E, todas, NOM, pl, ORO }); // reversi.js
 
   // Al abrir la app a media partida se sigue donde estaba
   if (["gmesa", "gpasa", "gfin"].includes(S.scr) && (!S.gm || !J[S.gm.j])) S.scr = "home"; if (S.scr === "gmesa") { const m = S.gm; if (!m.app && !alAire(m) && MO[m.j].quien(m.g)[0]) S.scr = "gpasa"; else setTimeout(() => { m.ck = null; sigue(); }, 700); }
-  const GRU = [["fiesta", "De fiesta", ["charadas", "impostor", "bomba", "tabu", "probable", "trivia", "popular", "lobo", "pinta", "tele"]], ["letras", "De ingenio", ["escalera", "seis", "sudoku", "sopa"]], ["cartas", "De cartas", ["poker", "burra", "locos", "bj"]], ["mesa", "De mesa", ["misterio", "ludo", "dados", "bingo", "cuatro", "naval", "damas", "ajedrez"]]];
-  return { J, pokerApp: K.pokerApp, GRU, tel, reto, pieza, dado, ficha, peon, cambio, traza, olvida, tarjeta: j => { const o = J[j], [b, s, c] = o.card; if (o.tarjeta && o.tarjeta()) return o.tarjeta(); return `<button class="gamecard nu nu-${j}" style="--gb:${b};--gs:${s};--gc:${c}" data-a="${j}"><div><h3>${o.n}</h3><p>${o.lema}</p></div>${o.fig()}</button>`; } };
+  const GRU = [["fiesta", "De fiesta", ["charadas", "impostor", "bomba", "tabu", "probable", "trivia", "popular", "lobo", "pinta", "tele"]], ["letras", "De ingenio", ["escalera", "seis", "sudoku", "sopa"]], ["cartas", "De cartas", ["poker", "burra", "locos", "bj"]], ["mesa", "De mesa", ["misterio", "ludo", "dados", "bingo", "cuatro", "reversi", "naval", "damas", "ajedrez"]]];
+  return { J, pokerApp: K.pokerApp, GRU, tel, reto, rev, pieza, dado, ficha, peon, cambio, traza, olvida, tarjeta: j => { const o = J[j], [b, s, c] = o.card; if (o.tarjeta && o.tarjeta()) return o.tarjeta(); return `<button class="gamecard nu nu-${j}" style="--gb:${b};--gs:${s};--gc:${c}" data-a="${j}"><div><h3>${o.n}</h3><p>${o.lema}</p></div>${o.fig()}</button>`; } };
 };

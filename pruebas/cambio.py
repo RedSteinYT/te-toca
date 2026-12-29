@@ -1,7 +1,7 @@
 # Terminar un juego, salir y abrir otro: siempre debe abrirse el elegido. Sin internet y en salas
 import asyncio,subprocess,os,sys
 from playwright.async_api import async_playwright
-J='locos dados cuatro damas ajedrez naval ludo bj pinta misterio'.split(); VIEJO='viejo' in sys.argv
+J='locos dados cuatro damas reversi ajedrez naval ludo bj pinta misterio'.split(); VIEJO='viejo' in sys.argv
 async def main():
   ap='app' ; jf='respaldo_juegos_2210.js' if VIEJO else 'app/juegos.js'; af='respaldo_app_2210.js' if VIEJO else 'app/app.js'
   S=subprocess.Popen(['node','servidor/server.js'],env={**os.environ,'PORT':'8795','SECRETO':'p'},stdout=-3,stderr=-3); W=subprocess.Popen(['python3','-m','http.server','8152','-d','app'],stdout=-3,stderr=-3); await asyncio.sleep(1); er=[]; mal=[]; n=0
@@ -37,7 +37,7 @@ async def main():
     ant='charadas impostor poker bomba tabu probable trivia lobo bingo burra'.split(); C=await g.evaluate("[...document.querySelectorAll('.gamecard')].map(b=>b.dataset.a)"); V=[c for c in C if c not in J]; mv=[]
     await g.evaluate("(()=>{const e=SS.players;for(let i=5;i<9;i++)e.some(p=>p.id===i)||e.push({id:i,name:'J'+i,on:true,c:i});localStorage['tetoca.v1']=JSON.stringify(SS)})()")
     for a in V:
-      z=J[V.index(a)%len(J)]; await g.evaluate("SS.players.forEach((p,i)=>p.on=i<"+("4" if z not in ('cuatro','damas','ajedrez','naval') else "2")+")"); await abre(z); await g.locator('.foot [data-a=gstart]').tap(); await g.evaluate("(()=>{SS.gm.g.fin={g:[],k:'',sol:SS.gm.g.sol};SS.scr='gfin';SS.players.forEach(p=>p.on=true);const b=document.createElement('button');b.dataset.a='sound';document.body.append(b);b.click();b.remove()})()"); await g.locator('.ends3 [data-a=home]').tap(); await abre(a); t=[await g.evaluate('SS.scr'),(await g.inner_text('h1'))[:26],await g.evaluate('!!SS.gm')]; mv.append((a,*t)); await g.locator('.top [data-a=home]').first.tap()
+      z=J[V.index(a)%len(J)]; await g.evaluate("SS.players.forEach((p,i)=>p.on=i<"+("4" if z not in ('cuatro','damas','reversi','ajedrez','naval') else "2")+")"); await abre(z); await g.locator('.foot [data-a=gstart]').tap(); await g.evaluate("(()=>{SS.gm.g.fin={g:[],k:'',sol:SS.gm.g.sol};SS.scr='gfin';SS.players.forEach(p=>p.on=true);const b=document.createElement('button');b.dataset.a='sound';document.body.append(b);b.click();b.remove()})()"); await g.locator('.ends3 [data-a=home]').tap(); await abre(a); t=[await g.evaluate('SS.scr'),(await g.inner_text('h1'))[:26],await g.evaluate('!!SS.gm')]; mv.append((a,*t)); await g.locator('.top [data-a=home]').first.tap()
     print('hacia los anteriores',mv)
     await g.context.set_offline(False)
     # en salas, seguidas y mezcladas con partidas sin internet; el segundo celular entra con código
