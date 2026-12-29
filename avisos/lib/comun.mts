@@ -10,8 +10,8 @@ export type Celular = { s: Direccion; v: string; h?: string; e?: string; a?: num
 
 export const PAGINA = "https://redsteinyt.github.io";
 export const HORA = 19, DESDE = 6; // si no eligió ninguna, a las 7 p. m. de su reloj. De madrugada no se avisa a nadie
-// Las horas que elige cada persona: de una a tres, entre las 6 a. m. y las 11 p. m.
-export const horas = (x: unknown): number[] | null => Array.isArray(x) && x.length > 0 && x.length < 4 && x.every(h => Number.isInteger(h) && h >= DESDE && h < 24) ? [...new Set(x as number[])].sort((a, b) => a - b) : null;
+// Las horas de cada persona, calculadas por la app: de una a cinco, entre las 6 a. m. y las 11 p. m.
+export const horas = (x: unknown): number[] | null => Array.isArray(x) && x.length > 0 && x.length < 6 && x.every(h => Number.isInteger(h) && h >= DESDE && h < 24) ? [...new Set(x as number[])].sort((a, b) => a - b) : null;
 const OLVIDO = 30; // días sin abrir la app: se deja de avisar y se borra
 const TOPE = 5000;
 
