@@ -1,14 +1,14 @@
 # Te Toca
 
-Veintisiete juegos para reuniones familiares en un solo celular, o en varios a la vez.
+Veintiocho juegos para reuniones familiares en un solo celular, o en varios a la vez.
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **1.14.0**
+Versión actual: **1.15.0**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Respuesta popular, Lobo, Dibuja y adivina, y Teléfono malogrado.
 - **De ingenio:** Escalera, Seis intentos, Sudoku y Sopa de letras.
-- **De cartas:** Poker, La Burra, 8 locos y Blackjack.
+- **De cartas:** Poker, La Burra, 8 locos, Blackjack y Ve a pescar.
 - **De mesa:** Misterio en la mansión, Ludo, Dados mentirosos, Bingo, Cuatro en línea, Reversi, Batalla naval, Damas y Ajedrez.
 
 Los juegos de mesa y de cartas también se pueden jugar contra la app.
@@ -78,6 +78,17 @@ Son dos reglas opcionales, apagadas de entrada, que se acuerdan antes de reparti
 - **Si terminan en especial** (2, 8, J, Q o K) y no quedan cartas, no se gana: se roba otra.
 
 En la mano, las cartas que pueden salir con otras se ven dobles. Al tocar una se levanta y muestra con cuáles sigue; las demás salen de un toque, como siempre. `python3 pruebas/locos.py` lo juega con el dedo y en sala.
+
+## Ve a pescar
+
+Se piden cartas para juntar grupos de cuatro iguales. De 2 a 6 personas, con las reglas en `motores.js` (`pesca`) y las pantallas en `app/pesca.js`.
+
+- **Reglas:** se reparten 7 cartas con 2 o 3 personas, y 5 con más. En tu turno le pides a alguien un número que ya tengas. Si lo tiene, te da todas las de ese número y vuelves a pedir; si no, sacas una carta del mar y pasa el turno, salvo que salga justo el número que pediste. Quien se queda sin cartas saca una mientras haya en el mar. Gana quien junta más de los 13 grupos, y puede haber empate.
+- **Lo que se dice va en globos** y cada jugada se ve entera: la pregunta, la respuesta y el anzuelo que baja al mar. El turno cambia a la vista recién cuando termina.
+- **La app no hace trampa:** solo usa lo que se dijo en voz alta, y a veces se le olvida algo.
+- **A nadie le llega una carta ajena:** en sala, los demás solo saben que alguien pescó.
+
+`python3 pruebas/pesca.py` lo juega tocando, contra la app, pasando el celular y en sala.
 
 ## Reversi
 

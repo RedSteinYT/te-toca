@@ -1580,7 +1580,7 @@ function rcon(req) { // req: crear o entrar. Sin req, vuelve a la sala guardada
   if (req) { TJ.olvida(); RS.req = req; RS.d = null; RS.t0 = Date.now(); RS.n = 0; } else if (!RS.t0 || RS.st === "on") RS.t0 = Date.now();
   rstop(); RS.st = "con"; let ws; try { ws = new WebSocket(rurl().replace(/^http/, "ws") + "/ws"); } catch { return rback(); } RS.ws = ws;
   const lim = setTimeout(() => { if (ws.readyState !== 1) try { ws.close(); } catch {} }, 20000);
-  ws.onopen = () => { clearTimeout(lim); RS.ult = Date.now(); const m = S.rm; ws.send(JSON.stringify({ ver: 13, ...(RS.req || { t: "entrar", sala: m.sala, id: m.id, tok: m.tok, k: m.k, ...m.j === "tele" && TJ.tel.saluda(m.sala) }) })); };
+  ws.onopen = () => { clearTimeout(lim); RS.ult = Date.now(); const m = S.rm; ws.send(JSON.stringify({ ver: 14, ...(RS.req || { t: "entrar", sala: m.sala, id: m.id, tok: m.tok, k: m.k, ...m.j === "tele" && TJ.tel.saluda(m.sala) }) })); };
   ws.onmessage = e => { RS.ult = Date.now(); let m; try { m = JSON.parse(e.data); } catch { return; } rmsg(m); };
   ws.onclose = () => { clearTimeout(lim); if (RS.ws === ws) { RS.ws = null; rback(); } };
   RS.pg = setInterval(() => { if (Date.now() - RS.ult > 22000 && ws.readyState === 1) { ws.onclose = null; RS.ws = null; try { ws.close(); } catch {} return rback(); } renv({ t: "p" }); }, 9000);
@@ -2065,7 +2065,7 @@ if (["umesa", "upasa", "ufin"].includes(S.scr) && !S.ug) S.scr = "home"; if (S.s
 /* ================= JUEGOS DE MESA (juegos.js) ================= */
 const FORMAS = {}; document.addEventListener("submit", e => { const f = FORMAS[e.target.dataset.f]; if (f) { e.preventDefault(); f(e.target); } });
 let AVI = null; const TJ = window.TTJ({ pkr: { kmueve, kresIn, soles, FELT, brilla: () => LL.kres(), fon: () => FON }, AVI: () => AVI, AN, DORSO, mini, monedas, LL, $, app, S, A, SH, SCR, RV, RJ, RE, PANT, RS, T, I, IC, HAT, FACE, AV, INK, RED, SUN, MINT, BLUE, GREEN, P, XP, UBOT, esc, big, usvg, rcara, go, save, keep, open, close, shutSheet, theme, stayOn, wake, bigScreen, helpBtn, endBtns, modoSeg, enSala, rpanel, rcget, rcput, rcmod, ropt, rcabe, rpill, rfull, rpie, rbarra, ract, toast, SND, buzz, gana, rcorte, here, ly, lightBg, rwake, renv, CATS, sheet, shuffle, compartir, formas: FORMAS, dedo: () => YEMA.on });
-const CONVITE = window.TTINV({ T, FACE, HAT, SUIT, RJ, BOMB, pieza: TJ.pieza, moneda: TJ.rev.moneda, INK, RED, SUN, BLUE, GREEN, MINT }); // invita.js
+const CONVITE = window.TTINV({ T, FACE, HAT, SUIT, RJ, BOMB, pieza: TJ.pieza, moneda: TJ.rev.moneda, pez: TJ.pes.pez, INK, RED, SUN, BLUE, GREEN, MINT }); // invita.js
 const ESP = window.TTESP({ T, SUIT, AN, SND, CONVITE, TJ, INK, RED, SUN, MINT, BLUE, GREEN }); // espera.js: la escena de cada juego mientras conecta
 if (!S.vg && ["vready", "vask", "vend"].includes(S.scr)) S.scr = "home";
 if (!S.qg && ["qask", "qcount", "qpick", "qhit", "qend"].includes(S.scr)) S.scr = "home";

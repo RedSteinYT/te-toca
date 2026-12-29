@@ -3,7 +3,7 @@
 import asyncio,subprocess,os,sys
 from playwright.async_api import async_playwright
 EST=open('pruebas/salas_mesas.py').read().split("EST='''")[1].split("'''")[0]
-J=sys.argv[1].split(',') if len(sys.argv)>1 and sys.argv[1] else ['burra','locos','dados','ludo','cuatro','damas','reversi','ajedrez','naval','bj','misterio','poker']; N=int(sys.argv[2]) if len(sys.argv)>2 else 24; AP='apurado' in sys.argv; M=2 if 0 else 4
+J=sys.argv[1].split(',') if len(sys.argv)>1 and sys.argv[1] else ['burra','locos','pesca','dados','ludo','cuatro','damas','reversi','ajedrez','naval','bj','misterio','poker']; N=int(sys.argv[2]) if len(sys.argv)>2 else 24; AP='apurado' in sys.argv; M=2 if 0 else 4
 async def dale(g,m):
   try: await g.click('[data-a=rap][data-v=call]' if m%7!=5 else '[data-a=rap][data-v=fold]',timeout=3000)
   except Exception as e:

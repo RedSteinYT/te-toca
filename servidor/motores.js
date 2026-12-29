@@ -56,6 +56,33 @@ const MO = (() => {
     ver(g, id) { const { l, ...e } = g.ev, yo = e.id === id, m = g.man[id]; return { turno: g.turno, orden: g.orden, mano: m ? [...m].sort((a, b) => S.indexOf(palo(a)) - S.indexOf(palo(b)) || num(a) - num(b)) : null, cu: Object.fromEntries(g.orden.map(i => [i, g.man[i].length])), top: this.top(g), palo: g.palo, pend: g.pend, ee: g.ee ? 1 : 0, robo: g.turno === id ? g.robo : null, mz: g.mazo.length, ev: yo && l ? { ...e, l } : e, puede: m ? this.puede(g, id) : [], fin: g.fin }; }
   };
 
+  /* ================= Ve a pescar ================= */
+  // sab: lo que se dijo en voz alta (quien pidió un número tiene al menos uno). no: lo que alguien contestó que no tiene, hasta que vuelva a recibir una carta. Con eso piensa la app: no mira ninguna mano
+  const pesca = { ...base, min: 2, max: 6,
+    crear(ids, cfg, az) {
+      const g = { orden: [...ids], man: {}, gr: {}, sab: {}, no: {}, turno: uno(ids, az), fin: null }, m = mez(baraja(), az); ids.forEach(i => { g.man[i] = m.splice(0, ids.length > 3 ? 5 : 7); g.gr[i] = []; g.sab[i] = {}; g.no[i] = {}; }); g.mazo = m;
+      const e = ev(g, "abre", g.turno); ids.forEach(i => this.junta(g, i, e)); ids.forEach(i => this.repone(g, i, e)); return g;
+    },
+    junta(g, id, e) { for (const r of R) if (g.man[id].filter(c => val(c) === r).length === 4) { g.man[id] = g.man[id].filter(c => val(c) !== r); g.gr[id].push(r); (e.gr = e.gr || []).push([id, r]); g.orden.forEach(i => { delete g.sab[i][r]; delete g.no[i][r]; }); } },
+    repone(g, id, e) { if (g.man[id].length || !g.mazo.length) return; const c = g.mazo.pop(); g.man[id] = [c]; g.no[id] = {}; (e.rep = e.rep || []).push([id, c]); }, // nadie se queda sin cartas mientras haya en el mar
+    con: g => i => g.man[i].length > 0,
+    sigue(g, id) { g.turno = g.man[id].length ? id : sig(g.orden, id, this.con(g)); if (g.turno == null) { const m = Math.max(...g.orden.map(i => g.gr[i].length)); g.fin = { g: g.orden.filter(i => g.gr[i].length === m) }; } },
+    mover(g, id, x) {
+      if (g.fin) return "tarde"; if (g.turno !== id) return "noturno"; if (x.a !== "pide" || !R.includes(x.v)) return "mal"; if (!g.man[id].some(c => val(c) === x.v)) return "sinese"; if (x.de === id || !g.orden.includes(x.de)) return "mal"; if (!g.man[x.de].length) return "sincartas";
+      const d = x.de, q = g.man[d].filter(c => val(c) === x.v), e = ev(g, "pide", id, { de: d, v: x.v, q }); g.sab[id][x.v] = 1; delete g.sab[d][x.v]; g.no[d][x.v] = 1;
+      if (q.length) { g.man[d] = g.man[d].filter(c => val(c) !== x.v); g.man[id] = [...g.man[id], ...q]; this.junta(g, id, e); this.repone(g, d, e); this.repone(g, id, e); return this.sigue(g, id); }
+      const c = g.mazo.pop(); if (c) { g.man[id] = [...g.man[id], c]; g.no[id] = {}; e.c = c; if (val(c) === x.v) e.suerte = 1; this.junta(g, id, e); this.repone(g, id, e); } else e.seco = 1;
+      this.sigue(g, e.suerte ? id : sig(g.orden, id, this.con(g)) || id);
+    },
+    solo(g, id, az) {
+      const n = {}, F = []; g.man[id].forEach(c => n[val(c)] = (n[val(c)] || 0) + 1);
+      for (const d of g.orden) if (d !== id && g.man[d].length) for (const v in n) F.push([d, v, (g.sab[d][v] && az(10) < 8 ? 20 : g.no[d][v] ? -8 : 0) + n[v] * 1.5 + g.man[d].length * .15 + az(30) / 10]); // a veces se le olvida algo, como a cualquiera
+      const [d, v] = F.sort((a, b) => b[2] - a[2])[0]; return this.mover(g, id, { a: "pide", de: d, v }, az);
+    },
+    salir(g, id, az) { const t = g.turno === id ? sig(g.orden, id) : g.turno; g.mazo = mez([...g.mazo, ...g.man[id]], az); ["man", "gr", "sab", "no"].forEach(k => delete g[k][id]); g.orden = g.orden.filter(i => i !== id); const e = ev(g, "sale", id); g.orden.forEach(i => this.repone(g, i, e)); if (g.orden.length) this.sigue(g, t); },
+    ver(g, id) { const { c, rep, ...e } = g.ev, m = g.man[id]; if (c) { e.saca = 1; if (e.suerte || e.id === id) e.c = c; } if (rep) e.rep = rep.map(([i, k]) => i === id ? [i, k] : [i]); return { turno: g.turno, orden: g.orden, mano: m ? [...m].sort((a, b) => num(a) - num(b) || S.indexOf(palo(a)) - S.indexOf(palo(b))) : null, cu: Object.fromEntries(g.orden.map(i => [i, g.man[i].length])), gr: g.gr, mz: g.mazo.length, ev: e, fin: g.fin }; }
+  };
+
   /* ================= Dados mentirosos ================= */
   const bin = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; }, exac = (n, k) => k < 0 || k > n ? 0 : bin(n, k) * (1 / 6) ** k * (5 / 6) ** (n - k), alMenos = (n, k) => { let s = 0; for (let i = Math.max(0, k); i <= n; i++) s += exac(n, i); return s; };
   const dados = { ...base, min: 2, max: 8,
@@ -682,6 +709,6 @@ const MO = (() => {
       const y = g.j[id]; return { m: g.m, dia: g.dia, nv: g.nv, t: SOP.T[g.t][0], n: g.n, b: g.b, orden: g.orden, turno: null, fin: g.fin, ev: g.ev, w: g.w.map((q, i) => ({ x: q.x, q: g.h[i], ...(g.h[i] != null || g.fin ? { a: q.a, z: q.z } : {}) })), yo: y ? { p: y.p, ya: y.ya, pi: y.pi != null && g.h[y.pi] == null ? g.w[y.pi].a : null } : null, r: Object.fromEntries(g.orden.map(i => [i, { q: this.lleva(g, i), fn: g.j[i].ya }])), tot: g.w.length, lim: g.lim };
     }
   };
-  return { locos, dados, cuatro, damas, ajedrez, reversi, naval, ludo, bj, pinta, misterio, escalera, seis, popular, tele, sudoku, sopa: sopaL, U: { varias, subida, sopa, lineas, mayus, FEAS, SOP, suerte, VEC, tablero, DI, HOJA, dicho, llana, limpia, iguales, veci, camino, difs, cam, marca, R, S, val, palo, num, BAR, celdas, cabe, SEG, abs, PTA, PAS, DIR, MAPA, ANC, VES, INI, esPas, TODAS, aj, dam, rv, llano, suma } };
+  return { locos, pesca, dados, cuatro, damas, ajedrez, reversi, naval, ludo, bj, pinta, misterio, escalera, seis, popular, tele, sudoku, sopa: sopaL, U: { varias, subida, sopa, lineas, mayus, FEAS, SOP, suerte, VEC, tablero, DI, HOJA, dicho, llana, limpia, iguales, veci, camino, difs, cam, marca, R, S, val, palo, num, BAR, celdas, cabe, SEG, abs, PTA, PAS, DIR, MAPA, ANC, VES, INI, esPas, TODAS, aj, dam, rv, llano, suma } };
 })();
 if (typeof module !== "undefined") module.exports = MO;
