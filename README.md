@@ -4,7 +4,7 @@ Veinticuatro juegos para reuniones familiares en un solo celular, o en varios a 
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **1.10.1**
+Versión actual: **1.10.2**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Respuesta popular, Lobo, Dibuja y adivina, y Teléfono malogrado.
 - **De palabras:** Escalera y Seis intentos.
