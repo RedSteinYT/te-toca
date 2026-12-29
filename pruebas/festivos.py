@@ -19,6 +19,7 @@ async def recorre(g,mira,corto=False):
     if await g.locator('button:has-text("Cómo se juega")').count(): await g.evaluate("[...document.querySelectorAll('button')].find(b=>/Cómo se juega/.test(b.textContent)).click()"); await mira(k+'_ayuda'); await g.evaluate("[...document.querySelectorAll('.sh [data-a=close]')].pop().click()")
     if await g.locator('[data-a=modo][data-v=sala]').count(): await g.evaluate("document.querySelector('[data-a=modo][data-v=sala]').click()"); await mira(k+'_sala'); await g.evaluate("document.querySelector('[data-a=modo]').click()")
     await g.evaluate("document.querySelector('[data-a=home]').click()")
+  await g.add_style_tag(content='#toast{visibility:hidden!important}') # el aviso de Compartir sale cuando la imagen termina de dibujarse: a veces antes de la foto y a veces después
   for a,q in (('people','gente'),('insta','instalar'),('lavcam','campana'),('share','compartir')):
     if await g.locator(f'#app [data-a={a}]').count(): await g.evaluate("a=>document.querySelector(`#app [data-a=${a}]`).click()",a); await mira(q); await g.evaluate("(()=>{const b=[...document.querySelectorAll('.sh [data-a=close],.sh .btn.ink')].pop();b&&b.click()})()")
   await g.evaluate("document.querySelector('[data-a=runir]').click()"); await mira('unirme'); await g.evaluate("document.querySelector('[data-a=home]').click()"); await g.evaluate("document.querySelector('[data-a=khist]').click()"); await mira('historial'); await g.evaluate("document.querySelector('[data-a=home]').click()")

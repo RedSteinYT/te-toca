@@ -517,10 +517,11 @@ window.TTJ = K => {
   const reto = window.TTL({ ...K, alta, J, D, gm, vista, mover, seg2, cf, tit, panel, V, Q, E, todas, barraU, NOM, pl, cap, ORO, bt, para, sigue, sx, miro, reloj, az }); // letras.js
   const tel = window.TTTEL({ ...K, alta, J, D, gm, vista, mover, tit, panel, V, Q, E, todas, NOM, pl, cap, ORO, bt, miro, az, reloj, barraU, TIN, raya, lapiz, herr, L0, hoja, repinta }); // telefono.js
   window.TTSUD({ ...K, alta, J, D, gm, vista, mover, tit, panel, V, Q, E, todas, NOM, pl, cap, ORO, bt, miro, az, kit: reto.kit }); // sudoku.js
+  window.TTSOP({ ...K, alta, J, D, gm, vista, mover, tit, panel, V, Q, E, todas, NOM, pl, cap, ORO, bt, miro, az, kit: reto.kit }); // sopa.js
   window.TTPOP({ ...K, alta, J, D, gm, vista, mover, tit, panel, V, Q, E, todas, NOM, pl, cap, ORO, bt, uev, miro, az }); // popular.js
 
   // Al abrir la app a media partida se sigue donde estaba
   if (["gmesa", "gpasa", "gfin"].includes(S.scr) && (!S.gm || !J[S.gm.j])) S.scr = "home"; if (S.scr === "gmesa") { const m = S.gm; if (!m.app && !alAire(m) && MO[m.j].quien(m.g)[0]) S.scr = "gpasa"; else setTimeout(() => { m.ck = null; sigue(); }, 700); }
-  const GRU = [["fiesta", "De fiesta", ["charadas", "impostor", "bomba", "tabu", "probable", "trivia", "popular", "lobo", "pinta", "tele"]], ["letras", "De ingenio", ["escalera", "seis", "sudoku"]], ["cartas", "De cartas", ["poker", "burra", "locos", "bj"]], ["mesa", "De mesa", ["misterio", "ludo", "dados", "bingo", "cuatro", "naval", "damas", "ajedrez"]]];
+  const GRU = [["fiesta", "De fiesta", ["charadas", "impostor", "bomba", "tabu", "probable", "trivia", "popular", "lobo", "pinta", "tele"]], ["letras", "De ingenio", ["escalera", "seis", "sudoku", "sopa"]], ["cartas", "De cartas", ["poker", "burra", "locos", "bj"]], ["mesa", "De mesa", ["misterio", "ludo", "dados", "bingo", "cuatro", "naval", "damas", "ajedrez"]]];
   return { J, pokerApp: K.pokerApp, GRU, tel, reto, pieza, dado, ficha, peon, cambio, traza, olvida, tarjeta: j => { const o = J[j], [b, s, c] = o.card; if (o.tarjeta && o.tarjeta()) return o.tarjeta(); return `<button class="gamecard nu nu-${j}" style="--gb:${b};--gs:${s};--gc:${c}" data-a="${j}"><div><h3>${o.n}</h3><p>${o.lema}</p></div>${o.fig()}</button>`; } };
 };

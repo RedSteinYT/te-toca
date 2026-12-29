@@ -43,6 +43,10 @@ async def main():
     for j in ('escalera','seis'):
       g=await cel(nada); await g.click(f'[data-a=lrecva][data-v={j}]'); await g.wait_for_timeout(500); ok(f'¡Voy! abre {j} de hoy',await st(g,'scr')=='gmesa' and await st(g,'gm.j')==j and bool(await st(g,'gm.cfg.dia')) and not await ve(g))
       await g.evaluate('AA.home()'); await g.wait_for_timeout(1200); ok('al volver al inicio no insiste',not await ve(g))
+    # con los cuatro en racha: salen los cuatro, cada uno abre el suyo y se quitan según se cumplen
+    for j in ('sudoku','sopa'):
+      g=await cel(lambda n,k:{'nid':1,'est':{x:R(3,n-1) for x in ('escalera','seis','sudoku','sopa')}}); ok('salen los cuatro',await ve(g) and await fil(g)=='escalera,seis,sudoku,sopa'); await g.click(f'[data-a=lrecva][data-v={j}]'); await g.wait_for_timeout(500); ok(f'¡Voy! abre {j} de hoy',await st(g,'scr')=='gmesa' and await st(g,'gm.j')==j and bool(await st(g,'gm.cfg.dia')) and not await ve(g))
+    g=await cel(lambda n,k:{'nid':1,'est':{'sopa':R(3,n-1)}}); ok('quien juega Sopa de letras la ve, y Sudoku no',await fil(g)=='escalera,seis,sopa')
     # a media partida no interrumpe; al volver al inicio, sí
     g=await cel(nada); await g.click('[data-a=lrecva][data-v=seis]'); await g.wait_for_timeout(300); s=await g.evaluate("localStorage['tetoca.v1']"); g=await cel(lambda n,k:json.loads(s)); ok('a media partida no interrumpe',await st(g,'scr')=='gmesa' and not await ve(g)); await g.evaluate('AA.home()'); await g.wait_for_timeout(1200); ok('y espera al inicio',await ve(g)); t=await g.inner_text('[data-a=lrecva][data-v=seis]'); ok('dice que quedó a medias: '+t.replace('\n',' '),'A medias' in t)
     # con una invitación a sala no se atraviesa
@@ -59,13 +63,13 @@ async def main():
       await g.evaluate("([j,b])=>{AA.gdia(j);const m=SS.gm,y=m.g.j.uyo;if(j==='seis'){y.l=b?[m.g.w]:Array(6).fill('perro');y.ok=b}else y.mej={n:4,l:[m.g.a,m.g.b]};m.g.fin=true;SS.dia[j]={k:m.cfg.dia,g:m.g};SS.gm=null;SS.scr='home';localStorage['tetoca.v1']=JSON.stringify(SS)}",[j,bien]); return json.loads(await g.evaluate("localStorage['tetoca.v1']"))
     g=await cel(nada); o=await hecho(g,'escalera'); g=await cel(lambda n,k:o); ok('con uno hecho recuerda el otro',await ve(g)); t=await g.inner_text('.lrh h3'); ok(t,'Seis intentos' in t); await g.click('[data-a=lrecva][data-v=escalera]'); await g.wait_for_timeout(300); ok('tocar el hecho no hace nada raro',await ve(g))
     o=await hecho(g,'seis',False); g=await cel(lambda n,k:o); ok('con los dos hechos no sale',not await ve(g))
-    CAS={'nada':nada,'racha1':lambda n,k:{'nid':1,'est':{'escalera':R(1,n-1)}},'racha5':lambda n,k:{'nid':1,'est':{'escalera':R(5,n-1),'seis':R(2,n-1)}},'racha37':lambda n,k:{'nid':1,'est':{'escalera':R(37,n-1),'seis':R(124,n-1)}},'perdida':lambda n,k:{'nid':1,'est':{'escalera':R(9,n-2)}},'tres':lambda n,k:{'nid':1,'est':{'escalera':R(4,n-1),'seis':R(124,n-1),'sudoku':R(30,n-1)}}}
+    CAS={'nada':nada,'racha1':lambda n,k:{'nid':1,'est':{'escalera':R(1,n-1)}},'racha5':lambda n,k:{'nid':1,'est':{'escalera':R(5,n-1),'seis':R(2,n-1)}},'racha37':lambda n,k:{'nid':1,'est':{'escalera':R(37,n-1),'seis':R(124,n-1)}},'perdida':lambda n,k:{'nid':1,'est':{'escalera':R(9,n-2)}},'tres':lambda n,k:{'nid':1,'est':{'escalera':R(4,n-1),'seis':R(124,n-1),'sudoku':R(30,n-1)}},'cuatro':lambda n,k:{'nid':1,'est':{'escalera':R(37,n-1),'seis':R(124,n-1),'sudoku':R(365,n-1),'sopa':R(100,n-1)}},'cuatro2':lambda n,k:{'nid':1,'est':{'escalera':R(4,n),'seis':R(0,0),'sudoku':R(9,n-3),'sopa':R(1,n-1)}}}
     def con(est,j,bien):
       return lambda n,k:{'nid':1,'est':est(n),'dia':{j:{'k':k,'g':{**o['dia'][j]['g'],'j':{'uyo':{**o['dia'][j]['g']['j']['uyo'],'ok':bien}}}}}}
     CAS['hecha']=con(lambda n:{'seis':R(4,n),'escalera':R(3,n-1)},'seis',True); CAS['fallada']=con(lambda n:{'seis':R(4,n-1),'escalera':R(0,0)},'seis',False)
     for w,h in ((390,780),(320,568),(360,640),(412,915),(800,1100),(740,360)):
       for q,est in CAS.items():
-        if (w,h) not in((390,780),(320,568)) and q not in('racha37','nada','tres'): continue
+        if (w,h) not in((390,780),(320,568)) and q not in('racha37','nada','tres','cuatro'): continue
         g=await cel(est,w,h); m=await g.evaluate("""()=>{const s=document.querySelector('.sh'),r=s.getBoundingClientRect(),o=[];for(const e of s.querySelectorAll('h2,h3,p,b,em,u,strong,button,i')){const q=e.getBoundingClientRect();if(q.width&&(q.right>r.right+.5||q.left<r.left-.5||e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).display!=='inline'))o.push(e.className||e.tagName)}return {alto:s.scrollHeight-s.clientHeight,o}}""")
         if m['o'] or m['alto']>2 and h>600: mal.append((w,h,q,m)); print('MAL ',w,h,q,m)
         elif m['alto']>2: print('     se desliza',w,h,q,m['alto'])

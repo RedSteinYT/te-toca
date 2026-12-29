@@ -4,10 +4,10 @@ Veinticuatro juegos para reuniones familiares en un solo celular, o en varios a 
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **1.11.0**
+Versión actual: **1.12.0**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Respuesta popular, Lobo, Dibuja y adivina, y Teléfono malogrado.
-- **De ingenio:** Escalera, Seis intentos y Sudoku.
+- **De ingenio:** Escalera, Seis intentos, Sudoku y Sopa de letras.
 - **De cartas:** Poker, La Burra, 8 locos y Blackjack.
 - **De mesa:** Misterio en la mansión, Ludo, Dados mentirosos, Bingo, Cuatro en línea, Batalla naval, Damas y Ajedrez.
 
@@ -15,7 +15,7 @@ Los juegos de mesa y de cartas también se pueden jugar contra la app.
 
 ## Retos diarios
 
-Escalera, Seis intentos y Sudoku tienen un reto por día, igual en todos los celulares. Cada día seguido suma a la racha, y con ella evoluciona todo lo del juego: la mascota, el fondo, su tarjeta en el inicio, la partida, el final y la imagen para compartir. Son ocho etapas: al empezar y a los 3, 7, 14, 30, 60, 100 y 365 días.
+Escalera, Seis intentos, Sudoku y Sopa de letras tienen un reto por día, igual en todos los celulares. Cada día seguido suma a la racha, y con ella evoluciona todo lo del juego: la mascota, el fondo, su tarjeta en el inicio, la partida, el final y la imagen para compartir. Son ocho etapas: al empezar y a los 3, 7, 14, 30, 60, 100 y 365 días.
 
 Si falta un reto, Te Toca lo recuerda al abrirse. En la campana del inicio, o en los ajustes de cada juego, se elige de qué juegos: el que no interesa no se nombra en la ventana ni en la notificación, y su racha no se toca. Quien quiera puede activar además la notificación: elige una hora en la misma campana (si no elige, las 7 p. m.) y la app calcula las demás, que salen solo si aún falta un reto y si valen la pena:
 
@@ -102,6 +102,19 @@ El de siempre, de 9 por 9. Las reglas están en `motores.js` (`sudoku`), los tab
 
 `node pruebas/sudoku.js` comprueba los tableros y juega miles de partidas, y `python3 pruebas/sudoku.py` lo juega en celulares de verdad.
 
+## Sopa de letras
+
+Una lista de palabras escondidas entre letras, siempre en línea recta. Las reglas están en `motores.js` (`sopa`), los temas en `sopas.js` y las pantallas en `app/sopa.js`.
+
+- **Un celular:** es para una persona. El reto del día, o sopas libres con el nivel y el tema que se elijan, y tres pistas que marcan dónde empieza una palabra.
+- **Los niveles:** en el fácil las palabras van hacia la derecha o hacia abajo; el medio suma las diagonales, y en el difícil también pueden estar al revés.
+- **El reto del día** es fácil los lunes, medio de martes a viernes y difícil el fin de semana. Cada día trae otro tema, y en algunas fechas es el de la fiesta: Navidad, Año Nuevo, Fiestas Patrias y otras.
+- **En sala** todos buscan en la misma sopa y quien encuentra una palabra se la queda, con su color. Gana quien junta más. Si dos marcan la misma a la vez, el servidor se la da a quien llegó primero.
+- **Dónde está cada palabra no viaja a los celulares** hasta que alguien la encuentra.
+- **59 temas y más de mil palabras** escritas a mano. Cada palabra está una sola vez en su sopa, y ninguna sopa forma groserías en ninguna dirección: si salen por casualidad, se cambian esas letras.
+
+`node pruebas/sopa.js` revisa miles de sopas y juega miles de partidas, y `python3 pruebas/sopa.py` la juega con el dedo en celulares de verdad.
+
 ## Sin internet
 
 La página se guarda completa en el celular la primera vez que se abre. Desde entonces, todo lo que se juega con un solo celular funciona sin conexión.
@@ -135,7 +148,7 @@ Veinte de los veinticuatro juegos se pueden jugar en una sala: cada persona usa 
 | `pruebas/` | Pruebas automáticas: juegan de verdad en un navegador, con varios celulares a la vez |
 | `construir.py` | Arma `docs/` a partir de `app/` y revisa que ningún juego esté incompleto |
 
-Las reglas de los juegos de mesa y de palabras están en `motores.js`, un solo archivo que usan igual el celular y el servidor: `app/motores.js` y `servidor/motores.js` deben ser idénticos. Los tableros de Sudoku (`sudokus.js`) también se comparten, y las palabras de Escalera y Seis intentos, en `dicc.js`: una lista de 85 KB en lugar de un corrector completo.
+Las reglas de los juegos de mesa y de palabras están en `motores.js`, un solo archivo que usan igual el celular y el servidor: `app/motores.js` y `servidor/motores.js` deben ser idénticos. Los tableros de Sudoku (`sudokus.js`) y los temas de la Sopa de letras (`sopas.js`) también se comparten, y las palabras de Escalera y Seis intentos, en `dicc.js`: una lista de 85 KB en lugar de un corrector completo.
 
 ## Armar la página
 

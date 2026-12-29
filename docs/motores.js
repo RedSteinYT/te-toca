@@ -368,6 +368,7 @@ const MO = (() => {
 
   /* ================= Escalera de palabras ================= */
   // Una letra por paso, siempre palabras reales y sin repetir ninguna. reto: una persona, sin reloj, no se deshace. carrera: todos el mismo reto, sin pistas, y cada deshacer suma un paso. pasala: una sola escalera que va de mano en mano
+  const SOP = typeof module !== "undefined" ? require("./sopas") : SOPAS;
   const SUD = typeof module !== "undefined" ? require("./sudokus") : SUDOKUS;
   const DI = typeof module !== "undefined" ? require("./dicc") : DICC, ABC = [..."abcdefghijklmnñopqrstuvwxyz"], esL = c => typeof c === "string" && ABC.includes(c), cam = (w, i, c) => w.slice(0, i) + c + w.slice(i + 1), difs = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) n += a[i] !== b[i]; return n; };
   const veci = (w, Z, no) => { const L = []; for (let i = 0; i < w.length; i++) for (const c of ABC) if (c !== w[i]) { const q = cam(w, i, c); if (Z.has(q) && !(no && no.includes(q))) L.push(q); } return L; };
@@ -604,6 +605,45 @@ const MO = (() => {
       const e = g.ev, y = g.j[id]; return { m: g.m, dia: g.dia, nv: g.nv, er: g.er, ms: g.ms, b: g.b, orden: g.orden, turno: null, fin: g.fin, k: g.k, lim: g.lim, pri: g.pri, ev: e.id != null && e.id !== id && !g.fin ? { ...e, i: undefined, d: undefined } : e, yo: y ? { ...y, mal: [...y.a].flatMap((d, i) => d !== "0" && d !== g.s[i] ? [i] : []), h: Math.max(0, y.h) } : null, s: g.fin ? g.s : null, r: Object.fromEntries(g.orden.map(i => [i, { q: this.van(g, i), e: g.j[i].e, ok: g.j[i].ok, fn: this.acabo(g, i), ms: g.j[i].ms }])), tot: [...g.b].filter(d => d === "0").length };
     }
   };
-  return { locos, dados, cuatro, damas, ajedrez, naval, ludo, bj, pinta, misterio, escalera, seis, popular, tele, sudoku, U: { suerte, VEC, tablero, DI, HOJA, dicho, llana, limpia, iguales, veci, camino, difs, cam, marca, R, S, val, palo, num, BAR, celdas, cabe, SEG, abs, PTA, PAS, DIR, MAPA, ANC, VES, INI, esPas, TODAS, aj, dam, llano, suma } };
+  /* ================= Sopa de letras ================= */
+  // Una lista de palabras escondidas entre letras, siempre en línea recta. El fácil va hacia la derecha y hacia abajo; el medio suma las diagonales; el difícil, también al revés.
+  // Cada palabra está una sola vez, y ninguna sopa forma groserías en ninguna dirección. Con la misma semilla sale la misma sopa en todos los celulares
+  const VA = [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0], [-1, -1], [1, -1]], NIVS = [null, { n: 9, p: 8, d: 2 }, { n: 10, p: 10, d: 4 }, { n: 12, p: 12, d: 8 }], RATO = [0, 5, 8, 10], mayus = w => llana(w).toUpperCase(), alrev = w => [...w].reverse().join("");
+  const FEAS = decodeURIComponent(atob("UFVUQSUyMFBVVE8lMjBNSUVSREElMjBDVUxPJTIwQ0FDQSUyMFBFRE8lMjBQRU5FJTIwVEVUQSUyMENPJUMzJTkxTyUyMFZFUkdBJTIwUElOR0ElMjBQT1RPJTIwQ0hVQ0hBJTIwQ09KVUQlMjBDQUNIRVIlMjBNQVJJQ0ElMjBNQVJJQ09OJTIwWk9SUkElMjBQRVJSQSUyMFNFWE8lMjBOQVpJJTIwQ0FCUk8lMjBDSE9MTyUyMFBPTExBJTIwUEFKRVJPJTIwSFVFVk9OJTIwSURJT1RBJTIwVEFSQURPJTIwTUFUQVIlMjBNVUVSRSUyMFZJT0xBJTIwUFVURSUyMEpPREUlMjBKT0RBJTIwT1JUTyUyMFRJUkFSJTIwRk9MTEE=")).split(" "); // las que no pueden salir por casualidad
+  const lineas = (b, n) => { const L = []; for (let i = 0; i < n * n; i++) for (const [f, c] of VA) { const y = i / n | 0, x = i % n, py = y - f, px = x - c; if (py >= 0 && py < n && px >= 0 && px < n) continue; let s = "", q = [], a = y, z = x; while (a >= 0 && a < n && z >= 0 && z < n) { s += b[a * n + z]; q.push(a * n + z); a += f; z += c; } if (s.length > 1) L.push([s, q]); } return L; }; // toda línea recta, en los dos sentidos
+  const veces = (L, w) => { let k = 0; for (const [s] of L) for (let i = s.indexOf(w); i >= 0; i = s.indexOf(w, i + 1)) k++; return k; };
+  const sopa = (nv, az, t) => {
+    const { n, p, d } = NIVS[nv], LET = "EEEEAAAAOOOISSRRNNLLDDTTCCUUMMPPBGVYQHFZJÑX", X = SOP.T[t][1].split(" ").map(x => [x, mayus(x)]).filter(([, w]) => w.length > 2 && w.length <= n && w !== alrev(w));
+    for (let vez = 0; vez < 400; vez++) {
+      const E = []; for (const q of mez(X, az)) { if (E.length < p && !E.some(([, w]) => w.includes(q[1]) || q[1].includes(w) || w.includes(alrev(q[1])) || q[1].includes(alrev(w)))) E.push(q); } if (E.length < p) continue;
+      const g = Array(n * n).fill(""), W = [], giro = az(d); let bien = true; E.sort((a, b) => b[1].length - a[1].length);
+      E.forEach(([x, w], k) => { // se reparten entre las direcciones, y a veces se cruzan
+        if (!bien) return; let sitio = null; for (let i = 0; i < 260 && !(sitio && (sitio.c || i > 40)); i++) { const [f, c] = VA[(giro + k + (i > 120 ? az(d) : 0)) % d], l = w.length - 1, y = f < 0 ? l + az(n - l) : az(f ? n - l : n), z = c < 0 ? l + az(n - l) : az(c ? n - l : n), q = [...w].map((_, j) => (y + f * j) * n + z + c * j); let cr = 0; if (q.every((u, j) => !g[u] || g[u] === w[j] && ++cr) && cr < w.length - 1 && (!sitio || cr)) sitio = { q, c: cr }; }
+        if (!sitio) return bien = false; sitio.q.forEach((u, j) => g[u] = w[j]); W.push({ x, w, a: sitio.q[0], z: sitio.q.at(-1) }); }); if (!bien) continue;
+      const suyas = W.map(q => q.w).join(""), libre = g.map(c => !c), pon = i => g[i] = nv > 1 && az(5) < 2 ? suyas[az(suyas.length)] : LET[az(LET.length)]; libre.forEach((l, i) => l && pon(i));
+      for (let v = 0; v < 40; v++) { const L = lineas(g, n), malas = new Set(); if (L.some(([s, q]) => FEAS.some(m => { const i = s.indexOf(m); return i >= 0 && q.slice(i, i + m.length).every(u => !libre[u]); }))) break; for (const [s, q] of L) for (const m of [...FEAS, ...W.map(o => o.w)]) for (let i = s.indexOf(m); i >= 0; i = s.indexOf(m, i + 1)) { const U = q.slice(i, i + m.length).filter(u => libre[u]); if (U.length) malas.add(U[az(U.length)]); }
+        if (!malas.size) { if (W.every(o => veces(L, o.w) === 1)) return { t, n, b: g.join(""), w: mez(W, az) }; break; } [...malas].sort((a, b) => a - b).forEach(pon); }
+    }
+    throw new Error("sopa " + t);
+  };
+  const sopaL = { ...base, min: 2, max: 12, cfg: { m: "sala", nv: 1, te: "" }, ops: { nv: [1, 2, 3], te: ["", ...Object.keys(SOP.T)] },
+    crear(ids, cfg, az, da) { const nv = da ? da.nv : cfg.nv || 1, t = da || sopa(nv, az, SOP.T[cfg.te] ? cfg.te : uno(SOP.base, az)), g = { m: cfg.m === "solo" ? "solo" : "sala", nv, dia: t.dia || 0, orden: [...ids], t: t.t, n: t.n, b: t.b, w: t.w, h: t.w.map(() => null), j: Object.fromEntries(ids.map(i => [i, { p: 0, pi: null, ya: false }])), turno: null, fin: null }; g.lim = RATO[nv] * 60000; ev(g, "abre", null); return g; },
+    deDia(n) { const f = new Date(n * 864e5), d = f.getUTCDay(), nv = d === 1 ? 1 : d && d < 6 ? 2 : 3, k = SOP.base.length, t = SOP.F[`${f.getUTCMonth() + 1}-${f.getUTCDate()}`] || SOP.base[(n * 19 + 7) % k]; return { ...sopa(nv, suerte(n * 6007 + 29), t), nv, dia: 1 }; }, // los lunes es fácil y el fin de semana, difícil. En algunas fechas el tema es el de la fiesta; los demás no se repiten hasta que pasan todos
+    lleva: (g, i) => g.h.filter(q => q === i).length, faltan: g => g.h.filter(q => q == null).length, quien: () => [], clave: g => g.m, auto: g => g.fin || g.m === "solo" ? 0 : g.lim, largo: () => true,
+    cierra(g) { const m = Math.max(0, ...g.orden.map(i => this.lleva(g, i))); g.fin = { g: g.m === "solo" ? this.faltan(g) ? [] : [...g.orden] : m ? g.orden.filter(i => this.lleva(g, i) === m) : [] }; },
+    tic(g) { this.cierra(g); },
+    mover(g, id, x, az) {
+      if (g.fin) return "tarde"; const j = g.j[id]; if (!j) return "miras"; if (j.ya) return "yalisto";
+      if (x.a === "listo") { j.ya = true; ev(g, "rinde", id); if (g.orden.every(i => g.j[i].ya)) this.cierra(g); return; }
+      if (x.a === "pista") { if (g.m !== "solo" || g.dia) return "sinpista"; if (j.pi != null && g.h[j.pi] == null) return "yapista"; if (j.p >= 3) return "sinpistas"; j.pi = uno(g.h.flatMap((q, i) => q == null ? [i] : []), az); j.p++; return void ev(g, "pista", id, { i: j.pi, a: g.w[j.pi].a }); }
+      if (x.a !== "halla") return "mal"; const i = g.w.findIndex(q => q.a === x.i && q.z === x.f || q.a === x.f && q.z === x.i); if (i < 0) return "noesta"; if (g.h[i] != null) return "yahallada";
+      g.h[i] = id; ev(g, "halla", id, { i, a: g.w[i].a, z: g.w[i].z }); if (!this.faltan(g)) { if (g.m === "solo") j.ok = true; this.cierra(g); }
+    },
+    solo() {}, salir(g, id) { g.orden = quita(g.orden, id); delete g.j[id]; ev(g, "sale", id); if (g.orden.length && g.orden.every(i => g.j[i].ya)) this.cierra(g); },
+    ver(g, id) { // dónde está cada palabra no se sabe hasta que alguien la encuentra
+      const y = g.j[id]; return { m: g.m, dia: g.dia, nv: g.nv, t: SOP.T[g.t][0], n: g.n, b: g.b, orden: g.orden, turno: null, fin: g.fin, ev: g.ev, w: g.w.map((q, i) => ({ x: q.x, q: g.h[i], ...(g.h[i] != null || g.fin ? { a: q.a, z: q.z } : {}) })), yo: y ? { p: y.p, ya: y.ya, pi: y.pi != null && g.h[y.pi] == null ? g.w[y.pi].a : null } : null, r: Object.fromEntries(g.orden.map(i => [i, { q: this.lleva(g, i), fn: g.j[i].ya }])), tot: g.w.length, lim: g.lim };
+    }
+  };
+  return { locos, dados, cuatro, damas, ajedrez, naval, ludo, bj, pinta, misterio, escalera, seis, popular, tele, sudoku, sopa: sopaL, U: { sopa, lineas, mayus, FEAS, SOP, suerte, VEC, tablero, DI, HOJA, dicho, llana, limpia, iguales, veci, camino, difs, cam, marca, R, S, val, palo, num, BAR, celdas, cabe, SEG, abs, PTA, PAS, DIR, MAPA, ANC, VES, INI, esPas, TODAS, aj, dam, llano, suma } };
 })();
 if (typeof module !== "undefined") module.exports = MO;

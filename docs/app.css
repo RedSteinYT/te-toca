@@ -152,7 +152,7 @@ claude-share{--claude-color:#1F2A6B;--claude-background:#fff;--claude-radius:16p
 #sheet{position:fixed;inset:0;z-index:20;background:rgba(15,23,68,.6);display:flex;align-items:flex-end;justify-content:center}
 .sh{background:#fff;color:var(--ink);width:100%;max-width:560px;max-height:92dvh;overflow:auto;border-radius:34px 34px 0 0;padding:20px 20px var(--pb);animation:up .24s ease-out}
 @keyframes up{from{transform:translateY(60%)}}
-.sh .top h2{flex:1;font-size:28px}
+.sh .top h2{flex:1;font-size:28px}.sh>.top{margin-bottom:14px}.sh>.top:has(+:is(p,.lrh)){margin-bottom:0} /* nada queda pegado a la X; los párrafos traen su propio aire */
 .sh .ico{background:#E9ECF6}
 .sh p{margin:10px 0}
 .field{display:flex;gap:10px;margin:14px 0}
@@ -1062,6 +1062,22 @@ body:has(.rev) #vuelo{z-index:29}
 @media(max-height:660px){.lrl.q4{gap:8px}.q4 .lrt{padding-block:5px 6px;box-shadow:0 4px 0 #D3D9EE}.q4 .lrt.rn:not(.n0){box-shadow:0 4px 0 var(--rs)}.q4 .lrx b{font-size:19px}.q4 .lrx em{font-size:15px;margin-top:1px}.q4 .lrt u{font-size:17px;padding:10px 13px 7px}.sh .q4+.lrn{margin-top:13px}}
 @media(max-width:350px){:is(.q3,.q4) .lrx b{font-size:17px}:is(.q3,.q4) .lrx em{font-size:14.500px}}
 .rev:is(.sudoku6,.sudoku7) .rea{margin-top:clamp(74px,15dvh,124px)}
-/* Sudoku con el celular echado: el tablero a un lado y lo demás al otro */
+/* Sopa de letras */
+.slt{text-align:center;font-weight:800;font-size:22px;line-height:1.1;min-height:34px;margin:2px auto 7px;color:var(--fg);display:grid;place-items:center;width:max-content;max-width:100%;padding:5px 16px 3px;border-radius:14px}.slt.va{background:var(--ink);color:#fff;letter-spacing:.06em}
+.slw{width:min(100%,560px,calc(100dvh - 372px));margin:auto}.slg{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr);aspect-ratio:1;background:#fff;border-radius:20px;padding:0;box-shadow:0 5px 0 rgba(31,42,107,.16);overflow:hidden;color:var(--ink);user-select:none;-webkit-user-select:none}
+.slg i{position:relative;z-index:1;font-style:normal;font-weight:700;display:grid;place-items:center;line-height:1;padding-top:.13em;font-size:calc(min(100vw - 40px,560px,100dvh - 372px)/var(--n)*.62)}.slg i.to{font-weight:800}.slg i.pi::before{content:"";position:absolute;inset:4%;border-radius:50%;box-shadow:inset 0 0 0 3.500px var(--red);animation:slpi 1.1s ease-in-out infinite}@keyframes slpi{50%{scale:.84}}
+.slg svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.slp{stroke-width:.78;stroke-linecap:round}.slp.no{stroke:none}.slp.vi{stroke:#FFC531}.slp.vi.ok{stroke:#8FE3C4}.slp.vi.mal{stroke:#FFB0A8}.slp.falta{stroke:#DDE2F2}
+.slg.ola i{animation:slola .42s cubic-bezier(.2,.9,.3,1.2) var(--k) both}@keyframes slola{from{translate:0 -60px;opacity:0}}
+.sld{position:fixed;z-index:3;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.slpa{padding-top:13px}.sll{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 7px}.sll li{position:relative;padding:6px 11px 3px;border-radius:11px;background:var(--c);font-weight:700;font-size:16px;line-height:1.15;color:var(--ink);transition:background .2s}.sll li::after{content:"";position:absolute;left:8px;right:8px;top:51%;height:2.500px;border-radius:2px;background:var(--ink);scale:0 1;transform-origin:0 50%;transition:scale .3s .12s}.sll .ya::after{scale:1 1}.sll .falta{box-shadow:inset 0 0 0 2.500px #AEB7D6;background:#fff}
+.lbt.slb{margin:12px 0 0}.jg .kpanel .slb .btn.sm{min-height:48px}.sln{display:grid;place-items:center;text-align:center;font-weight:700;font-size:17px;line-height:1.2;min-height:48px;margin:12px 0 0}@media(max-height:700px){.sln{min-height:40px;margin-top:8px}}
+.slg.chi2{flex:none;width:min(100%,340px);margin:0 auto 20px}.chi2 i{font-size:calc(min(100vw - 40px,340px)/var(--n)*.62)}
+.slbt{justify-content:space-between!important;width:100%;padding-inline:18px 12px!important}
+.slte{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:9px;margin:14px 0 6px}.slte button{min-height:50px;border-radius:15px;background:#EEF1FA;color:var(--ink);font-weight:700;font-size:16px;line-height:1.1;padding:8px 10px 5px;text-align:center;text-wrap:balance}.slte button[aria-pressed=true]{background:var(--ink);color:#fff}
+.slx{flex:none;width:56px;display:grid;grid-template-columns:repeat(3,1fr);gap:1px}.jpt+.sdl+.slt+.slw{width:min(100%,560px,calc(100dvh - 434px))}.jpt+.sdl+.slt+.slw .slg i{font-size:calc(min(100vw - 40px,560px,100dvh - 434px)/var(--n)*.62)}
+@media(max-height:700px){.slt{font-size:18px;min-height:27px;margin:0 auto 5px;padding:4px 13px 2px}.sll{gap:4px 5px}.sll li{font-size:14px;padding:5px 8px 2px;border-radius:9px}.lbt.slb{margin-top:8px}.jg .kpanel .slb .btn.sm{min-height:40px}.slpa{padding-top:9px!important}.slw{width:min(100%,calc(100dvh - 290px))}.slg i{font-size:calc(min(100vw - 40px,100dvh - 290px)/var(--n)*.62)}.jpt+.sdl+.slt+.slw{width:min(100%,calc(100dvh - 342px))}.jpt+.sdl+.slt+.slw .slg i{font-size:calc(min(100vw - 40px,100dvh - 342px)/var(--n)*.62)}}
+@media(min-width:560px){.j-sopa .kpanel>*{width:100%;max-width:560px;margin-inline:auto}}
+.nu-sopa.rn.alto>.rmas{width:70px;margin-left:-35px;bottom:-16px}
+/* Sudoku y Sopa de letras con el celular echado: el tablero a un lado y lo demás al otro */
 @media(max-height:480px) and (min-width:600px){.jg:is(.j-sudoku,.j-sopa){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:22px;height:100dvh;align-items:start;padding-bottom:0}.jg:is(.j-sudoku,.j-sopa)>*{grid-column:2;max-width:none!important}.jg:is(.j-sudoku,.j-sopa)>.rjm{grid-area:1/1/-1/-1}.jg:is(.j-sudoku,.j-sopa)>:is(.sdw,.slw){grid-column:1;grid-row:1/-1;align-self:center;width:calc(100dvh - 34px)!important;margin:0!important}.jg:is(.j-sudoku,.j-sopa)>.kpanel{align-self:end;margin:0 0 14px!important;border-radius:20px;padding:10px 12px!important;width:100%}.jg.j-sopa .slg i{font-size:calc((100dvh - 34px)/var(--n)*.62)!important}.j-sudoku .sdc{font-size:22px}.jg:is(.j-sudoku,.j-sopa) .slt{margin:0 auto 4px}}
 @media(max-height:480px) and (min-width:600px) and (max-width:720px){.j-sudoku .lbt.sdh1.n4{grid-template-columns:1fr 1fr}.jg.j-sudoku .kpanel .lbt.sdh1 .btn.sm{flex-direction:row;gap:7px;min-height:42px}}

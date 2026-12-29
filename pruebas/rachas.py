@@ -10,7 +10,8 @@ from diarios import J
 async def palabra(g): [await g.evaluate(f"AA.ltk('{x}')") for x in await g.evaluate("SS.gm.g.w")]; await g.evaluate("AA.lok()")
 async def camino(g): await g.evaluate("""()=>{const g=SS.gm.g,L=RUTA(g.a,g.b);for(let k=1;k<L.length;k++){const i=[...L[k]].findIndex((c,q)=>c!==L[k-1][q]);AA.lsel(i);AA.ltk(L[k][i])}}""")
 async def tablero(g): await g.evaluate("""()=>{const g=SS.gm.g;for(const _ of 'ab')[...g.b].forEach((d,i)=>{if(SS.scr==='gmesa'&&g.j.uyo.a[i]==='0'){AA.sdc(i);AA.sdn(g.s[i])}})}""")
-ACABA={'escalera':camino,'seis':palabra,'sudoku':tablero}
+async def olla(g): await g.evaluate("""()=>{const g=SS.gm.g;for(const q of [...g.w])MO.sopa.mover(g,'uyo',{a:'halla',i:q.a,f:q.z});SS.gm.nue=0;AA.gsigue()}""")
+ACABA={'escalera':camino,'seis':palabra,'sudoku':tablero,'sopa':olla}
 async def main():
   S=subprocess.Popen(['python3','-m','http.server','8191','-d','app'],stdout=-3,stderr=-3); await asyncio.sleep(.8); er=[]; mal=[]
   aj=open('app/app.js',encoding='utf-8').read().replace('const rurl =','window.SS=S;window.AA=A;const rurl =',1)
