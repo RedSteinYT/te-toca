@@ -9,7 +9,8 @@ class H(http.server.SimpleHTTPRequestHandler):
     d=a.read(); B[0]+=len(d); B[1]+=1
     if LENTO[0]: time.sleep(len(d)/LENTO[0])
     b.write(d)
-def pon(src): shutil.rmtree(D,ignore_errors=True); shutil.copytree(src,D)
+def pon(src): # con la fecha de hoy, como al publicar: si no, el servidor de prueba diría que nada cambió
+  shutil.rmtree(D,ignore_errors=True); shutil.copytree(src,D); [os.utime(os.path.join(r,x)) for r,_,L in os.walk(D) for x in L]
 async def main():
   G='.'; subprocess.run(f'rm -rf /tmp/v_old && mkdir /tmp/v_old && git -C {G} archive {VIEJA} docs | tar x -C /tmp/v_old',shell=True,check=True); pon('/tmp/v_old/docs')
   srv=http.server.ThreadingHTTPServer(('',8161),functools.partial(H,directory=D)); threading.Thread(target=srv.serve_forever,daemon=True).start(); er=[]
