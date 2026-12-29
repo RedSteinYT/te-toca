@@ -4,7 +4,7 @@ Treinta juegos para reuniones familiares en un solo celular, o en varios a la ve
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **2.0.1**
+Versión actual: **2.0.2**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Respuesta popular, Lobo, Dibuja y adivina, y Teléfono malogrado.
 - **Ingenio:** Escalera, Seis intentos, Sudoku y Sopa de letras.
@@ -184,7 +184,9 @@ De noche nada cambia de sitio ni de tamaño: solo los colores.
 - **`app/noche.css`** son los mismos estilos de `app/app.css`, en el mismo orden, con los colores de noche. La escribe `noche.py`: no se edita a mano. Lo que necesita un toque especial va en `noche-extra.css`. De día está apagada entera, así que el diseño de siempre no puede cambiar por culpa de la noche.
 - **`app/noche.js`** se ocupa de los colores que cada pantalla trae escritos: fondos, tarjetas y botones. Baja la luz y conserva el tono. El amarillo se corre hacia el ámbar, porque oscurecido se ve verdoso.
 - **Las cartas, los tableros y el papel de dibujo siguen claros**, un poco más suaves: así se reconocen.
-- **Las 16 festividades** también anochecen.
+- **Las 16 festividades** también anochecen. En las tres pequeñas, que no traen disfraz, la mascota azul conserva su gorro de dormir.
+- **El gorro y los disfraces** se quedan puestos mientras bailan. Lo comprueba, cuadro por cuadro, `python3 pruebas/gorros.py`: va después de tocar un gorro, un disfraz, el baile o una fiesta.
+- **La barra de botones de Android** sigue al celular, por eso el manifiesto va sin `theme_color`.
 - **Las imágenes que se comparten** son siempre las de día.
 
 Después de tocar los estilos: `python3 noche.py`. Si se olvida, `construir.py` no arma la página.

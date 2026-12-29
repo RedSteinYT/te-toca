@@ -88,13 +88,15 @@ const AN = window.TTAN({ app, sheet }); // movimiento
 const FE = window.TTFE({ T, HAT, INK, RED, SUN, MINT, BLUE, GREEN, SND, AN, wake, fiesta, figuras }); let FON = FE.fon; // festivos.js: el verde de siempre, o el color de la fiesta del día
 // La melodía de Te Toca suena al tocar el logo o a las mascotas (en una fiesta suena la suya, desde festivos.js).
 // Cada nota la salta una, el logo late en cada "TO" y en las palmas chocan las manos. Al terminar queda todo como estaba
+// Las dos mascotas del inicio; de noche, la azul se pone el gorro (y también lo lleva puesto en cada salto del baile)
+const pareja = () => T(INK, "side", { arms: "wave", hat: NO.on && "dormir" }) + T(RED, "wink", { arms: "up" });
 let BAILE = 0; const baila = () => { const h = app.querySelector(".home .hero"), D2 = h ? [...h.querySelectorAll(".duo>svg")] : [], { b, M, palmas, fuerte } = SND.TEMA, D = (M.reduce((x, q) => x + q[1], 0) + .6) * b; BAILE = performance.now() + D * 1000; if (D2.length < 2 || !AN.si()) return;
   let t = 0, n = 0; const N = []; for (const [q, d] of M) { if (q) N.push([t * b, n++ % 2]); t += d; }
   D2.forEach((s, m) => { const E = [...N.filter(x => x[1] === m).map(x => [x[0], 0]), ...palmas.map(k => [k * b, 1])].sort((x, y) => x[0] - y[0]), K1 = [[0, "0% 0%", "1 1"]], K2 = [[0, 0]], lado = m ? -1 : 1, orig = s.innerHTML;
     E.forEach(([a, p], i) => { const z = i + 1 < E.length ? E[i + 1][0] - (E[i + 1][1] ? .07 : 0) : D; // cada paso termina antes de que empiece el siguiente
       const F = p ? [[a - .07, `${lado * -1}% -5%`, ".98 1.03"], [a, `${lado * 5}% -11%`, "1.03 .98"], [a + .08, `${lado * 1.5}% -8%`, "1 1"], [a + .2, "0% 0%", "1.05 .94"], [a + .3, "0% 0%", "1 1"]] : [[a, "0% 0%", "1.04 .95"], [a + .12, "0% -13%", ".97 1.04"], [a + .24, "0% 0%", "1.06 .93"], [a + .3, "0% 0%", "1 1"]];
       F.forEach(f => { if (f[0] < z || f === F[0]) K1.push(f); }); K2.push([p ? a - .07 : a, 1], [Math.min(a + .24, z), 0]); });
-    const T0 = x => Math.max(0, Math.min(1, x / D)), y = T([INK, RED][m], "yay", { arms: "up" }).replace(/^<svg[^>]*>|<\/svg>$/g, ""); s.innerHTML = `<g>${orig}</g><g opacity="0">${y}</g>`;
+    const T0 = x => Math.max(0, Math.min(1, x / D)), y = T([INK, RED][m], "yay", { arms: "up", hat: !m && NO.on && "dormir" }).replace(/^<svg[^>]*>|<\/svg>$/g, ""); s.innerHTML = `<g>${orig}</g><g opacity="0">${y}</g>`;
     const an = s.animate([...K1, [D, "0% 0%", "1 1"]].map(([x, translate, scale]) => ({ offset: T0(x), translate, scale, easing: "ease-in-out" })), { duration: D * 1000 }), W = K2.filter((x, i) => !(x[1] === 0 && K2[i + 1] && K2[i + 1][0] <= x[0] + .001)); // sin parpadear entre dos pasos pegados
     [...s.children].forEach((g, k) => g.animate([...W, [D, 0]].map(([x, v]) => ({ offset: T0(x), opacity: k ? v : 1 - v, easing: "steps(1,end)" })), { duration: D * 1000 })); an.onfinish = an.oncancel = () => { s.innerHTML = orig; }; });
   const w = h.querySelector(".word"); fuerte.forEach(k => w.animate([{ scale: "1" }, { scale: "1.05", offset: .35 }, { scale: "1" }], { duration: 300, delay: k * b * 1000, easing: "ease-out" }));
@@ -201,7 +203,7 @@ const SCR = {
     S.cat = null;
     app.innerHTML = `<div class="scr home">
       <div class="top htp">${window.TT_WEB ? `<button class="btn white sm shr ins" data-a="insta">${I("M7 2.500h10a1.500 1.500 0 0 1 1.500 1.500v16a1.500 1.500 0 0 1-1.500 1.500H7A1.500 1.500 0 0 1 5.500 20V4A1.500 1.500 0 0 1 7 2.500M12 7v7M9 11.500l3 3 3-3", 24)}Instalar</button>` : ""}${window.TT_PAGINA ? `<button class="btn white sm shr" data-a="share">${I("M12 15V4M8 7.500L12 3.500l4 4M6 12H5v8h14v-8h-1", 24)}Compartir</button>` : "<claude-share></claude-share>"}${window.TT_WEB ? `<button class="ico rcm" data-a="lavcam" aria-pressed="${!!(AVI && AVI.on())}" aria-label="Notificaciones">${I("M6 16.500V11a6 6 0 0 1 12 0v5.500l2 2H4zM10 21.500h4", 26)}</button>` : ""}<button class="ico" data-a="sound" aria-label="${S.set.sound ? "Silenciar" : "Activar sonido"}">${I(S.set.sound ? IC.snd : IC.mute)}</button></div>
-      <div class="hero"><h1 class="word">Te Toca</h1><div class="duo">${T(INK, "side", { arms: "wave", hat: NO.on && "dormir" })}${T(RED, "wink", { arms: "up" })}</div></div>
+      <div class="hero"><h1 class="word">Te Toca</h1><div class="duo">${pareja()}</div></div>
       <div class="panel">
         <h2>¿Quiénes juegan hoy?</h2>
         <div class="chips">${S.players.map(p => `<button class="chip" data-a="toggle" data-v="${p.id}" aria-pressed="${!!p.on}">${av(p)}<span>${esc(p.name)}</span></button>`).join("")}
@@ -2071,7 +2073,7 @@ if (["umesa", "upasa", "ufin"].includes(S.scr) && !S.ug) S.scr = "home"; if (S.s
 const FORMAS = {}; document.addEventListener("submit", e => { const f = FORMAS[e.target.dataset.f]; if (f) { e.preventDefault(); f(e.target); } });
 let AVI = null; const TJ = window.TTJ({ pkr: { kmueve, kresIn, soles, FELT, brilla: () => LL.kres(), fon: () => FON }, AVI: () => AVI, AN, DORSO, mini, monedas, LL, $, app, S, A, SH, SCR, RV, RJ, RE, PANT, RS, T, I, IC, HAT, FACE, AV, INK, RED, SUN, MINT, BLUE, GREEN, P, XP, UBOT, esc, big, usvg, rcara, go, save, keep, open, close, shutSheet, theme, stayOn, wake, bigScreen, helpBtn, endBtns, modoSeg, enSala, rpanel, rcget, rcput, rcmod, ropt, rcabe, rpill, rfull, rpie, rbarra, ract, toast, SND, buzz, gana, rcorte, here, ly, lightBg, rwake, renv, CATS, sheet, shuffle, compartir, formas: FORMAS, dedo: () => YEMA.on });
 const CONVITE = window.TTINV({ T, FACE, HAT, SUIT, RJ, BOMB, pieza: TJ.pieza, moneda: TJ.rev.moneda, pez: TJ.pes.pez, disco: TJ.bac.disco, INK, RED, SUN, BLUE, GREEN, MINT }); // invita.js
-NO = window.TTNO({ S, A, I, HAT, SND, AN, save, draw, pinta: () => { if (theme.c) { theme(theme.c); FE.viste(SCR[S.scr] ? S.scr : "home"); } } }); // noche.js
+NO = window.TTNO({ S, A, I, HAT, SND, AN, save, draw, pinta: () => { if (theme.c) { theme(theme.c); FE.viste(SCR[S.scr] ? S.scr : "home"); const d = app.querySelector(".home .duo"); if (d) d.innerHTML = pareja(); } } }); // noche.js
 const REA = window.TTREA({ A, S, T, HAT, FACE, I, AV, RS, INK, RED, SUN, BLUE, GREEN, MINT, app, sheet, $, open, close, shutSheet, rdraw, save, keep, esc, renv, toast, SND, AN, buzz }); // reacciones.js
 INI = window.TTINI({ A, S, SCR, T, HAT, FACE, I, IC, SUIT, CARD, TJ, RJ, PANT, CONVITE, app, $, go, save, draw, esc, here, SND, AN, INK, RED, SUN, MINT, BLUE, GREEN }); // inicio.js
 const ESP = window.TTESP({ T, SUIT, AN, SND, CONVITE, TJ, INK, RED, SUN, MINT, BLUE, GREEN }); // espera.js: la escena de cada juego mientras conecta

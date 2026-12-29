@@ -30,6 +30,9 @@ async def mide(g,im,dia,corta):
     x0,y0,x1,y1=max(0,int(x)),max(0,int(y)),min(W,int(x+w+1)),min(H,int(y+h+1))
     if x1-x0<6 or y1-y0<6: continue
     z=A[y0:y1,x0:x1]; f=modo(z); lf=luz(LUT[f.astype(int)])
+    if t=='t': # letras grandes sobre un degradado: lo que más se repite puede ser la letra misma. Si hay bastante de otro color, el fondo es ese; si no lo hay, de verdad no se lee
+      c0=np.array([float(v) for v in re.findall(r'[\d.]+',col)[:3]]); lej=np.abs(z.astype(int)-c0).max(2)>40
+      if np.abs(f-c0).max()<=40 and lej.mean()>.25: f=modo(z[lej][None]); lf=luz(LUT[f.astype(int)])
     if t=='t': c=[float(v) for v in re.findall(r'[\d.]+',col)]; a=(c[3] if len(c)>3 else 1)*op; v=[c[i]*a+f[i]*(1-a) for i in range(3)]; r=razon(luz(LUT[np.array(v).astype(int)]),lf); tope=2.4 if ap else 3 if px>=22 or px>=17 and pe>=700 else 4.2
     else:
       L=luz(LUT[z]).ravel(); r=max(razon(np.percentile(L,97),lf),razon(np.percentile(L,3),lf)); tope=1.7 if ap else 2.2; z2=D[y0:y1,x0:x1]
