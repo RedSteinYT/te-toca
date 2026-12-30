@@ -1,6 +1,6 @@
 # Arma la página web (carpeta docs) a partir de app/: agrega configuración, instalación y copia sin conexión.
 import os,re,shutil,hashlib,json,sys,datetime,glob
-NUM='2.0.2' # número de versión: se sube a mano cuando hay algo grande
+NUM='2.0.3' # número de versión: se sube a mano cuando hay algo grande
 # ---------- Protocolo: ningún juego se publica incompleto ----------
 # Con sala: su invitación (imagen en las tres mesas y mensaje) y su pantalla de "Conectando". Todos: su personaje en las imágenes de compartir la app
 def protocolo(d='app'):
@@ -33,6 +33,8 @@ def protocolo(d='app'):
     # Dos animaciones con el mismo nombre: vale la última y la otra se mueve mal sin avisar (pasó con el 3, 2, 1 y con las letras de Conectando)
     kf=re.findall(r'@keyframes ([\w-]+)',L('app.css')); F+=[f'{k}: hay dos animaciones con ese nombre en app.css, y la segunda anula a la primera' for k in sorted({k for k in kf if kf.count(k)>1})]
     if len(men)<60: F.append(f'no pude leer los mensajes de error: {len(men)}')
+    # Toda fiesta saluda en la página de computadora, y ningún año se escribe a mano: sale de la fecha (f.y, y @@ en los dibujos)
+    fe=open(d+'/festivos.js',encoding='utf-8').read(); fi=re.findall(r'^    (\w+): \{\s*(?:mini: 1, )?n: "[^"]*", (sal: )?',fe,re.M); F+=[f'{k}: falta su saludo (sal) para la página de computadora' for k,x in fi if not x]+[f'festivos.js: el año {a} está escrito a mano; usa f.y' for a in re.findall(r'(?<![#\w.])20[2-9]\d(?![\w.])',fe)]
     # Las clases de la página de computadora no se repiten en la app: sus estilos se pisan (pasó con .pcs y las cartas del Poker)
     pcl=lambda f:set(re.findall(r'\bpc[a-z0-9]+\b',' '.join(re.findall(r'class="([^"]*)"',open(f,encoding='utf-8').read())))); F+=[f'.{c}: la usan pc.js y {os.path.basename(f)}, y un estilo pisa al otro' for f in sorted(glob.glob(d+'/*.js')) if not f.endswith('/pc.js') for c in sorted(pcl(f)&pcl(d+'/pc.js'))]
     # Un celular que aún no se actualizó no puede entrar a la sala de un juego que no conoce: el servidor le pide actualizar (PIDE en server.js)

@@ -33,7 +33,7 @@ svg[stroke="#1F2A6B"]{stroke:var(--tx)}
 .sdc.se:not(.fi):not(.mal) b{color:#2448C8}
 .lmin .lp.me i.ca{background:var(--pi)}
 /* en la computadora, rayos suaves; en Charadas, la foto trae su propio color: se vuelve una tarjeta */
-#pc::before{background:repeating-conic-gradient(from 0deg at var(--rx,74%) var(--ry,44%),#0E1440 0 7.500deg,#18215A 7.500deg 15deg)}#stage .im{border-radius:9%}
+#pc::before{background:repeating-conic-gradient(from 0deg at var(--rx,74%) var(--ry,44%),#0E1440 0 7.500deg,#18215A 7.500deg 15deg)}.pcr a{background:#33408F;box-shadow:0 4px 0 rgba(6,9,32,.5)}[data-fes] #pc{background:#0E1440}[data-fes] #pc::before{background:repeating-conic-gradient(from 0deg at var(--rx,74%) var(--ry,44%),color-mix(in srgb,var(--fon) 10%,#0E1440) 0 7.500deg,color-mix(in srgb,var(--fon) 20%,#111850) 7.500deg 15deg)}#stage .im{border-radius:9%}
 .uh i:not(.va):not(.ok){background:rgba(247,240,223,.72)}.vpg.cero b{color:#5A6390}
 /* las teclas y el número final cambian de color al moverse: lo mismo, con los colores de noche */
 @keyframes tnu{0%,30%{background:var(--a,#2A3478);color:var(--ac,#F7F0DF);border-radius:var(--ar,11px);box-shadow:0 3px 0 var(--as,#0A0F33)}30%{transform:scale(.8)}65%{transform:scale(1.2)}}@keyframes pumt{0%{transform:scale(1.5);color:#FF9A90}45%,100%{transform:none;color:#FF9A90}}

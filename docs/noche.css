@@ -540,6 +540,7 @@ svg.av{--tx:#F7F0DF;--t2:#B9C1EE;background:var(--s1);box-shadow:inset 0 0 0 2px
 .cas.cl{--tx:#F7F0DF;--t2:#B9C1EE;background:var(--s2);color:var(--tx)}
 #pc{--tx:#F7F0DF;--t2:#B9C1EE;color:var(--tx);background:var(--fnn)}
 #pc::before{background:repeating-conic-gradient(from 0deg at var(--rx,74%) var(--ry,44%),var(--fnn) 0 7.500deg,#364E67 7.500deg 15deg)}
+.pcr a{--tx:#F7F0DF;--t2:#B9C1EE;background:var(--s1);box-shadow:0 4px 0 rgba(3,6,26,0.34);color:var(--tx)}
 .pce{color:var(--tx);box-shadow:inset 0 -2px 0 var(--bo)}
 .pce:hover{box-shadow:inset 0 -4px 0 var(--bo)}
 #pc :focus-visible{outline:4px solid var(--bo)}
@@ -623,6 +624,12 @@ svg.av{--tx:#F7F0DF;--t2:#B9C1EE;background:var(--s1);box-shadow:inset 0 0 0 2px
 .fmen .scr::before,[data-fes] .rwt::before{background:var(--ftira) repeat-x 50% 0}
 [data-fes] #pc{background:var(--fon)}
 [data-fes] #pc::before{background:repeating-conic-gradient(from 0deg at var(--rx,74%) var(--ry,44%),var(--fon) 0 7.500deg,color-mix(in srgb,var(--fon),var(--s1) 28%) 7.500deg 15deg)}
+.pcfs{color:var(--som)}
+.pcfb{color:var(--bor)}
+.pcfl i{color:var(--c)}
+.pcfc{background:var(--fc1);color:var(--fc3)}
+.pcfc::before,.pcfc::after{background:linear-gradient(90deg,var(--fc2) 24px,color-mix(in srgb,var(--fc2),#000 28%) 24px)}
+.pcgu{background:var(--ftira,none) repeat-x 50% 0/auto 100%}
 .avd{background:var(--av);color:var(--at);box-shadow:0 5px 0 var(--as)}
 .avc:has(input:focus-visible){outline:3px solid var(--bo)}
 .avp button{background:var(--ab);color:inherit}
@@ -909,7 +916,7 @@ svg[stroke="#1F2A6B"]{stroke:var(--tx)}
 .sdc.se:not(.fi):not(.mal) b{color:#2448C8}
 .lmin .lp.me i.ca{background:var(--pi)}
 /* en la computadora, rayos suaves; en Charadas, la foto trae su propio color: se vuelve una tarjeta */
-#pc::before{background:repeating-conic-gradient(from 0deg at var(--rx,74%) var(--ry,44%),#0E1440 0 7.500deg,#18215A 7.500deg 15deg)}#stage .im{border-radius:9%}
+#pc::before{background:repeating-conic-gradient(from 0deg at var(--rx,74%) var(--ry,44%),#0E1440 0 7.500deg,#18215A 7.500deg 15deg)}.pcr a{background:#33408F;box-shadow:0 4px 0 rgba(6,9,32,.5)}[data-fes] #pc{background:#0E1440}[data-fes] #pc::before{background:repeating-conic-gradient(from 0deg at var(--rx,74%) var(--ry,44%),color-mix(in srgb,var(--fon) 10%,#0E1440) 0 7.500deg,color-mix(in srgb,var(--fon) 20%,#111850) 7.500deg 15deg)}#stage .im{border-radius:9%}
 .uh i:not(.va):not(.ok){background:rgba(247,240,223,.72)}.vpg.cero b{color:#5A6390}
 /* las teclas y el número final cambian de color al moverse: lo mismo, con los colores de noche */
 @keyframes tnu{0%,30%{background:var(--a,#2A3478);color:var(--ac,#F7F0DF);border-radius:var(--ar,11px);box-shadow:0 3px 0 var(--as,#0A0F33)}30%{transform:scale(.8)}65%{transform:scale(1.2)}}@keyframes pumt{0%{transform:scale(1.5);color:#FF9A90}45%,100%{transform:none;color:#FF9A90}}

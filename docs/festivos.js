@@ -47,11 +47,12 @@ window.TTFE = K => {
   const GLOBO_S = f => `${p("M0 -24C16 -24 24 -12 23 1 22 14 10 23 0 26 -10 23 -22 14 -23 1 -24 -12 -16 -24 0 -24z", f)}${p("M-5 31L0 25 5 31z", f, `stroke="${f}" stroke-width="2.5" stroke-linejoin="round"`)}`;
 
   /* ---------- las fiestas ----------
+     di: la cinta del inicio · sal: el saludo grande de la página para computadora (| separa los dos renglones) · sle: sus colores, si los del logo no resaltan
      fon: color de los menús (claro: encima va texto azul) · cie: el cielo del inicio, de arriba abajo · esc(w, h): el paisaje · let: colores de las letras del logo · bor: su borde · o: lo que reemplaza a la "o"
      adn: adornos del logo · duo: los trajes · cin: la cinta con el saludo · tira: el borde de tarjetas y ventanas · pat: el dibujo de fondo de los menús · cae: lo que cae o sube · conf: el confeti · son: su música */
   const F = {
     anio: {
-      n: "Año Nuevo", di: f => f.falta > 1 ? `Faltan ${f.falta} días para el ${f.y}` : f.falta === 1 ? "¡Hoy es la gran noche!" : `¡Feliz ${f.y}!`,
+      n: "Año Nuevo", sal: f => `¡Feliz|${f.y}!`, di: f => f.falta > 1 ? `Faltan ${f.falta} días para el ${f.y}` : f.falta === 1 ? "¡Hoy es la gran noche!" : `¡Feliz ${f.y}!`,
       fon: "#FFE9AE", cie: ["#1B1150", "#6A3CC4"], sue: "#2A1870", let: [ORO, "#fff", ORO, "", "#fff", ORO], bor: "#1B1150", som: "#0E0833", bri: "#fff",
       esc: (w, h) => { const co = (x, y, R, a, b, at, k = 12) => g(`translate(${n1(x)} ${n1(y)})`, `${lis(k, i => { const t = i * 2 * Math.PI / k, C = Math.cos(t), S = Math.sin(t); return `${l(`M${n1(C * R * .38)} ${n1(S * R * .38)}L${n1(C * R * .74)} ${n1(S * R * .74)}`, i % 2 ? a : b, 3.4)}${c(n1(C * R * .98), n1(S * R * .98), 2.6, i % 2 ? b : a)}`; })}${c(0, 0, 3.6, "#fff")}`, "", "").replace("<g ", `<g data-c="${at}" `);
         const casa = (x, a, H, f, s) => `${r(n1(x), n1(h - H), a, H + 6, 3, f)}${lis(Math.floor((H - 46) / 17), j => lis(Math.floor((a - 7) / 12), i => az(s + j * 7 + i * 3, 1) > .36 ? r(n1(x + 6 + i * 12), n1(h - H + 8 + j * 17), 6, 8, 1.5, az(s + j + i * 5, 1) > .82 ? "#FFF1C4" : ORO, 'opacity=".85"') : ""))}`, u = Math.max(1, w / 393);
@@ -70,7 +71,7 @@ window.TTFE = K => {
       conf: [cinco(12, "#FFC531"), `${[[-7, -5], [0, -5], [7, -5], [-3.5, 1.5], [3.5, 1.5], [0, 8]].map(([x, y]) => c(x, y, 4.3, "#8E4BD8")).join("")}${l("M0 -8V-14", "#3E9B57", 2.6)}`, `${r(-12, -7, 24, 18, 4, "#D98A3F")}${l("M-5 -7v-4h10v4", "#8A4F1C", 2.6)}${r(-7, -7, 3.5, 18, 0, "#8A4F1C")}${r(3.5, -7, 3.5, 18, 0, "#8A4F1C")}`, brillo(13, "#6FE3F5")]
     },
     navidad: {
-      n: "Navidad", di: f => f.falta > 1 ? `Faltan ${f.falta} días para Navidad` : f.falta === 1 ? "¡Hoy es Nochebuena!" : "¡Feliz Navidad!",
+      n: "Navidad", sal: "¡Feliz|Navidad!", di: f => f.falta > 1 ? `Faltan ${f.falta} días para Navidad` : f.falta === 1 ? "¡Hoy es Nochebuena!" : "¡Feliz Navidad!",
       fon: "#CDEAF3", cie: ["#0E2A56", "#5AA6D6"], sue: "#CDE7F5", let: ["#F04A3E", "#fff", "#2FBF71", "", "#fff", "#F04A3E"], bor: "#0B2447", som: "#071830",
       esc: (w, h) => { const pino = (x, y, k, luz) => g(`translate(${n1(x)} ${n1(y)}) scale(${k})`, `${r(-5, -8, 10, 14, 2, "#7A4A2A")}${[[0, 34, 34], [-24, 28, 32], [-46, 21, 30]].map(([b, a, H]) => `${p(`M${-a} ${b - 4}L0 ${b - H - 6}L${a} ${b - 4}q${-a} 9 ${-2 * a} 0z`, "#17784A", 'stroke="#17784A" stroke-width="3" stroke-linejoin="round"')}${p(`M${n1(-a * .42)} ${n1(b - 4 - H * .58)}L0 ${b - H - 6}L${n1(a * .42)} ${n1(b - 4 - H * .58)}q${n1(-a * .2)} 7 ${n1(-a * .42)} 1 ${n1(-a * .22)} 6 ${n1(-a * .42)} -1z`, "#fff", 'stroke="#fff" stroke-width="2" stroke-linejoin="round"')}`).join("")}${luz ? [[-20, -9, RED], [-6, -7, ORO], [9, -7, "#6FE3F5"], [23, -10, ROSA], [-13, -32, ORO], [2, -30, RED], [15, -33, "#6FE3F5"], [-7, -53, ROSA], [7, -52, ORO]].map(([a, b, f], i) => c(a, b, 2.9, f, `class="ftw" style="animation-delay:-${n1(i * .37)}s"`)).join("") + g("translate(0 -84)", cinco(8, ORO), "ftw") : ""}`);
         const reno = x => g(`translate(${x} 0)`, `${e(0, 0, 10, 5, "#081D3B")}${l("M8 -3L14 -11", "#081D3B", 4)}${e(16, -12, 5, 3.4, "#081D3B")}${l("M13 -15l-4 -7m2 4l-5 -1M15 -15l1 -7m0 4l5 -2M-7 3l-6 8M-4 4l-1 9M5 4l7 7M7 2l8 4", "#081D3B", 2)}`), caja = (x, y, a, b, f, m) => `${r(n1(x), n1(y - b), a, b, 3, f)}${r(n1(x + a / 2 - 3), n1(y - b), 6, b, 0, m)}${l(`M${n1(x + a / 2)} ${n1(y - b)}q-9 -10 -10 -2 2 4 10 2q9 -10 10 -2 -2 4 -10 2`, m, 3)}`;
@@ -89,7 +90,7 @@ window.TTFE = K => {
       conf: [`${lis(3, i => { const a = i * Math.PI / 3; return l(`M${n1(Math.cos(a) * 12)} ${n1(Math.sin(a) * 12)}L${n1(-Math.cos(a) * 12)} ${n1(-Math.sin(a) * 12)}`, "#fff", 4); })}${c(0, 0, 4, "#ffffff")}`, cinco(12, "#FFC531"), `${l("M-3 14V-5a6 6 0 0 1 12 0", "#ffffff", 7)}${l("M-3 14V-5a6 6 0 0 1 12 0", "#F04A3E", 7, 'stroke-dasharray="5 7"')}${c(0, 0, 0, "#F04A3E")}`, `${c(0, 2, 11, "#2FBF71")}${r(-3, -13, 6, 5, 1, "#FFC531")}`]
     },
     valentin: {
-      n: "San Valentín", di: f => f.falta > 0 ? "Se acerca San Valentín" : "¡Feliz San Valentín!",
+      n: "San Valentín", sal: "¡Feliz|San Valentín!", di: f => f.falta > 0 ? "Se acerca San Valentín" : "¡Feliz San Valentín!",
       fon: "#FFD6E2", cie: ["#FF7DA5", "#FFD3DF"], sue: "#FF8FB0", let: ["#fff", "#FFE3EC", "#fff", "", "#FFE3EC", "#fff"], bor: "#B3123F", som: "#7F0A2C",
       esc: (w, h) => { const cu = (x, y, k, f, at) => `<g class="fcol" style="transform-origin:${n1(x)}px 0;animation-delay:-${at}s">${l(`M${n1(x)} 0V${n1(y - k * .5)}`, "#fff", 2, 'opacity=".8"')}${g(`translate(${n1(x)} ${n1(y)})`, cora(k, f))}${g(`translate(${n1(x - k * .35)} ${n1(y - k * .35)})`, e(0, 0, k * .2, k * .13, "#fff", 'opacity=".65" transform="rotate(-35)"'))}</g>`;
         const rosa = (x, y, k) => g(`translate(${n1(x)} ${n1(y)}) scale(${k})`, `${l("M0 0V34", "#3E9B57", 4)}${e(9, 20, 9, 4.5, "#3E9B57", 'transform="rotate(-28 9 20)"')}${c(0, -3, 12, "#D6245A")}${l("M-6 -4a6 6 0 0 1 12 0 4.5 4.5 0 0 1 -9 1", "#FF8FB0", 2.6)}`);
@@ -110,7 +111,7 @@ window.TTFE = K => {
       conf: [cora(12, "#F03A72"), cora(12, "#ffffff"), cora(11, "#FF8FB0"), `${r(-13, -9, 26, 19, 3, "#ffffff")}${l("M-12 -8L0 2 12 -8", "#FF8FB0", 2.6)}`]
     },
     halloween: {
-      n: "Halloween y Canción Criolla", di: f => f.falta > 1 ? "Se acerca Halloween" : f.falta === 1 ? "¡Mañana es Halloween!" : "¡Halloween con jarana!",
+      n: "Halloween y Canción Criolla", sal: "¡Feliz Halloween|con jarana!", di: f => f.falta > 1 ? "Se acerca Halloween" : f.falta === 1 ? "¡Mañana es Halloween!" : "¡Halloween con jarana!",
       fon: "#FFD5AC", cie: ["#1C0F3C", "#E9703A"], sue: "#2B1156", let: ["#FF9433", "#fff", "#FF9433", "", "#fff", "#FF9433"], bor: "#2B1156", som: "#150631",
       esc: (w, h) => { const S = "#22103F", cal = (x, y, k, at) => g(`translate(${n1(x)} ${n1(y)}) scale(${k})`, CALA(at)), arbol = (x, y, k) => g(`translate(${n1(x)} ${n1(y)}) scale(${k} ${Math.abs(k)})`, `${p("M-8 0Q-3 -30 -6 -58L4 -58Q3 -30 12 0z", S)}${l("M-1 -54Q-14 -72 -26 -74M-1 -56Q4 -82 -4 -100M1 -54Q16 -72 30 -76M-14 -68Q-18 -80 -14 -88M16 -68Q24 -84 20 -94M-1 -80Q8 -88 12 -98", S, 6)}`);
         return `${cielo(w, h, Math.round(w * h / 3200), "#fff", .5)}${c(n1(w * .865), n1(h * .47), 45, "#FFE9B0", 'opacity=".25"')}${c(n1(w * .865), n1(h * .47), 36, "#FFE9B0")}${c(n1(w * .845), n1(h * .44), 6, "#F4D48C")}${c(n1(w * .89), n1(h * .5), 8, "#F4D48C")}${c(n1(w * .87), n1(h * .41), 3.5, "#F4D48C")}
@@ -131,7 +132,7 @@ window.TTFE = K => {
       conf: [`<g transform="scale(.46)">${CALA_S("#FF9433", "#2B1156")}</g>`, `<g transform="scale(.6)">${MURC("#150631")}</g>`, `<g transform="scale(1.3)">${DULCE("#9B5CFF", "#D9C2FF")}</g>`, `<g transform="scale(1.3)">${DULCE("#9BE04A", "#DDF7B8")}</g>`]
     },
     patrias: {
-      n: "Fiestas Patrias", di: f => f.falta > 0 ? "¡Se vienen Fiestas Patrias!" : "¡Felices Fiestas Patrias!",
+      n: "Fiestas Patrias", sal: "¡Felices|Fiestas Patrias!", sle: ["#FF6468", "#fff"], di: f => f.falta > 0 ? "¡Se vienen Fiestas Patrias!" : "¡Felices Fiestas Patrias!",
       fon: "#FFDEDA", cie: ["#4DB2EE", "#DDF3FD"], sue: "#62B567", let: ["#E0222F", "#fff", "#E0222F", "", "#fff", "#E0222F"], bor: "#7C0D1A", som: "#560711",
       esc: (w, h) => { const nev = (x, y, a, H, f, s) => `${p(`M${n1(x - a)} ${n1(y)}L${n1(x)} ${n1(y - H)}L${n1(x + a)} ${n1(y)}z`, f, `stroke="${f}" stroke-width="5" stroke-linejoin="round"`)}${p(`M${n1(x)} ${n1(y - H)}L${n1(x + a)} ${n1(y)}H${n1(x + a * .3)}L${n1(x + a * .12)} ${n1(y - H * .5)}z`, s)}${p(`M${n1(x)} ${n1(y - H - 1)}L${n1(x + a * .26)} ${n1(y - H * .75)}l${n1(-a * .1)} ${n1(H * .07)} ${n1(-a * .08)} ${n1(-H * .07)} ${n1(-a * .09)} ${n1(H * .1)} ${n1(-a * .08)} ${n1(-H * .1)} ${n1(-a * .08)} ${n1(H * .06)} ${n1(-a * .09)} ${n1(-H * .06)}z`, "#fff", 'stroke="#fff" stroke-width="4" stroke-linejoin="round"')}`;
         const band = (x, y) => g(`translate(${n1(x)} ${n1(y)})`, `${r(0, 0, 8, 17, 0, "#E0222F")}${r(7.5, 0, 8.5, 17, 0, "#fff")}${r(15.5, 0, 8, 17, 0, "#E0222F")}`), cuerda = (x0, x1, y, s, n) => `${l(`M${n1(x0)} ${n1(y)}Q${n1((x0 + x1) / 2)} ${n1(y + s * 2)} ${n1(x1)} ${n1(y)}`, "#7C0D1A", 2.2)}${lis(n, i => { const t = (i + .5) / n, x = x0 + (x1 - x0) * t; return band(x - 12, y + 4 * s * t * (1 - t)); })}`;
@@ -152,7 +153,7 @@ window.TTFE = K => {
       conf: [`${r(-14, -10, 9.6, 20, 0, "#E0222F")}${r(-4.7, -10, 9.6, 20, 0, "#ffffff")}${r(4.6, -10, 9.6, 20, 0, "#E0222F")}`, `${c(0, 0, 13, "#E0222F")}${c(0, 0, 8.5, "#ffffff")}${c(0, 0, 4.5, "#E0222F")}`, cinco(12, "#ffffff"), cinco(12, "#FFC531")]
     },
     pascua: {
-      n: "Pascua", di: f => f.falta > 0 ? "¡Mañana es Pascua!" : "¡Felices Pascuas!",
+      n: "Pascua", sal: "¡Felices|Pascuas!", di: f => f.falta > 0 ? "¡Mañana es Pascua!" : "¡Felices Pascuas!",
       fon: "#DDF2C6", cie: ["#66C4F2", "#DDF5E4"], sue: "#6DBE58", let: ["#FF78AB", "#fff", "#FFC531", "", "#fff", "#8E6BF0"], bor: "#44307F", som: "#2C1D5A",
       esc: (w, h) => { const hue = (x, y, k, f, a, gi) => en(x, y, k, gi, HUEVO(f, a)), flo = (x, y, k, f) => en(x, y, k, 0, `${l("M0 0V16", "#4FA257", 3)}${FLOR(5, f, ORO)}`);
         return `${c(n1(w * .92), n1(h * .4), 30, "#FFE38A", 'opacity=".45"')}${c(n1(w * .92), n1(h * .4), 20, ORO)}${nube(w * .09, h * .4, .85, "#fff", .95, "fnub")}${nube(w * .73, h * .53, .55, "#fff", .85)}${nube(w * .4, h * .55, .45, "#fff", .8)}
@@ -173,7 +174,7 @@ window.TTFE = K => {
       conf: [`<g transform="scale(.44)">${HUEVO("#FF8FB0", "#ffffff")}</g>`, `<g transform="scale(.44)">${HUEVO("#4FC3E8", "#FFE45C")}</g>`, `<g transform="scale(.44)">${HUEVO("#8E6BF0", "#ffffff")}</g>`, FLOR(11, "#ffffff", "#FFC531")]
     },
     madre: {
-      n: "Día de la Madre", di: f => f.falta > 0 ? "Se acerca el Día de la Madre" : "¡Feliz día, mamá!",
+      n: "Día de la Madre", sal: "¡Feliz Día|de la Madre!", di: f => f.falta > 0 ? "Se acerca el Día de la Madre" : "¡Feliz día, mamá!",
       fon: "#EADFFF", cie: ["#A98BF0", "#FFDCE8"], sue: "#7CC98A", let: ["#fff", "#FFD9E8", "#fff", "", "#FFD9E8", "#fff"], bor: "#74309A", som: "#4C1B69",
       esc: (w, h) => { const tul = (x, y, k, f, q) => en(x, y, k, 0, `${l("M0 0Q2 24 0 52", "#3E9B57", 5)}${p("M0 40Q-18 34 -20 12 -4 20 0 40zM0 44Q16 38 20 18 4 26 0 44z", "#56B56A")}${p("M-13 -16Q-14 6 0 8 14 6 13 -16L6 -7 0 -19 -6 -7z", f, `stroke="${f}" stroke-width="3" stroke-linejoin="round"`)}${p("M0 -17Q-6 -4 0 8 6 -4 0 -17z", q)}`), marg = (x, y, k, f) => en(x, y, k, 0, `${l("M0 0Q-2 24 0 50", "#3E9B57", 4.5)}${e(8, 28, 9, 4, "#56B56A", 'transform="rotate(-30 8 28)"')}${FLOR(15, f, ORO, 8)}`), mari = (x, y, k, f, at) => g(`translate(${n1(x)} ${n1(y)}) scale(${k})`, `<g class="fmar" style="animation-delay:-${at}s">${MARI(f)}</g>`);
         return `${c(n1(w * .5), n1(h * .62), n1(Math.min(w, 520) * .44), "#fff", 'opacity=".2"')}${c(n1(w * .5), n1(h * .62), n1(Math.min(w, 520) * .33), "#fff", 'opacity=".22"')}${nube(w * .07, h * .36, .75, "#fff", .75, "fnub")}${nube(w * .95, h * .42, .85, "#fff", .75)}${lis(5, i => g(`translate(${n1(w * [.13, .87, .3, .72, .955][i])} ${n1(h * [.52, .3, .57, .56, .27][i])}) rotate(${[-14, 12, 8, -10, 14][i]})`, cora([9, 8, 6, 6, 6][i], "#FF8FB8", 'opacity=".8"')))}
@@ -192,7 +193,7 @@ window.TTFE = K => {
       conf: [FLOR(13, "#FF77AE", "#FFC531", 7), FLOR(13, "#ffffff", "#FFC531", 7), cora(12, "#F0508E"), FLOR(12, "#A98BF0", "#ffffff", 7)]
     },
     padre: {
-      n: "Día del Padre", di: f => f.falta > 0 ? "Se acerca el Día del Padre" : "¡Feliz día, papá!",
+      n: "Día del Padre", sal: "¡Feliz Día|del Padre!", di: f => f.falta > 0 ? "Se acerca el Día del Padre" : "¡Feliz día, papá!",
       fon: "#D3E7F9", cie: ["#2F86D0", "#CDEBFB"], sue: "#6DB96A", let: [ORO, "#fff", ORO, "", "#fff", ORO], bor: "#123A66", som: "#0A2443",
       esc: (w, h) => `${c(n1(w * .09), n1(h * .37), 28, "#FFE38A", 'opacity=".45"')}${c(n1(w * .09), n1(h * .37), 19, ORO)}${nube(w * .92, h * .38, .85, "#fff", .95, "fnub")}${nube(w * .3, h * .54, .5, "#fff", .85)}${nube(w * .68, h * .55, .4, "#fff", .8)}
           ${e(n1(w * .3), h + 40, n1(w * .66), 136, "#8FD08A")}${e(n1(w * .9), h + 34, n1(w * .52), 122, "#7AC477")}
@@ -212,7 +213,7 @@ window.TTFE = K => {
       conf: [`<g transform="scale(.36)">${BIGO("#5B4636")}</g>`, `<g transform="scale(.72)">${CORB("#D93A30", "#ffffff")}</g>`, `<g transform="scale(.72)">${CORB("#2F5BEA", "#ffffff")}</g>`, cinco(12, "#FFC531")]
     },
     reyes: {
-      n: "Bajada de Reyes", di: f => f.falta > 0 ? "Ya vienen los Reyes Magos" : "¡Feliz Bajada de Reyes!",
+      n: "Bajada de Reyes", sal: "¡Feliz Bajada|de Reyes!", di: f => f.falta > 0 ? "Ya vienen los Reyes Magos" : "¡Feliz Bajada de Reyes!",
       fon: "#DFD9FF", cie: ["#131A55", "#C07AD8"], sue: "#E8B06A", let: [ORO, "#fff", ORO, "", "#fff", ORO], bor: "#1C1450", som: "#0F0A33",
       esc: (w, h) => { const S = "#2A1B63", cam = (x, f) => g(`translate(${x} 0)`, `<g class="fpas">${p("M-18 -8Q-14 -24 -4 -14 4 -28 13 -12 20 -10 22 -22 L25 -33q5 -5 11 -2l1 5 -7 1 -4 19Q24 0 14 0H-14Q-20 0 -18 -8z", S)}${l("M-13 -2v18M-7 -2v18M8 -2v18M15 -2v18M-18 -6l-4 9", S, 3.2)}${p("M-10 -14Q-4 -34 4 -22L7 -14z", f)}${c(-1, -33, 5, "#F2C79B")}${p("M-7 -36l1 -7 3 4 2 -5 2 5 3 -4 1 7z", ORO)}</g>`), pal = (x, y, k) => g(`translate(${n1(x)} ${n1(y)}) scale(${k} ${Math.abs(k)})`, `${p("M-5 0Q-1 -34 6 -62L12 -60Q6 -30 6 0z", "#3A2478")}${[-150, -115, -70, -30, 0, 25].map(a => g(`translate(9 -61) rotate(${a})`, p("M0 0Q16 -12 34 0 16 -3 0 0z", "#2F8F6A", 'stroke="#2F8F6A" stroke-width="3" stroke-linejoin="round"'))).join("")}${c(6, -56, 3, "#8A5A34")}${c(12, -55, 3, "#8A5A34")}`);
         return `${cielo(w, h, Math.round(w * h / 1700))}${g(`translate(${n1(w * .1)} ${n1(h * .36)})`, `${p("M4 -4L74 -46 60 -20z", "#FFF1C4", 'opacity=".35"')}${p("M4 0L88 -30 66 -8z", "#FFF1C4", 'opacity=".25"')}<g class="ftw">${brillo(24, "#FFF1C4")}${g("rotate(45)", brillo(15, ORO))}${c(0, 0, 5, "#fff")}</g>`)}
@@ -232,7 +233,7 @@ window.TTFE = K => {
       conf: [`<g transform="scale(.56)">${CORONA}</g>`, brillo(13, "#FFF1C4"), cinco(12, "#FFC531"), `${r(-12, -6, 24, 18, 2, "#7B2FBE")}${r(-3, -6, 6, 18, 0, "#FFC531")}${r(-13, -10, 26, 6, 2, "#9B5CFF")}`]
     },
     carnaval: {
-      n: "Carnaval", di: f => "¡A jugar carnavales!",
+      n: "Carnaval", sal: "¡Feliz|Carnaval!", di: f => "¡A jugar carnavales!",
       fon: "#C4EEFB", cie: ["#12A9E0", "#C8F4FF"], sue: "#8ADBF8", let: ["#FF4D83", ORO, "#38C46A", "", "#FF8A2B", "#9B5CFF"], bor: "#0A3C73", som: "#062648",
       esc: (w, h) => { const CO = ["#FF4D83", ORO, "#38C46A", "#9B5CFF", "#FF8A2B"], serp = (x, y, a, f, at) => g(`translate(${n1(x)} ${n1(y)})`, `<g class="fcol" style="animation-delay:-${at}s">${l(`M0 0Q14 ${a * .12} 0 ${a * .25}T0 ${a * .5}T0 ${a * .75}T0 ${a}`, f, 5)}</g>`), glob = (x, y, k, f, at) => g(`translate(${n1(x)} ${n1(y)}) scale(${k})`, `<g class="fglb" style="animation-delay:-${at}s">${GLOBO(f)}</g>`), gota = (x, y, q, f = "#fff") => g(`translate(${n1(x)} ${n1(y)})`, p(`M0 ${-q}Q${q * .9} ${n1(q * .15)} 0 ${q}Q${-q * .9} ${n1(q * .15)} 0 ${-q}z`, f)), ola = (y, f, d) => p(`M${-d} ${n1(h + 4)}V${n1(h - y)}${lis(Math.ceil((w + d) / 46) + 1, () => "q11.500 -15 23 0t23 0")}V${n1(h + 4)}z`, f);
         return `${c(n1(w * .9), n1(h * .4), 30, "#FFE38A", 'opacity=".5"')}${c(n1(w * .9), n1(h * .4), 20, ORO)}${nube(w * .3, h * .55, .5, "#fff", .85)}${nube(w * .72, h * .54, .45, "#fff", .8, "fnub")}${serp(w * .035, h * .2, h * .32, CO[0], 0)}${serp(w * .085, h * .2, h * .22, CO[1], 1)}${serp(w * .15, h * .2, h * .15, CO[2], 2)}${serp(w * .965, h * .2, h * .3, CO[3], .6)}${serp(w * .86, h * .2, h * .13, CO[4], 1.7)}
@@ -253,7 +254,7 @@ window.TTFE = K => {
       conf: [`<g transform="scale(.42)">${GLOBO_S("#22B4EC")}</g>`, `<g transform="scale(.42)">${GLOBO_S("#FF4D83")}</g>`, p("M0 -13Q12 2 0 13 -12 2 0 -13z", "#22B4EC"), l("M-12 0q4 -10 8 0t8 0 8 0", "#38C46A", 4.5) + c(0, 0, 0, "#38C46A")]
     },
     inti: {
-      n: "Inti Raymi y San Juan", di: f => f.falta > 0 ? "Se acerca el Inti Raymi" : "¡Inti Raymi y San Juan!",
+      n: "Inti Raymi y San Juan", sal: "¡Feliz Inti Raymi|y San Juan!", di: f => f.falta > 0 ? "Se acerca el Inti Raymi" : "¡Inti Raymi y San Juan!",
       fon: "#FFDFA6", cie: ["#E8571C", "#FFD779"], sue: "#8CC63F", let: ["#fff", "#FFE9A8", "#fff", "", "#FFE9A8", "#fff"], bor: "#7E2710", som: "#551507",
       esc: (w, h) => { const cx = w * .5, cy = h * .5, R = Math.min(w, 520) * .3, piedra = (x, y, a, b, f) => r(n1(x), n1(y), n1(a), b, 5, f), pal = (x, y, k) => g(`translate(${n1(x)} ${n1(y)}) scale(${k} ${Math.abs(k)})`, `${p("M-5 0Q-1 -34 6 -66L12 -64Q6 -30 6 0z", "#8A5A34")}${[-155, -118, -72, -32, 0, 28].map(a => g(`translate(9 -65) rotate(${a})`, p("M0 0Q17 -13 37 0 17 -3 0 0z", "#2F9E57", 'stroke="#2F9E57" stroke-width="3.5" stroke-linejoin="round"'))).join("")}${c(5, -59, 3.4, "#C9542B")}${c(13, -58, 3.4, "#C9542B")}`);
         return `${g(`translate(${n1(cx)} ${n1(cy)})`, `<g class="frod" style="animation-duration:60s">${lis(16, i => g(`rotate(${i * 22.5})`, p(i % 2 ? `M-9 ${n1(-R * 1.04)}L0 ${n1(-R * 1.42)} 9 ${n1(-R * 1.04)}z` : `M-12 ${n1(-R * 1.04)}Q-3 ${n1(-R * 1.3)} -6 ${n1(-R * 1.66)} 10 ${n1(-R * 1.4)} 12 ${n1(-R * 1.04)}z`, "#FFB52E", 'stroke="#FFB52E" stroke-width="4" stroke-linejoin="round" opacity=".75"')))}</g>${c(0, 0, n1(R), "#FFC531", 'opacity=".85"')}${c(0, 0, n1(R * .86), "#FFDF73", 'opacity=".85"')}`)}
@@ -276,7 +277,7 @@ window.TTFE = K => {
       conf: [`${lis(12, i => g(`rotate(${i * 30})`, p("M-3 -9L0 -14 3 -9z", "#FF7A1F")))}${c(0, 0, 9, "#FFC531")}`, p("M-4 13Q-10 -4 0 -14 10 -4 4 13z", "#E0222F"), p("M-4 13Q-10 -4 0 -14 10 -4 4 13z", "#2FBF71"), p("M-4 -12h8v4h4v4h4v8h-4v4h-4v4h-8v-4h-4v-4h-4v-8h4v-4h4z", "#ffffff")]
     },
     nino: {
-      n: "Día del Niño", di: f => f.falta > 0 ? "Se acerca el Día del Niño" : "¡Feliz Día del Niño!",
+      n: "Día del Niño", sal: "¡Feliz Día|del Niño!", di: f => f.falta > 0 ? "Se acerca el Día del Niño" : "¡Feliz Día del Niño!",
       fon: "#FFE5CB", cie: ["#3FA9F0", "#DDF6FF"], sue: "#6FBF5F", let: ["#FF5A5F", ORO, "#38C46A", "", "#fff", "#FF8A2B"], bor: "#1B3F8C", som: "#102760",
       esc: (w, h) => { const cx = w * .5, cy = h * .98, R = Math.min(w, 560) * .56, com = (x, y, k, f, f2, at) => g(`translate(${n1(x)} ${n1(y)}) scale(${k})`, `<g class="fglo" style="transform-origin:0 0;animation-delay:-${at}s">${l("M0 26q10 12 0 24t2 24 -6 20", "#fff", 2.4)}${p("M0 -30L22 0 0 28 -22 0z", f)}${p("M0 -30L22 0H-22zM0 28V0h22z", f2)}${l("M0 -30V28M-22 0H22", "#fff", 2.4)}${[[4, 44], [-2, 62], [2, 80]].map(([a, b], i) => p(`M${a - 7} ${b - 4}l7 4 -7 4zM${a + 7} ${b - 4}l-7 4 7 4z`, [ORO, "#FF5A5F", "#38C46A"][i])).join("")}</g>`), cubo = (x, y, z, f, f2, t) => `${r(n1(x), n1(y - z), z, z, 5, f)}${r(n1(x + 4), n1(y - z + 4), z - 8, z - 8, 3, f2)}<text x="${n1(x + z / 2)}" y="${n1(y - z * .24)}" font-family="Baloo TT" font-weight="800" font-size="${n1(z * .74)}" text-anchor="middle" fill="#fff">${t}</text>`;
         return `${["#FF5A5F", "#FF9A3D", "#FFD23F", "#4CCB74", "#3FA9F0", "#8E6BF0"].map((f, i) => c(n1(cx), n1(cy), n1(R - i * 11), "none", `stroke="${f}" stroke-width="11.5" opacity=".6"`)).join("")}${nube(w * .06, h * .44, .8, "#fff", 1, "fnub")}${nube(w * .96, h * .56, .8, "#fff", 1)}
@@ -296,7 +297,7 @@ window.TTFE = K => {
       conf: [`<g transform="scale(.42)">${GLOBO("#FF5A5F")}</g>`, `<g transform="scale(.42)">${GLOBO("#3FA9F0")}</g>`, `${r(-11, -11, 22, 22, 4, "#38C46A")}${r(-6, -6, 12, 12, 2, "#ffffff")}`, cinco(12, "#FFC531")]
     },
     primavera: {
-      n: "Primavera", di: f => f.falta > 0 ? "Ya llega la primavera" : "¡Feliz primavera!",
+      n: "Primavera", sal: "¡Feliz|primavera!", di: f => f.falta > 0 ? "Ya llega la primavera" : "¡Feliz primavera!",
       fon: "#E4F4C4", cie: ["#59C2F0", "#EDFBDC"], sue: "#74BF57", let: ["#fff", "#FFE45C", "#fff", "", "#FFE45C", "#fff"], bor: "#23703F", som: "#124A27",
       esc: (w, h) => { const rama = (x, s) => g(`translate(${n1(x)} ${n1(h * .2)}) scale(${s} 1)`, `${l("M-10 -4Q26 4 46 26T84 40M30 10Q34 26 26 42M52 30Q60 44 58 56", "#8A5A34", 5.5)}${[[14, 2, 9], [30, 14, 10], [26, 40, 10], [46, 24, 9], [58, 34, 8], [59, 56, 10], [72, 40, 8], [86, 42, 9], [2, 10, 9], [40, 44, 6]].map(([a, b, q], i) => en(a, b, 1, i * 40, FLOR(q * 1.25, i % 3 ? "#FFA9CB" : "#FFD3E3", i % 3 ? "#FFE45C" : "#F0508E"))).join("")}${[[20, 22], [66, 28], [44, 10]].map(([a, b]) => e(a, b, 7, 3.4, "#6BC25A", `transform="rotate(35 ${a} ${b})"`)).join("")}`), marg = (x, y, k, f = "#fff", m = ORO) => en(x, y, k, 0, `${l("M0 0Q3 20 0 42", "#3E9B57", 4.5)}${e(9, 24, 9, 4, "#56B56A", 'transform="rotate(-28 9 24)"')}${FLOR(15, f, m, 8)}`), hon = (x, y, k) => en(x, y, k, 0, `${p("M-7 0Q-5 14 -8 24H8Q5 14 7 0z", "#FFF1DC")}${p("M-20 2Q-19 -20 0 -20T20 2Q0 9 -20 2z", "#E0222F")}${c(-9, -7, 3.6, "#fff")}${c(5, -11, 4.2, "#fff")}${c(11, -2, 2.6, "#fff")}`);
         const abeja = `<g class="fabe">${e(-4, -11, 7, 11, "#fff", 'opacity=".85" transform="rotate(-22 -4 -11)"')}${e(5, -11, 7, 11, "#fff", 'opacity=".85" transform="rotate(18 5 -11)"')}${e(0, 0, 15, 11, ORO)}${l("M-3 -10Q0 0 -3 10M4 -10Q7 0 4 10", OSC, 4)}${c(-10, -2, 2, OSC)}${l("M-12 -8l-4 -6M-8 -10l-2 -7", OSC, 1.8)}</g>`;
@@ -316,11 +317,11 @@ window.TTFE = K => {
       conf: [FLOR(13, "#ffffff", "#FFC531", 8), FLOR(13, "#FFA9CB", "#FFE45C"), e(0, 0, 13, 6, "#6BC25A"), `<g transform="scale(.6)">${MARI("#FF8A2B")}</g>`]
     },
     // Las chiquitas: la app se ve como siempre. Solo cambia la "o" del logo y aparece la cinta
-    lima: { mini: 1, n: "Aniversario de Lima", di: () => "¡Feliz día, Lima!", cin: ["#fff", "#C9D0EA", INK], cae: { m: [cinco(8, ORO)] }, conf: [cinco(12, "#FFC531"), cinco(12, "#ffffff"), cinco(12, "#7B2FBE")],
+    lima: { mini: 1, n: "Aniversario de Lima", sal: "¡Feliz día,|Lima!", di: () => "¡Feliz día, Lima!", cin: ["#fff", "#C9D0EA", INK], cae: { m: [cinco(8, ORO)] }, conf: [cinco(12, "#FFC531"), cinco(12, "#ffffff"), cinco(12, "#7B2FBE")],
       o: `${c(0, 0, 27.5, "#fff")}${c(0, 0, 25, "#FF9A5C")}${p("M-24.7 4A25 25 0 0 0 24.7 4z", "#2F86D0")}${c(-9, 2, 7, ORO)}${p("M-24.7 4H24.7L23.7 8H-23.7z", "#4FA6E8")}${p("M-2 24.9Q4 9 23.7 8A25 25 0 0 1 -2 24.9z", "#5FA85A")}${p("M3 11L5.500 -13h7L15 11z", "#fff")}${p("M3.700 4h10.600l.5 5H3.200zM4.500 -4h9l.5 5H4z", "#2F5BEA")}${r(4, -18, 10, 6, 1, "#FFE38A")}${p("M3 -18L9 -23 15 -18z", "#E0222F")}${l("M1 -15l-9 -3M1 -13l-9 2", "#FFF1C4", 2)}` },
-    pisco: { mini: 1, n: "Día del Pisco Sour", di: () => "¡Feliz Día del Pisco Sour!", cin: ["#fff", "#C9D0EA", INK], cae: { m: [c(0, 0, 5, "#CBE86B")] }, conf: [`${c(0, 0, 13, "#5FA83A")}${c(0, 0, 10.5, "#EAF7C0")}${l("M0 -9V9M-9 0H9M-6 -6L6 6M6 -6L-6 6", "#A5D65A", 2.4)}`, cinco(12, "#FFC531"), cinco(12, "#ffffff")],
+    pisco: { mini: 1, n: "Día del Pisco Sour", sal: "¡Feliz Día|del Pisco Sour!", di: () => "¡Feliz Día del Pisco Sour!", cin: ["#fff", "#C9D0EA", INK], cae: { m: [c(0, 0, 5, "#CBE86B")] }, conf: [`${c(0, 0, 13, "#5FA83A")}${c(0, 0, 10.5, "#EAF7C0")}${l("M0 -9V9M-9 0H9M-6 -6L6 6M6 -6L-6 6", "#A5D65A", 2.4)}`, cinco(12, "#FFC531"), cinco(12, "#ffffff")],
       o: `${p("M-20 -20H20L15 24Q14.500 28 10 28H-10Q-14.5 28 -15 24z", "#fff")}${p("M-16.5 -8H16.500L12.800 22Q12.500 24.5 9.5 24.5H-9.5Q-12.5 24.5 -12.8 22z", "#F0E27A")}${p("M-17.6 -17H17.600L16.300 -6Q11 -3 6 -6T-5 -6 -16.3 -6z", "#FFFDF2")}${e(0, -17, 17.6, 4.6, "#FFF8DC")}${c(-5, -17, 1.8, "#A8502C")}${c(1, -18.4, 1.8, "#A8502C")}${c(6, -16, 1.8, "#A8502C")}${g("translate(19 -19)", `${c(0, 0, 9.5, "#5FA83A")}${c(0, 0, 7.4, "#EAF7C0")}${l("M0 -6V6M-6 0H6M-4 -4L4 4M4 -4L-4 4", "#A5D65A", 1.6)}`)}${l("M-10 2L-8 18", "#fff", 2.6, 'opacity=".6"')}` },
-    ceviche: { mini: 1, n: "Día del Ceviche", di: () => "¡Feliz Día del Ceviche!", cin: ["#fff", "#C9D0EA", INK], cae: { m: [c(0, 0, 5, "#CBE86B")] }, conf: [`${p("M-13 0Q-2 -11 8 0 -2 11 -13 0z", "#6FC3EE")}${p("M6 0l8 -7v14z", "#6FC3EE")}${c(-7, -2, 1.8, OSC)}`, `${c(0, 0, 13, "#5FA83A")}${c(0, 0, 10.5, "#EAF7C0")}${l("M0 -9V9M-9 0H9M-6 -6L6 6M6 -6L-6 6", "#A5D65A", 2.4)}`, cinco(12, "#ffffff")],
+    ceviche: { mini: 1, n: "Día del Ceviche", sal: "¡Feliz Día|del Ceviche!", di: () => "¡Feliz Día del Ceviche!", cin: ["#fff", "#C9D0EA", INK], cae: { m: [c(0, 0, 5, "#CBE86B")] }, conf: [`${p("M-13 0Q-2 -11 8 0 -2 11 -13 0z", "#6FC3EE")}${p("M6 0l8 -7v14z", "#6FC3EE")}${c(-7, -2, 1.8, OSC)}`, `${c(0, 0, 13, "#5FA83A")}${c(0, 0, 10.5, "#EAF7C0")}${l("M0 -9V9M-9 0H9M-6 -6L6 6M6 -6L-6 6", "#A5D65A", 2.4)}`, cinco(12, "#ffffff")],
       o: `${c(0, 1.5, 27.5, "#C9D0EA")}${c(0, 0, 27.5, "#fff")}${c(0, 0, 21.5, "#E8EEFA")}${p("M-19 6Q-24 -12 -8 -18 -2 -14 -4 -4 -8 8 -19 6z", "#6BC25A")}${e(12, 9, 8, 6.5, "#FF8A2B", 'transform="rotate(-24 12 9)"')}${e(12, 9, 5, 3.6, "#FFA85C", 'transform="rotate(-24 12 9)"')}${lis(9, i => c(n1(-13 + (i % 3) * 4.6), n1(6 + (i / 3 | 0) * 4.6), 2.4, ORO))}${[[-3, -8], [5, -11], [2, -1], [-7, 0], [10, -3], [4, 6]].map(([x, y], i) => r(x - 4, y - 4, 8.4, 7.4, 2.2, i % 2 ? "#FFF3EC" : "#fff", `stroke="#E6CFC4" stroke-width="1.2" transform="rotate(${i * 23} ${x} ${y})"`)).join("")}${l("M-6 -8q6 -8 13 -2M-2 1q7 -6 13 0", "#C93B8B", 2.4)}${c(-1, -13, 1.8, RED)}${c(9, 2, 1.8, RED)}${c(-4, 5, 1.8, RED)}` }
   };
   // El borde claro que separa a un personaje de cualquier paisaje, como una calcomanía
@@ -369,5 +370,7 @@ window.TTFE = K => {
   // Mientras se conecta una sala también cae algo de la fiesta, detrás de los personajes
   const lluvia = () => q && !q.mini ? `<div class="fllu" aria-hidden="true">${particulas({ ...q.cae, n: 14, d: q.cae.d * 1.3 }, 0, innerHeight)}</div>` : "";
   const vigila = f => { let t; const mira = () => { clearTimeout(t); if (!document.hidden && dia !== hoyn()) { const antes = hoy && hoy.id + hoy.falta; monta(); if ((hoy && hoy.id + hoy.falta) !== antes) f(); } const a = new Date(); t = setTimeout(mira, Math.min(36e5, new Date(a.getFullYear(), a.getMonth(), a.getDate() + 1, 0, 0, 1) - a)); }; document.addEventListener("visibilitychange", mira); mira(); };
-  const API = { lluvia, vigila, duo: () => q && !q.mini ? q.duo(hoy).join("") : "", get fon() { monta(); return q && !q.mini ? q.fon : MINT; }, get id() { return hoy && hoy.id; }, viste, cual, CAL, F, monta }; window.TTFE.ultimo = API; return API;
+  // Para la página de computadora: el saludo grande con las letras, los bordes y los dibujos de la fiesta. Las tres pequeñas usan los colores de Te Toca
+  const saluda = () => { monta(); return q && { t: typeof q.sal === "function" ? q.sal(hoy) : q.sal, let: q.sle || q.let ? (q.sle || q.let).filter(Boolean) : [ORO, "#fff"], bor: q.bor || INK, som: q.som || OSC, o: typeof q.o === "function" ? q.o() : q.o, conf: q.conf, mini: !!q.mini }; };
+  const API = { lluvia, saluda, vigila, duo: () => q && !q.mini ? q.duo(hoy).join("") : "", get fon() { monta(); return q && !q.mini ? q.fon : MINT; }, get id() { return hoy && hoy.id; }, viste, cual, CAL, F, monta }; window.TTFE.ultimo = API; return API;
 };

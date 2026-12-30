@@ -4,7 +4,7 @@ Treinta juegos para reuniones familiares en un solo celular, o en varios a la ve
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **2.0.2**
+Versión actual: **2.0.3**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Respuesta popular, Lobo, Dibuja y adivina, y Teléfono malogrado.
 - **Ingenio:** Escalera, Seis intentos, Sudoku y Sopa de letras.
@@ -203,6 +203,8 @@ El botón **Instalar** del inicio deja Te Toca entre las apps del celular, en An
 
 Te Toca está pensado para el celular y se maneja con el dedo. En una computadora o una tele, la página muestra un QR para seguir en el celular; si el link era de una sala, el QR lleva a esa misma sala. En tabletas funciona normal.
 
+En una fiesta, lo primero que se ve es el saludo en grande, con las letras y los dibujos de esa fiesta y la firma de RedStein. Debajo del texto van siempre los créditos (YouTube, TikTok y GitHub), que salen de la misma lista que los del inicio (`REDES`, en `app.js`). `python3 pruebas/pc.py` revisa las 16 fiestas, de día y de noche, en varios tamaños de ventana.
+
 ## Salas con varios celulares
 
 Todos menos Charadas, Bomba, Palabra prohibida y Lobo se pueden jugar en una sala: cada persona usa su celular y entra con un QR o un código de 4 letras.
@@ -322,7 +324,7 @@ El juego entra al sistema al agregarlo a `DIARIO`, en `app/letras.js`. Desde ese
 Todo está en `app/festivos.js`, salvo la tonada. Regla principal: es solo adorno. Nada se mueve, cambia de tamaño ni dice otra cosa.
 
 1. Su fecha en `CAL`, con su regla si no es fija. Si dos se cruzan, manda la que está más arriba.
-2. Su diseño en `F`: paisaje, logo con un objeto en lugar de la "o", dos personajes con disfraz, cinta, tira para tarjetas y ventanas, dibujo de fondo de los menús, lo que cae y su confeti. Con `mini: 1` basta la "o", la cinta y el confeti.
+2. Su diseño en `F`: paisaje, logo con un objeto en lugar de la "o", dos personajes con disfraz, cinta, tira para tarjetas y ventanas, dibujo de fondo de los menús, lo que cae y su confeti. Con `mini: 1` basta la "o", la cinta y el confeti. Todas llevan `sal`, el saludo grande para quien entra desde una computadora. Un año nunca se escribe a mano: sale de la fecha.
 3. Su tonada en `JIN`, en `app/fiesta.js`: propia o de dominio público.
 4. Su fecha esperada en `pruebas/festivos.py`.
 5. Se revisa a ojo en tres tamaños (320, 393 y 768 de ancho): que ningún adorno parezca una tilde en el logo, que el texto de los menús se lea bien sobre su color y que nada tape la cara de los personajes.

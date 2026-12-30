@@ -1,1 +1,1 @@
-window.TT_SALAS = "https://te-toca-salas.onrender.com"; window.TT_PAGINA = "https://redsteinyt.github.io/te-toca/"; window.TT_AVISOS = "https://te-toca-avisos.netlify.app"; window.TT_WEB = true; window.TT_VER = "29 dic, 15:25"; window.TT_NUM = "2.0.2";
+window.TT_SALAS = "https://te-toca-salas.onrender.com"; window.TT_PAGINA = "https://redsteinyt.github.io/te-toca/"; window.TT_AVISOS = "https://te-toca-avisos.netlify.app"; window.TT_WEB = true; window.TT_VER = "30 dic, 13:56"; window.TT_NUM = "2.0.3";
