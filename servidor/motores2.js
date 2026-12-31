@@ -338,5 +338,89 @@
     ver(g, id) { const ab = g.m === "sala" && (g.fase === "revisa" || g.fase === "tabla"); return { m: g.m, orden: g.orden, cat: g.cat, tot: g.tot, s: g.s, ro: g.ro, l: g.l, his: g.his, fase: g.fase, stop: g.stop, pts: g.pts, gan: g.gan, ant: g.ant, turno: null, fin: g.fin, ev: g.ev, listo: !!g.ok[id], di: !!g.h[id] && !g.vac[id], faltan: g.fin ? [] : g.m === "papel" ? [] : this.faltan(g), hs: ab ? Object.fromEntries(g.orden.map(i => [i, g.h[i].map((w, c) => ({ w, si: this.vale(g, i, c) ? 1 : 0, p: this.saca(g, i, c), du: g.du[`${c},${i}`] || [], mal: w && !tf.va(w, g.l) ? 1 : 0 }))])) : null }; }
   };
 
-  Object.assign(M0, { cajas, agua, minas, fusion, simon, muros, subasta, verdades, tutti }); Object.assign(M0.U, { cj, ag, ABC, bm, fu, mu, tf });
+  /* ================= Rompecabezas que se juegan al toque ================= */
+  // Cada uno pone: arma(c, az), los tableros; ini(t), cómo empieza uno; pon(t, s, m), qué deja la jugada m sobre s, o null si no se puede; lista(t, s), si ya salió; y va(t, s), de 0 a 1, cuánto lleva
+  // El celular juega al instante con esta misma cuenta y le manda las jugadas al servidor en tandas, que las repite. Las jugadas son textos cortos: "u" deshace y "r" empieza el tablero de nuevo
+  const pi = {
+    nuevo: (J, T) => ({ n: 0, s: J.ini(T[0]), hi: [], k: 0, mv: 0, ok: false, ya: false, ms: 0 }),
+    va(J, T, j, m, dia) {
+      if (j.ok || j.ya || j.n >= T.length) return null; const t = T[j.n]; let r;
+      if (m === "u") { if (!j.hi.length || dia) return null; const a = j.hi[j.hi.length - 1]; j.hi = j.hi.slice(0, -1); j.mv = a[1]; r = [a[0], { des: 1, antes: j.s }]; }
+      else { if (m === "r") { const s = J.ini(t); if (J.igual(s, j.s)) return null; r = [s, { ini: 1 }]; } else r = J.pon(t, j.s, m); if (!r) return null; if (!dia) j.hi = [...j.hi.slice(-39), [j.s, j.mv]]; j.mv = m === "r" ? 0 : j.mv + 1; }
+      j.s = r[0]; j.k++; const o = { m, ...r[1] }; if (J.lista(t, j.s)) { o.sale = 1; o.s = j.s; o.mv = j.mv; o.q = j.n; j.n++; if (j.n < T.length) { j.s = J.ini(T[j.n]); j.hi = []; j.mv = 0; o.otro = 1; } else { j.hi = []; o.todo = 1; } } return o;
+    }
+  };
+  const rompe = J => { J = { igual: (a, b) => a === b, sin: 0, ...J }; const O = { ...carrera, cfg: J.cfg, ops: J.ops, J, deDia: J.deDia,
+    crear(ids, cfg, az, da) { const c = { ...J.cfg, ...cfg }, solo = c.m === "solo", A = da ? [da] : J.arma(c, az, solo), T = A.map(a => a.t), g = { m: solo ? "solo" : "sala", dia: da ? 1 : 0, cf: { ...Object.fromEntries(Object.keys(J.ops).map(k => [k, c[k]])), ...(da && da.cf) }, T, sol: A.map(a => a.sol || null), orden: [...ids], j: Object.fromEntries(ids.map(i => [i, pi.nuevo(J, T)])), turno: solo ? ids[0] : null, fin: null }; this.corre(g, J.min(g.cf)); ev(g, "abre", null); return g; },
+    van: (g, i) => { const j = g.j[i]; return j.n + (j.n < g.T.length ? Math.floor(J.va(g.T[j.n], j.s) * 990) / 1000 : 0); }, tot: g => g.T.length,
+    mover(g, id, x, az, tr = 0) {
+      if (g.fin) return "tarde"; const j = g.j[id], T = g.ms + tr; if (!j) return "miras"; if (this.acabo(g, id)) return "yalisto"; if (x.a === "listo") return this.deja(g, id);
+      if (x.a !== "va" || !Array.isArray(x.L) || !x.L.length || x.L.length > 80 || x.L.some(m => typeof m !== "string" || m.length > 260)) return "mal"; let u = null, b = 0; for (const m of x.L) { const r = pi.va(J, g.T, j, m, g.dia); if (r) { u = r; if (r.sale) b++; } } if (!u) return "nosepuede"; // en la sala llegan varias jugadas juntas
+      ev(g, "va", id, g.m === "solo" ? u : b ? { b } : {}); if (j.n >= g.T.length) this.llega(g, id, T);
+    },
+    res(g) { const R = carrera.res.call(this, g); for (const i in R) R[i].n = g.j[i].n; return R; },
+    ver(g, id) { const e = g.ev, y = g.j[id]; return { m: g.m, dia: g.dia, cf: g.cf, T: g.T, orden: g.orden, turno: g.turno, fin: g.fin, ms: g.ms, lim: g.lim, pri: g.pri, ev: e, yo: y ? { ...y } : null, r: this.res(g), todo: this.tot(g), sol: g.fin ? g.sol : null }; }
+  }; return O; };
+  const TAB = typeof module !== "undefined" ? require("./tableros") : TABLEROS, varios = (k, f) => { const L = [], V = new Set(); for (let q = 0; L.length < k && q < 60; q++) { const [i, a] = f(); if (!V.has(i)) { V.add(i); L.push(a); } } return L; }, SERIE = 3;
+
+  /* ---------- Hanói ---------- */
+  // El estado dice en qué poste está cada disco, del más chico al más grande. Vale terminar en cualquiera de los otros dos postes
+  const hanoi = rompe({ cfg: { m: "sala", d: 4 }, ops: { d: [3, 4, 5, 6, 7, 8] }, min: c => ({ 3: 3, 4: 4, 5: 6, 6: 8, 7: 12, 8: 16 })[c.d], arma: c => [{ t: { d: c.d } }], ini: t => "0".repeat(t.d),
+    pon(t, s, m) { if (!/^[0-2][0-2]$/.test(m) || m[0] === m[1]) return null; const i = s.indexOf(m[0]), b = s.indexOf(m[1]); if (i < 0 || b >= 0 && b < i) return null; return [s.slice(0, i) + m[1] + s.slice(i + 1), { i, de: +m[0], al: +m[1] }]; },
+    lista: (t, s) => s[0] !== "0" && [...s].every(c => c === s[0]), va(t, s) { const z = s[t.d - 1]; if (z === "0") return 0; let n = 0; for (let i = t.d - 1; i >= 0 && s[i] === z; i--) n++; return n / t.d; } });
+
+  /* ---------- Deslizante ---------- */
+  const DIB = 6; // cuántos dibujos hay para armar
+  const desliza = rompe({ cfg: { m: "sala", l: 4, im: 0 }, ops: { l: [3, 4, 5], im: [0, 1] }, min: c => ({ 3: 6, 4: 12, 5: 18 })[c.l], igual: (a, b) => a.join() === b.join(), ini: t => t.s,
+    arma(c, az) { const n = c.l, N = n * n; let s; do { s = mez(Array.from({ length: N - 1 }, (_, i) => i + 1), az); let v = 0; for (let a = 0; a < N - 1; a++) for (let b = a + 1; b < N - 1; b++) if (s[a] > s[b]) v++; if (v % 2) [s[0], s[1]] = [s[1], s[0]]; s.push(0); } while (s.filter((v, i) => v === i + 1).length > n - 2); return [{ t: { l: n, s, im: c.im ? 1 + az(DIB) : 0 } }]; }, // con el hueco en la esquina, solo la mitad de los desórdenes se pueden arreglar
+    pon(t, s, m) { if (!/^\d{1,2}$/.test(m)) return null; const n = t.l, i = +m, z = s.indexOf(0); if (i >= s.length || i === z) return null; const d = (i / n | 0) === (z / n | 0) ? i > z ? 1 : -1 : i % n === z % n ? i > z ? n : -n : 0; if (!d) return null; const r = s.slice(), L = []; for (let k = z; k !== i; k += d) { r[k] = r[k + d]; L.push([k + d, k]); } r[i] = 0; return [r, { L }]; }, // se mueven juntas todas las que están entre la que se toca y el hueco
+    lista: (t, s) => s.every((v, i) => v === (i + 1) % s.length), va: (t, s) => s.filter((v, i) => v && v === i + 1).length / (s.length - 1) });
+
+  /* ---------- Nonogramas ---------- */
+  // Las pistas dicen cuántas casillas seguidas van pintadas en cada fila y columna. Los dibujos están en tableros.js y ninguno pide adivinar
+  const nn = {
+    pista: a => { const r = []; let n = 0; for (const c of a) if (c === "1") n++; else if (n) { r.push(n); n = 0; } if (n) r.push(n); return r; }, linea: (s, n, q) => { let r = ""; for (let k = 0; k < n; k++) r += s[q < n ? q * n + k : k * n + q - n]; return r; }, // las líneas: primero las filas y después las columnas
+    lee(l, i, esp) { const [nm, c, h] = TAB.NO[l][i].split("|"), w = Math.ceil(l / 4); let r = ""; for (let y = 0; y < l; y++) { const f = parseInt(h.slice(y * w, y * w + w), 16).toString(2).padStart(l, "0"); r += esp ? [...f].reverse().join("") : f; } return { nm, c: "#" + c, r }; },
+    tab(l, i, esp) { const d = nn.lee(l, i, esp); return { t: { l, P: Array.from({ length: 2 * l }, (_, q) => nn.pista(nn.linea(d.r, l, q))) }, sol: d }; }, ok: (t, s, q) => nn.pista(nn.linea(s, t.l, q)).join() === t.P[q].join(), hechas: (t, s) => t.P.filter((_, q) => nn.ok(t, s, q)).length
+  };
+  const nono = rompe({ cfg: { m: "sala", l: 10 }, ops: { l: [5, 10, 15] }, min: c => ({ 5: 6, 10: 12, 15: 25 })[c.l], arma: (c, az, solo) => varios(c.l === 5 && !solo ? SERIE : 1, () => { const i = az(TAB.NO[c.l].length); return [i, nn.tab(c.l, i, az(2))]; }),
+    deDia(n) { const w = Math.floor((n + 3) / 7), d = ((n + 3) % 7 + 7) % 7, l = d === 6 ? 15 : 10, k = d === 6 ? w : w * 6 + d, N = TAB.NO[l].length; return { ...nn.tab(l, (k * (l === 15 ? 5 : 11) % N + N) % N, Math.floor(k / N) % 2), cf: { l } }; }, // los domingos sale uno grande. No se repite ninguno hasta que pasan todos, y después salen al revés
+    ini: t => "0".repeat(t.l * t.l), pon(t, s, m) { if (!/^[0-2](,\d{1,3}){1,15}$/.test(m)) return null; const [v, ...L] = m.split(","), r = [...s], C = []; for (const q of L) { const i = +q; if (i >= r.length) return null; if (r[i] !== v) { r[i] = v; C.push(i); } } if (!C.length) return null; const z = r.join(""), li = [...new Set(C.flatMap(i => [i / t.l | 0, t.l + i % t.l]))].filter(q => t.P[q].length && nn.ok(t, z, q) && !nn.ok(t, s, q)); return [z, { C, v: +v, li }]; },
+    lista: (t, s) => t.P.every((_, q) => nn.ok(t, s, q)), va: (t, s) => { const a = t.P.filter(p => !p.length).length; return Math.max(0, nn.hechas(t, s) - a) / (2 * t.l - a); } });
+
+  /* ---------- Atasco ---------- */
+  // Un estacionamiento de 6 por 6. El estado dice dónde empieza cada auto; el primero es el taxi, que sale por la derecha de su fila
+  const at = { memo: {}, autos: g => at.memo[g] = at.memo[g] || [...new Set(g.replace(/\./g, ""))].sort().map(c => { const L = [...g].flatMap((x, i) => x === c ? [i] : []), v = L[1] - L[0] === 6; return { v, n: L.length, f: v ? L[0] % 6 : L[0] / 6 | 0, p: v ? L[0] / 6 | 0 : L[0] % 6 }; }),
+    libre(t, s) { const o = Array(36).fill(-1); at.autos(t.g).forEach((a, i) => { for (let q = 0; q < a.n; q++) o[a.v ? (s[i] + q) * 6 + a.f : a.f * 6 + s[i] + q] = i; }); return o; }, rango(t, s, i) { const o = at.libre(t, s), a = at.autos(t.g)[i], c = z => a.v ? z * 6 + a.f : a.f * 6 + z; let b = s[i], e = s[i]; while (b > 0 && o[c(b - 1)] < 0) b--; while (e + a.n < 6 && o[c(e + a.n)] < 0) e++; return [b, e]; },
+    alto: g => Array.from({ length: 6 }, (_, y) => g.slice(30 - y * 6, 36 - y * 6)).join(""), lee(q, esp) { const [m, g] = q.split(" "); return { g: esp ? at.alto(g) : g, mi: +m, f: esp ? 3 : 2 }; },
+    sale(t, s0) { const A = at.autos(t.g); s0 = s0 || A.map(a => a.p); const V = new Map([[s0.join(""), null]]), Q = [s0]; for (let q = 0; q < Q.length; q++) { const s = Q[q], k = s.join(""); if (s[0] === 4) { const L = []; let z = k; while (V.get(z)) { const [m, a] = V.get(z); L.unshift(m); z = a; } return L; } for (let i = 0; i < A.length; i++) { const [b, e] = at.rango(t, s, i); for (let p = b; p <= e; p++) if (p !== s[i]) { const r = s.slice(); r[i] = p; const c = r.join(""); if (!V.has(c)) { V.set(c, [String.fromCharCode(65 + i) + p, k]); Q.push(r); } } } } return null; } }; // el camino más corto, para mostrar cómo se salía
+  const atasco = rompe({ cfg: { m: "sala", nv: 1 }, ops: { nv: [1, 2, 3] }, min: c => [0, 8, 14, 22][c.nv], igual: (a, b) => a.join() === b.join(), arma: (c, az, solo) => varios(solo ? 1 : SERIE, () => { const i = az(TAB.AT[c.nv].length); return [i, { t: at.lee(TAB.AT[c.nv][i], az(2)) }]; }), ini: t => at.autos(t.g).map(a => a.p),
+    pon(t, s, m) { if (!/^[A-Z][0-5]$/.test(m)) return null; const i = m.charCodeAt(0) - 65, p = +m[1]; if (i >= s.length || s[i] === p) return null; const [b, e] = at.rango(t, s, i); if (p < b || p > e) return null; const r = s.slice(); r[i] = p; return [r, { i, de: s[i], al: p }]; }, lista: (t, s) => s[0] === 4, va: () => 0 });
+
+  /* ---------- Conecta colores ---------- */
+  // Cada color une sus dos puntos sin cruzarse con otro, y entre todos llenan el tablero. El estado es el camino de cada color; uno que pasa por encima de otro lo corta
+  const co = {
+    lee(l, i, g) { const gi = q => { let y = q / l | 0, x = q % l; if (g & 1) x = l - 1 - x; if (g & 2) y = l - 1 - y; if (g & 4) [x, y] = [y, x]; return y * l + x; }; return TAB.CO[l][i].split(",").map(c => { const [a, D] = c.split(":"), L = [+a]; for (const d of D) L.push(L[L.length - 1] + { u: -l, r: 1, d: l, l: -1 }[d]); return L.map(gi); }); },
+    tab(l, i, g, az) { const S = mez(co.lee(l, i, g), az); return { t: { l, p: S.map(c => [c[0], c[c.length - 1]]) }, sol: S }; }, une: (t, s, c) => s[c].length > 1 && t.p[c].includes(s[c][0]) && t.p[c].includes(s[c][s[c].length - 1]), junto: (l, a, b) => Math.abs(a - b) === l || Math.abs(a - b) === 1 && (a / l | 0) === (b / l | 0)
+  };
+  const conecta = rompe({ cfg: { m: "sala", l: 6 }, ops: { l: [5, 6, 7, 8] }, min: c => ({ 5: 6, 6: 8, 7: 12, 8: 16 })[c.l], igual: (a, b) => JSON.stringify(a) === JSON.stringify(b), arma: (c, az, solo) => varios(solo ? 1 : SERIE, () => { const i = az(TAB.CO[c.l].length); return [i, co.tab(c.l, i, az(8), az)]; }), ini: t => t.p.map(() => []),
+    deDia(n) { const d = ((n + 3) % 7 + 7) % 7, l = d === 6 ? 8 : 7, N = TAB.CO[l].length, k = d === 6 ? Math.floor((n + 3) / 7) : n; return { ...co.tab(l, (k * 7 % N + N) % N, Math.floor(k / N) & 7, suerte(n * 5003 + 17)), cf: { l } }; }, // los domingos, uno más grande
+    pon(t, s, m) {
+      if (!/^\d{1,2}(,\d{1,2})*$/.test(m)) return null; const [c, ...L] = m.split(",").map(Number), P = t.p[c], l = t.l; if (!P || L.length > l * l || new Set(L).size !== L.length) return null; if (L.length < 2) return s[c].length ? [s.map((q, i) => i === c ? [] : q), { c, L: [], cor: [], une: 0 }] : null; if (L.join() === s[c].join()) return null;
+      if (!P.includes(L[0])) return null; for (let i = 0; i < L.length; i++) { if (L[i] >= l * l || i && !co.junto(l, L[i - 1], L[i])) return null; if (i && P.includes(L[i]) && i < L.length - 1) return null; if (t.p.some((p, q) => q !== c && p.includes(L[i]))) return null; }
+      const S = new Set(L), cor = [], r = s.map((q, i) => { if (i === c) return L; const k = q.findIndex(z => S.has(z)); if (k < 0) return q; cor.push(i); return k < 2 ? [] : q.slice(0, k); }); return [r, { c, L, cor, une: co.une(t, r, c) ? 1 : 0 }];
+    }, llenas: s => s.reduce((n, q) => n + q.length, 0), lista: (t, s) => s.reduce((n, q) => n + q.length, 0) === t.l * t.l && s.every((_, c) => co.une(t, s, c)), va: (t, s) => s.filter((_, c) => co.une(t, s, c)).length / s.length * .95 });
+
+  /* ---------- Ordenar colores ---------- */
+  // Tubos de cuatro bolitas. Una se pasa a un tubo vacío o encima de otra de su color, y las iguales que están juntas pasan juntas. Todo tablero que sale se puede resolver
+  const TUC = 4, tb = {
+    gru: q => { let n = 0; while (n < q.length && q[q.length - 1 - n] === q[q.length - 1]) n++; return n; }, lleno: q => q.length === TUC && tb.gru(q) === TUC, puede: (s, a, b) => a !== b && s[a] && s[b] != null && s[a].length > 0 && s[b].length < TUC && !tb.lleno(s[a]) && (!s[b].length || s[b][s[b].length - 1] === s[a][s[a].length - 1]), pasa(s, a, b) { const n = Math.min(tb.gru(s[a]), TUC - s[b].length), r = s.slice(); r[b] = s[b] + s[a].slice(-n); r[a] = s[a].slice(0, -n); return [r, n]; }, fin: s => s.every(q => !q.length || tb.lleno(q)),
+    util: (s, a, b) => tb.puede(s, a, b) && !(!s[b].length && tb.gru(s[a]) === s[a].length), // pasar un tubo de un solo color a uno vacío no sirve de nada
+    sale(s, tope = 6000) { const V = new Set(), C = []; let n = 0; const va = s => { if (tb.fin(s)) return true; const k = s.slice().sort().join("|"); if (V.has(k) || n++ > tope) return false; V.add(k); const M = []; for (let a = 0; a < s.length; a++) { let vac = 0; for (let b = 0; b < s.length; b++) if (tb.util(s, a, b)) { if (!s[b].length && vac++) continue; const g = tb.gru(s[a]); M.push([s[b].length ? g + s[b].length <= TUC ? 3 + tb.gru(s[b]) : 1 : 0, a, b]); } } M.sort((x, y) => y[0] - x[0]); for (const [, a, b] of M) { C.push([a, b]); if (va(tb.pasa(s, a, b)[0])) return true; C.pop(); } return false; }; return va(s) ? C : null; },
+    NIV: [null, 5, 7, 9]
+  };
+  const tubos = rompe({ cfg: { m: "sala", nv: 1 }, ops: { nv: [1, 2, 3] }, min: c => [0, 8, 12, 16][c.nv], igual: (a, b) => a.join() === b.join(), ini: t => t.t, arma: (c, az, solo) => Array.from({ length: solo ? 1 : SERIE }, () => { const k = tb.NIV[c.nv]; for (; ;) { const L = mez([..."abcdefghi".slice(0, k).repeat(TUC)], az), t = [...Array.from({ length: k }, (_, i) => L.slice(i * TUC, i * TUC + TUC).join("")), "", ""]; if (t.some(q => q && tb.gru(q) > 2)) continue; const C = tb.sale(t); if (C) return { t: { t, c: k } }; } }),
+    pon(t, s, m) { const q = /^(\d{1,2}),(\d{1,2})$/.exec(m); if (!q) return null; const a = +q[1], b = +q[2]; if (a >= s.length || b >= s.length || !tb.puede(s, a, b)) return null; const [r, n] = tb.pasa(s, a, b); return [r, { de: a, al: b, c: s[a][s[a].length - 1], q0: n, lleno: tb.lleno(r[b]) ? 1 : 0 }]; }, lista: (t, s) => tb.fin(s), va: (t, s) => s.filter(tb.lleno).length / t.c });
+
+  Object.assign(M0, { cajas, agua, minas, fusion, simon, muros, subasta, verdades, tutti, hanoi, desliza, nono, atasco, conecta, tubos }); Object.assign(M0.U, { cj, ag, ABC, bm, fu, mu, tf, pi, nn, at, co, tb });
 })();

@@ -555,10 +555,16 @@ window.TTJ = K => {
   const sub = window.TTSUB(KN); // subasta.js
   const ver = window.TTVER(KN); // verdades.js
   const tut = window.TTTUT(KN); // tutti.js
+  const han = window.TTHAN(KN); // hanoi.js
+  const des = window.TTDES(KN); // desliza.js
+  const non = window.TTNON({ ...KN, kit: reto.kit }); // nonogramas.js
+  const ata = window.TTATA(KN); // atasco.js
+  const con = window.TTCON({ ...KN, kit: reto.kit }); // conecta.js
+  const tub = window.TTTUB(KN); // tubos.js
 
   // Al abrir la app a media partida se sigue donde estaba
   if (["gmesa", "gpasa", "gfin"].includes(S.scr) && (!S.gm || !J[S.gm.j])) S.scr = "home"; if (S.scr === "gmesa") { const m = S.gm; if (!m.app && !alAire(m) && MO[m.j].quien(m.g)[0]) S.scr = "gpasa"; else setTimeout(() => { m.ck = null; sigue(); }, 700); }
-  const GRU = [["fiesta", "De fiesta", ["charadas", "impostor", "bomba", "tabu", "probable", "trivia", "popular", "tutti", "verdades", "subasta", "lobo", "pinta", "tele"]], ["letras", "Palabras", ["escalera", "seis", "sopa", "agua"]], ["ingenio", "Rompecabezas", ["sudoku", "minas", "fusion", "simon"]], ["cartas", "Cartas", ["poker", "burra", "locos", "bj", "pesca", "casino"]], ["mesa", "Clásicos de mesa", ["misterio", "ludo", "dados", "bingo", "cuatro", "reversi", "cajas", "muros", "naval", "damas", "ajedrez", "backgammon"]]];
+  const GRU = [["fiesta", "De fiesta", ["charadas", "impostor", "bomba", "tabu", "probable", "trivia", "popular", "tutti", "verdades", "subasta", "lobo", "pinta", "tele"]], ["letras", "Palabras", ["escalera", "seis", "sopa", "agua"]], ["ingenio", "Rompecabezas", ["sudoku", "nono", "conecta", "minas", "fusion", "desliza", "atasco", "tubos", "hanoi", "simon"]], ["cartas", "Cartas", ["poker", "burra", "locos", "bj", "pesca", "casino"]], ["mesa", "Clásicos de mesa", ["misterio", "ludo", "dados", "bingo", "cuatro", "reversi", "cajas", "muros", "naval", "damas", "ajedrez", "backgammon"]]];
   const GUI = window.TTGUI({ ...K, RA: reto.RA, retos: reto.lista, nombre: j => (J[j] || RJ[j] || { n: { charadas: "Charadas", bomba: "Bomba", tabu: "Palabra prohibida", lobo: "Lobo" }[j] }).n });
-  return { J, hoja: ayu, juegan: GUI.juegan, solo: j => { cf(j).modo = "app"; }, pokerApp: K.pokerApp, GRU, tel, reto, rev, pes, bac, pyc, agu, min, fus, sec, mur, sub, ver, tut, pieza, dado, ficha, peon, cambio, traza, olvida, tarjeta: j => { const o = J[j], [b, s, c] = o.card; if (o.tarjeta && o.tarjeta()) return o.tarjeta(); return `<button class="gamecard nu nu-${j}" style="--gb:${b};--gs:${s};--gc:${c}" data-a="${j}"><div><h3>${o.n}</h3><p>${o.lema}</p></div>${o.fig()}</button>`; } };
+  return { J, hoja: ayu, juegan: GUI.juegan, solo: j => { cf(j).modo = "app"; }, pokerApp: K.pokerApp, GRU, tel, reto, rev, pes, bac, pyc, agu, min, fus, sec, mur, sub, ver, tut, han, des, non, ata, con, tub, pieza, dado, ficha, peon, cambio, traza, olvida, tarjeta: j => { const o = J[j], [b, s, c] = o.card; if (o.tarjeta && o.tarjeta()) return o.tarjeta(); return `<button class="gamecard nu nu-${j}" style="--gb:${b};--gs:${s};--gc:${c}" data-a="${j}"><div><h3>${o.n}</h3><p>${o.lema}</p></div>${o.fig()}</button>`; } };
 };
