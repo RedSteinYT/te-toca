@@ -225,6 +225,8 @@ Torre de Hanói, Rompecabezas deslizante, Nonogramas, Atasco, Conecta colores y 
 
 Los tableros ya hechos están en `tableros.js`. Una parte de ellos se voltea o cambia de colores al salir, para que no se repitan.
 
+`python3 pruebas/tacto.py` los arrastra con eventos táctiles de verdad, no con el mouse: un tablero donde se desliza el dedo necesita `touch-action: none`, o el celular se queda con el gesto.
+
 ## Muros
 
 Cada quien quiere llegar al lado de enfrente, y en cada turno avanza una casilla o pone un muro para alargarle el camino a otro. De 2 personas, con 10 muros cada una, o de 4, con 5. Las reglas están en `motores2.js` (`muros`) y las pantallas en `app/muros.js`.
