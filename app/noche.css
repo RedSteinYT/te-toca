@@ -701,7 +701,7 @@ svg.av{--tx:#F7F0DF;--t2:#B9C1EE;background:var(--s1);box-shadow:inset 0 0 0 2px
 .tln i.on{background:#4C5CD9}
 .tlj .tld{--tx:#F7F0DF;--t2:#B9C1EE;background:var(--s1);color:var(--tx)}
 .tlj .tld canvas{--tx:#F7F0DF;--t2:#B9C1EE;background:var(--s1);color:var(--tx)}
-.tlg.esp{background:rgba(255,255,255,.28);box-shadow:inset 0 0 0 3px rgba(255,255,255,.55)}
+.tlg.tesp{background:rgba(255,255,255,.28);box-shadow:inset 0 0 0 3px rgba(255,255,255,.55)}
 .tlz{background:var(--red);color:#fff;box-shadow:0 0 0 5px var(--s1),0 0 0 9px var(--bo)}
 .tlz.ok{background:#12805C}
 .tlz.mm{--tx:#1F2A6B;--t2:#4A5487;background:var(--sun);color:#1F2A6B}

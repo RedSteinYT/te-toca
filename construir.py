@@ -30,6 +30,9 @@ def protocolo(d='app'):
             for b in re.findall(r'["\' ]([a-z][a-z0-9-]*)(?=["\' ])',t[i:j]):
                 q=f'{m[1]} {b}'
                 if b in solas and b!=m[1] and b not in BIEN and q not in BIEN: BIEN.add(q); F.append(f'.{b}: {os.path.basename(f)} se la pone a .{m[1]}, y en app.css .{b} ya es otra cosa')
+    # Lo mismo con las que se ponen después, con classList: la campana del inicio sonaba con .sue, que ya era el cartel de ¡Dilas! de Subasta, y salía ancha y con el dibujo chiquito hasta redibujarse
+    junta={b for m in re.finditer(r'([^{};]+)\{',css) for _,b in re.findall(r'([.#][\w-]+)\.([\w-]+)',m[1])}
+    F+=[f'.{c}: {os.path.basename(f)} se la pone a algo que ya tiene su clase, y en app.css .{c} ya es otra cosa' for f in sorted(glob.glob(d+'/*.js')) for c in sorted({x for m in re.findall(r'classList\.(?:add|toggle)\(([^)]*)\)',open(f,encoding='utf-8').read()) for x in re.findall(r'"([\w-]+)"',m)}) if c in solas and c in junta]
     # Dos animaciones con el mismo nombre: vale la última y la otra se mueve mal sin avisar (pasó con el 3, 2, 1 y con las letras de Conectando)
     kf=re.findall(r'@keyframes ([\w-]+)',L('app.css')); F+=[f'{k}: hay dos animaciones con ese nombre en app.css, y la segunda anula a la primera' for k in sorted({k for k in kf if kf.count(k)>1})]
     if len(men)<60: F.append(f'no pude leer los mensajes de error: {len(men)}')
