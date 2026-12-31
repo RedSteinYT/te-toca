@@ -35,15 +35,15 @@ window.TTF = ({ on, T, cols, buzz }) => {
   const L = f => (...a) => { if (listo()) f(...a); };
   let pe = 0; const P5 = [523, 587, 659, 784, 698];
   const BURRITO = [[0, .34, 0], [.33, .5, 1], [.86, .32, 0], [1.16, .5, 1], [1.7, .28, 0], [1.96, .46, 1], [2.45, .3, 0], [2.74, .82, 1]];
-  let ges = null, frases = null, timbre = 1, qv = null; const GV = {}, GES = { aplauso: "bravo", jugadon: "jugadon", bien: "bienahi", risa: "jaja", casi: "uycasi", bostezo: "bostezo", suerte: "suerte", toca: "gallo" };
+  let ges = null, boca = null, frases = null, timbre = 1, qv = null; const GV = {}, GES = { aplauso: "bravo", jugadon: "jugadon", bien: "bienahi", risa: "jaja", casi: "uycasi", bostezo: "bostezo", suerte: "suerte", toca: "gallo" };
   const SND = {
     BURRITO, en: (ms, k, ...a) => { des = Math.max(0, ms) / 1000; try { SND[k](...a); } finally { des = 0; } }, // el mismo sonido, más tarde
     cuenta: () => cuenta,
     // Lo que dicen las reacciones viene grabado en un solo archivo, que se trae al entrar a una sala. Si no llega, suenan igual, sin palabras
     voces: b => b ? frases = b : frases || (qv = qv || fetch("voces.mp3").then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => new Promise((ok, no) => { const p = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 24000).decodeAudioData(a, ok, no); if (p && p.catch) p.catch(no); })).then(x => { frases = x; }).catch(() => { qv = null; })),
-    // Las reacciones de las salas (gestos.js). n: cuántas van seguidas; cada una suena un poquito más aguda y apaga suave la anterior de la misma persona (de). tono: la voz de cada quien, un poco más grave o más aguda
-    gesto: (k, n = 0, de = "", tono = 1) => { if (!listo()) return; if (!ges && window.TTGES) ges = window.TTGES.sonidos({ voz, golpe, gar, sal, nodo: () => ({ ac, des, ruido, agu, vol, frases, timbre }) }); const ya = GV[de], p = [ac.createGain(), ac.createGain()]; if (n > 0 && ya) for (const g of ya) g.gain.setTargetAtTime(0, ac.currentTime, .03); p[0].connect(bus); p[1].connect(eco); GV[de] = p;
-      agu = 2 ** (Math.min(7, n) / 12); vol = ges && ges.NIV[k] || 1; via = p; timbre = tono; try { if (GES[k]) SND[GES[k]](); else if (ges && ges.D[k]) ges.D[k](); } finally { agu = vol = timbre = 1; via = null; } },
+    // Las reacciones de las salas (gestos.js). Los efectos salen por una puerta y la voz por otra (boca), para que bajen mientras alguien habla. n: cuántas van seguidas; cada una suena un poquito más aguda y apaga suave la anterior de la misma persona (de). tono: la voz de cada quien, un poco más grave o más aguda
+    gesto: (k, n = 0, de = "", tono = 1) => { if (!listo()) return; if (!ges && window.TTGES) ges = window.TTGES.sonidos({ voz, golpe, gar, sal, nodo: () => ({ ac, des, ruido, agu, vol, frases, timbre, efe: via, boca }) }); const ya = GV[de], p = [0, 1, 2].map(() => ac.createGain()); if (n > 0 && ya) for (const { gain: g } of ya) { g.cancelScheduledValues(ac.currentTime); g.setTargetAtTime(0, ac.currentTime, .03); } p[0].connect(bus); p[1].connect(eco); p[2].connect(bus); GV[de] = p;
+      agu = 2 ** (Math.min(7, n) / 12); vol = ges && ges.NIV[k] || 1; via = p; boca = p[2]; timbre = tono; try { if (GES[k]) SND[GES[k]](); else if (ges && ges.D[k]) ges.D[k](); } finally { agu = vol = timbre = 1; via = null; } },
     tap: L(() => { voz(720, 0, .045, .1, { f2: 480 }); golpe(0, .014, .06, 2400); }),
     n: L(() => mar(P5[pe++ % 5], 0, .19)),
     ok: L(() => { mar(784, 0, .24); mar(1175, .085, .26, .42); cam(2349, .1, .05, .5); }),

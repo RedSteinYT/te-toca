@@ -42,7 +42,7 @@ async def sonidos(niv):
     n=dict((k,float(v)) for k,v in re.findall(r'(\w+): ([\d.]+)',re.search(r'const NIV = \{(.*?)\};',open('app/gestos.js',encoding='utf-8').read())[1]))
     for v in range(5 if niv else 0):
       b,g=await abre(p); R,_,_=await mide(g,0,1); await b.close()
-      for r in R: x=n.get(r['k'],1); n[r['k']]=max(.3,min(3.4,x*10**((-17-r['fu'])/20),x*.85/r['pico']))
+      for r in R: x=n.get(r['k'],1); n[r['k']]=max(.3,min(3.4,x*10**((-17-r['fu'])/20),x*.8/r['pico']))
       s=open('app/gestos.js',encoding='utf-8').read(); open('app/gestos.js','w',encoding='utf-8').write(re.sub(r'const NIV = \{.*?\};',lambda m:'const NIV = { '+', '.join(f'{k}: {x:.2f}'.replace(' 0.',' .') for k,x in n.items() if k in {r["k"] for r in R})+' };',s))
     b,g=await abre(p); R,mal,par=await mide(g,'-v' in sys.argv); mal+=g.er; await b.close()
   finally: W.kill()

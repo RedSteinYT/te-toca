@@ -1,99 +1,390 @@
 {
-"agua2": "Ña",
-"ajedrez1": "¡Jaque al rey!",
-"atasco2": "¡Avanza, pues!",
-"atasco3": "¡Está en rojo!",
-"backgammon1": "¡Dobles!",
-"backgammon2": "¡Salud!",
-"backgammon3": "¡Corre, corre!",
-"bingo1": "¡Me falta una!",
-"bingo2": "¿Qué número dijo?",
-"bingo3a": "¡Bingo!",
-"bingo3b": "¡Uy, no!",
-"bj1": "¡Dame otra!",
-"bj2": "¡Te pasaste!",
-"bj3": "La casa siempre gana.",
-"burra2a": "Esa no.",
-"burra2b": "¡Esta!",
-"burra3": "¡Ya te salieron orejas!",
-"cajas1": "¡Otra, y otra, y otra!",
-"cajas3": "Te la regalo.",
-"casino1": "¡Limpié la mesa!",
-"casino2": "¡Me lo llevo todo!",
-"casino3": "¿Once?",
-"cinco": "¡Choca esos cinco!",
-"conecta2": "¡Qué enredo!",
-"conecta3": "¡Conectado!",
-"crack": "¡Eres un crack!",
-"cuatro1": "¡Te lo tapé!",
-"cuatro2": "¡Ya te vi!",
-"dados1": "¡Mentiroso!",
-"dados2": "Te lo juro.",
-"dados3": "¿Qué tendré?",
-"desliza1": "¿Y la que falta?",
-"desliza3": "¿Así no era?",
-"escalera1": "¡Me caigo!",
-"escalera3": "¿Esa palabra existe?",
-"fusion1": "¡Fusión!",
-"fusion2": "¡No entra más!",
-"fusion3": "¡A la luna!",
-"hanoi1": "¡Se cae, se cae!",
-"hanoi2": "Otra vez este aro.",
-"impostor1": "¡Yo no fui!",
-"impostor2a": "¡Es él!",
-"impostor2b": "¡No, es ella!",
-"impostor3": "Te estoy viendo.",
-"locos1": "¡Qué locooo!",
-"locos2": "¡A robar!",
-"locos3": "¡Me queda una!",
-"ludo1": "¡Te comí!",
-"ludo2": "¡Un seis, porfis!",
-"ludo3": "¡A tu casita!",
-"miedo": "¡Ay, qué miedo!",
-"minas2": "Pasito, pasito.",
-"minas3": "Yo no pisaría ahí.",
-"misterio1": "¡Fuiste tú!",
-"misterio2": "Muy sospechoso.",
-"muros1": "¡Por aquí no pasas!",
-"muros2": "Recalculando.",
-"nam": "Niam, niam",
-"naval1": "¡Agüita!",
-"naval3": "Te tengo en la mira.",
-"nono1": "¿Eso qué es?",
-"nono3": "¿Me salté uno?",
-"pesca1": "¡Anda a pescar!",
-"pesca2": "¡Ay, ay, ay!",
-"pesca3": "¡Era así de grande!",
-"pinta1": "¿Es una papa?",
-"pinta2": "¡Una obra maestra!",
-"pinta3": "¡No se ve nada!",
-"poker1": "¡Voy con todo!",
-"poker3": "¡Puro farol!",
-"popular1": "¡Olé, olé, olé, olé!",
-"popular2": "¿Quién puso eso?",
-"probable1": "¡Obvio que tú!",
-"probable2": "¡Ni hablar!",
-"probable3": "¡Culpable!",
-"reversi2": "¡Mi esquina! ¡Mía!",
-"reversi3": "¿De qué lado estás?",
-"seis1": "¡Verde, verde, verde!",
-"seis2": "¿Otra amarilla?",
-"simon1": "¿Qué seguía?",
-"simon2": "Se me olvidó.",
-"simon3": "¡Súbele, súbele!",
-"sopa1": "¡Se enfría la sopa!",
-"sopa2": "¡Qué rico!",
-"sopa3": "¡Una mosca!",
-"sudoku1": "¡Siempre el siete!",
-"tele1": "¿Aló? ¿Aló?",
-"tele3": "¿Qué es eso?",
-"trivia1": "¡Lo sabía!",
-"trivia3": "¡Se acaba el tiempo!",
-"tubos2": "¡Ese no era!",
-"tubos3": "¡Está lleno!",
-"tutti1": "¡Alto!",
-"tutti2": "¿Una fruta con jota?",
-"tutti3": "¡Tutti frutti!",
-"verdades1": "¡Te creció la nariz!",
-"verdades3": "¿En serio?"
+"agua2": [
+"¡Niá!",
+"base"
+],
+"ajedrez1": [
+"¡Jaque al rey!",
+"base"
+],
+"atasco2": [
+"¡Avanza, pues!",
+"base"
+],
+"atasco3": [
+"¡Está en rojo!",
+"base"
+],
+"backgammon1": [
+"¡Dobles!",
+"base"
+],
+"backgammon2": [
+"¡Salud!",
+"base"
+],
+"backgammon3": [
+"¡Apúrate, apúrate!",
+"base"
+],
+"bingo1": [
+"¡Me falta una!",
+"base"
+],
+"bingo2": [
+"¿Qué número dijo?",
+"viejito"
+],
+"bingo3a": [
+"¡Bingo!",
+"base"
+],
+"bingo3b": [
+"¡Uy, no!",
+"base"
+],
+"bj1": [
+"¡Dame otra!",
+"base"
+],
+"bj2": [
+"¡Te pasaste!",
+"base"
+],
+"bj3": [
+"La casa siempre gana.",
+"grave"
+],
+"burra2a": [
+"Esa no.",
+"base"
+],
+"burra2b": [
+"¡Esta sí!",
+"base"
+],
+"burra3": [
+"¡Ya te salieron orejas!",
+"base"
+],
+"cajas1": [
+"¡Otra, y otra, y otra!",
+"base"
+],
+"cajas3": [
+"Te la regalo.",
+"base"
+],
+"casino1": [
+"¡Limpié la mesa!",
+"base"
+],
+"casino2": [
+"¡Me lo llevo todo!",
+"base"
+],
+"casino3": [
+"¿Son once?",
+"base"
+],
+"cinco": [
+"¡Choca esos cinco!",
+"base"
+],
+"conecta2": [
+"¡Qué enredo!",
+"base"
+],
+"conecta3": [
+"¡Conectado!",
+"base"
+],
+"crack": [
+"¡Eres un crack!",
+"base"
+],
+"cuatro1": [
+"¡Te lo tapé!",
+"base"
+],
+"cuatro2": [
+"¡Ya te vi!",
+"base"
+],
+"dados1": [
+"¡Mentiroso!",
+"base"
+],
+"dados2": [
+"Te lo juro.",
+"base"
+],
+"dados3": [
+"¿Qué tendré?",
+"base"
+],
+"desliza1": [
+"¿Y la que falta?",
+"base"
+],
+"desliza3": [
+"¿Así no era?",
+"base"
+],
+"escalera1": [
+"¡Me caigo!",
+"base"
+],
+"escalera3": [
+"¿Esa palabra existe?",
+"base"
+],
+"fusion1": [
+"¡Fusión!",
+"base"
+],
+"fusion2": [
+"¡No entra más!",
+"base"
+],
+"fusion3": [
+"¡A la luna!",
+"base"
+],
+"hanoi1": [
+"¡Ay, se cae!",
+"base"
+],
+"hanoi2": [
+"Otra vez este aro.",
+"base"
+],
+"impostor1": [
+"¡Yo no fui!",
+"base"
+],
+"impostor2a": [
+"¡Es él!",
+"base"
+],
+"impostor2b": [
+"¡No, es ella!",
+"base"
+],
+"impostor3": [
+"Te estoy viendo.",
+"grave"
+],
+"locos1": [
+"¡Qué locooo!",
+"base"
+],
+"locos2": [
+"¡Ahora roba!",
+"base"
+],
+"locos3": [
+"¡Me queda una!",
+"base"
+],
+"ludo1": [
+"¡Te comí!",
+"base"
+],
+"ludo2": [
+"¡Un seis, porfis!",
+"base"
+],
+"ludo3": [
+"¡A tu casita!",
+"base"
+],
+"miedo": [
+"¡Ay, qué miedo!",
+"base"
+],
+"minas2": [
+"Pasito, pasito.",
+"base"
+],
+"minas3": [
+"Yo no pisaría ahí.",
+"base"
+],
+"misterio1": [
+"¡Fuiste tú!",
+"grave"
+],
+"misterio2": [
+"Muy sospechoso.",
+"base"
+],
+"muros1": [
+"¡Por aquí no pasas!",
+"base"
+],
+"muros2": [
+"Recalculando.",
+"gps"
+],
+"naval1": [
+"¡Agüita!",
+"base"
+],
+"naval3": [
+"Te tengo en la mira.",
+"grave"
+],
+"nono1": [
+"¿Eso qué es?",
+"base"
+],
+"nono3": [
+"¿Me salté uno?",
+"base"
+],
+"pesca1": [
+"¡Anda a pescar!",
+"base"
+],
+"pesca2": [
+"¡Ay, ay, ay!",
+"base"
+],
+"pesca3": [
+"¡Era así de grande!",
+"base"
+],
+"pinta1": [
+"¿Es una papa?",
+"base"
+],
+"pinta2": [
+"¡Una obra maestra!",
+"base"
+],
+"pinta3": [
+"¡No se ve nada!",
+"base"
+],
+"poker1": [
+"¡Voy con todo!",
+"base"
+],
+"poker3": [
+"¡Puro farol!",
+"base"
+],
+"popular1": [
+"¡Olé, olé, olé, olé!",
+"base"
+],
+"popular2": [
+"¿Quién puso eso?",
+"base"
+],
+"probable1": [
+"¡Obvio que eres tú!",
+"base"
+],
+"probable2": [
+"¡Ni hablar!",
+"base"
+],
+"probable3": [
+"¡Culpable!",
+"juez"
+],
+"reversi2": [
+"¡Mi esquina! ¡Mía!",
+"base"
+],
+"reversi3": [
+"¿De qué lado estás?",
+"base"
+],
+"seis1": [
+"¡Verde, verde, verde!",
+"base"
+],
+"seis2": [
+"¿Otra amarilla?",
+"base"
+],
+"simon1": [
+"¿Qué seguía?",
+"base"
+],
+"simon2": [
+"Se me olvidó.",
+"base"
+],
+"simon3": [
+"¡Súbele, súbele!",
+"base"
+],
+"sopa1": [
+"¡Se enfría la sopa!",
+"base"
+],
+"sopa2": [
+"¡Qué rico!",
+"base"
+],
+"sopa3": [
+"¡Una mosca!",
+"base"
+],
+"sudoku1": [
+"¡Siempre el siete!",
+"base"
+],
+"tele1": [
+"¿Aló? ¿Quién habla?",
+"base"
+],
+"tele3": [
+"¿Qué es eso?",
+"base"
+],
+"trivia1": [
+"¡Lo sabía!",
+"base"
+],
+"trivia3": [
+"¡Se acaba el tiempo!",
+"base"
+],
+"tubos1": [
+"¡Quiero más!",
+"base"
+],
+"tubos2": [
+"¡Ese no era!",
+"base"
+],
+"tubos3": [
+"¡Está lleno!",
+"base"
+],
+"tutti1": [
+"¡Alto!",
+"base"
+],
+"tutti2": [
+"¿Una fruta con jota?",
+"base"
+],
+"tutti3": [
+"¡Tutti frutti!",
+"base"
+],
+"verdades1": [
+"¡Te creció la nariz!",
+"base"
+],
+"verdades3": [
+"¿En serio?",
+"base"
+]
 }
