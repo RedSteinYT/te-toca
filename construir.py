@@ -119,6 +119,12 @@ def convites(con,fes,d='app',raiz='.'):
             if not re.search(r'\brotulo\(|\bCOD\b|Código de la sala',t): F.append(f'{q}, invitación {n}: falta que diga "Código de la sala" junto a las letras')
             if not re.search(r'\bdi: ',t): F.append(f'{q}, invitación {n}: falta su mensaje (di)')
             if re.search(r'[a-zá-úñA-Z,:¡¿] 20[2-9]\d(?!\d)|["`>¡¿]20[2-9]\d["`<!?,.]',t): F.append(f'{q}, invitación {n}: hay un año escrito a mano; sale de la fecha (f.y)')
+    # Una fiesta de varios días empieza antes de su fecha: un "hoy" escrito fijo mentiría. Solo vale si depende de f.falta
+    for k,L in X.items():
+        if k in('lima','pisco','ceviche'): continue # duran un solo día
+        for n,t in enumerate(L,1):
+            c=t.split(', d(cod')[0]
+            if re.search(r'\b[Hh]oy\b',c) and 'f.falta' not in c: F.append(f'{k}, invitación {n}: dice "hoy" y la fiesta dura varios días; que dependa de la fecha (f.falta)')
     for q,ini,fin,que in(('OBJ',r'^    return \{$','\n    };','sus 3 objetos para las escenas de fiesta (OBJ)'),('FR','','','su frase al pie de las de fiesta (FR)')):
         if q=='OBJ': m=re.search(r'const OBJ = [\s\S]*?\n    return \{\n([\s\S]*?)\n    \};',S); h=set(re.findall(r'^      (\w+): \[',m[1],re.M)) if m else set()
         else: m=re.search(r'const FR = \{(.*)\};',S); h=set(re.findall(r'(\w+): "[^"]+"',m[1])) if m else set()
