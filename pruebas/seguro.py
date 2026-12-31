@@ -6,7 +6,7 @@ def arma(cambia=lambda:None):
   shutil.rmtree(D,ignore_errors=True); os.makedirs(D+'/pruebas')
   for f in('app','iconos'): shutil.copytree(f'{RAIZ}/{f}',f'{D}/{f}')
   os.makedirs(D+'/servidor',exist_ok=True)
-  for f in('servidor/server.js','construir.py','noche.py','noche-extra.css','pruebas/noche_vistas.json','pruebas/rachas.py','pruebas/festivos.py','pruebas/vestidos.py','pruebas/fiestas_vistas.json','pruebas/dibujos_aviso.sha256'): shutil.copy(f'{RAIZ}/{f}',f'{D}/{f}')
+  for f in('servidor/server.js','construir.py','noche.py','noche-extra.css','pruebas/noche_vistas.json','pruebas/rachas.py','pruebas/festivos.py','pruebas/vestidos.py','pruebas/fiestas_vistas.json','pruebas/dibujos_aviso.sha256','pruebas/convites_vistos.json'): shutil.copy(f'{RAIZ}/{f}',f'{D}/{f}')
   cambia(); r=subprocess.run(['python3','construir.py','','',D+'/sale'],cwd=D,capture_output=True,text=True); return r.returncode,r.stdout+r.stderr
 def edita(f,a,b,n=1):
   def x():
@@ -32,5 +32,12 @@ for q,c,dice in (('un juego nuevo que nadie miró con las fiestas',edita('prueba
   ('una fiesta que cambió de color',edita('app/festivos.js',r'(\n    padre: \{.*?fon: ")#\w{6}',r'\1#D3E7FA'),'ajedrez: falta mirarlo con padre')):
   r,s=arma(c); ok(f'{q}: no la arma y dice por qué',r!=0 and dice in s,f'{r} {s}')
 for q,c,dice in (('una clase que ya es otra cosa',edita('app/letras.js',r'\$\{tic \? "tic" : ""\}','${tic ? "lle" : ""}'),'.lle ya es otra cosa'),('dos animaciones con el mismo nombre',lambda:open(D+'/app/app.css','a').write('@keyframes pum{to{opacity:0}}\n'),'pum: hay dos animaciones'),('un estilo nuevo sin su noche',lambda:open(D+'/app/app.css','a').write('.nuevo{background:#fff}\n'),'la noche quedó atrás'),('un juego que nadie miró de noche',edita('pruebas/noche_vistas.json',r'"ludo",\s*',''),'ludo: falta mirarlo de noche'),('la noche que se enciende tarde',edita('app/index.html',r'media="not all">\n<script>.*?</script>','media="not all">'),'antes de dibujar')):
+  r,s=arma(c); ok(f'{q}: no la arma y dice por qué',r!=0 and dice in s,f'{r} {s}')
+# Las invitaciones para compartir una sala: 2 únicas por juego, 3 por fiesta, el código con su letrero, nada escrito a mano que caduque
+I='app/convites.js'
+for q,c,dice in (('un juego con una sola invitación única',edita(I,r'\{ t: "¡El pozo está servido!"','{t: "¡El pozo está servido!"'),'poker: tiene 1 de sus 2'),('una fiesta con solo dos invitaciones',edita(I,r'\{ t: \(\) => "¡Jo, jo… juguemos!"','{t: () => "¡Jo, jo… juguemos!"'),'navidad: tiene 2 de sus 3'),
+  ('una invitación que no dice Código de la sala',edita(I,r'rotulo\(540, 672, 46, -1\);',''),'falta que diga "Código de la sala"'),('un año a mano en el título',edita(I,r'`¡Feliz \$\{f\.y\}!`','"¡Feliz 2027!"'),'hay un año escrito a mano'),('un año a mano en el mensaje',edita(I,r'Abre, que el \$\{f\.y\} empieza','Abre, que el 2027 empieza'),'hay un año escrito a mano'),
+  ('un hoy fijo en una fiesta de varios días',edita(I,'di: "Bajó por la chimenea','di: "Hoy bajó por la chimenea'),'dice "hoy" y la fiesta dura varios días'),('un juego sin sus objetos de fiesta',edita(I,r'\n      ludo: \[','\n      ludo2: ['),'ludo: falta sus 3 objetos'),('un juego sin su frase de fiesta',edita(I,r'ludo: "Sal con un 6",? ?',''),'ludo: falta su frase'),
+  ('una invitación sin su mensaje',edita(I,r'\bdi: "','dii: "'),'falta su mensaje'),('un juego que nadie miró en una fiesta',edita('pruebas/convites_vistos.json',r'("ludo": \[[^\]]*?)"inti",?\s*',r'\1'),'falta mirar las invitaciones de inti: ludo'),('un juego que nadie miró en ninguna',edita('pruebas/convites_vistos.json',r'"dados": \[[^\]]*\],?',''),'falta mirar las invitaciones de')):
   r,s=arma(c); ok(f'{q}: no la arma y dice por qué',r!=0 and dice in s,f'{r} {s}')
 shutil.rmtree(D,ignore_errors=True); print('MAL',mal)

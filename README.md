@@ -4,7 +4,7 @@ Treinta juegos para reuniones familiares en un solo celular, o en varios a la ve
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **2.0.3**
+Versión actual: **2.1.0**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Respuesta popular, Lobo, Dibuja y adivina, y Teléfono malogrado.
 - **Ingenio:** Escalera, Seis intentos, Sudoku y Sopa de letras.
@@ -352,9 +352,11 @@ Lo que cumple cada una:
 6. **Ningún año a mano.** Sale de la fecha (`f.y`), y lo que dice "hoy" o "mañana" también (`f.falta`).
 7. **Con cada juego.** Se mira con todos los que tienen sala, no solo con uno.
 
-Dónde va cada cosa: `UNI` (2 por juego), `FES` (3 por fiesta), `OBJ` (3 objetos por juego) y `FR` (la frase del pie).
+Dónde va cada cosa, en `app/convites.js`: `UNI` (2 por juego), `FES` (3 por fiesta), `OBJ` (3 objetos por juego) y `FR` (la frase del pie). Las 3 mesas están en `app/invita.js`. Como los dibujos pesan, `convites.js` no se carga al abrir la app sino al invitar a una sala; se guarda igual para usarlo sin internet. Si no llegara, se comparte con una de las mesas.
 
-`construir.py` no arma la página si a un juego le falta una única, un objeto o su frase, si a una fiesta le falta una de sus 3, si alguna no dice "Código de la sala", no trae mensaje o tiene un año escrito a mano, o si alguien no miró un juego en una fiesta (`python3 pruebas/convites.py`).
+Cómo se miran: `python3 pruebas/convites.py navidad unicas` dibuja esas láminas con todos los juegos en `pruebas/fotos/convites_*.png`, y revisa los mensajes de cada día de fiesta, el sorteo y la medianoche. Después de mirarlas, `python3 pruebas/convites.py navidad unicas vista` lo anota en `pruebas/convites_vistos.json`.
+
+`construir.py` no arma la página si a un juego le falta una única, un objeto o su frase, si a una fiesta le falta una de sus 3, si alguna no dice "Código de la sala", no trae mensaje o tiene un año escrito a mano, si dice "hoy" en una fiesta de varios días sin mirar la fecha, o si nadie miró un juego en esa fiesta.
 
 ## Probar
 

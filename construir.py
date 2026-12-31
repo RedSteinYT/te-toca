@@ -1,6 +1,6 @@
 # Arma la página web (carpeta docs) a partir de app/: agrega configuración, instalación y copia sin conexión.
 import os,re,shutil,hashlib,json,sys,datetime,glob
-NUM='2.0.3' # número de versión: se sube a mano cuando hay algo grande
+NUM='2.1.0' # número de versión: se sube a mano cuando hay algo grande
 # ---------- Protocolo: ningún juego se publica incompleto ----------
 # Con sala: su invitación (imagen en las tres mesas y mensaje) y su pantalla de "Conectando". Todos: su personaje en las imágenes de compartir la app
 def protocolo(d='app'):
@@ -106,7 +106,7 @@ def denoche(todos,d='app',raiz='.'):
 # Un día normal salen al azar 5 por juego: las 3 mesas y sus 2 únicas. En una fiesta solo salen las 3 de esa fiesta, que sirven para todos los juegos.
 # Si a un juego o a una fiesta le faltara una, compartir fallaría ese día. Está en el README, en "Invitaciones para compartir una sala"
 def convites(con,fes,d='app',raiz='.'):
-    S='\n'.join(open(f,encoding='utf-8').read() for f in sorted(glob.glob(d+'/*.js')) if os.path.basename(f)!='festivos.js'); F=[]
+    S=open(d+'/convites.js',encoding='utf-8').read(); F=[]
     def trozos(ini,fin,item): # las invitaciones de cada lista, una por una
         R={}
         for m in re.finditer(ini,S,re.M):
@@ -131,9 +131,11 @@ def convites(con,fes,d='app',raiz='.'):
         F+=[f'{j}: falta {que}' for j in sorted(set(con)-h)]
     # Dibujada no basta: alguien la miró, con cada juego y en cada fiesta
     f=raiz+'/pruebas/convites_vistos.json'; V=json.load(open(f,encoding='utf-8')) if os.path.exists(f) else {}
+    falta={}
     for j in sorted(con):
-        no=[k for k in ['unicas',*sorted(fes)] if k not in V.get(j,[])]
-        if no: F.append(f'{j}: falta mirar sus invitaciones de {", ".join(no)} (python3 pruebas/convites.py, y ver pruebas/fotos/convites_*.png)')
+        for k in ['unicas',*sorted(fes)]:
+            if k not in V.get(j,[]): falta.setdefault(k,[]).append(j)
+    F+=[f'falta mirar las invitaciones de {k}: {"todos los juegos" if len(L)==len(con) else ", ".join(L)} (python3 pruebas/convites.py {k}, y ver pruebas/fotos/convites_{k}.png)' for k,L in falta.items()]
     return F
 _c,_t,_f=protocolo(); _r,_g=rachas(); _f+=_g; _d,_g=fiestas(); _f+=_g; _f+=vistas(_t)+denoche(_t)+convites(_c,_d)
 if _f: sys.exit('NO SE PUBLICA. Protocolo incompleto:\n  '+'\n  '.join(_f))
