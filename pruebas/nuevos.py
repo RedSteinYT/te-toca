@@ -343,7 +343,25 @@ async def main():
       for m in L: await mueve(g,j,m)
       t=await fin(g,f'{j}, reto del día',f'{j}_dia_fin'); ok(f'{j}, reto del día: cuenta la racha','1' in t and 'día' in t.lower(),t[:200]); await g.context.close()
 
-    J=dict(cajas=cajas,agua=agua,minas=minas,fusion=fusion,simon=simon,muros=muros,subasta=subasta,verdades=verdades,tutti=tutti,**{j:seis(j) for j in CF})
+    # nonogramas a color: se elige el color y se pinta con el dedo; en sala, la solución se busca por sus pistas
+    JCO="""()=>{const en=SS.scr==='rroom',T=en?RS.d.b.T:SS.gm.g.T,y=en?RS.d.b.yo:SS.gm.g.j.uyo,t=T[Math.min(y.n||0,T.length-1)],n=MO.U.nn,k=JSON.stringify(t.P);for(const i of n.sirve(t.l))for(const e of[0,1]){const q=n.tab(t.l,i,e,1);if(JSON.stringify(q.t.P)===k&&q.t.C.join()===t.C.join()){const r=q.sol.r,l=t.l,L=[];for(let f=0;f<l;f++){let c=0;while(c<l){const v=r[f*l+c];if(v==='0'){c++;continue}const q=[];while(c<l&&r[f*l+c]===v)q.push(f*l+c++);L.push(v+','+q.join())}}return L.sort()}}return null}"""
+    async def pinta(g,L):
+      col=None
+      for m in L:
+        if m[0]!=col: col=m[0]; await g.locator(f'[data-a=ngm][data-v="{col}"]').tap()
+        await mueve(g,'nono',m)
+    async def nonoco():
+      for w,h in TAM:
+        for l in(5,10,15):
+          q=f'nono a color {w} l{l}'; g=await cel(w,h); await abre(g,'nono',l=l,co=1); await g.wait_for_timeout(60); await bien(g,q,f'nonoco_{w}_{l}'); z=await ev(g,"[document.querySelector('.ngg i').getBoundingClientRect().width,...[...document.querySelectorAll('.ngk button,.ngb button')].map(e=>{const r=e.getBoundingClientRect();return Math.min(r.width,r.height)})]"); ok(q+': se puede tocar',z[0]>=(13.5 if w==320 else 15.5) and min(z[1:])>=33,z)
+          m=await ev(g,"[...document.querySelectorAll('.ngb button')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent)"); ok(q+': los botones se leen enteros',not m,m); L=await g.evaluate(JCO); await pinta(g,L[:1]); ok(q+': el dedo pinta de ese color',await ev(g,f"SS.gm.g.j.uyo.s[{L[0].split(',')[1]}]==='{L[0][0]}'"))
+          if l==5: await g.locator('[data-a=ngm][data-v="0"]').tap(); await mueve(g,'nono',L[0]); ok(q+': la goma borra',await ev(g,"!/[1-9]/.test(SS.gm.g.j.uyo.s)")); await g.locator('[data-a=ngm][data-v="2"]').tap(); await mueve(g,'nono',L[0]); ok(q+': descartar marca',await ev(g,"/2/.test(SS.gm.g.j.uyo.s)")); await g.locator('[data-a=ngm][data-v="0"]').tap(); await mueve(g,'nono',L[0]); await pinta(g,L[:1])
+          await pinta(g,L[1:]); ok(q+': resuelto',await ev(g,"!!SS.gm.g.fin&&SS.gm.g.j.uyo.ok")); t=await fin(g,q,f'nonoco_fin_{w}_{l}'); ok(q+': el final dice que fue a color','a color' in t,t[:120]); ok(q+': su mejor tiempo va aparte',await ev(g,f"SS.est.nono.rec['c{l}']!=null&&SS.est.nono.rec['{l}']==null")); await g.context.close()
+      G=await sala('nono',3,{'l':10,'co':1}); await bien(G[0],'nono a color en sala','nonoco_sala'); ok('nono a color en sala: la solución no viaja',not await ev(G[0],"!!RS.d.b.sol")); L=await G[1].evaluate(JCO); await pinta(G[1],L); await G[1].wait_for_function("RS.d.b.yo.ok",timeout=9000); await G[1].wait_for_timeout(200); await G[1].screenshot(path=f'{O}nonoco_sala_art.png'); ok('nono a color en sala: sale su pixel art',await ev(G[1],"document.querySelectorAll('.ngo svg path').length")>2)
+      for x in (G[0],G[2]): await x.locator('[data-a=crin]').tap(); await x.locator('[data-a=crin2]').tap()
+      await G[2].wait_for_function("RS.d.fase==='fin'"); ok('nono a color en sala: ganó quien terminó',await ev(G[2],"RS.d.b.fin.g.length")==1); await cierra(G)
+
+    J=dict(cajas=cajas,agua=agua,minas=minas,fusion=fusion,simon=simon,muros=muros,subasta=subasta,verdades=verdades,tutti=tutti,**{j:seis(j) for j in CF},nonoco=nonoco)
     for k,f in J.items():
       if not QUE or k in QUE:
         await f()
