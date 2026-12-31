@@ -58,7 +58,7 @@ async def main(K):
         L.paste(im.resize((w,h),Image.LANCZOS),(i%C*(w+8),i//C*(h+8)))
         if guarda: im.save(f'pruebas/fotos/comparte_{k}_{n+1}.png')
       ok(len(vis)==len(ns),f'{k}: hay imágenes iguales'); L.save(f'pruebas/fotos/{nom}.png')
-    dia=lambda k:None if k=='normales' else next(q[0] for q in D[k] if q[0]['falta']==0)
+    dia=lambda k:None if k=='normales' else next(q[0] for q in D[k] if q[0]['falta']==0 and q[1]>2026)
     for k in K: await lamina(g,k,dia(k),range(15) if k=='normales' else range(3),f'comparte_{k}',EL,sueltas)
     ok(max(kb)<2000,f'una pesa {max(kb):.0f} KB'); print(f'{len(ms)} dibujos, de {min(ms):.0f} a {max(ms):.0f} ms y de {min(kb):.0f} a {max(kb):.0f} KB')
     A=await g.evaluate(CIFRAS); ok(len(A)==100 and not any(x[1] for x in A) and max(x[2] for x in A)<8 and min(x[3] for x in A)>24,f'el número del Año Nuevo no se lee: {[x for x in A if x[1] or x[2]>=8][:4]}'); print('100 años: la parte más vacía',max(x[2] for x in A),'%, personajes por número',min(x[3] for x in A),'a',max(x[3] for x in A)); await g.context.close()
