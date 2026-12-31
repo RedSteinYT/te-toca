@@ -21,6 +21,7 @@
 "ludo",
 "minas",
 "misterio",
+"muros",
 "naval",
 "pesca",
 "pinta",
@@ -31,10 +32,13 @@
 "seis",
 "simon",
 "sopa",
+"subasta",
 "sudoku",
 "tabu",
 "tele",
-"trivia"
+"trivia",
+"tutti",
+"verdades"
 ],
 "carnaval": [
 "agua",
@@ -58,6 +62,7 @@
 "ludo",
 "minas",
 "misterio",
+"muros",
 "naval",
 "pesca",
 "pinta",
@@ -68,10 +73,13 @@
 "seis",
 "simon",
 "sopa",
+"subasta",
 "sudoku",
 "tabu",
 "tele",
-"trivia"
+"trivia",
+"tutti",
+"verdades"
 ],
 "ceviche": [
 "agua",
@@ -95,6 +103,7 @@
 "ludo",
 "minas",
 "misterio",
+"muros",
 "naval",
 "pesca",
 "pinta",
@@ -105,10 +114,13 @@
 "seis",
 "simon",
 "sopa",
+"subasta",
 "sudoku",
 "tabu",
 "tele",
-"trivia"
+"trivia",
+"tutti",
+"verdades"
 ],
 "halloween": [
 "agua",
@@ -132,6 +144,7 @@
 "ludo",
 "minas",
 "misterio",
+"muros",
 "naval",
 "pesca",
 "pinta",
@@ -142,10 +155,13 @@
 "seis",
 "simon",
 "sopa",
+"subasta",
 "sudoku",
 "tabu",
 "tele",
-"trivia"
+"trivia",
+"tutti",
+"verdades"
 ],
 "inti": [
 "agua",
@@ -169,6 +185,7 @@
 "ludo",
 "minas",
 "misterio",
+"muros",
 "naval",
 "pesca",
 "pinta",
@@ -179,10 +196,13 @@
 "seis",
 "simon",
 "sopa",
+"subasta",
 "sudoku",
 "tabu",
 "tele",
-"trivia"
+"trivia",
+"tutti",
+"verdades"
 ],
 "lima": [
 "agua",
@@ -206,6 +226,7 @@
 "ludo",
 "minas",
 "misterio",
+"muros",
 "naval",
 "pesca",
 "pinta",
@@ -216,10 +237,13 @@
 "seis",
 "simon",
 "sopa",
+"subasta",
 "sudoku",
 "tabu",
 "tele",
-"trivia"
+"trivia",
+"tutti",
+"verdades"
 ],
 "madre": [
 "agua",
@@ -243,6 +267,7 @@
 "ludo",
 "minas",
 "misterio",
+"muros",
 "naval",
 "pesca",
 "pinta",
@@ -253,10 +278,13 @@
 "seis",
 "simon",
 "sopa",
+"subasta",
 "sudoku",
 "tabu",
 "tele",
-"trivia"
+"trivia",
+"tutti",
+"verdades"
 ],
 "navidad": [
 "agua",
@@ -280,6 +308,7 @@
 "ludo",
 "minas",
 "misterio",
+"muros",
 "naval",
 "pesca",
 "pinta",
@@ -290,10 +319,13 @@
 "seis",
 "simon",
 "sopa",
+"subasta",
 "sudoku",
 "tabu",
 "tele",
-"trivia"
+"trivia",
+"tutti",
+"verdades"
 ],
 "nino": [
 "agua",
@@ -317,6 +349,7 @@
 "ludo",
 "minas",
 "misterio",
+"muros",
 "naval",
 "pesca",
 "pinta",
@@ -327,10 +360,13 @@
 "seis",
 "simon",
 "sopa",
+"subasta",
 "sudoku",
 "tabu",
 "tele",
-"trivia"
+"trivia",
+"tutti",
+"verdades"
 ],
 "normales": [
 "agua",
@@ -354,6 +390,7 @@
 "ludo",
 "minas",
 "misterio",
+"muros",
 "naval",
 "pesca",
 "pinta",
@@ -364,10 +401,13 @@
 "seis",
 "simon",
 "sopa",
+"subasta",
 "sudoku",
 "tabu",
 "tele",
-"trivia"
+"trivia",
+"tutti",
+"verdades"
 ],
 "padre": [
 "agua",
@@ -391,6 +431,7 @@
 "ludo",
 "minas",
 "misterio",
+"muros",
 "naval",
 "pesca",
 "pinta",
@@ -401,10 +442,13 @@
 "seis",
 "simon",
 "sopa",
+"subasta",
 "sudoku",
 "tabu",
 "tele",
-"trivia"
+"trivia",
+"tutti",
+"verdades"
 ],
 "pascua": [
 "agua",
@@ -428,6 +472,7 @@
 "ludo",
 "minas",
 "misterio",
+"muros",
 "naval",
 "pesca",
 "pinta",
@@ -438,10 +483,13 @@
 "seis",
 "simon",
 "sopa",
+"subasta",
 "sudoku",
 "tabu",
 "tele",
-"trivia"
+"trivia",
+"tutti",
+"verdades"
 ],
 "patrias": [
 "agua",
@@ -465,6 +513,7 @@
 "ludo",
 "minas",
 "misterio",
+"muros",
 "naval",
 "pesca",
 "pinta",
@@ -475,10 +524,13 @@
 "seis",
 "simon",
 "sopa",
+"subasta",
 "sudoku",
 "tabu",
 "tele",
-"trivia"
+"trivia",
+"tutti",
+"verdades"
 ],
 "pisco": [
 "agua",
@@ -502,6 +554,7 @@
 "ludo",
 "minas",
 "misterio",
+"muros",
 "naval",
 "pesca",
 "pinta",
@@ -512,10 +565,13 @@
 "seis",
 "simon",
 "sopa",
+"subasta",
 "sudoku",
 "tabu",
 "tele",
-"trivia"
+"trivia",
+"tutti",
+"verdades"
 ],
 "primavera": [
 "agua",
@@ -539,6 +595,7 @@
 "ludo",
 "minas",
 "misterio",
+"muros",
 "naval",
 "pesca",
 "pinta",
@@ -549,10 +606,13 @@
 "seis",
 "simon",
 "sopa",
+"subasta",
 "sudoku",
 "tabu",
 "tele",
-"trivia"
+"trivia",
+"tutti",
+"verdades"
 ],
 "reyes": [
 "agua",
@@ -576,6 +636,7 @@
 "ludo",
 "minas",
 "misterio",
+"muros",
 "naval",
 "pesca",
 "pinta",
@@ -586,10 +647,13 @@
 "seis",
 "simon",
 "sopa",
+"subasta",
 "sudoku",
 "tabu",
 "tele",
-"trivia"
+"trivia",
+"tutti",
+"verdades"
 ],
 "valentin": [
 "agua",
@@ -613,6 +677,7 @@
 "ludo",
 "minas",
 "misterio",
+"muros",
 "naval",
 "pesca",
 "pinta",
@@ -623,9 +688,12 @@
 "seis",
 "simon",
 "sopa",
+"subasta",
 "sudoku",
 "tabu",
 "tele",
-"trivia"
+"trivia",
+"tutti",
+"verdades"
 ]
 }
