@@ -4,7 +4,7 @@ Treinta juegos para reuniones familiares en un solo celular, o en varios a la ve
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **2.1.1**
+Versión actual: **2.2.0**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Respuesta popular, Lobo, Dibuja y adivina, y Teléfono malogrado.
 - **Ingenio:** Escalera, Seis intentos, Sudoku y Sopa de letras.
@@ -255,7 +255,7 @@ Un juego nuevo no se publica hasta cumplir con todo esto:
 1. Las reglas reales del juego, sin inventar ninguna.
 2. Si tiene sala, sus invitaciones: su imagen en las tres mesas y su mensaje (`G`, en `app/invita.js`), sus **2 únicas** (`UNI`), y sus 3 objetos y su frase (`OBJ` y `FR`) para las 3 de cada fiesta. Está todo en "Invitaciones para compartir una sala".
 3. Si tiene sala, su pantalla de carga en `app/espera.js`: su personaje, su escena, sus frases y su sonido.
-4. Su personaje en las imágenes para compartir la app: la combi y "Se fue la luz".
+4. Su personaje en las imágenes para compartir la app: a mano en la combi y en "Se fue la luz"; en todas las demás entra solo. Después se miran las 15 de un día normal y las 48 de fiesta con él adentro. Está en "Imágenes para compartir la app".
 5. Animaciones, sonidos y diseño al nivel de los demás, y la revisión de que nada más se rompió.
 6. Que se vea bien en todas las fechas: un día normal y con cada festividad.
 7. Si tiene sala, la versión mínima del celular en `PIDE` (`servidor/server.js`) y la nueva en `ver` (`app/app.js`): un celular que todavía no se actualizó recibe el aviso de hacerlo, en lugar de entrar a un juego que no conoce.
@@ -332,8 +332,9 @@ Todo está en `app/festivos.js`, salvo la tonada. Regla principal: es solo adorn
 7. Se miran todos los juegos con ella: `python3 pruebas/juego_fiestas.py todos`, como está en "Agregar un juego". También cuando se cambia el color, la tira o el dibujo de una que ya existe.
 
 8. Sus **3 invitaciones** para compartir una sala (`FES`), que sirvan para todos los juegos. Está en "Invitaciones para compartir una sala".
+9. Sus **3 imágenes** para compartir la app (`FAPP`), distintas de las de una sala. Está en "Imágenes para compartir la app".
 
-`construir.py` revisa los puntos 1 a 4, el 7 y el 8. Si falta algo, dice qué y no arma la página.
+`construir.py` revisa los puntos 1 a 4 y del 7 al 9. Si falta algo, dice qué y no arma la página.
 
 ## Invitaciones para compartir una sala
 
@@ -357,6 +358,30 @@ Dónde va cada cosa, en `app/convites.js`: `UNI` (2 por juego), `FES` (3 por fie
 Cómo se miran: `python3 pruebas/convites.py navidad unicas` dibuja esas láminas con todos los juegos en `pruebas/fotos/convites_*.png`, y revisa los mensajes de cada día de fiesta, el sorteo y la medianoche. Después de mirarlas, `python3 pruebas/convites.py navidad unicas vista` lo anota en `pruebas/convites_vistos.json`.
 
 `construir.py` no arma la página si a un juego le falta una única, un objeto o su frase, si a una fiesta le falta una de sus 3, si alguna no dice "Código de la sala", no trae mensaje o tiene un año escrito a mano, si dice "hoy" en una fiesta de varios días sin mirar la fecha, o si nadie miró un juego en esa fiesta.
+
+## Imágenes para compartir la app
+
+El botón Compartir del inicio no invita a una sala: invita a conocer la app. También sale una imagen con su mensaje:
+
+- **Un día normal**, una al azar entre **15**, nunca la misma dos veces seguidas.
+- **En una fiesta**, esas 15 descansan y sale una de las **3 de esa fiesta**.
+
+Lo que cumple cada una:
+
+1. **Cuenta un chiste o una situación conocida**, y la remata invitando a jugar. En las de fiesta, sale de algo que la gente de verdad hace o dice ese día: la maleta de Año Nuevo, "¿y si voy yo?" de mamá, el panetón sin pasas. Nunca es una postal.
+2. **Las dos T son las protagonistas** y se les ve la cara. Los personajes de todos los juegos son parte de la escena, no un adorno al lado.
+3. **No repite** la idea de otra imagen, ni la de las invitaciones a una sala de esa fiesta.
+4. **Dice ¡Te Toca!** y se entiende de un vistazo.
+5. **Nada flota ni se corta.** Todo lo que toca el suelo tiene su sombra y llega hasta donde debe; las ruedas van sobre el riel, y un globo no tapa una cara.
+6. **Un juego nuevo entra solo.** Los personajes salen de `TODOS`, con `quien()`, `monton()`, `filas()`, `panal()` o `deGente()`: nunca escritos a mano. Se prueba con 1, 3 y 6 juegos más.
+7. **Ningún año a mano** (`f.y`) ni un "hoy" fijo (`f.falta`). El número del Año Nuevo está hecho de personajes que se siembran donde cae la tinta de cada cifra: la prueba revisa que se lean 100 años.
+8. **El mensaje** (`di`) termina en un espacio y se lee seguido de "charadas, Impostor, La Burra…".
+
+Dónde va cada cosa: las 5 primeras, en `APP` y `DICE` de `app/invita.js`; las otras 10, en `APPX`, y las de fiesta, en `FAPP`, las dos en `app/convites.js`. Ese archivo se trae al tocar Compartir. Si no llega, o tarda más de un segundo y medio, sale una de las 5.
+
+Cómo se miran: `python3 pruebas/invita_app.py navidad normales` dibuja esas láminas en `pruebas/fotos/comparte_*.png`. Sin nombres, hace todas y prueba además el sorteo, la medianoche, un celular lento y la app con más juegos. Después de mirarlas, `python3 pruebas/invita_app.py navidad normales vista` lo anota en `pruebas/comparte_vistos.json`.
+
+`construir.py` no arma la página si faltan imágenes, si una no trae mensaje o no dice ¡Te Toca!, si tiene un año o un "hoy" escrito a mano, si pone un personaje a mano, o si nadie la miró con los juegos que hay.
 
 ## Probar
 

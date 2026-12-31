@@ -186,14 +186,16 @@ window.TTINV = K => {
   const imagen = h => new Promise((si, no) => { const i = new Image(); i.onload = () => si(i); i.onerror = () => no(new Error("sin imagen")); i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${h}</svg>`); });
   const pinta = async d => { try { await Promise.all([800, 600].map(p => document.fonts.load(`${p} 60px "Baloo TT"`))); } catch {} P = [""]; d(); const L = await Promise.all(P.map(q => typeof q === "string" ? imagen(q) : q)), c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"); for (const q of L) typeof q === "function" ? q(x) : x.drawImage(q, 0, 0, W, H); return c; };
   // Un día normal: 0, 1 y 2 son las mesas; 3 y 4, las únicas de ese juego. Con una fiesta (f) solo cuentan las tres suyas
-  let co = null; const CO = () => co || (co = window.TTCONV({ G, RJ, T, SUIT, PALO, PIP, VT, BOCA, FU, W, H, INK, OSC, RED, SUN, BLUE, GREEN, MINT, NARA, s, en, tx, letras, mide, rect, linea, pon, dentro, giro, gente, brazo, cartel, palo, naipe, dado, pieza, pez })), una = (j, n, f) => f ? CO().FES[f.id][n] : CO().UNI[j][n - MESA.length], dice = (q, f) => typeof q === "function" ? q(f) : q;
+  let co = null; const CO = () => co || (co = window.TTCONV({ G, RJ, T, SUIT, PALO, PIP, VT, BOCA, FU, W, H, INK, OSC, RED, SUN, BLUE, GREEN, MINT, NARA, s, en, tx, letras, mide, rect, linea, pon, dentro, giro, gente, brazo, cartel, palo, naipe, dado, pieza, pez, duo, pj, fila, EL, BOMB, cabe, CARA, pieT, globos })), una = (j, n, f) => f ? CO().FES[f.id][n] : CO().UNI[j][n - MESA.length], dice = (q, f) => typeof q === "function" ? q(f) : q;
   const lienzo = (j, cod, n, f) => pinta(() => { const g = { b: BLUE, ...G[j] }; [g.a, g.b2] = g.col || [RJ[j].bg, mezcla(RJ[j].bg, .11)]; if (f) una(j, n, f).d(cod, j, f); else if (n < MESA.length) MESA[n].d(g, j, cod); else una(j, n).d(cod, g, j); });
   const archivo = async L => { const c = await L; return new Promise((si, no) => c.toBlob(b => b ? si(new File([b], "te-toca.png", { type: "image/png" })) : no(new Error("sin imagen")), "image/png")); };
   return {
     cuantas: f => window.TTCONV && !f ? MESA.length + 2 : 3, juegos: Object.keys(G), lienzo, foto: (j, cod, n, f) => archivo(lienzo(j, cod, n, f)),
     // El mensaje combina con la imagen que salió. Los asteriscos son las negritas de WhatsApp
     texto: (j, cod, n, f) => { const q = f || n >= MESA.length ? una(j, n, f) : { t: MESA[n].t, di: G[j].di }; return `*${dice(q.t, f)} Vamos a jugar ${RJ[j].n}*\n${dice(q.di, f)}\n\n*Sala ${cod}*\nToca el link y entra, sin instalar nada:`; },
-    napp: APP.length, elenco: Object.keys(EL), cara: k => EL[k][0](), fotoApp: n => archivo(pinta(APP[n])),
-    textoApp: n => `*¡Te Toca!*\n${DICE[n]}charadas, Impostor, La Burra, poker, bingo, trivia y muchos juegos más.\n\n*Tú eliges el juego*\nCon un celular para todos o cada uno con el suyo, con o sin internet.\n\nGratis y sin instalar nada:`
+    // Compartir la app: un día normal, una de quince (las 5 de aquí y las 10 de convites.js). En una fiesta (f), una de las tres suyas
+    napp: f => f ? CO().FAPP[f.id].length : APP.length + (window.TTCONV ? CO().APPX.length : 0), elenco: Object.keys(EL), cara: k => EL[k][0](),
+    fotoApp: (n, f) => archivo(pinta(f ? () => CO().FAPP[f.id][n].d(f) : APP[n] || CO().APPX[n - APP.length].d)),
+    textoApp: (n, f) => `*¡Te Toca!*\n${f ? dice(CO().FAPP[f.id][n].di, f) : DICE[n] || CO().APPX[n - APP.length].di}charadas, Impostor, La Burra, poker, bingo, trivia y muchos juegos más.\n\n*Tú eliges el juego*\nCon un celular para todos o cada uno con el suyo, con o sin internet.\n\nGratis y sin instalar nada:`
   };
 };

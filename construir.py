@@ -1,6 +1,6 @@
 # Arma la página web (carpeta docs) a partir de app/: agrega configuración, instalación y copia sin conexión.
 import os,re,shutil,hashlib,json,sys,datetime,glob
-NUM='2.1.1' # número de versión: se sube a mano cuando hay algo grande
+NUM='2.2.0' # número de versión: se sube a mano cuando hay algo grande
 # ---------- Protocolo: ningún juego se publica incompleto ----------
 # Con sala: su invitación (imagen en las tres mesas y mensaje) y su pantalla de "Conectando". Todos: su personaje en las imágenes de compartir la app
 def protocolo(d='app'):
@@ -137,7 +137,34 @@ def convites(con,fes,d='app',raiz='.'):
             if k not in V.get(j,[]): falta.setdefault(k,[]).append(j)
     F+=[f'falta mirar las invitaciones de {k}: {"todos los juegos" if len(L)==len(con) else ", ".join(L)} (python3 pruebas/convites.py {k}, y ver pruebas/fotos/convites_{k}.png)' for k,L in falta.items()]
     return F
-_c,_t,_f=protocolo(); _r,_g=rachas(); _f+=_g; _d,_g=fiestas(); _f+=_g; _f+=vistas(_t)+denoche(_t)+convites(_c,_d)
+# ---------- Imágenes para compartir la app ----------
+# Un día normal sale una de 15: las 5 de invita.js y las 10 de APPX. En una fiesta solo salen las 3 suyas (FAPP). Está en el README, en "Imágenes para compartir la app"
+UN_DIA=('lima','pisco','ceviche') # las fiestas que duran un solo día: ahí un "hoy" fijo no miente
+def comparte(todos,fes,d='app',raiz='.'):
+    S=open(d+'/convites.js',encoding='utf-8').read(); I=open(d+'/invita.js',encoding='utf-8').read(); F=[]; E={}
+    def partes(t,item): p=[x.start() for x in re.finditer(item,t,re.M)]; return [t[a:b] for a,b in zip(p,p[1:]+[len(t)])]
+    i=I.index('  const APP = ['); a=I[i:I.index('\n  ], DICE = [',i)]; b=len(re.findall(r'^    \(\) => \{',a,re.M)); i=I.index('], DICE = ['); m=len(re.findall(r'"[^"]+"',I[i:I.index('\n  ];',i)]))
+    if b!=5 or m!=5: F.append(f'las imágenes base para compartir la app son {b} y sus frases {m}: deben ser 5 y 5 (APP y DICE en invita.js)')
+    i=S.find('  APPX.push('); j=S.find('  FAPP.',i); E['normales']=[re.split(r'\n  const (?:FAPP|deGente)',x)[0] for x in partes(S[i:j],r'^  APPX\.push\(')]
+    if len(E['normales'])!=10: F.append(f'compartir la app: hay {len(E["normales"])} de las 10 imágenes de un día normal (APPX)')
+    for x in re.finditer(r'^  FAPP\.(\w+) = \[$',S,re.M): t=S[x.end():]; E[x[1]]=partes(t[:t.index('\n  ];')],r'^    \{ di: ')
+    F+=[f'{k}: tiene {len(E.get(k,[]))} de sus 3 imágenes para compartir la app (FAPP)' for k in sorted(fes) if len(E.get(k,[]))!=3]+[f'{k}: hay imágenes para compartir la app en una fiesta que no existe' for k in sorted(set(E)-set(fes)-{'normales'})]
+    for k,L in E.items():
+        for n,t in enumerate(L,1):
+            q=f'{k}, compartir la app {n}'; c=re.split(r', d\(\w*\) \{',t)[0]
+            if not re.search(r'\bdi: ',t): F.append(f'{q}: falta su mensaje (di)')
+            elif not re.search(r'[\wáéíóúñ:,] ["`]$',c): F.append(f'{q}: su mensaje tiene que terminar en un espacio y leerse seguido de "charadas, Impostor…"')
+            if not re.search(r'[Tt]e [Tt]oca|\bpieA\(',t): F.append(f'{q}: falta el nombre de la app')
+            if re.search(r'[a-zá-úñA-Z,:¡¿] 20[2-9]\d(?!\d)|["`>¡¿]20[2-9]\d["`<!?,.]',t): F.append(f'{q}: hay un año escrito a mano; sale de la fecha (f.y)')
+            if re.search(r'\b[Hh]oy\b',re.sub(r'//.*','',t)) and k not in UN_DIA and 'f.falta' not in t: F.append(f'{q}: dice "hoy" y no siempre es ese día; que dependa de la fecha (f.falta)')
+            if re.search(r'\bpj\("',t): F.append(f'{q}: pone un personaje a mano; que salgan de TODOS o de quien(), así un juego nuevo entra solo')
+    # Dibujada no basta: alguien la miró con los juegos que hay
+    f=raiz+'/pruebas/comparte_vistos.json'; V=json.load(open(f,encoding='utf-8')) if os.path.exists(f) else {}
+    for k in ['normales',*sorted(fes)]:
+        x=sorted(set(todos)-set(V.get(k,[])))
+        if x: F.append(f'falta mirar las imágenes para compartir la app de {k}{" con "+", ".join(x) if len(x)<len(todos) else ""} (python3 pruebas/invita_app.py {k}, y ver pruebas/fotos/comparte_{k}.png)')
+    return F
+_c,_t,_f=protocolo(); _r,_g=rachas(); _f+=_g; _d,_g=fiestas(); _f+=_g; _f+=vistas(_t)+denoche(_t)+convites(_c,_d)+comparte(_t,_d)
 if _f: sys.exit('NO SE PUBLICA. Protocolo incompleto:\n  '+'\n  '.join(_f))
 print(f'protocolo completo: {len(_t)} juegos, {len(_c)} con sala, {len(_r)} con racha, {len(_d)} festividades')
 AVI=os.environ.get('TT_AVISOS','https://te-toca-avisos.netlify.app') # quién envía la notificación del reto del día (carpeta avisos)
