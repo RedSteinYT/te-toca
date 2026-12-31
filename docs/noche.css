@@ -1063,7 +1063,7 @@ svg.av{--tx:#F7F0DF;--t2:#B9C1EE;background:var(--s1);box-shadow:inset 0 0 0 2px
 .ngp{background:#26326F}
 .ngx{background:#fff}
 .ngo{background:#fff;box-shadow:0 0 0 4px var(--ink)}
-.ngv i{--tx:#F7F0DF;--t2:#B9C1EE;background:var(--s1);box-shadow:inset 0 0 0 .5px #0A0F33;color:var(--tx)}
+.ngv i{background:#fff;box-shadow:inset 0 0 0 .5px #C9CFE4}
 .ngv i.p{background:#26326F;box-shadow:inset 0 0 0 .7px rgba(255,255,255,.5)}
 .ngnm{background:var(--ink);color:#fff}
 .ngs.n3 .ngo{box-shadow:0 0 0 3px var(--ink)}
