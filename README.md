@@ -371,13 +371,14 @@ Lo que cumple cada una:
 1. **Cuenta un chiste o una situación conocida**, y la remata invitando a jugar. En las de fiesta, sale de algo que la gente de verdad hace o dice ese día: la maleta de Año Nuevo, "¿y si voy yo?" de mamá, el panetón sin pasas. Nunca es una postal.
 2. **Las dos T son las protagonistas** y se les ve la cara. Los personajes de todos los juegos son parte de la escena, no un adorno al lado.
 3. **No repite** la idea de otra imagen, ni la de las invitaciones a una sala de esa fiesta.
-4. **Dice ¡Te Toca!** y se entiende de un vistazo.
+4. **Dice ¡Te Toca! y se entiende de un vistazo.** La frase del pie remata el chiste de su imagen, mejor si es un juego de palabras. No hace falta que diga "jugar": lo que no puede es servir igual para cualquier otra cosa, ni soltarse de lo que se ve.
 5. **Nada flota ni se corta.** Todo lo que toca el suelo tiene su sombra y llega hasta donde debe; las ruedas van sobre el riel, y un globo no tapa una cara.
 6. **Un juego nuevo entra solo.** Los personajes salen de `TODOS`, con `quien()`, `monton()`, `filas()`, `panal()` o `deGente()`: nunca escritos a mano. Se prueba con 1, 3 y 6 juegos más.
 7. **Ningún año a mano** (`f.y`) ni un "hoy" fijo (`f.falta`). El número del Año Nuevo está hecho de personajes que se siembran donde cae la tinta de cada cifra: la prueba revisa que se lean 100 años.
 8. **El mensaje** (`di`) termina en un espacio y se lee seguido de "charadas, Impostor, La Burra…".
 9. **El chiste nunca juega en contra.** Se lee una vez pensando mal: si alguien puede entender que la app aburre o molesta, se cambia.
 10. **Cada cosa se reconoce por lo suyo.** Un ceviche lleva pescado, cebolla y ají, no solo ají; un tobogán tiene escalera, torre y rampa.
+11. **La escena tiene lógica.** Quien sostiene algo es a quien le pasa: si la cometa se lleva a alguien, es a la que tiene el carrete.
 
 Dónde va cada cosa: las 5 primeras, en `APP` y `DICE` de `app/invita.js`; las otras 10, en `APPX`, y las de fiesta, en `FAPP`, las dos en `app/convites.js`. Ese archivo se trae al tocar Compartir. Si no llega, o tarda más de un segundo y medio, sale una de las 5.
 
