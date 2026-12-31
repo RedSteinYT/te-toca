@@ -31,7 +31,7 @@ async def main():
       if await g.evaluate("SS.ug&&SS.ug.g.turno==='uyo'&&AAN.queda()<5") and await x.count(): await x.first.tap()
       await g.wait_for_timeout(250)
     await dice('burra',g)
-    for j,n in (('locos',7),('pesca',5),('casino',12),('dados',4),('ludo',10),('damas',5),('reversi',8),('backgammon',9),('ajedrez',5),('cuatro',5),('naval',5),('bj',6),('misterio',10),('escalera',1),('seis',1),('cajas',4),('agua',5),('minas',0),('simon',3),('fusion',0)):
+    for j,n in (('locos',7),('pesca',5),('casino',12),('dados',4),('ludo',10),('damas',5),('reversi',8),('backgammon',9),('ajedrez',5),('cuatro',5),('naval',5),('bj',6),('misterio',10),('escalera',1),('seis',1),('cajas',4),('agua',5),('minas',0),('simon',3),('fusion',0),('muros',5),('tutti',0),('verdades',0),('subasta',0)):
       g=await abre(3); await T(g,f'.gamecard[data-a={j}]','.foot .btn'); k=0
       for _ in range(500):
         if k>=n or not await g.evaluate("!!SS.gm&&!SS.gm.g.fin"): break

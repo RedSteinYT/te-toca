@@ -2,7 +2,7 @@
 import asyncio,subprocess,os,sys
 from playwright.async_api import async_playwright
 import todos # las tarjetas de todos los juegos, a la vista en el inicio
-J='locos pesca casino dados cuatro damas reversi backgammon ajedrez naval ludo bj pinta misterio cajas agua minas fusion simon'.split(); VIEJO='viejo' in sys.argv
+J='locos pesca casino dados cuatro damas reversi backgammon ajedrez naval ludo bj pinta misterio cajas agua minas fusion simon muros'.split(); VIEJO='viejo' in sys.argv
 async def main():
   ap='app' ; jf='respaldo_juegos_2210.js' if VIEJO else 'app/juegos.js'; af='respaldo_app_2210.js' if VIEJO else 'app/app.js'
   S=subprocess.Popen(['node','servidor/server.js'],env={**os.environ,'PORT':'8795','SECRETO':'p'},stdout=-3,stderr=-3); W=subprocess.Popen(['python3','-m','http.server','8152','-d','app'],stdout=-3,stderr=-3); await asyncio.sleep(1); er=[]; mal=[]; n=0
@@ -50,13 +50,14 @@ async def main():
         await abre(u); await g.locator('[data-a=modo][data-v=uno]').tap(); await g.locator('.foot [data-a=gstart]').tap(); await g.evaluate("(()=>{SS.gm.g.fin={g:[],k:'',sol:SS.gm.g.sol};SS.scr='gfin'})()"); await g.evaluate("(()=>{const b=document.createElement('button');b.dataset.a='sound';document.body.append(b);b.click();b.remove()})()"); await g.locator('.ends3 [data-a=home]').tap()
       await abre(z); await g.locator('[data-a=modo][data-v=sala]').tap(); await g.locator('.foot [data-a=rcrear]').tap(); await g.wait_for_selector('.rlb'); d=await g.evaluate('({j:RS.d.juego,c:RS.d.sala})')
       if d['j']!=z: m2.append((u,z,'sala',d['j']))
-      for f in (h,k):
+      F=(g,h) if z=='muros' else (g,h,k) # Muros es de 2 o de 4
+      for f in F[1:]:
         await f.locator('[data-a=runir]').tap(); await f.fill('#rcod',d['c']); await f.locator('[data-f=rcod] .btn').tap(); await f.wait_for_selector('.rlb')
-      await g.wait_for_function('RS.d.jug.length===3'); await g.locator('[data-a=rgo]').tap()
-      for f in (g,h,k):
+      await g.wait_for_function(f'RS.d.jug.length==={len(F)}'); await g.locator('[data-a=rgo]').tap()
+      for f in F:
         await f.wait_for_function("RS.d.fase==='juego'"); await f.wait_for_timeout(200); x=await f.evaluate("({j:RS.d.juego,m:!!document.querySelector('.j-'+RS.d.juego)})")
         if x['j']!=z or not x['m']: m2.append((z,'mesa',x))
-      for f in (k,h,g): # salir a media partida
+      for f in F[::-1]: # salir a media partida
         await f.wait_for_timeout(250)
         if await f.evaluate("!document.querySelector('#sheet').hidden"): await f.locator('#sheet .btn').last.tap()
         await f.locator('[data-a=rexit]').first.tap(); await f.locator('[data-a=rbye]').tap(); y=await f.evaluate('({s:SS.scr,d:!!RS.d,r:!!SS.rm})')
@@ -66,5 +67,5 @@ async def main():
     print('salas',q,'mal',len(m2),m2[:6]); print('errores',er[:4]); await b.close()
   S.kill(); W.kill()
 import traceback
-try: asyncio.run(asyncio.wait_for(main(),400))
+try: asyncio.run(asyncio.wait_for(main(),1300))
 finally: subprocess.run('fuser -k 8152/tcp 8795/tcp',shell=True,stderr=-3,stdout=-3)

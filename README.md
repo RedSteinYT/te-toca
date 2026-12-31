@@ -1,16 +1,16 @@
 # Te Toca
 
-Treinta y cinco juegos para reuniones familiares en un solo celular, o en varios a la vez.
+Treinta y nueve juegos para reuniones familiares en un solo celular, o en varios a la vez.
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **2.3.0**
+Versión actual: **2.4.0**
 
-- **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Respuesta popular, Lobo, Dibuja y adivina, y Teléfono malogrado.
-- **Palabras:** Escalera, Seis intentos, Sopa de letras y ¡Al agua!
+- **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Respuesta popular, Dos verdades y una mentira, Subasta, Lobo, Dibuja y adivina, y Teléfono malogrado.
+- **Palabras:** Escalera, Seis intentos, Sopa de letras, ¡Al agua! y Tutti Frutti.
 - **Rompecabezas:** Sudoku, Buscaminas, Fusión numérica y Secuencia.
 - **Cartas:** Poker, La Burra, 8 locos, Blackjack, Ve a pescar y Casino.
-- **Clásicos de mesa:** Misterio en la mansión, Ludo, Dados mentirosos, Bingo, Cuatro en línea, Reversi, Puntos y cajas, Batalla naval, Damas, Ajedrez y Backgammon.
+- **Clásicos de mesa:** Misterio en la mansión, Ludo, Dados mentirosos, Bingo, Cuatro en línea, Reversi, Puntos y cajas, Muros, Batalla naval, Damas, Ajedrez y Backgammon.
 
 Los juegos de mesa y de cartas también se pueden jugar contra la app.
 
@@ -210,11 +210,40 @@ Fichas que se deslizan todas a la vez: dos iguales que chocan se juntan en la si
 
 Un coro de cuatro personajes canta una serie de colores y hay que repetirla. Las reglas están en `motores2.js` (`simon`) y las pantallas en `app/secuencia.js`. Solo, la serie crece y se acelera. Entre varios, cada quien la repite entera y le agrega uno: quien falla sale, y gana el último que queda. Se puede apagar la repetición para jugar de memoria.
 
+## Muros
+
+Cada quien quiere llegar al lado de enfrente, y en cada turno avanza una casilla o pone un muro para alargarle el camino a otro. De 2 personas, con 10 muros cada una, o de 4, con 5. Las reglas están en `motores2.js` (`muros`) y las pantallas en `app/muros.js`.
+
+- **Nunca se encierra a nadie:** un muro solo se puede poner si a todos les queda un camino hasta su meta.
+- **Frente a frente** se salta por encima; si detrás hay un muro o el borde, se pasa por el costado.
+- **La app** tiene tres niveles. El difícil piensa varias jugadas adelante, con un tope de un tercio de segundo por turno.
+- **En sala**, cada quien ve el tablero desde su lado, con su meta arriba. Si en la sala hay tres, juegan dos y el otro entra en la siguiente.
+
+## Dos verdades y una mentira
+
+Una persona cuenta tres cosas de su vida y las demás buscan la inventada. De 3 a 10 personas. Las reglas están en `motores2.js` (`verdades`) y las pantallas en `app/verdades.js`.
+
+- **En sala** todos las escriben a la vez y salen de una en una, revueltas. Cuál es la mentira no viaja a ningún celular hasta que votan todos.
+- **Con un celular** se cuentan en voz alta: quien cuenta marca a escondidas cuál es falsa y el celular pasa para votar en secreto.
+- **Los puntos:** uno por descubrir la mentira, y uno para quien contó por cada persona que engañó.
+
+## Subasta
+
+Sale un tema y la mesa ofrece en voz alta cuántas cosas puede decir. Cuando nadie sube, alguien reta con «¡Dilas!» y corre el tiempo: si las dice, el punto es suyo; si no, de quien lo retó. Las reglas están en `motores2.js` (`subasta`) y las pantallas y los temas en `app/subasta.js`. Se juega con **un celular en medio de la mesa**, de 2 a 10 personas, y **no tiene salas** (`sinsala`): no necesita invitaciones ni pantalla de carga.
+
+## Tutti Frutti
+
+Una letra, seis categorías y ¡Stop! Las reglas están en `motores2.js` (`tutti`) y las pantallas en `app/tutti.js`.
+
+- **En sala**, de 2 a 10 personas, cada quien escribe en su celular. Quien llena las seis puede parar, y a los demás les llega lo que alcanzaron a escribir. Después se revisa: una palabra se tacha si más de la mitad de los otros la pone en duda.
+- **Con un celular** se juega en papel: la app gira la letra, toma el tiempo y, tras cada ronda, cada quien suma lo suyo y se anota solo el total. Son 3, 5 u 8 rondas, o hasta que alguien toque Terminar.
+- **Los puntos:** 10 si nadie más la puso, 5 si se repite y 0 si está vacía o no vale. Un artículo adelante no estorba: "la mesa" va con M. Un plural y su singular cuentan como la misma palabra.
+
 ## Carreras en sala
 
 En los juegos que se resuelven solos, una sala es una carrera: el mismo tablero para todos, se ve cuánto lleva cada quien y nunca qué hizo. Hay un tiempo máximo por tablero, y **cuando alguien termina, a los demás les quedan 3 minutos**. Lo común está una sola vez: las reglas en `motores2.js` (`carrera`) y las pantallas en `app/carrera.js`. Un juego nuevo solo dice cuánto lleva cada quien y cuánto falta.
 
-`node pruebas/motores2.js` juega miles de partidas de estos cinco juegos y `python3 pruebas/nuevos.py` los juega en celulares de verdad.
+`node pruebas/motores2.js` juega miles de partidas de los juegos de `motores2.js` y `python3 pruebas/nuevos.py` los juega en celulares de verdad.
 
 ## Modo noche
 
@@ -294,7 +323,7 @@ Solo necesita Python 3. El número de versión está al inicio de `construir.py`
 Un juego nuevo no se publica hasta cumplir con todo esto:
 
 1. Las reglas reales del juego, sin inventar ninguna.
-2. Si tiene sala, sus invitaciones: su imagen en las tres mesas y su mensaje (`G`, en `app/invita.js`), sus **2 únicas** (`UNI`), y sus 3 objetos y su frase (`OBJ` y `FR`) para las 3 de cada fiesta. Está todo en "Invitaciones para compartir una sala".
+2. Si tiene sala, sus invitaciones (un juego de un solo celular lleva `sinsala: 1` y se salta este punto, el 3 y el 7): su imagen en las tres mesas y su mensaje (`G`, en `app/invita.js`), sus **2 únicas** (`UNI`), y sus 3 objetos y su frase (`OBJ` y `FR`) para las 3 de cada fiesta. Está todo en "Invitaciones para compartir una sala".
 3. Si tiene sala, su pantalla de carga en `app/espera.js`: su personaje, su escena, sus frases y su sonido.
 4. Su personaje en las imágenes para compartir la app (`EL`, en `app/invita.js`): entra solo en todas y los demás se acomodan. Después se miran las 15 de un día normal y las 48 de fiesta con él adentro. Está en "Imágenes para compartir la app".
 5. Animaciones, sonidos y diseño al nivel de los demás, y la revisión de que nada más se rompió.

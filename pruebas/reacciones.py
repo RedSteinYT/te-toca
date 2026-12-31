@@ -4,7 +4,7 @@
 import asyncio,subprocess,sys,os
 from playwright.async_api import async_playwright
 import todos # las tarjetas de todos los juegos, a la vista en el inicio
-O='pruebas/fotos/rea_'; J='locos burra bj poker pesca casino misterio ludo dados bingo cuatro reversi naval damas ajedrez backgammon escalera seis sudoku sopa impostor probable trivia popular pinta tele cajas agua minas fusion simon'.split()
+O='pruebas/fotos/rea_'; J='locos burra bj poker pesca casino misterio ludo dados bingo cuatro reversi naval damas ajedrez backgammon escalera seis sudoku sopa impostor probable trivia popular pinta tele cajas agua minas fusion simon muros verdades tutti'.split()
 # La barra de arriba: todo dentro de la pantalla, nada encimado, y el nombre del juego se lee
 BARRA="""()=>{const t=document.querySelector('.top'),o=[];if(!t)return['sin barra'];const B=[...t.querySelectorAll('button')].map(b=>b.getBoundingClientRect()),v=t.querySelector('.vh').getBoundingClientRect(),r=t.querySelector('.rxa');if(!r)o.push('sin botón');for(const b of B){if(b.left<0||b.right>innerWidth+.5)o.push('fuera');if(b.width<40.5||b.height<40.5)o.push('chico '+b.width)}B.sort((a,b)=>a.left-b.left);for(let i=1;i<B.length;i++)if(B[i].left<B[i-1].right+3)o.push('encimados');const g=document.createRange();for(const e of t.querySelectorAll('.vh b,.vh span')){g.selectNodeContents(e);const q=g.getBoundingClientRect();if(q.width&&B.some(b=>q.right>b.left+1&&q.left<b.left&&b.left>v.left))o.push('tapa: '+e.textContent)}if(t.getBoundingClientRect().height>74)o.push('barra alta '+t.getBoundingClientRect().height);return o}"""
 async def main():
@@ -30,7 +30,7 @@ async def main():
     # 1. La barra de arriba, en el celular más chico, en la espera y jugando
     ma=[]
     for j in (pide or J):
-      G=await sala(j,2 if j in('cuatro','reversi','naval','damas','ajedrez','backgammon') else 3,'reduce'); m=[('espera',x) for g in G for x in await g.evaluate(BARRA)]; await G[0].evaluate("AA.rgo()"); await G[0].wait_for_function("RSX.d.fase!=='espera'"); await G[0].wait_for_timeout(500); [await g.evaluate("document.querySelector('#toast').classList.remove('on')") for g in G]; await G[0].wait_for_timeout(260); m+=[('juega',x) for g in G for x in await g.evaluate(BARRA)]
+      G=await sala(j,2 if j in('cuatro','reversi','naval','damas','ajedrez','backgammon','muros') else 3,'reduce'); m=[('espera',x) for g in G for x in await g.evaluate(BARRA)]; await G[0].evaluate("AA.rgo()"); await G[0].wait_for_function("RSX.d.fase!=='espera'"); await G[0].wait_for_timeout(500); [await g.evaluate("document.querySelector('#toast').classList.remove('on')") for g in G]; await G[0].wait_for_timeout(260); m+=[('juega',x) for g in G for x in await g.evaluate(BARRA)]
       ta=await G[0].evaluate("[RSX.d.fase,(RSX.d.tq||[]).length]"); await G[0].screenshot(path=f'{O}{j}.png'); await G[1].evaluate("REX().muestra(RSX.d.jug[0].id,'jugadon',RSX.d.yo)"); q=await G[1].evaluate("(()=>{const r=document.querySelector('.rxu').getBoundingClientRect();return [r.left>=0,r.right<=innerWidth,r.top>=0,r.bottom<=innerHeight,getComputedStyle(document.querySelector('#reas')).pointerEvents]})()"); q==[True]*4+['none'] or m.append(('burbuja',q)); await G[1].screenshot(path=f'{O}{j}_b.png')
       if m: ma.append((j,m[:4]))
       print('  ',j,ta,'MAL' if m else 'bien',flush=True); await fuera(G)

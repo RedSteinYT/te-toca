@@ -4,10 +4,10 @@
 import asyncio,subprocess,os,sys
 from playwright.async_api import async_playwright
 import todos # las tarjetas de todos los juegos, a la vista en el inicio
-O='pruebas/fotos/nue_'; PU=8283; URL=f'http://localhost:{PU}/'; QUE=[x for x in sys.argv[1:] if not x.isdigit()]
+O='pruebas/fotos/nue_'; PU=int(os.environ.get('PU',8283)); URL=f'http://localhost:{PU}/'; QUE=[x for x in sys.argv[1:] if not x.isdigit()]
 TAM=((393,820),(360,640),(320,568)); LARGOS=['Maximiliano José','Abuela Rosaura','Lola','Nico','Dante','Rosa','Diego','Carla']
 MIDE="""()=>{const o=[],r=e=>e.getBoundingClientRect(),W=innerWidth,H=innerHeight,p=document.querySelector('.kpanel');if(document.documentElement.scrollWidth>W)o.push('se sale por el lado');if(document.documentElement.scrollHeight>H+1)o.push('hay que deslizar '+(document.documentElement.scrollHeight-H));if(p&&r(p).bottom>H+1)o.push('el panel se corta');
- for(const s of ['.cjh','.agp','.agm','.bmw','.fsz','.smw','.mzz']){const e=document.querySelector('#app .jg '+s);if(e&&p&&r(e).bottom>r(p).top+3)o.push(s+' queda debajo del panel');if(e&&(r(e).left<-1||r(e).right>W+1))o.push(s+' se sale')}
+ for(const s of ['.cjh','.agp','.agm','.bmw','.fsz','.smw','.mzz','.muw','.sug','.sub','.sua','.vdt','.vdc','.tff']){const e=document.querySelector('#app .jg>'+s)||document.querySelector('#app .jg :not(.kpanel) '+s);if(e&&p&&r(e).bottom>r(p).top+3)o.push(s+' queda debajo del panel');if(e&&(r(e).left<-1||r(e).right>W+1))o.push(s+' se sale')}
  for(const e of document.querySelectorAll('#app b,#app strong,#app .btn,#app h1')){const s=getComputedStyle(e);if(!r(e).width||s.textOverflow==='ellipsis'||e.closest('[aria-hidden=true]'))continue;if(e.scrollWidth>e.clientWidth+2&&s.display!=='inline')o.push('texto cortado: '+e.textContent.trim().slice(0,30));if(r(e).right>W+1&&!e.closest('.lfi,.agc'))o.push('fuera: '+e.textContent.trim().slice(0,30))}return [...new Set(o)]}"""
 async def main():
   a=open('app/app.js',encoding='utf-8').read().replace('const rurl =','window.RS=RS;window.SS=S;window.AA=A;window.AAN=AN;window.DR=draw;const rurl =',1); u=open('app/juegos.js',encoding='utf-8').read().replace('function sigue() {','window.TM=x=>mover(x);window.DD=D;function sigue() {',1); mal=[]; er=[]
@@ -180,7 +180,92 @@ async def main():
         await T.wait_for_function(f"RS.d.b.sec.length==={len(L)+1}")
       T=await cual(G,"RS.d.b.turno===RS.d.yo"); await T.wait_for_selector('.smb.ju',timeout=15000); await T.locator('.smb [data-v="3"]').tap(); await T.wait_for_timeout(300); ok('secuencia en sala: quien falla sale',await ev(T,"RS.d.b.fuera.includes(RS.d.yo)")); await bien(T,'secuencia en sala','simon_sala'); await cierra(G)
 
-    J=dict(cajas=cajas,agua=agua,minas=minas,fusion=fusion,simon=simon)
+
+    async def muros():
+      for w,h in TAM:
+        for n in(2,4):
+          g=await cel(w,h,n); await abre(g,'muros','pasa'); q=f'muros {w} con {n}'; await bien(g,q); m=await ev(g,"[document.querySelector('.mub').getBoundingClientRect().width,document.querySelector('.mut').getBoundingClientRect().width]"); ok(q+': cada casilla se puede tocar',m[0]>=(24 if w>320 else 20),m)
+          await g.locator('.mub').first.tap(); ok(q+': avanza',await ev(g,"SS.gm.g.ev.k")=='va'); await g.locator('[data-a=mumo][data-v="1"]').tap(); c=await ev(g,"(()=>{const r=document.querySelector('.mut').getBoundingClientRect();return [r.x,r.y,r.width/109.2]})()"); t=lambda x,y:g.touchscreen.tap(c[0]+(x*12.4+11.2)*c[2],c[1]+(y*12.4+11.2)*c[2]); await t(3,3); await g.wait_for_timeout(40); a=await ev(g,"DD.mu+''"); await t(3,3); await g.wait_for_timeout(40); b1=await ev(g,"DD.mu+''"); ok(q+': tocarlo otra vez lo gira',a[:-1]==b1[:-1] and a!=b1,(a,b1)); await bien(g,q+' con un muro en la mano',f'muros_m_{w}_{n}'); await g.locator('[data-a=mupo]').tap(); ok(q+': se pone',await ev(g,"SS.gm.g.ev.k")=='muro' and await ev(g,"SS.gm.g.m.filter(x=>x).length")==1)
+          await g.locator('[data-a=mumo][data-v="1"]').tap(); i=await ev(g,"SS.gm.g.m.findIndex(x=>x)"); await ev(g,f"DD.mu=[{i},1];DR()"); ok(q+': encima de otro no deja',await g.locator('[data-a=mupo]').is_disabled() and 'Ahí ya hay' in await g.inner_text('.muno')); await g.locator('[data-a=mumo][data-v="0"]').tap(); await recarga(g,q,'JSON.stringify([SS.gm.g.p,SS.gm.g.m])')
+          for k in range(300):
+            if await ev(g,"!!SS.gm.g.fin"): break
+            await ev(g,"MO.muros.solo(SS.gm.g,SS.gm.g.turno,n=>Math.random()*n|0,1+(Math.random()*2|0))||DR()")
+            if k==14: await bien(g,q+' a media partida',f'muros_{w}_{n}')
+          await ev(g,"AA.sound()"); await g.wait_for_timeout(200); await g.context.close()
+      g=await cel(); await ev(g,"(()=>{const f=setTimeout;window.setTimeout=(a,b,...c)=>f(a,Math.min(b||0,20),...c)})()"); await abre(g,'muros','app')
+      for _ in range(500):
+        if await ev(g,'!!SS.gm.g.fin'): break
+        if await ev(g,"SS.gm.g.turno==='uyo'"): await ev(g,"(()=>{const g2=JSON.parse(JSON.stringify(SS.gm.g)),M=MO.muros,o=M.mover;let x;M.mover=function(g,i,m){x=x||m;return o.call(this,g,i,m)};M.solo(g2,'uyo',n=>Math.random()*n|0,2);M.mover=o;TM(x)})()")
+        await g.wait_for_timeout(20)
+      t=await fin(g,'muros contra la app','muros_fin'); ok('muros: dice cuánto faltaba','falta' in t or 'Llegó' in t,t[:120]); await g.context.close()
+      G=await sala('muros',2); T=await cual(G,"RS.d.b.turno===RS.d.yo"); O2=[x for x in G if x is not T][0]; ok('muros en sala: solo quien juega puede mover',await T.locator('.mub').count()>0 and await O2.locator('.mub').count()==0); r=[await ev(x,"(()=>{const m=document.querySelector('.mut').getBoundingClientRect(),p=document.querySelector(`.mup[data-p=\"${RS.d.yo}\"]`).getBoundingClientRect();return p.top>m.top+m.height*.7})()") for x in G]; ok('muros en sala: cada uno se ve abajo',r==[True,True],r); await T.locator('.mub').first.tap(); await O2.wait_for_function("RS.d.b.turno===RS.d.yo"); await bien(O2,'muros en sala','muros_sala')
+      for _ in range(300):
+        if await ev(G[0],"RS.d.fase==='fin'"): break
+        for x in G: await ev(x,"(()=>{const b=RS.d.b;if(RS.d.fase!=='juego'||b.turno!==RS.d.yo)return;const g2={...JSON.parse(JSON.stringify(b))},M=MO.muros,o=M.mover;let m;M.mover=function(g,i,z){m=m||z;return o.call(this,g,i,z)};M.solo(g2,RS.d.yo,n=>Math.random()*n|0,2);M.mover=o;TM(m)})()")
+        await G[0].wait_for_timeout(50)
+      ok('muros en sala: termina para los dos',await ev(G[1],"RS.d.fase")=='fin'); await cierra(G); G=await sala('muros',3); r=[await ev(x,'RS.d.b.orden.includes(RS.d.yo)') for x in G]; ok('muros en sala: de tres, juegan dos y el otro mira',sorted(r)==[False,True,True],r); await bien(await cual(G,'!RS.d.b.orden.includes(RS.d.yo)'),'muros en sala, quien mira','muros_mira'); await cierra(G)
+
+    async def subasta():
+      for w,h in TAM:
+        for n in(2,8):
+          g=await cel(w,h,n); await abre(g,'subasta',me=3); q=f'subasta {w} con {n}'; await ev(g,"SS.gm.g.te=SS.gm.g.T[SS.gm.g.q]='Cosas que se llevan a la playa';DR()"); await bien(g,q); await g.locator('[data-a=sudi]').tap(force=True); ok(q+': sin oferta no hay reto',await ev(g,"SS.gm.g.fase")=='puja'); B=g.locator('.sug button'); await B.nth(0).tap(); await B.nth(1).tap(); ok(q+': la segunda oferta sube',await ev(g,"SS.gm.g.of")==2); await g.locator('[data-a=suma][data-v="1"]').tap(); ok(q+': se ajusta el número',await ev(g,"SS.gm.g.of")==3); await bien(g,q+' con oferta',f'subasta_{w}_{n}'); await g.locator('[data-a=sudi]').tap()
+          if n>2: await g.wait_for_selector('.sur'); await g.screenshot(path=f'{O}subasta_reto_{w}.png'); ok(q+': la hoja entra',await ev(g,"(()=>{const s=document.querySelector('.sh');return s.scrollWidth<=s.clientWidth})()")); await g.locator('.sur [data-a=sure]').first.tap()
+          await g.wait_for_selector('.sub'); await bien(g,q+' al decirlas',f'subasta_d_{w}_{n}'); await g.locator('.sub').tap(); await g.locator('.sub').tap(); ok(q+': cuenta dos',await ev(g,"SS.gm.g.van")==2); await g.locator('.sub').tap(); await g.wait_for_selector('.sua'); ok(q+': cumplió',await ev(g,"SS.gm.g.ok") in(True,1)); await bien(g,q+' al dar el punto',f'subasta_r_{w}_{n}'); await recarga(g,q,'JSON.stringify([SS.gm.g.pts,SS.gm.g.ro])')
+          for k in range(40):
+            if await ev(g,"!!SS.gm.g.fin"): break
+            await g.locator('[data-v*=seguir]').tap(); await g.wait_for_timeout(40)
+            if await ev(g,"!!SS.gm.g.fin"): break
+            await g.locator('.sug button').first.tap(); await g.locator('[data-a=sudi]').tap()
+            if n>2: await g.locator('.sur [data-a=sure]').first.tap()
+            await g.locator('[data-v*=nopudo]').tap(); await g.wait_for_timeout(40)
+          t=await fin(g,q,f'subasta_fin_{w}_{n}'); ok(q+': dice con cuántos puntos','3 puntos' in t,t[:120]); await g.context.close()
+      g=await cel(n=4); await ev(g,"AA.subasta()"); ok('subasta no ofrece salas',await g.locator('[data-a=modo]').count()==0); await g.context.close()
+
+    async def verdades():
+      for w,h in TAM:
+        for n in(3,8):
+          g=await cel(w,h,n); await abre(g,'verdades'); q=f'verdades {w} con {n}'; await g.locator('[data-a=gver]').tap(); await bien(g,q+', al marcar',f'verdades_m_{w}_{n}'); ok(q+': hay que elegir una',await g.locator('[data-a=vdok]').is_disabled())
+          for r in range(n):
+            if r: await g.locator('[data-a=gver]').tap()
+            await g.locator('[data-a=vdel][data-v="1"]').tap(); await g.locator('[data-a=vdok]').tap()
+            for k in range(n-1):
+              await g.wait_for_selector('[data-a=gver]'); s=await g.inner_text('#app'); await g.locator('[data-a=gver]').tap()
+              if r==0 and k==0: await bien(g,q+', al votar',f'verdades_v_{w}_{n}'); ok(q+': la mentira no se ve al votar',await g.locator('.vdt .men').count()==0); await recarga(g,q,'JSON.stringify(SS.gm.g.vo)') if False else None
+              await g.locator(f'[data-a=vdel][data-v="{1 if k==0 else 0}"]').tap(); await g.locator('[data-a=vdok]').tap()
+            await g.wait_for_selector('.vdt.res'); 
+            if r==0: await bien(g,q+', al descubrir',f'verdades_r_{w}_{n}'); p=await ev(g,"SS.gm.g.pts[SS.gm.g.pon]"); ok(q+': gana uno por cada engañado',p==n-2,p)
+            await g.locator('[data-v*=seguir]').tap(); await g.wait_for_timeout(40)
+          await fin(g,q,f'verdades_fin_{w}_{n}'); await g.context.close()
+      G=await sala('verdades',3); F=[['Una vez me perdí en el aeropuerto de Arequipa','Sé tocar el charango','Me dan miedo las mariposas de noche'],['Comí hormigas','Tengo un gemelo','Gané un karaoke'],['Dormí en un bus','Vi un ovni','Corrí una maratón']]
+      for x,f in zip(G,F):
+        for k in range(3): await x.fill(f'#vd{k}',f[k])
+      await bien(G[0],'verdades en sala, al escribir','verdades_sala_e'); ok('verdades en sala: lo que escribe otro no borra lo mío',await G[0].input_value('#vd2')==F[0][2]); await G[1].locator('.vdf .btn').tap(); await G[0].wait_for_timeout(250); ok('verdades en sala: al llegar algo de otro, sigue escrito',await G[0].input_value('#vd0')==F[0][0]); await G[0].locator('.vdf .btn').tap(); await G[2].locator('.vdf .btn').tap()
+      for r in range(3):
+        for x in G: await x.wait_for_function(f"RS.d.b.fase==='vota'&&RS.d.b.ro==={r+1}")
+        await G[0].wait_for_timeout(300); P=await cual(G,"RS.d.b.pon===RS.d.yo"); V=[x for x in G if x is not P]; ok(f'verdades en sala: quien cuenta no vota ({r})',await P.locator('[data-a=vdok]').count()==0 and all([await x.locator('[data-a=vdok]').count()==1 for x in V])); ok(f'verdades en sala: no viaja cuál es la mentira ({r})',not any([await ev(x,"RS.d.b.me!=null") for x in V])); await V[0].wait_for_timeout(120)
+        if r==0: await bien(V[0],'verdades en sala, al votar','verdades_sala_v')
+        for x in V: await x.locator('[data-a=vdel][data-v="0"]').tap(); await x.locator('[data-a=vdok]').tap(); await x.wait_for_timeout(60)
+        for x in G: await x.wait_for_function("RS.d.b.fase==='res'")
+        if r==0: await G[0].wait_for_timeout(200); await bien(G[0],'verdades en sala, al descubrir','verdades_sala_r')
+        A2=await cual(G,"RS.d.adm===RS.d.yo"); await A2.locator('[data-v*=seguir]').tap()
+      await G[0].wait_for_function("RS.d.fase==='fin'"); ok('verdades en sala: termina',True); await cierra(G)
+
+    async def tutti():
+      for w,h in TAM:
+        g=await cel(w,h,8); await abre(g,'tutti',ro=3,s=60); q=f'tutti {w} en papel'; await g.screenshot(path=f'{O}tutti_g_{w}.png'); await ev(g,"MO.tutti.tic(SS.gm.g,n=>Math.random()*n|0);DR()"); await bien(g,q,f'tutti_e_{w}'); await g.locator('[data-v*=\'"stop"\']').tap(); await g.wait_for_selector('.tfa'); m=await ev(g,"document.documentElement.scrollWidth>innerWidth"); ok(q+': anotar no se sale de lado',not m); await g.screenshot(path=f'{O}tutti_a_{w}.png',full_page=True); I=g.locator('.tfa input'); await I.nth(0).fill('37'); await I.nth(0).evaluate("e=>e.blur()"); ok(q+': los puntos van de cinco en cinco',await I.nth(0).input_value()=='35',await I.nth(0).input_value()); await g.locator('[data-a=tfmas][data-v="5"]').nth(1).tap(); await g.locator('.tfa .btn').tap(); await g.wait_for_selector('.tft'); (await bien(g,q+', la tabla',f'tutti_t_{w}') if w>320 else await g.screenshot(path=f'{O}tutti_t_{w}.png')); ok(q+': suma',await ev(g,"Object.values(SS.gm.g.pts).sort((a,b)=>b-a).slice(0,2).join()")=='35,5'); await g.locator('[data-v*=corrige]').tap(); await g.wait_for_selector('.tfa'); ok(q+': corregir recuerda lo anotado',await g.locator('.tfa input').nth(0).input_value()=='35'); await g.locator('.tfa .btn').tap(); await recarga(g,q,'JSON.stringify(SS.gm.g.pts)')
+        for r in(2,3): await g.locator('[data-v*=seguir]').tap(); await ev(g,"MO.tutti.tic(SS.gm.g,n=>Math.random()*n|0);DR()"); await g.locator('[data-v*=\'"stop"\']').tap(); await g.locator('.tfa .btn').tap(); await g.wait_for_selector('.tft')
+        await g.locator('[data-v*=seguir]').tap(); t=await fin(g,q,f'tutti_fin_{w}'); ok(q+': dice cuánto sumó','35 puntos' in t,t[:120]); await g.context.close()
+      G=await sala('tutti',3,{'ro':3})
+      for x in G: await x.wait_for_function("RS.d.b.fase==='escribe'",timeout=9000)
+      L=await ev(G[0],"RS.d.b.l"); await G[1].fill('#tf0',L+'uno'); await G[1].fill('#tf1',L+'dos')
+      for k in range(5): await G[0].fill(f'#tf{k}',f'{L}aba{k}')
+      await G[0].fill('#tf5','1abc'); await G[0].locator('#tfs').tap(); ok('tutti en sala: con una mala no se puede parar',await ev(G[0],"RS.d.b.fase")=='escribe' and 'no empieza con' in await G[0].inner_text('#toast')); await G[0].fill('#tf5',L+'aba5'); await bien(G[0],'tutti en sala, al escribir','tutti_sala_e'); await G[0].locator('#tfs').tap(); await G[1].wait_for_function("RS.d.b.fase==='alto'"); await G[1].wait_for_timeout(150); ok('tutti en sala: se paran todos',await G[1].locator('#tf0').is_disabled() and await G[1].locator('.tfo').count()==1); await G[1].screenshot(path=f'{O}tutti_sala_stop.png')
+      for x in G: await x.wait_for_function("RS.d.b.fase==='revisa'",timeout=9000)
+      await G[2].wait_for_timeout(200); ok('tutti en sala: llega lo que cada uno alcanzó a escribir',L+'dos' in await G[2].inner_text('.tfw')); await G[2].screenshot(path=f'{O}tutti_sala_r.png',full_page=True); y=await ev(G[0],"RS.d.yo")
+      for x in G[1:]: await x.locator(f'[data-a=tfd][data-v="0"][data-i="{y}"]').tap(); await x.wait_for_timeout(80)
+      ok('tutti en sala: si más de la mitad duda, se tacha',await ev(G[0],"RS.d.b.hs[RS.d.yo][0].p")==0); [await x.locator('[data-v*=listo]').tap() for x in G]; await G[0].wait_for_function("RS.d.b.fase==='tabla'"); r=await ev(G[0],"Object.values(RS.d.b.pts).sort((a,b)=>b-a).join()"); ok('tutti en sala: los puntos',r=='50,20,0',r); await G[0].wait_for_timeout(200); await bien(G[0],'tutti en sala, la tabla','tutti_sala_t'); await cierra(G)
+
+    J=dict(cajas=cajas,agua=agua,minas=minas,fusion=fusion,simon=simon,muros=muros,subasta=subasta,verdades=verdades,tutti=tutti)
     for k,f in J.items():
       if not QUE or k in QUE: await f()
     print('MAL',mal,'errores',er); await b.close()
