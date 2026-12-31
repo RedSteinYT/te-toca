@@ -8,7 +8,7 @@ from PIL import Image
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); os.makedirs('pruebas/fotos',exist_ok=True)
 NOTA='pruebas/convites_vistos.json'; HECHO='pruebas/fotos/convites.json'
 def huella(): return hashlib.sha256(b''.join(open(f,'rb').read() for f in ('app/convites.js','app/invita.js','app/letras.js'))).hexdigest()
-XX="window.XX={"+",".join(f"get {k}(){{return {v}}}" for k,v in dict(INV="CONVITE",RJ="RJ",FE="FE",RS="RS",A="A",cvlib="cvlib",prepinv="prepinv",invi="invi").items())+"};const rurl ="
+XX="window.XX={"+",".join(f"get {k}(){{return {v}}}" for k,v in dict(INV="CONVITE",RJ="RJ",FE="FE",RS="RS",A="A",HAT="HAT",cvlib="cvlib",prepinv="prepinv",invi="invi").items())+"};const rurl ="
 MOCK="""window.EN=[];navigator.canShare=()=>true;navigator.share=async d=>{EN.push({t:d.text,f:d.files?d.files[0].size:0})};Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>EN.push({t,f:0})},configurable:true});"""
 DIB="""async([j,n,f,c])=>{const t=performance.now(),a=await XX.INV.foto(j,c,n,f),ms=performance.now()-t;return{ms,kb:a.size/1024,t:XX.INV.texto(j,c,n,f),u:await new Promise(s=>{const r=new FileReader();r.onload=()=>s(r.result.split(',')[1]);r.readAsDataURL(a)})}}"""
 async def main(K):
@@ -25,6 +25,7 @@ async def main(K):
       await g.goto('http://localhost:8186/'); await (g.clock.run_for(700) if dia else g.wait_for_timeout(700)); return g
     g=await nav(); ok(not await g.evaluate('!!window.TTCONV'),'convites.js se cargó al abrir la app: pesa, y solo hace falta en una sala')
     await g.evaluate('XX.cvlib()'); J=await g.evaluate('XX.INV.juegos'); N=await g.evaluate('Object.fromEntries(Object.entries(XX.RJ).map(([k,v])=>[k,v.n]))')
+    q=await g.evaluate('Object.keys(XX.HAT).filter(h=>!h.startsWith("f_")&&/<text/.test(XX.HAT[h])&&!XX.INV.conLetras(h))'); ok(not q,f'gorros con letras que en las invitaciones salen en blanco (LET en invita.js): {q}')
     # cada día del calendario con fiesta, de cuatro años: los textos distintos que salen
     D=await g.evaluate("""()=>{const R={};for(let d=new Date(2026,0,1,12);d.getFullYear()<2030;d.setDate(d.getDate()+1)){const f=XX.FE.cual(d);if(f)(R[f.id]??=[]).push([f,d.getFullYear(),d.getMonth()+1,d.getDate()])}return R}""")
     F=list(D); K=K or ['unicas',*F]; ok(set(J)==set(N),f'juegos con sala sin invitación: {sorted(set(N)-set(J))}'); ms=[]; kb=[]; peso=[]
@@ -35,11 +36,11 @@ async def main(K):
           for y in re.findall(r'\b20\d\d\b',t): ok(k=='anio' and int(y) in ((a,) if m==1 else (a,a+1)),f'{k} {n+1}, {d}/{m}/{a}: dice {y}')
           if re.search(r'\bhoy\b',t,re.I): ok(f['falta']==0,f'{k} {n+1}, {d}/{m}: dice "hoy" y faltan {f["falta"]} días')
     for k in K:
-      f=None if k=='unicas' else next(q[0] for q in D[k] if q[0]['falta']==0); ns=[3,4] if k=='unicas' else [0,1,2]; w,h=196,245; L=Image.new('RGB',(13*(w+4),len(ns)*2*(h+4)),'#777'); vis=collections.Counter()
+      f=None if k=='unicas' else next(q[0] for q in D[k] if q[0]['falta']==0); ns=[3,4] if k=='unicas' else [0,1,2]; w,h=196,245; R=-(-len(J)//13); L=Image.new('RGB',(13*(w+4),len(ns)*R*(h+4)),'#777'); vis=collections.Counter()
       for a,n in enumerate(ns):
         for i,j in enumerate(J):
           r=await g.evaluate(DIB,[j,n,f,'RSND']); q=base64.b64decode(r['u']); vis[hashlib.md5(q).hexdigest()]+=1; ms.append(r['ms']); kb.append(r['kb']); peso.append((round(r['kb']),k,j,n)); im=Image.open(io.BytesIO(q)).convert('RGB'); ok(im.size==(1080,1350),f'{k} {j}: mide {im.size}')
-          L.paste(im.resize((w,h),Image.LANCZOS),(i%13*(w+4),(a*2+i//13)*(h+4))); t=r['t']; ok(t.count('*')==4 and f'Vamos a jugar {N[j]}*' in t and '*Sala RSND*' in t and len(t)<420,f'{k} {j} {n}: mensaje {t[:90]!r}')
+          L.paste(im.resize((w,h),Image.LANCZOS),(i%13*(w+4),(a*R+i//13)*(h+4))); t=r['t']; ok(t.count('*')==4 and f'Vamos a jugar {N[j]}*' in t and '*Sala RSND*' in t and len(t)<420,f'{k} {j} {n}: mensaje {t[:90]!r}')
           if sueltas: im.save(f'pruebas/fotos/convite_{k}_{a+1}_{j}.png')
       ok(max(vis.values())==1,f'{k}: hay invitaciones iguales entre juegos'); L.save(f'pruebas/fotos/convites_{k}.png')
     ok(max(kb)<2000,f'una pesa {max(kb):.0f} KB'); print(f'{len(ms)} dibujos, de {min(ms):.0f} a {max(ms):.0f} ms y de {min(kb):.0f} a {max(kb):.0f} KB; las que más pesan: {sorted(peso)[-4:]}'); await g.context.close()
