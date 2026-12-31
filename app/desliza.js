@@ -2,7 +2,7 @@
 // Deslizante: lo que se ve. Las reglas están en motores2.js y lo común de las carreras, en carrera.js
 // Una bandeja con un hueco: las piezas llevan números o forman uno de seis dibujos hechos para este juego
 window.TTDES = K => {
-  const { AN, $, S, A, T, HAT, SND, buzz, alta, D, keep, panel, pl, ORO, E, ropt, sheet, INK, RED, SUN, BLUE, GREEN, CAR } = K, { pista, juega, puede, cual1, abajo, info, llegaron, tabla3, marca, mejor, reloj, dura, final, suma, est, aqui, hielo } = CAR, BG = "#F58E68", TO = ["#CF2E1E", "#2F5BEA", "#12805A", "#7A4BD8", "#C2347F"];
+  const { AN, $, S, A, T, HAT, SND, buzz, alta, D, keep, panel, pl, ORO, E, ropt, sheet, INK, RED, SUN, BLUE, GREEN, CAR } = K, { pista, juega, puede, cual1, abajo, info, llegaron, tabla3, marca, mejor, reloj, dura, final, suma, est, aqui, hielo } = CAR, BG = "#F58E68", TO = ["#CF2E1E", "#2F5BEA", "#0E6E4C", "#6F40CE", "#B92C76"];
   const cara = (x, y, c, k = 1, m = "", o = "") => `<g transform="translate(${x} ${y}) scale(${k})">${o}<path d="M0 26V62" stroke="${c}" stroke-width="22" stroke-linecap="round"/><rect x="-34" y="0" width="68" height="32" rx="14" fill="${c}"/><circle cx="-13" cy="16" r="7.500" fill="#fff"/><circle cx="13" cy="16" r="7.500" fill="#fff"/><circle cx="-11.500" cy="17" r="4" fill="#141A40"/><circle cx="14.500" cy="17" r="4" fill="#141A40"/>${m || `<path d="M-6 26q6 5 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`}</g>`, nube = (x, y, k = 1, c = "#fff") => `<path transform="translate(${x} ${y}) scale(${k})" d="M-34 12a13 13 0 0 1 4-25 20 20 0 0 1 38-6 15 15 0 0 1 26 12 10 10 0 0 1-2 19z" fill="${c}"/>`;
   // Los seis dibujos, de 300 por 300. Ninguna pieza queda igual a otra
   const DIB = [null,
