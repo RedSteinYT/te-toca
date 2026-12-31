@@ -1,7 +1,7 @@
 # Te Toca de noche: recorre las pantallas de los 30 juegos, de día y de noche, y compara
 #   python3 pruebas/noche.py            todos
 #   python3 pruebas/noche.py locos bj   solo esos
-# Mide que nada se mueva al anochecer, que todo texto y todo ícono se lea, y que no quede una zona encandilando. Deja las pantallas en pruebas/fotos/noche_<juego>.png: que se vea lindo lo decide quien mira.
+# Mide que nada se mueva al anochecer, que todo texto y todo ícono se lea, que ninguna figura desaparezca, y que no quede una zona encandilando. Deja las pantallas en pruebas/fotos/noche_<juego>.png: que se vea lindo lo decide quien mira.
 # Usa el mismo recorrido de juego_fiestas.py
 import re,sys,io,os,asyncio
 import numpy as np
@@ -17,7 +17,8 @@ cam("mal[:30]","mal[:60]")
 cam(r"re.sub(r' \(\d+%\)| \([\d.]+\)$','',z)","z"); cam("m=json.loads(await g.evaluate(MIDE));","m=[x for x in json.loads(await g.evaluate(MIDE)) if not str(x[3]).startswith('Siempre de ')];")
 TXT="""corta=>{const o=[],B=corta?document.querySelector(corta):document,q=corta?B.getBoundingClientRect():{left:6,top:6},H=document.querySelector('#sheet:not([hidden]) .sh');const vis=e=>{let p=1;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const s=getComputedStyle(x);if(s.visibility==='hidden'||s.display==='none')return 0;p*=+s.opacity}return p},cima=(e,r)=>{const x=r.left+r.width/2,y=r.top+r.height/2;if(!e.closest('.stick,.foot')&&[...document.querySelectorAll('.stick,.foot')].some(k=>{const q=k.getBoundingClientRect();return y>q.top-14&&y<q.bottom&&q.height}))return false;if(x<0||y<0||x>=innerWidth||y>=innerHeight)return 0;const c=document.elementsFromPoint(x,y);return !H||H.contains(e)};
 const W=document.createTreeWalker(B===document?document.body:B,4);while(W.nextNode()){const t=W.currentNode,e=t.parentElement;if(!t.data.trim()||e.closest('svg,script,style,#toast,#reas,.rn:not(.n0),.pc')||document.querySelector('.rev'))continue;if(!vis(e))continue;const g=document.createRange();g.selectNodeContents(t);for(const r of g.getClientRects()){if(r.width<5||r.height<8||!cima(e,r))continue;const s=getComputedStyle(e);o.push(['t',e.className+' '+t.data.trim().slice(0,24),r.left-q.left+6,r.top-q.top+6,r.width,r.height,s.color,vis(e),parseFloat(s.fontSize),+s.fontWeight,!!e.closest('[aria-disabled=true],:disabled')]);break}}
-for(const e of (B===document?document.body:B).querySelectorAll('svg:not([data-t])')){if(e.parentElement.closest('svg')||e.closest('#fes,.tile'))continue;const r=e.getBoundingClientRect();if(r.width<14||r.width>48||r.height<10||!vis(e)||!cima(e,r))continue;o.push(['i',(e.parentElement.dataset.a||e.parentElement.className||'').toString().slice(0,30),r.left-q.left+6,r.top-q.top+6,r.width,r.height,'',vis(e),0,0,!!e.closest('[aria-disabled=true],:disabled')])}return o}"""
+for(const e of (B===document?document.body:B).querySelectorAll('svg:not([data-t])')){if(e.parentElement.closest('svg')||e.closest('#fes,.tile'))continue;const r=e.getBoundingClientRect();if(r.width<14||r.width>48||r.height<10||!vis(e)||!cima(e,r))continue;o.push(['i',(e.parentElement.dataset.a||e.parentElement.className||'').toString().slice(0,30),r.left-q.left+6,r.top-q.top+6,r.width,r.height,'',vis(e),0,0,!!e.closest('[aria-disabled=true],:disabled')])}
+for(const e of (B===document?document.body:B).querySelectorAll('*')){if(e.closest('svg,#fes,#toast,#reas,.rn:not(.n0),.pc')||e.children.length||e.textContent.trim()||e.matches('input,textarea,canvas,img'))continue;const r=e.getBoundingClientRect(),s=getComputedStyle(e),f=s.backgroundColor.match(/[\\d.]+/g).map(Number);if(r.width<5||r.height<4||r.width>innerWidth*.9||f.length>3&&f[3]<.05||!vis(e)||!cima(e,r))continue;const c=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(c!==e&&!(c&&c.contains(e)))continue;o.push(['f',(e.className||e.parentElement.className||e.tagName).toString().slice(0,30),r.left-q.left+6,r.top-q.top+6,r.width,r.height,'',vis(e),0,0,!!e.closest('[aria-disabled=true],:disabled')])}return o}"""
 DET=os.environ.get('DETALLE'); VI='pruebas/noche_vistas.json' # los juegos que ya se miraron de noche: construir.py no deja publicar uno que falte
 LUT=np.array([(v/255/12.92 if v/255<=.04045 else ((v/255+.055)/1.055)**2.4) for v in range(256)])
 def luz(a): return a[...,0]*.2126+a[...,1]*.7152+a[...,2]*.0722
@@ -28,6 +29,12 @@ async def mide(g,im,dia,corta):
   Q=[]; A=np.array(im); D=np.array(dia); H,W=A.shape[:2]
   for t,q,x,y,w,h,col,op,px,pe,ap in await g.evaluate(TXT,corta):
     x0,y0,x1,y1=max(0,int(x)),max(0,int(y)),min(W,int(x+w+1)),min(H,int(y+h+1))
+    if t=='f': # una figura sin letras (un punto, una casilla) que de día se distingue de lo que tiene alrededor y de noche se funde con él
+      cx,cy=(x0+x1)//2,(y0+y1)//2; al=[(a,b) for a,b in((cx,y0-4),(cx,y1+3),(x0-4,cy),(x1+3,cy)) if 0<=a<W and 0<=b<H]
+      if D.shape!=A.shape or not al or not(0<=cx<W and 0<=cy<H): continue
+      dif=lambda I,a,b: int(np.abs(I[cy,cx].astype(int)-I[b,a]).max()); al=[q2 for q2 in al if dif(D,*q2)>=12] # los lados por donde de día se distingue
+      if al and max(dif(A,*q2) for q2 in al)<=5: Q.append(f'de noche desaparece "{q}"'+(f' en {x:.0f},{y:.0f} {w:.0f}x{h:.0f}' if DET else ''))
+      continue
     if x1-x0<6 or y1-y0<6: continue
     z=A[y0:y1,x0:x1]; f=modo(z); lf=luz(LUT[f.astype(int)])
     if t=='t': # letras grandes sobre un degradado: lo que más se repite puede ser la letra misma. Si hay bastante de otro color, el fondo es ese; si no lo hay, de verdad no se lee
