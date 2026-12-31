@@ -1,6 +1,6 @@
 # Arma la página web (carpeta docs) a partir de app/: agrega configuración, instalación y copia sin conexión.
 import os,re,shutil,hashlib,json,sys,datetime,glob
-NUM='2.5.0' # número de versión: se sube a mano cuando hay algo grande
+NUM='2.6.0' # número de versión: se sube a mano cuando hay algo grande
 # ---------- Protocolo: ningún juego se publica incompleto ----------
 # Con sala: su invitación (imagen en las tres mesas y mensaje) y su pantalla de "Conectando". Todos: su personaje en las imágenes de compartir la app
 def protocolo(d='app'):
@@ -42,6 +42,15 @@ def protocolo(d='app'):
     F+=[f'{j}: falta en PIDE, en servidor/server.js, con la versión mínima del celular (y súbela en app.js: ver)' for j in sorted(con-VIE-set(pide))]+[f'{j}: PIDE pide la versión {n} y app.js dice que es la {mio}' for j,n in pide.items() if int(n)>mio]
     # Las reglas son las mismas en el celular y en el servidor: si un archivo cambia en un lado y no en el otro, la sala juega distinto que la app
     F+=[f'{b}: app/{b} y servidor/{b} tienen que ser iguales' for f in sorted(glob.glob(d+'/../servidor/*.js')) if (b:=os.path.basename(f)) not in('juegos.js','reacciones.js') and os.path.exists(f'{d}/{b}') and open(f,'rb').read()!=open(f'{d}/{b}','rb').read()]
+    # Los nonogramas se pintan al terminar: cada dibujo de tableros.js necesita su pixel art en pixeles.js. Y el deslizante, tantos dibujos como dice el motor
+    X,B=L('pixeles.js'),L('tableros.js'); nb=re.search(r'NO: \{ (.*)',B)[1]
+    for l in(5,10,15):
+        a=[x.split('|')[0] for x in re.search(rf'\b{l}: "([^"]*)"',nb)[1].split('~')]; b=[x.split('|') for x in re.findall(r'^    "([^"]+)"',X[X.index(f'\n  {l}: ['):X.index('\n  ]',X.index(f'\n  {l}: ['))],re.M)]
+        F+=[f'nonograma «{n}» de {l}: falta su pixel art en pixeles.js' for n in a if n not in[x[0] for x in b]]+[f'nonograma «{x[0]}» de {l}: su pixel art no es de {l} × {l}' for x in b if [len(r) for r in x[2].split()]!=[l]*l]
+        if a!=[x[0] for x in b]: F.append(f'nonogramas de {l}: tableros.js y pixeles.js no llevan los mismos dibujos en el mismo orden')
+        if len(a)!=len(set(a)): F.append(f'nonogramas de {l}: hay nombres repetidos')
+    nd,md=len(re.findall(r'^    \["[^"]+", `',L('dibujos.js'),re.M)),int(re.search(r'const DIB = (\d+);',L('motores2.js'))[1])
+    if nd!=md: F.append(f'el deslizante tiene {nd} dibujos en dibujos.js y motores2.js dice {md} (DIB)')
     if len(pro)<200: F.append(f'no pude leer las acciones: {len(pro)}')
     if len(con)<18 or len(todos)<22: F.append(f'no pude leer la lista de juegos: {len(con)} con sala, {len(todos)} en total')
     return con,todos,F

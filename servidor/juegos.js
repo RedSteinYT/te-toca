@@ -246,12 +246,12 @@ class Burra extends Mesa {
 }
 // Juegos de motores.js: esta clase pone la sala, el reloj y los turnos; el motor pone las reglas
 const motor = k => { const M = MO[k]; return class extends Mesa {
-  constructor(c, t) { super(c, t); Object.assign(this, { juego: k, min: M.min, cfg: { t: 0, ...M.cfg }, g: null, pts: {}, cola: [], per: {}, tj: 0, ck: null, casi: null }); this.tr = []; }
+  constructor(c, t) { super(c, t); Object.assign(this, { juego: k, min: M.min, cfg: { t: 0, ...M.cfg }, g: null, pts: {}, cola: [], per: {}, vis: {}, tj: 0, ck: null, casi: null }); this.tr = []; }
   datos() { const { tr, cif, ...o } = this; if (o.g && o.g.hj) o.g = { ...o.g, hj: {}, bo: {} }; return o; } // los dibujos se copian aparte, uno por uno
   static de(o, t, hueco) { const s = super.de(o, t, hueco); if (k === "misterio" && s.g && s.g.tb !== 3) { s.g = null; s.pausa = false; s.a("espera", 0, t); } return s; } // partida del tablero anterior: vuelve a la sala de espera
   poner(c) { if (!c || typeof c !== "object") return; this.cfg.t = uno(c.t, [0, 20, 40, 60, 90], this.cfg.t); for (const q in M.ops) this.cfg[q] = uno(c[q], M.ops[q], this.cfg[q]); }
   // Si hay más gente que lugares, los demás miran y entran en la siguiente: sale quien perdió
-  empezar(x, t) { if (M.conMazo && !M.mazoOk(x)) return "mazo"; this.cola = [...this.cola.filter(i => this.jug[i]), ...this.orden.filter(i => !this.cola.includes(i))]; const mx = M.cupo ? M.cupo(this.orden.length) : M.max, s = this.cola.slice(0, mx); this.g = M.crear(this.orden.length > mx ? mx === 2 && this.ronda ? [...s].reverse() : s : this.orden.filter(i => s.includes(i)), { ...this.cfg, per: this.per }, azar, x); if (M.max === 2 && this.ronda % 2 && this.orden.length === 2) this.g = M.crear([...this.orden].reverse(), this.cfg, azar); this.tr = []; this.ck = null; this.turno(t); }
+  empezar(x, t) { if (M.conMazo && !M.mazoOk(x)) return "mazo"; this.cola = [...this.cola.filter(i => this.jug[i]), ...this.orden.filter(i => !this.cola.includes(i))]; const mx = M.cupo ? M.cupo(this.orden.length) : M.max, s = this.cola.slice(0, mx); this.g = M.crear(this.orden.length > mx ? mx === 2 && this.ronda ? [...s].reverse() : s : this.orden.filter(i => s.includes(i)), { ...this.cfg, per: this.per, vis: this.vis }, azar, x); if (M.max === 2 && this.ronda % 2 && this.orden.length === 2) this.g = M.crear([...this.orden].reverse(), this.cfg, azar); this.tr = []; this.ck = null; this.turno(t); }
   ajeno(i) { return this.enJuego() && (this.fase !== "juego" || !this.g || !M.vivos(this.g).includes(i)); }
   // En el misterio, quien acusó mal ya no juega pero sigue en la mesa mostrando cartas: basta con que quede alguien que pueda resolverlo
   alcanza(idos) { if (this.fase !== "juego") return true; const q = l => l.filter(i => !idos.includes(i)).length, v = q(M.vivos(this.g)); return k === "misterio" ? v > 0 && q(this.g.orden) >= M.min : v >= M.min; }

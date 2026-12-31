@@ -362,6 +362,8 @@
     ver(g, id) { const e = g.ev, y = g.j[id]; return { m: g.m, dia: g.dia, cf: g.cf, T: g.T, orden: g.orden, turno: g.turno, fin: g.fin, ms: g.ms, lim: g.lim, pri: g.pri, ev: e, yo: y ? { ...y } : null, r: this.res(g), todo: this.tot(g), sol: g.fin ? g.sol : null }; }
   }; return O; };
   const TAB = typeof module !== "undefined" ? require("./tableros") : TABLEROS, varios = (k, f) => { const L = [], V = new Set(); for (let q = 0; L.length < k && q < 60; q++) { const [i, a] = f(); if (!V.has(i)) { V.add(i); L.push(a); } } return L; }, SERIE = 3;
+  // Cuál toca de los N que hay: ninguno se repite hasta que salen todos. Los que ya salieron se anotan en c.vis, que guardan el celular (jugando sin sala) y la sala
+  const saca = (c, k, N, az) => { const o = c.vis || {}, V = (o[k] || []).filter(i => i < N), W = V.length < N ? V : V.slice(-1), L = Array.from({ length: N }, (_, i) => i).filter(i => !W.includes(i)), i = L[az(L.length)]; o[k] = [...W, i]; return i; };
 
   /* ---------- Hanói ---------- */
   // El estado dice en qué poste está cada disco, del más chico al más grande. Vale terminar en cualquiera de los otros dos postes
@@ -370,9 +372,9 @@
     lista: (t, s) => s[0] !== "0" && [...s].every(c => c === s[0]), va(t, s) { const z = s[t.d - 1]; if (z === "0") return 0; let n = 0; for (let i = t.d - 1; i >= 0 && s[i] === z; i--) n++; return n / t.d; } });
 
   /* ---------- Deslizante ---------- */
-  const DIB = 6; // cuántos dibujos hay para armar
+  const DIB = 20; // cuántos dibujos hay para armar: son los de app/dibujos.js
   const desliza = rompe({ cfg: { m: "sala", l: 4, im: 0 }, ops: { l: [3, 4, 5], im: [0, 1] }, min: c => ({ 3: 6, 4: 12, 5: 18 })[c.l], igual: (a, b) => a.join() === b.join(), ini: t => t.s,
-    arma(c, az) { const n = c.l, N = n * n; let s; do { s = mez(Array.from({ length: N - 1 }, (_, i) => i + 1), az); let v = 0; for (let a = 0; a < N - 1; a++) for (let b = a + 1; b < N - 1; b++) if (s[a] > s[b]) v++; if (v % 2) [s[0], s[1]] = [s[1], s[0]]; s.push(0); } while (s.filter((v, i) => v === i + 1).length > n - 2); return [{ t: { l: n, s, im: c.im ? 1 + az(DIB) : 0 } }]; }, // con el hueco en la esquina, solo la mitad de los desórdenes se pueden arreglar
+    arma(c, az) { const n = c.l, N = n * n; let s; do { s = mez(Array.from({ length: N - 1 }, (_, i) => i + 1), az); let v = 0; for (let a = 0; a < N - 1; a++) for (let b = a + 1; b < N - 1; b++) if (s[a] > s[b]) v++; if (v % 2) [s[0], s[1]] = [s[1], s[0]]; s.push(0); } while (s.filter((v, i) => v === i + 1).length > n - 2); return [{ t: { l: n, s, im: c.im ? 1 + saca(c, "d", DIB, az) : 0 } }]; }, // con el hueco en la esquina, solo la mitad de los desórdenes se pueden arreglar
     pon(t, s, m) { if (!/^\d{1,2}$/.test(m)) return null; const n = t.l, i = +m, z = s.indexOf(0); if (i >= s.length || i === z) return null; const d = (i / n | 0) === (z / n | 0) ? i > z ? 1 : -1 : i % n === z % n ? i > z ? n : -n : 0; if (!d) return null; const r = s.slice(), L = []; for (let k = z; k !== i; k += d) { r[k] = r[k + d]; L.push([k + d, k]); } r[i] = 0; return [r, { L }]; }, // se mueven juntas todas las que están entre la que se toca y el hueco
     lista: (t, s) => s.every((v, i) => v === (i + 1) % s.length), va: (t, s) => s.filter((v, i) => v && v === i + 1).length / (s.length - 1) });
 
@@ -383,8 +385,8 @@
     lee(l, i, esp) { const [nm, c, h] = TAB.NO[l][i].split("|"), w = Math.ceil(l / 4); let r = ""; for (let y = 0; y < l; y++) { const f = parseInt(h.slice(y * w, y * w + w), 16).toString(2).padStart(l, "0"); r += esp ? [...f].reverse().join("") : f; } return { nm, c: "#" + c, r }; },
     tab(l, i, esp) { const d = nn.lee(l, i, esp); return { t: { l, P: Array.from({ length: 2 * l }, (_, q) => nn.pista(nn.linea(d.r, l, q))) }, sol: d }; }, ok: (t, s, q) => nn.pista(nn.linea(s, t.l, q)).join() === t.P[q].join(), hechas: (t, s) => t.P.filter((_, q) => nn.ok(t, s, q)).length
   };
-  const nono = rompe({ cfg: { m: "sala", l: 10 }, ops: { l: [5, 10, 15] }, min: c => ({ 5: 6, 10: 12, 15: 25 })[c.l], arma: (c, az, solo) => varios(c.l === 5 && !solo ? SERIE : 1, () => { const i = az(TAB.NO[c.l].length); return [i, nn.tab(c.l, i, az(2))]; }),
-    deDia(n) { const w = Math.floor((n + 3) / 7), d = ((n + 3) % 7 + 7) % 7, l = d === 6 ? 15 : 10, k = d === 6 ? w : w * 6 + d, N = TAB.NO[l].length; return { ...nn.tab(l, (k * (l === 15 ? 5 : 11) % N + N) % N, Math.floor(k / N) % 2), cf: { l } }; }, // los domingos sale uno grande. No se repite ninguno hasta que pasan todos, y después salen al revés
+  const nono = rompe({ cfg: { m: "sala", l: 10 }, ops: { l: [5, 10, 15] }, min: c => ({ 5: 6, 10: 12, 15: 25 })[c.l], arma: (c, az, solo) => varios(c.l === 5 && !solo ? SERIE : 1, () => { const i = saca(c, c.l, TAB.NO[c.l].length, az); return [i, nn.tab(c.l, i, az(2))]; }),
+    deDia(n) { const w = Math.floor((n + 3) / 7), d = ((n + 3) % 7 + 7) % 7, l = d === 6 ? 15 : 10, k = d === 6 ? w : w * 6 + d, N = n < 20820 ? { 10: 47, 15: 23 }[l] : TAB.NO[l].length; return { ...nn.tab(l, (k * (l === 15 ? 5 : 11) % N + N) % N, Math.floor(k / N) % 2), cf: { l } }; }, // los domingos sale uno grande. No se repite ninguno hasta que pasan todos, y después salen al revés. Hasta el 1 de enero de 2027 había la mitad: con la cuenta de entonces, a nadie le cambia el dibujo a medio día
     ini: t => "0".repeat(t.l * t.l), pon(t, s, m) { if (!/^[0-2](,\d{1,3}){1,15}$/.test(m)) return null; const [v, ...L] = m.split(","), r = [...s], C = []; for (const q of L) { const i = +q; if (i >= r.length) return null; if (r[i] !== v) { r[i] = v; C.push(i); } } if (!C.length) return null; const z = r.join(""), li = [...new Set(C.flatMap(i => [i / t.l | 0, t.l + i % t.l]))].filter(q => t.P[q].length && nn.ok(t, z, q) && !nn.ok(t, s, q)); return [z, { C, v: +v, li }]; },
     lista: (t, s) => t.P.every((_, q) => nn.ok(t, s, q)), va: (t, s) => { const a = t.P.filter(p => !p.length).length; return Math.max(0, nn.hechas(t, s) - a) / (2 * t.l - a); } });
 

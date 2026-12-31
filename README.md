@@ -4,7 +4,7 @@ Cuarenta y cinco juegos para reuniones familiares en un solo celular, o en vario
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **2.5.0**
+Versión actual: **2.6.0**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Respuesta popular, Dos verdades y una mentira, Subasta, Lobo, Dibuja y adivina, y Teléfono malogrado.
 - **Palabras:** Escalera, Seis intentos, Sopa de letras, ¡Al agua! y Tutti Frutti.
@@ -215,15 +215,15 @@ Un coro de cuatro personajes canta una serie de colores y hay que repetirla. Las
 Torre de Hanói, Rompecabezas deslizante, Nonogramas, Atasco, Conecta colores y Ordenar colores. En estos seis importa que la pieza siga al dedo, así que en una sala el celular no espera al servidor: juega con las mismas reglas y le manda las jugadas en tandas, y el servidor las repite y decide. Lo común está una sola vez: `rompe` en `motores2.js` y `pista` en `app/carrera.js`. Todos se pueden deshacer y reiniciar, menos en el reto del día, donde no se deshace.
 
 - **Torre de Hanói** (`app/hanoi.js`): de 3 a 8 aros, con el mínimo de movimientos a la vista.
-- **Rompecabezas deslizante** (`app/desliza.js`): de 3 × 3, 4 × 4 o 5 × 5, con números o con uno de seis dibujos propios. Al tocar una pieza se corren también las que estén en medio. Todo tablero tiene arreglo.
-- **Nonogramas** (`app/nonogramas.js`): cien dibujos propios de 5 × 5, 10 × 10 y 15 × 15. Cada uno tiene una sola solución y sale sin adivinar. El color y el nombre se ven recién al terminarlo.
+- **Rompecabezas deslizante** (`app/desliza.js`): de 3 × 3, 4 × 4 o 5 × 5, con números o con uno de veinte dibujos propios, que están en `app/dibujos.js`. Al tocar una pieza se corren también las que estén en medio. Todo tablero tiene arreglo. Para agregar un dibujo: ponerlo al final de `dibujos.js`, subir `DIB` en los dos `motores2.js` y correr `python3 pruebas/dibujos_desliza.py hoja`, que comprueba que ninguna pieza se confunda con otra.
+- **Nonogramas** (`app/nonogramas.js`): doscientos dibujos propios: 60 de 5 × 5, 94 de 10 × 10 y 46 de 15 × 15. Cada uno tiene una sola solución y sale sin adivinar. **Al resolverlo se vuelve un pixel art**, casilla por casilla, y sale su nombre; en sala lo ve quien ya terminó. Qué casillas se pintan está en `tableros.js` y con qué colores, en `app/pixeles.js`, con el mismo nombre y en el mismo orden: `construir.py` no publica si a uno le falta el suyo.
 - **Atasco** (`app/atasco.js`): hay que sacar el taxi de un estacionamiento de 6 × 6. Son 300 tableros en tres niveles, y de cada uno se sabe el mínimo de jugadas.
 - **Conecta colores** (`app/conecta.js`): unir cada par sin cruzar los caminos y llenando todo el tablero, de 5 × 5 a 8 × 8. Una sola solución por tablero.
 - **Ordenar colores** (`app/tubos.js`): dejar en cada frasco los caramelos de un color, con 5, 7 o 9 colores. Se comprueba que cada tablero se puede ordenar antes de darlo.
 
 **En sala** son carreras: Atasco, Conecta, Ordenar y los nonogramas de 5 × 5 se corren a tres tableros. La solución no viaja a los celulares hasta el final. En Conecta y Ordenar, cada color lleva además su figura: nadie depende de distinguir bien los colores.
 
-Los tableros ya hechos están en `tableros.js`. Una parte de ellos se voltea o cambia de colores al salir, para que no se repitan.
+Los tableros ya hechos están en `tableros.js`. Una parte de ellos se voltea o cambia de colores al salir, para que no se repitan. En Nonogramas y en el Deslizante, además, **ninguno se repite hasta que salen todos** (`saca` en `motores2.js`): los que ya salieron los recuerda el celular y, en una sala, la sala.
 
 `python3 pruebas/tacto.py` los arrastra con eventos táctiles de verdad, no con el mouse: un tablero donde se desliza el dedo necesita `touch-action: none`, o el celular se queda con el gesto.
 

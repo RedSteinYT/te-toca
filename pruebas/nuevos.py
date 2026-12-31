@@ -307,7 +307,7 @@ async def main():
               if j=='hanoi' and len(L)>40 and i<len(L)-4: await ev(g,f"TM({{a:'va',L:['{m}']}})")
               else: await mueve(g,j,m)
               if await ev(g,"!!SS.gm.g.fin"): break
-            ok(q+': resuelto',await ev(g,"!!SS.gm.g.fin&&SS.gm.g.j.uyo.ok")); await g.screenshot(path=f'{O}{j}_{w}_ya.png'); t=await fin(g,q,f'{j}_fin_{w}'); ok(q+': dice cómo te fue',bool(re.search(DICE[j],t)),t[:120]); m=await ev(g,"[...document.querySelectorAll('.jfin b,.jfin strong,.jfin h1,.jfin .btn')].filter(e=>e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).display!=='inline').map(e=>e.textContent)"); ok(q+': nada cortado al final',not m,m); await g.context.close()
+            ok(q+': resuelto',await ev(g,"!!SS.gm.g.fin&&SS.gm.g.j.uyo.ok")); await g.screenshot(path=f'{O}{j}_{w}_ya.png'); t=await fin(g,q,f'{j}_fin_{w}'); j!='nono' or ok(q+': el dibujo sale a color',await ev(g,"document.querySelectorAll('.jfin .ngo svg path').length")>2); ok(q+': dice cómo te fue',bool(re.search(DICE[j],t)),t[:120]); m=await ev(g,"[...document.querySelectorAll('.jfin b,.jfin strong,.jfin h1,.jfin .btn')].filter(e=>e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).display!=='inline').map(e=>e.textContent)"); ok(q+': nada cortado al final',not m,m); await g.context.close()
         g=await cel(); await abre(g,j); await g.locator('[data-a=crin]').tap(); await g.locator('[data-a=crin2]').tap(); t=await fin(g,f'{j}: rendirse',f'{j}_rinde'); await g.context.close()
         G=await sala(j,3,{**CF[j][0],'im':0} if j=='desliza' else CF[j][0]); ok(f'{j} en sala: todos con los mismos tableros',len({await ev(x,"JSON.stringify(RS.d.b.T)") for x in G})==1); ok(f'{j} en sala: la solución no viaja',not await ev(G[0],"!!RS.d.b.sol")); await bien(G[0],f'{j} en sala',f'{j}_sala')
         sol=None
@@ -318,7 +318,10 @@ async def main():
             if j in('nono','conecta'): sol=await x.evaluate(RAZ,j)
             L=await x.evaluate(TODO,[j,sol]); n0=await ev(x,"RS.d.b.yo.n")
             for m in L: await mueve(x,j,m)
-            await x.wait_for_function(f"RS.d.fase==='fin'||RS.d.b.yo.ok||RS.d.b.yo.n>{n0 or 0}",timeout=9000); await x.wait_for_timeout(2300 if k<2 else 200)
+            await x.wait_for_function(f"RS.d.fase==='fin'||RS.d.b.yo.ok||RS.d.b.yo.n>{n0 or 0}",timeout=9000)
+            if j=='nono': # quien resuelve su tablero ve el pixel art en ese momento, sin que tape el panel
+              await x.wait_for_timeout(150); z=await ev(x,"(()=>{const o=document.querySelector('.ngo.nue'),p=document.querySelector('.kpanel');if(!o)return 0;const r=o.getBoundingClientRect();return [o.querySelectorAll('svg path').length,r.left>=0&&r.right<=innerWidth,r.bottom<=p.getBoundingClientRect().top+1]})()"); ok(f'{j} en sala: al resolver sale su pixel art',bool(z) and z[0]>2 and z[1] and z[2],z); await x.screenshot(path=f'{O}{j}_sala_art_{k}.png')
+            await x.wait_for_timeout(2500 if k<2 else 200)
             if await ev(x,"RS.d.fase==='fin'||!!RS.d.b.yo.ok"): break
           if x is G[1]: ok(f'{j} en sala: el avance del otro se ve',await ev(G[0],"Object.values(RS.d.b.r||{}).some(r=>r.q>0||r.n>0||r.ok)"),await ev(G[0],"JSON.stringify(RS.d.b.r)"))
           if x is G[1] and await ev(x,"!!RS.d.b.yo.ok"): break
