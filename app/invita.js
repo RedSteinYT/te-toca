@@ -1,13 +1,16 @@
 "use strict";
 // Las imágenes para invitar. A una sala: una mesa donde solo faltas tú, en tres escenas; cada juego trae su personaje, su pelea y sus cosas.
-// A la app: cinco escenas donde manda el logo. Un juego nuevo se suma aquí en G (si tiene sala) y en EL.
+// Las dos únicas de cada juego y las tres de cada fiesta están en convites.js. A la app: cinco escenas donde manda el logo. Un juego nuevo se suma aquí en G (si tiene sala) y en EL.
 // Se dibuja aquí mismo, sin internet. Los dibujos van en SVG y las letras en el lienzo, que ya tiene la tipografía; por eso se pinta por capas
 window.TTINV = K => {
   const { T, FACE, HAT, SUIT, RJ, BOMB, pieza, moneda, pez, disco: fichaB, INK, RED, SUN, BLUE, GREEN, MINT } = K, W = 1080, H = 1350, NARA = "#FF9A3D", OSC = "#141A40", FU = '"Baloo TT","Baloo 2",sans-serif', PALO = { h: RED, d: RED, s: OSC, c: OSC }, reg = document.createElement("canvas").getContext("2d");
   let P; const s = h => typeof P.at(-1) === "string" ? P[P.length - 1] += h : P.push(h), en = f => P.push(f);
   /* ---------- letras ---------- */
   const mide = (t, z, p = 800) => { reg.font = `${p} ${z}px ${FU}`; return reg.measureText(t).width; };
-  const tx = (t, cx, cy, z, c, o = {}) => en(x => { x.save(); x.translate(o.gx ?? cx, o.gy ?? cy); x.rotate((o.r || 0) * Math.PI / 180); x.font = `${o.p || 800} ${z}px ${FU}`; x.textAlign = o.a || "center"; x.fillStyle = c; x.fillText(t, cx - (o.gx ?? cx), cy - (o.gy ?? cy) + x.measureText("H").actualBoundingBoxAscent / 2); x.restore(); });
+  // Una letra inclinada se acomoda al píxel y queda bailando: si hay giro, la palabra se pinta derecha y al triple, y luego se gira entera
+  const letras = (x, t, z, c, p = 800, a = "center", pinta) => { x.font = `${p} ${z}px ${FU}`; const m = x.measureText("H").actualBoundingBoxAscent / 2, q = x.getTransform(), d = pinta || (y => { y.fillStyle = c; y.fillText(t, 0, m); }); if (Math.abs(q.b) < 1e-4) { x.textAlign = a; x.lineJoin = "round"; return d(x, m); }
+    const w = x.measureText(t).width, g = z * .5, K = 3, l = document.createElement("canvas"); l.width = Math.ceil((w + 2 * g) * K); l.height = Math.ceil(z * 2 * K); const y = l.getContext("2d"), x0 = a === "left" ? g : g + w / 2; y.scale(K, K); y.translate(x0, z); y.font = x.font; y.textAlign = a; y.lineJoin = "round"; d(y, m); x.imageSmoothingQuality = "high"; x.drawImage(l, -x0, -z, l.width / K, l.height / K); };
+  const tx = (t, cx, cy, z, c, o = {}) => en(x => { x.save(); x.translate(o.gx ?? cx, o.gy ?? cy); x.rotate((o.r || 0) * Math.PI / 180); x.translate(cx - (o.gx ?? cx), cy - (o.gy ?? cy)); letras(x, t, z, c, o.p, o.a); x.restore(); });
   /* ---------- figuras ---------- */
   const LET = { ocho: [["8", 60, 22, 38, RED, -10, 60, 10]], veintiuno: [["A", 46, 18, 24, INK, -12, 47, 9], ["K", 73, 18, 24, RED, 10, 73, 9]], seis: [["S", 40, 19, 30, "#fff", -10, 40, 8], ["I", 81, 20, 30, INK, 9, 82, 8]] }; // los sombreros que llevan letras
   const rect = (x, y, w, h, r, c, b, g) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"${b ? ` stroke="${b}" stroke-width="${g}"` : ""}/>`, dentro = m => m.replace(/^<svg[^>]*>|<\/svg>$/g, "");
@@ -182,12 +185,14 @@ window.TTINV = K => {
   /* ---------- pintar ---------- */
   const imagen = h => new Promise((si, no) => { const i = new Image(); i.onload = () => si(i); i.onerror = () => no(new Error("sin imagen")); i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${h}</svg>`); });
   const pinta = async d => { try { await Promise.all([800, 600].map(p => document.fonts.load(`${p} 60px "Baloo TT"`))); } catch {} P = [""]; d(); const L = await Promise.all(P.map(q => typeof q === "string" ? imagen(q) : q)), c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"); for (const q of L) typeof q === "function" ? q(x) : x.drawImage(q, 0, 0, W, H); return c; };
-  const lienzo = (j, cod, n) => pinta(() => { const g = { b: BLUE, ...G[j] }; [g.a, g.b2] = g.col || [RJ[j].bg, mezcla(RJ[j].bg, .11)]; MESA[n].d(g, j, cod); });
+  // Un día normal: 0, 1 y 2 son las mesas; 3 y 4, las únicas de ese juego. Con una fiesta (f) solo cuentan las tres suyas
+  let co = null; const CO = () => co || (co = window.TTCONV({ G, RJ, T, SUIT, PALO, PIP, VT, BOCA, FU, W, H, INK, OSC, RED, SUN, BLUE, GREEN, MINT, NARA, s, en, tx, letras, mide, rect, linea, pon, dentro, giro, gente, brazo, cartel, palo, naipe, dado, pieza, pez })), una = (j, n, f) => f ? CO().FES[f.id][n] : CO().UNI[j][n - MESA.length], dice = (q, f) => typeof q === "function" ? q(f) : q;
+  const lienzo = (j, cod, n, f) => pinta(() => { const g = { b: BLUE, ...G[j] }; [g.a, g.b2] = g.col || [RJ[j].bg, mezcla(RJ[j].bg, .11)]; if (f) una(j, n, f).d(cod, j, f); else if (n < MESA.length) MESA[n].d(g, j, cod); else una(j, n).d(cod, g, j); });
   const archivo = async L => { const c = await L; return new Promise((si, no) => c.toBlob(b => b ? si(new File([b], "te-toca.png", { type: "image/png" })) : no(new Error("sin imagen")), "image/png")); };
   return {
-    n: MESA.length, juegos: Object.keys(G), lienzo, foto: (j, cod, n) => archivo(lienzo(j, cod, n)),
+    cuantas: f => window.TTCONV && !f ? MESA.length + 2 : 3, juegos: Object.keys(G), lienzo, foto: (j, cod, n, f) => archivo(lienzo(j, cod, n, f)),
     // El mensaje combina con la imagen que salió. Los asteriscos son las negritas de WhatsApp
-    texto: (j, cod, n) => `*${MESA[n].t} Vamos a jugar ${RJ[j].n}*\n${G[j].di}\n\n*Sala ${cod}*\nToca el link y entra, sin instalar nada:`,
+    texto: (j, cod, n, f) => { const q = f || n >= MESA.length ? una(j, n, f) : { t: MESA[n].t, di: G[j].di }; return `*${dice(q.t, f)} Vamos a jugar ${RJ[j].n}*\n${dice(q.di, f)}\n\n*Sala ${cod}*\nToca el link y entra, sin instalar nada:`; },
     napp: APP.length, elenco: Object.keys(EL), cara: k => EL[k][0](), fotoApp: n => archivo(pinta(APP[n])),
     textoApp: n => `*¡Te Toca!*\n${DICE[n]}charadas, Impostor, La Burra, poker, bingo, trivia y muchos juegos más.\n\n*Tú eliges el juego*\nCon un celular para todos o cada uno con el suyo, con o sin internet.\n\nGratis y sin instalar nada:`
   };

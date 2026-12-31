@@ -4,7 +4,7 @@ Treinta juegos para reuniones familiares en un solo celular, o en varios a la ve
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **2.0.3**
+Versión actual: **2.1.0**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Respuesta popular, Lobo, Dibuja y adivina, y Teléfono malogrado.
 - **Ingenio:** Escalera, Seis intentos, Sudoku y Sopa de letras.
@@ -253,7 +253,7 @@ Solo necesita Python 3. El número de versión está al inicio de `construir.py`
 Un juego nuevo no se publica hasta cumplir con todo esto:
 
 1. Las reglas reales del juego, sin inventar ninguna.
-2. Si tiene sala, su invitación en `app/invita.js`: su imagen en las tres mesas y su mensaje.
+2. Si tiene sala, sus invitaciones: su imagen en las tres mesas y su mensaje (`G`, en `app/invita.js`), sus **2 únicas** (`UNI`), y sus 3 objetos y su frase (`OBJ` y `FR`) para las 3 de cada fiesta. Está todo en "Invitaciones para compartir una sala".
 3. Si tiene sala, su pantalla de carga en `app/espera.js`: su personaje, su escena, sus frases y su sonido.
 4. Su personaje en las imágenes para compartir la app: la combi y "Se fue la luz".
 5. Animaciones, sonidos y diseño al nivel de los demás, y la revisión de que nada más se rompió.
@@ -331,7 +331,32 @@ Todo está en `app/festivos.js`, salvo la tonada. Regla principal: es solo adorn
 6. Pasa `python3 pruebas/festivos.py antes=HEAD`: compara 68 pantallas con las de un día normal, botón por botón, y comprueba que los días normales siguen idénticos.
 7. Se miran todos los juegos con ella: `python3 pruebas/juego_fiestas.py todos`, como está en "Agregar un juego". También cuando se cambia el color, la tira o el dibujo de una que ya existe.
 
-`construir.py` revisa los puntos 1 a 4 y el 7. Si falta algo, dice qué y no arma la página.
+8. Sus **3 invitaciones** para compartir una sala (`FES`), que sirvan para todos los juegos. Está en "Invitaciones para compartir una sala".
+
+`construir.py` revisa los puntos 1 a 4, el 7 y el 8. Si falta algo, dice qué y no arma la página.
+
+## Invitaciones para compartir una sala
+
+Al compartir el enlace o el código de una sala sale una imagen con su mensaje:
+
+- **Un día normal**, una al azar entre 5: las 3 mesas, que comparten todos los juegos, y las 2 únicas de ese juego.
+- **En una fiesta**, esas 5 descansan. Sale una de las 3 de esa fiesta: la misma escena para todos, en la que cambian la mascota, los objetos, el nombre y las frases.
+
+Lo que cumple cada una:
+
+1. **Invita a jugar.** No es una postal: se ve a alguien que te llama, el juego servido o tu sitio vacío. En las de fiesta, la celebración es el ambiente.
+2. **El código no se confunde con nada.** Dice "Código de la sala" junto a las cuatro letras, son lo más grande o lo más distinto, y no hay otras letras sueltas: ni una carta A o K, ni un gorro con letras. Lo tiene que encontrar un niño o alguien distraído.
+3. **Se entiende de un vistazo.** Si hay que explicarla, se cambia.
+4. **Las únicas son de ese juego y de ningún otro.**
+5. **Los detalles.** Un texto va con la misma inclinación que su objeto, nada flota ni se sale, y nada tapa una cara. Se prueba con letras anchas: W, M y Q.
+6. **Ningún año a mano.** Sale de la fecha (`f.y`), y lo que dice "hoy" o "mañana" también (`f.falta`).
+7. **Con cada juego.** Se mira con todos los que tienen sala, no solo con uno.
+
+Dónde va cada cosa, en `app/convites.js`: `UNI` (2 por juego), `FES` (3 por fiesta), `OBJ` (3 objetos por juego) y `FR` (la frase del pie). Las 3 mesas están en `app/invita.js`. Como los dibujos pesan, `convites.js` no se carga al abrir la app sino al invitar a una sala; se guarda igual para usarlo sin internet. Si no llegara, se comparte con una de las mesas.
+
+Cómo se miran: `python3 pruebas/convites.py navidad unicas` dibuja esas láminas con todos los juegos en `pruebas/fotos/convites_*.png`, y revisa los mensajes de cada día de fiesta, el sorteo y la medianoche. Después de mirarlas, `python3 pruebas/convites.py navidad unicas vista` lo anota en `pruebas/convites_vistos.json`.
+
+`construir.py` no arma la página si a un juego le falta una única, un objeto o su frase, si a una fiesta le falta una de sus 3, si alguna no dice "Código de la sala", no trae mensaje o tiene un año escrito a mano, si dice "hoy" en una fiesta de varios días sin mirar la fecha, o si nadie miró un juego en esa fiesta.
 
 ## Probar
 

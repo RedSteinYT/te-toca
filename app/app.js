@@ -1699,7 +1699,10 @@ const rlink = () => `${window.TT_PAGINA || location.href.split(/[?#]/)[0]}?sala=
 // Al azar, pero nunca lo mismo dos veces seguidas
 const sortea = (k, n) => { const u = S[k]; S[k] = u == null || u >= n ? Math.random() * n | 0 : (u + 1 + (Math.random() * (n - 1) | 0)) % n; save(); return S[k]; };
 // La invitación se dibuja apenas termina de subir la ventana, para que al tocar salga al instante
-let invi = null; const prepinv = ms => { const { juego: j, sala: c } = RS.d, n = sortea("inva", CONVITE.n); invi = { k: c + j, n, f: new Promise(r => setTimeout(r, ms || 0)).then(() => CONVITE.foto(j, c, n)) }; invi.f.catch(() => 0); };
+// Un día normal sale una de cinco; en una fiesta, una de las tres suyas. Si cambia el día con la sala abierta, se hace otra. Sin convites.js quedan las tres mesas
+const cvlib = () => window.TTCONV ? Promise.resolve() : new Promise((ok, no) => { const e = document.createElement("script"); e.src = "convites.js"; e.onload = ok; e.onerror = no; document.head.append(e); });
+let invi = null; const invk = () => { const f = FE.fiesta(); return `${RS.d.sala}${RS.d.juego}${f ? `${f.id}${f.falta}` : ""}`; };
+const prepinv = ms => { const { juego: j, sala: c } = RS.d; invi = { k: invk(), q: Promise.all([cvlib().catch(() => 0), new Promise(r => setTimeout(r, ms || 0))]).then(() => { const fi = window.TTCONV ? FE.fiesta() : null, n = sortea(fi ? "invf" : "inva", CONVITE.cuantas(fi)), f = CONVITE.foto(j, c, n, fi); f.catch(() => 0); return { f, t: CONVITE.texto(j, c, n, fi) }; }) }; };
 // La de la app se empieza a dibujar apenas el dedo toca Compartir
 let iapp = null; const prepapp = () => { if (iapp) return; const n = sortea("ival", CONVITE.napp); iapp = { n, f: CONVITE.fotoApp(n) }; iapp.f.catch(() => 0); };
 document.addEventListener("pointerdown", e => e.target.closest('[data-a="share"]') && prepapp(), { passive: true });
@@ -1714,7 +1717,7 @@ const compartir = async (t, u, foto) => {
 };
 Object.assign(A, {
   share: async () => { prepapp(); const { n, f } = iapp; iapp = null; let q = null; try { q = await f; } catch {} if (!q || !await compartir(CONVITE.textoApp(n), window.TT_PAGINA, q)) await compartir(CONVITE.textoApp(n), window.TT_PAGINA); },
-  rshare: async () => { const d = RS.d; if (!invi || invi.k !== d.sala + d.juego) prepinv(); const q = invi, t = CONVITE.texto(d.juego, d.sala, q.n), u = rlink(); let f = null; try { f = await q.f; } catch {} if (!f || !await compartir(t, u, f)) await compartir(t, u); if (RS.d) prepinv(); },
+  rshare: async () => { if (!invi || invi.k !== invk()) prepinv(); const u = rlink(), q = await invi.q, t = q.t; let f = null; try { f = await q.f; } catch {} if (!f || !await compartir(t, u, f)) await compartir(t, u); if (RS.d) prepinv(); },
   rinv: () => { prepinv(400); const q = qrcode(0, "M"); q.addData(rlink()); q.make(); open("rinv", `Sala ${RS.d.sala}`, `<p>De cerca, que escaneen este QR con la cámara o desde Unirme a una sala. De lejos, envíales la invitación.</p><div class="qr">${q.createSvgTag({ cellSize: 8, margin: 0, scalable: true })}</div><div style="display:grid;gap:14px"><button class="btn" data-a="rshare">Enviar invitación</button><button class="btn ink" data-a="close">Volver a la sala</button></div>`); },
   rwho: v => { const p = P(+v); S.set.rme = { n: p.name, c: p.c % 8 }; keep(); }, rtipo: v => { rnomb(); S.set.rtipo = v; keep(); }, rcs0: (v, b) => { rnomb(); const j = rj(); rcput(j, rcmod(j, rcget(j), b.dataset.k, v)); keep(); },
   rcrear: () => { const j = rj(), x = RJ[j].falta && RJ[j].falta(); if (x) return toast(x); if (!rlisto()) return; RS.desde = S.scr; RS.j = j; S.rm = null; rcon({ t: "crear", juego: j, n: rme().n, c: rme().c, cfg: { ...rcget(j), casa: null } }); go("rroom"); },
