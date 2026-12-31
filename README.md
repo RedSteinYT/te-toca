@@ -4,7 +4,7 @@ Cuarenta y cinco juegos para reuniones familiares en un solo celular, o en vario
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **2.6.0**
+Versión actual: **2.7.0**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Respuesta popular, Dos verdades y una mentira, Subasta, Lobo, Dibuja y adivina, y Teléfono malogrado.
 - **Palabras:** Escalera, Seis intentos, Sopa de letras, ¡Al agua! y Tutti Frutti.
@@ -274,7 +274,7 @@ De noche nada cambia de sitio ni de tamaño: solo los colores.
 - **Las cartas, los tableros y el papel de dibujo siguen claros**, un poco más suaves: así se reconocen.
 - **Las 16 festividades** también anochecen. En las tres pequeñas, que no traen disfraz, la mascota azul conserva su gorro de dormir.
 - **El gorro y los disfraces** se quedan puestos mientras bailan. Lo comprueba, cuadro por cuadro, `python3 pruebas/gorros.py`: va después de tocar un gorro, un disfraz, el baile o una fiesta.
-- **La barra de botones de Android** sigue al celular, por eso el manifiesto va sin `theme_color`.
+- **La barra de botones de Android** es azul de noche siempre (`BARRA`, en `construir.py`). Android la copia del manifiesto al instalar y acepta un solo color: no puede cambiar entre el día y la noche, y una clara se vería mal de noche. Quien ya tenía la app instalada la recibe cuando Chrome la actualiza: con la app cerrada, cargando y con wifi. Se puede apurar en `chrome://webapks`.
 - **Las imágenes que se comparten** son siempre las de día.
 
 Después de tocar los estilos: `python3 noche.py`. Si se olvida, `construir.py` no arma la página.
@@ -304,14 +304,29 @@ Todos menos Charadas, Bomba, Palabra prohibida y Lobo se pueden jugar en una sal
 
 ### Reacciones
 
-La carita de la barra de arriba abre ocho reacciones: aplausos, "¡Qué jugada!" y "¡Bien ahí!" para felicitar; risa, "¡Uy, casi!", bostezo y "Pura suerte" para molestar un poquito; y "¡Te toca!", para despertar a quien demora. Cada una es la mascota de quien la manda, con su gesto y su sonido. Va para todos o para una persona, sale un par de segundos sobre la ficha de quien reacciona y no bloquea nada.
+La carita de la barra de arriba abre la bandeja: tres reacciones que son **solo de ese juego**, trece que sirven en cualquiera (cinco para felicitar, siete para molestar un poquito) y "¡Te toca!", para despertar a quien demora. Cada una es una calcomanía con la mascota de quien la manda, su gesto, lo que grita y su sonido. Va para todos o para una persona, sale un par de segundos sobre la ficha de quien reacciona y no bloquea nada. A quien va dirigida le sale más grande y le vibra.
 
-- **No tocan la partida.** Viajan aparte, en un mensaje `re`, y no se guardan. Un celular sin actualizar las ignora.
-- **Límites.** Una cada tres segundos por persona, diez cada dos segundos por sala. En Dibuja y adivina, quien dibuja no puede reaccionar mientras dibuja.
+- **Se pueden repetir.** Al mandar una, el botón de arriba se vuelve esa misma por unos segundos: cada toque la manda otra vez, a la misma persona. Se cuentan (×2, ×3…) y cada una suena un poquito más aguda.
+- **No tocan la partida.** Viajan aparte, en un mensaje `re`, y no se guardan. Un celular sin actualizar ignora las que no conoce.
+- **Límites.** Una cada 1.1 segundos por persona (el servidor acepta hasta una cada 0.7, por si la señal las junta) y diez cada dos segundos por sala. En Dibuja y adivina, quien dibuja no puede reaccionar mientras dibuja.
 - **¡Te toca!** El servidor sabe a quién espera la mesa y desde cuándo (`esperan`, en `servidor/reacciones.js`). Se enciende a los 20 segundos, una llamada por minuto. En el celular de esa persona canta el gallo, vibra y se sacude la pantalla; si lo tenía guardado, la ve al sacarlo. Un juego nuevo no tiene que hacer nada: se usa `quien`, de su motor.
+- **Cada color tiene su voz**: la misma, un poquito más grave o más aguda.
 - **Se pueden callar o apagar** en la misma bandeja, sin tocar los sonidos del juego.
 
-Las mascotas y la bandeja están en `app/reacciones.js`, y sus sonidos en `app/fiesta.js`. Se revisan con `python3 pruebas/reacciones.py` y `node servidor/reacciones-prueba.js`.
+La bandeja y las calcomanías están en `app/reacciones.js`; los dibujos y los sonidos, en `app/gestos.js`; cómo se mueve cada pieza, en `app/gestos.css`; y lo que dicen, en `app/voces.mp3`. Los tres últimos se traen recién al entrar a una sala, y sin internet ya están guardados. Se revisan con `python3 pruebas/reacciones.py`, `python3 pruebas/gestos.py` y `node servidor/reacciones-prueba.js`.
+
+#### Las tres reacciones de cada juego
+
+**Todo juego nuevo que tenga sala trae las suyas, o `construir.py` no deja publicar.** Son tres, solo de ese juego: algo que se diría jugándolo, para celebrar o para molestar con cariño. No sirven las que valdrían en cualquier otro.
+
+1. **El dibujo.** En `SOLO`, en `gestos.js`: `juego: [ [nombre, lo que grita, c => dibujo], … ]`. `c` es el color de quien la manda. Se arma con las piezas de arriba del archivo: la mascota (`M`), los objetos del juego (`O`, los mismos de sus invitaciones) y las figuras. Cada parte que se mueve va dentro de `G("movimiento", …)`. Quieto ya tiene que verse completo.
+2. **El movimiento.** Si ninguno de los que hay en `gestos.css` sirve, se agrega ahí `.gva .g-nombre`.
+3. **El sonido.** En `D`, con la clave `juego1`, `juego2` y `juego3`. Uno propio para cada una, de menos de dos segundos y medio.
+4. **Lo que dice, si dice algo.** Las palabras son una voz de verdad, agudizada y un poquito acelerada, tipo Minion; nunca armadas con sonidos, porque no se entienden. `python3 pruebas/voces.py juego1 "¡La frase!"` la graba y la pasa por un reconocedor de voz; `python3 pruebas/voces.py junta` la suma a `app/voces.mp3`; en `D` se llama con `dice("juego1", segundo)`, y `python3 pruebas/voces.py revisa juego1` comprueba que se entienda con los efectos encima. Lo escrito y lo dicho tienen que coincidir. Si no se entiende, mejor sin palabras y con un sonido más marcado.
+5. **El volumen.** `python3 pruebas/gestos.py --niveles` empareja el de todas y lo anota en `NIV`. Después, sin nada, comprueba que ninguna falle, sature o se parezca demasiado a otra.
+6. **Mirarlas.** `python3 pruebas/gestos.py juego` las dibuja quietas y en tres momentos. Después de mirar la lámina, `python3 pruebas/gestos.py vista juego` lo deja anotado.
+
+El candado revisa que estén las tres, que no griten lo mismo que otra, que tengan sonido, volumen y movimiento, que lo que dicen esté grabado, que el servidor las deje pasar y que alguien las haya mirado. Una reacción general nueva va en `GEN`, en `FEL` o `MOL` (`reacciones.js`) y en `LISTA` (`servidor/reacciones.js`).
 
 ## Estructura
 
@@ -341,7 +356,7 @@ Solo necesita Python 3. El número de versión está al inicio de `construir.py`
 Un juego nuevo no se publica hasta cumplir con todo esto:
 
 1. Las reglas reales del juego, sin inventar ninguna.
-2. Si tiene sala, sus invitaciones (un juego de un solo celular lleva `sinsala: 1` y se salta este punto, el 3 y el 7): su imagen en las tres mesas y su mensaje (`G`, en `app/invita.js`), sus **2 únicas** (`UNI`), y sus 3 objetos y su frase (`OBJ` y `FR`) para las 3 de cada fiesta. Está todo en "Invitaciones para compartir una sala".
+2. Si tiene sala, sus invitaciones (un juego de un solo celular lleva `sinsala: 1` y se salta este punto, el 3, el 7 y el 11): su imagen en las tres mesas y su mensaje (`G`, en `app/invita.js`), sus **2 únicas** (`UNI`), y sus 3 objetos y su frase (`OBJ` y `FR`) para las 3 de cada fiesta. Está todo en "Invitaciones para compartir una sala".
 3. Si tiene sala, su pantalla de carga en `app/espera.js`: su personaje, su escena, sus frases y su sonido.
 4. Su personaje en las imágenes para compartir la app (`EL`, en `app/invita.js`): entra solo en todas y los demás se acomodan. Después se miran las 15 de un día normal y las 48 de fiesta con él adentro. Está en "Imágenes para compartir la app".
 5. Animaciones, sonidos y diseño al nivel de los demás, y la revisión de que nada más se rompió.
@@ -351,8 +366,9 @@ Un juego nuevo no se publica hasta cumplir con todo esto:
 8. Su "Cómo se juega", corto: solo lo propio de ese juego, con cada texto en dos o tres líneas. Lo que comparten todos (salas, turnos, jugar solo, racha, sin internet) vive una sola vez en la guía, `app/guia.js`; ahí mismo se anota en `DE` cuántos juegan y cómo.
 9. Su categoría en el inicio (`CATE`, en `app/inicio.js`), una por lo menos, y los otros nombres con que la gente lo busca (`ALIAS`). "Para jugar solo" y "De a dos" se arman solas con lo que dice `DE`.
 10. Que se vea bien de noche: `python3 noche.py`, y mirar su lámina.
+11. Si tiene sala, sus **3 reacciones únicas**, con dibujo, movimiento y sonido propios (`SOLO` y `D`, en `app/gestos.js`). Está en "Las tres reacciones de cada juego".
 
-`construir.py` comprueba que existan las piezas de los puntos 2, 3, 4, 7, 8 y 9, y que el juego esté anotado en los puntos 6 y 10. Si falta algo, dice qué y no arma la página.
+`construir.py` comprueba que existan las piezas de los puntos 2, 3, 4, 7, 8, 9 y 11, y que el juego esté anotado como visto en los puntos 6, 10 y 11. Si falta algo, dice qué y no arma la página.
 
 ### Cómo se mira un juego de noche
 

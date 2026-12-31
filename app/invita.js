@@ -211,6 +211,7 @@ window.TTINV = K => {
   const lienzo = (j, cod, n, f) => pinta(() => { const g = { b: BLUE, ...G[j] }; [g.a, g.b2] = g.col || [RJ[j].bg, mezcla(RJ[j].bg, .11)]; if (f) una(j, n, f).d(cod, j, f); else if (n < MESA.length) MESA[n].d(g, j, cod); else una(j, n).d(cod, g, j); });
   const archivo = async L => { const c = await L; return new Promise((si, no) => c.toBlob(b => b ? si(new File([b], "te-toca.png", { type: "image/png" })) : no(new Error("sin imagen")), "image/png")); };
   return {
+    obj: (j, i) => window.TTCONV ? (CO().OBJ[j] || [])[i] : null, // los objetos de cada juego, para las reacciones
     cuantas: f => window.TTCONV && !f ? MESA.length + 2 : 3, juegos: Object.keys(G), lienzo, foto: (j, cod, n, f) => archivo(lienzo(j, cod, n, f)),
     // El mensaje combina con la imagen que salió. Los asteriscos son las negritas de WhatsApp
     texto: (j, cod, n, f) => { const q = f || n >= MESA.length ? una(j, n, f) : { t: MESA[n].t, di: G[j].di }; return `*${dice(q.t, f)} Vamos a jugar ${RJ[j].n}*\n${dice(q.di, f)}\n\n*Sala ${cod}*\nToca el link y entra, sin instalar nada:`; },

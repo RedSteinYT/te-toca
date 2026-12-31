@@ -1,6 +1,6 @@
 # Arma la página web (carpeta docs) a partir de app/: agrega configuración, instalación y copia sin conexión.
 import os,re,shutil,hashlib,json,sys,datetime,glob
-NUM='2.6.0' # número de versión: se sube a mano cuando hay algo grande
+NUM='2.7.0' # número de versión: se sube a mano cuando hay algo grande
 # ---------- Protocolo: ningún juego se publica incompleto ----------
 # Con sala: su invitación (imagen en las tres mesas y mensaje) y su pantalla de "Conectando". Todos: su personaje en las imágenes de compartir la app
 def protocolo(d='app'):
@@ -175,7 +175,23 @@ def comparte(todos,fes,d='app',raiz='.'):
         x=sorted(set(todos)-set(V.get(k,[])))
         if x: F.append(f'falta mirar las imágenes para compartir la app de {k}{" con "+", ".join(x) if len(x)<len(todos) else ""} (python3 pruebas/invita_app.py {k}, y ver pruebas/fotos/comparte_{k}.png)')
     return F
-_c,_t,_f=protocolo(); _r,_g=rachas(); _f+=_g; _d,_g=fiestas(); _f+=_g; _f+=vistas(_t)+denoche(_t)+convites(_c,_d)+comparte(_t,_d)
+# ---------- Reacciones de las salas ----------
+# Todo juego con sala trae sus 3 reacciones únicas, además de las generales: dibujo, grito y sonido propios. Está en el README, en "Las tres reacciones de cada juego"
+def gestos(con,d='app',raiz='.'):
+    L=lambda f:open(f,encoding='utf-8').read(); S,R,A,V=L(d+'/gestos.js'),L(d+'/reacciones.js'),L(d+'/app.css'),L(raiz+'/servidor/reacciones.js'); C=L(d+'/gestos.css'); F=[]
+    i=S.index('    const GEN = {'); j=S.index('    const SOLO = {',i); gen=re.findall(r'^      (\w+): \["([^"]+)", "([^"]+)", c => ',S[i:j],re.M); t=S[j:S.index('\n    };',j)]; p=[(m[1],m.start()) for m in re.finditer(r'^      (\w+): \[$',t,re.M)]
+    solo={k:re.findall(r'^        \["([^"]+)", "([^"]+)", c => (.*)$',t[a:b],re.M) for (k,a),(_,b) in zip(p,p[1:]+[('',len(t))])}; z=S[S.index('  sonidos(P) {'):]; son=set(re.findall(r'(?:^      |[,;] )(\w+): \(\) =>',z,re.M)); niv=set(re.findall(r'(\w+): [\d.]+',z[z.index('const NIV = {'):])); vie=set(re.findall(r'(\w+): "',re.search(r'GES = \{([^}]*)\}',L(d+'/fiesta.js'))[1]))
+    F+=[f'{k}: tiene {len(solo.get(k,[]))} de sus 3 reacciones únicas (SOLO en gestos.js)' for k in sorted(con) if len(solo.get(k,[]))!=3]+[f'{k}: tiene reacciones y no es un juego con sala' for k in sorted(set(solo)-set(con))]
+    F+=[f'{k}{n}: falta su sonido (D en gestos.js)' for k in sorted(solo) for n in(1,2,3) if f'{k}{n}' not in son]+[f'{k}: falta su sonido' for k,_,_ in gen if k not in son|vie]+[f'{k}: falta medir su volumen (python3 pruebas/gestos.py --niveles)' for k in sorted(son-niv)]
+    todas=[(k,g) for k,_,g in gen]+[(f'{k}{n}',x[1]) for k,l in solo.items() for n,x in enumerate(l,1)]; F+=[f'{k}: grita lo mismo que otra reacción ({g})' for i,(k,g) in enumerate(todas) if g in [y for _,y in todas[:i]]]
+    li=lambda t,n:re.findall(r'"(\w+)"',re.search(n+r' = \[([^\]]*)\]',t)[1]); ap=li(R,'FEL')+li(R,'MOL')+['toca']; F+=[f'{k}: está dibujada y no sale en la bandeja (FEL o MOL en reacciones.js)' for k,_,_ in gen if k not in ap]+[f'{k}: sale en la bandeja y no tiene dibujo (GEN en gestos.js)' for k in ap if k not in [x[0] for x in gen]]+[f'{k}: el servidor no la deja pasar (LISTA en servidor/reacciones.js)' for k in ap+li(R,'SUYAS') if k not in li(V,'LISTA')]
+    vo=set(re.findall(r'(\w+): \[',re.search(r'const VOCES = \{(.*)\};',z)[1])); F+=[f'{k}: dice una frase que no está grabada (python3 pruebas/voces.py {k} "la frase", y después junta)' for k in sorted(set(re.findall(r'dice\("(\w+)"',z))-vo)]+([] if os.path.exists(d+'/voces.mp3') else ['falta app/voces.mp3 (python3 pruebas/voces.py junta)'])
+    us=set(re.findall(r'G\("(\w+)"',S[:S.index('  sonidos(P) {')]))|set(re.findall(r'ga g-(\w+)',S))|set(re.findall(r'cl: "(\w+)"',S)); F+=[f'.g-{k}: gestos.js la usa y no se mueve (gestos.css)' for k in sorted(us) if f'.gva .g-{k}{{' not in C]
+    kf=re.findall(r'@keyframes ([\w-]+)',C); F+=[f'{k}: gestos.css repite el nombre de una animación' for k in sorted({k for k in kf if kf.count(k)>1 or f'@keyframes {k}{{' in A})]
+    if len(gen)<13 or len(solo)<40 or len(son)<120: F.append(f'no pude leer las reacciones: {len(gen)} generales, {len(solo)} juegos, {len(son)} sonidos')
+    f=raiz+'/pruebas/gestos_vistos.json'; V=json.load(open(f,encoding='utf-8')) if os.path.exists(f) else []
+    return F+[f'{k}: falta mirar sus reacciones (python3 pruebas/gestos.py {k}, y ver pruebas/fotos/gestos_{k}.png)' for k in sorted(set(con)|{'generales'}) if k not in V]
+_c,_t,_f=protocolo(); _r,_g=rachas(); _f+=_g; _d,_g=fiestas(); _f+=_g; _f+=vistas(_t)+denoche(_t)+convites(_c,_d)+comparte(_t,_d)+gestos(_c)
 if _f: sys.exit('NO SE PUBLICA. Protocolo incompleto:\n  '+'\n  '.join(_f))
 print(f'protocolo completo: {len(_t)} juegos, {len(_c)} con sala, {len(_r)} con racha, {len(_d)} festividades')
 AVI=os.environ.get('TT_AVISOS','https://te-toca-avisos.netlify.app') # quién envía la notificación del reto del día (carpeta avisos)
@@ -185,8 +201,10 @@ shutil.rmtree(D,ignore_errors=True); shutil.copytree('app',D); shutil.copytree('
 open(D+'/config.js','w').write(f'window.TT_SALAS = "{SALAS}"; window.TT_PAGINA = "{PAG}"; window.TT_AVISOS = "{AVI}"; window.TT_WEB = true; window.TT_VER = "{VER}"; window.TT_NUM = "{NUM}";\n')
 h=open(D+'/index.html').read(); h=h.replace('<link rel="stylesheet" href="app.css">','<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="iconos/180.png">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Te Toca">\n<meta name="description" content="Muchos juegos para reuniones familiares, con o sin internet.">\n<meta property="og:title" content="Te Toca"><meta property="og:description" content="Muchos juegos para reuniones familiares, con o sin internet."><meta property="og:image" content="'+PAG+'iconos/vista.png">\n<link rel="stylesheet" href="app.css">')
 import re; h=re.sub(r'<link rel="icon"[^>]*>','<link rel="icon" href="iconos/192.png">',h); h=re.sub(r'<meta name="claude:search"[^>]*>\n','',h); open(D+'/index.html','w').write(h)
-# Sin theme_color a propósito: Android pinta con él la barra de botones de abajo y la dejaba verde también de noche. Sin él, la barra sigue al celular
-json.dump(dict(name="Te Toca",short_name="Te Toca",description="Juegos para reuniones familiares",lang="es",start_url="./",scope="./",display="standalone",categories=["games"],background_color="#8FE3C4",icons=[dict(src="iconos/192.png",sizes="192x192",type="image/png"),dict(src="iconos/512.png",sizes="512x512",type="image/png"),dict(src="iconos/512m.png",sizes="512x512",type="image/png",purpose="maskable")],screenshots=[dict(src=f"iconos/foto-{i}.webp",sizes="1080x2160",type="image/webp",form_factor="narrow",label=t) for i,t in enumerate(("Muchos juegos para la familia","Misterio en la mansión","La Burra","Ludo"),1)]),open(D+'/manifest.webmanifest','w'),ensure_ascii=False,indent=1)
+# theme_color es la barra de botones de Android, abajo. Android la copia al instalar (o al actualizar la app instalada) y acepta un solo color, que no cambia de día a noche ni mientras se juega: ni la página ni su meta theme-color la tocan, esa es solo la de arriba.
+# Por eso es el azul de la noche: verde se veía mal de noche; sin color, la pinta Chrome a su manera (según la versión, negra siempre o como el tema del celular, aunque Te Toca esté en otro). Un Chrome que ya entienda color_scheme_dark usa ese de noche
+BARRA='#0E1440'
+json.dump(dict(name="Te Toca",short_name="Te Toca",description="Juegos para reuniones familiares",lang="es",start_url="./",scope="./",display="standalone",categories=["games"],background_color="#8FE3C4",theme_color=BARRA,color_scheme_dark=dict(theme_color=BARRA,background_color=BARRA),icons=[dict(src="iconos/192.png",sizes="192x192",type="image/png"),dict(src="iconos/512.png",sizes="512x512",type="image/png"),dict(src="iconos/512m.png",sizes="512x512",type="image/png",purpose="maskable")],screenshots=[dict(src=f"iconos/foto-{i}.webp",sizes="1080x2160",type="image/webp",form_factor="narrow",label=t) for i,t in enumerate(("Muchos juegos para la familia","Misterio en la mansión","La Burra","Ludo"),1)]),open(D+'/manifest.webmanifest','w'),ensure_ascii=False,indent=1)
 open(D+'/.nojekyll','w').close()
 F=sorted(os.path.relpath(os.path.join(r,f),D) for r,_,fs in os.walk(D) for f in fs if f not in('sw.js','.nojekyll') and not f.startswith('foto-') and not r.endswith('/aviso')) # las fotos de instalar y los dibujos de las notificaciones solo se usan con internet: no se guardan
 v=hashlib.sha256(b''.join(open(D+'/'+f,'rb').read() for f in F)).hexdigest()[:12]

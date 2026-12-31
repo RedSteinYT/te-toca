@@ -1,7 +1,8 @@
 // Reacciones de las salas: pasan de un celular a los demás sin tocar la partida ni guardarse.
 // También lleva la cuenta de a quién espera la mesa y desde cuándo: solo se puede despertar a quien de verdad demora.
 const PK = require("./poker-motor"), MO = require("./motores");
-const LISTA = ["aplauso", "jugadon", "bien", "risa", "casi", "bostezo", "suerte", "toca"], CADA = 2600, DEMORA = 20000, LLAMA = 58000, TOPE = 10; // cada cuánto puede reaccionar alguien, cuándo se le puede despertar, cada cuánto se puede llamar, y cuántas caben en la sala cada 2 segundos
+const LISTA = ["aplauso", "jugadon", "bien", "crack", "cinco", "risa", "casi", "bostezo", "suerte", "canchita", "violin", "miedo", "x1", "x2", "x3", "toca"]; // x1, x2 y x3 son las tres propias del juego de la sala: cada celular sabe cuáles son (gestos.js)
+const CADA = 700, DEMORA = 20000, LLAMA = 58000, TOPE = 10; // cada cuánto puede reaccionar alguien (el celular espera un poco más: 1.1 s), cuándo se le puede despertar, cada cuánto se puede llamar, y cuántas caben en la sala cada 2 segundos
 const D = new WeakMap(), de = s => { let d = D.get(s); if (!d) D.set(s, d = { esp: new Map(), ult: new Map(), lla: new Map(), ven: [] }); return d; };
 
 // A quién espera la mesa ahora mismo. Quien no tiene señal no cuenta: por esa persona juega la app

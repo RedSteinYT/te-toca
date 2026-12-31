@@ -2052,5 +2052,5 @@ const HO = (x, y, r) => `<path transform="translate(${x} ${y}) rotate(${r})" d="
       tsal("¡Vino sin pasas!", 540, 100, cabe("¡Vino sin pasas!", 140, 950), "#fff", { b: INK, s: INK, g: 35 }); pieA("Y relleno de puros juegos");
     } }
   ];
-  return { UNI, FES, APPX, FAPP };
+  return { UNI, FES, APPX, FAPP, OBJ };
 };

@@ -10,6 +10,11 @@
   "games"
  ],
  "background_color": "#8FE3C4",
+ "theme_color": "#0E1440",
+ "color_scheme_dark": {
+  "theme_color": "#0E1440",
+  "background_color": "#0E1440"
+ },
  "icons": [
   {
    "src": "iconos/192.png",
