@@ -205,5 +205,138 @@
     ver: g => ({ ...g })
   };
 
-  Object.assign(M0, { cajas, agua, minas, fusion, simon }); Object.assign(M0.U, { cj, ag, ABC, bm, fu });
+  /* ================= Muros ================= */
+  // Nueve por nueve, contadas por filas de 0 a 80. Cada muro va en uno de los 64 cruces: 1 echado, 2 parado. Mide dos casillas, así que tapa dos pasos
+  const mu = (() => {
+    const META = [i => i < 9, i => i % 9 === 8, i => i > 71, i => i % 9 === 0], SALE = [76, 36, 4, 44], D4 = [[-1, 0], [0, 1], [1, 0], [0, -1]]; // los cuatro lados, en el sentido del reloj: abajo, izquierda, arriba, derecha
+    const libre = (m, y, x, d) => { // ¿se puede cruzar de esa casilla hacia ese lado?
+      const [a, b] = D4[d], Y = y + a, X = x + b; if (Y < 0 || Y > 8 || X < 0 || X > 8) return false; const p = Math.min(y, Y), q = Math.min(x, X);
+      return a ? !(x < 8 && m[p * 8 + x] === 1 || x > 0 && m[p * 8 + x - 1] === 1) : !(y < 8 && m[y * 8 + q] === 2 || y > 0 && m[(y - 1) * 8 + q] === 2);
+    };
+    const pasos = (m, k) => { const L = Array(81).fill(99), C = []; for (let i = 0; i < 81; i++) if (META[k](i)) { L[i] = 0; C.push(i); } for (let q = 0; q < C.length; q++) { const i = C[q], y = i / 9 | 0, x = i % 9; for (let d = 0; d < 4; d++) if (libre(m, y, x, d)) { const j = i + D4[d][0] * 9 + D4[d][1]; if (L[j] > 98) { L[j] = L[i] + 1; C.push(j); } } } return L; }; // cuánto le falta a cada casilla para llegar a esa meta
+    // Un paso al lado; si ahí hay alguien, se salta por encima; si detrás hay un muro o el borde, se pasa por su costado
+    const movs = (m, i, O) => { const y = i / 9 | 0, x = i % 9, r = []; for (let d = 0; d < 4; d++) { if (!libre(m, y, x, d)) continue; const Y = y + D4[d][0], X = x + D4[d][1], j = Y * 9 + X; if (!O.includes(j)) { r.push(j); continue; } if (libre(m, Y, X, d)) { const k = j + D4[d][0] * 9 + D4[d][1]; if (!O.includes(k)) r.push(k); continue; } for (const e of [(d + 1) % 4, (d + 3) % 4]) if (libre(m, Y, X, e)) { const k = j + D4[e][0] * 9 + D4[e][1]; if (!O.includes(k)) r.push(k); } } return [...new Set(r)]; };
+    const cabe = (m, i, o) => { if (m[i]) return false; const y = i / 8 | 0, x = i % 8; return o === 1 ? !(x > 0 && m[i - 1] === 1 || x < 7 && m[i + 1] === 1) : !(y > 0 && m[i - 8] === 2 || y < 7 && m[i + 8] === 2); };
+    const vale = (m, i, o, G) => { if (!cabe(m, i, o)) return "mucruza"; const q = m.slice(); q[i] = o; return G.every(([k, p]) => pasos(q, k)[p] < 99) ? "" : "muencierra"; }; // G: [lado, casilla] de cada quien. A nadie se lo puede encerrar
+    // Los muros que de verdad estorban: los que cortan el camino corto del rival
+    const estorba = (m, k, p, L) => { const r = new Set(); let i = p; for (let n = 0; n < 7 && L[i]; n++) { const y = i / 9 | 0, x = i % 9; let j = -1; for (let d = 0; d < 4; d++) if (libre(m, y, x, d)) { const z = i + D4[d][0] * 9 + D4[d][1]; if (L[z] < L[i]) { j = z; if (d % 2) { const q = Math.min(x, z % 9); if (y < 8) r.add((y * 8 + q) * 4 + 2); if (y > 0) r.add(((y - 1) * 8 + q) * 4 + 2); } else { const q = Math.min(y, z / 9 | 0); if (x < 8) r.add((q * 8 + x) * 4 + 1); if (x > 0) r.add((q * 8 + x - 1) * 4 + 1); } } } if (j < 0) break; i = j; } return [...r].map(q => [q >> 2, q & 3]); };
+    return { META, SALE, D4, libre, pasos, movs, cabe, vale, estorba };
+  })();
+  const muros = { ...dos, max: 4, cupo: n => n === 3 ? 2 : Math.min(n, 4), // se juega de a dos o de a cuatro
+    crear(ids, cfg, az) { const n = ids.length, S = n === 2 ? [0, 2] : [0, 1, 2, 3], g = { orden: [...ids], k: Object.fromEntries(ids.map((i, q) => [i, S[q]])), p: Object.fromEntries(ids.map((i, q) => [i, mu.SALE[S[q]]])), w: Object.fromEntries(ids.map(i => [i, n === 2 ? 10 : 5])), m: Array(64).fill(0), d: Array(64).fill(null), turno: uno(ids, az), ult: null, fin: null }; ev(g, "abre", g.turno); return g; },
+    otros: (g, id) => g.orden.filter(i => i !== id).map(i => g.p[i]), movs(g, id) { return mu.movs(g.m, g.p[id], this.otros(g, id)); }, G: g => g.orden.map(i => [g.k[i], g.p[i]]), pone: (g, id, i, o) => g.w[id] ? mu.vale(g.m, i, o, muros.G(g)) : "sinmuros",
+    pasa(g, id) { g.turno = sig(g.orden, id); for (let q = 0; q < g.orden.length && !g.w[g.turno] && !this.movs(g, g.turno).length; q++) g.turno = sig(g.orden, g.turno); }, // quien no puede ni moverse ni poner un muro, pasa
+    mover(g, id, x) {
+      if (g.fin) return "tarde"; if (x.a === "rendir") return g.orden.length > 2 ? "mal" : this.rinde(g, id); if (g.turno !== id) return "noturno"; const i = x.i; if (!Number.isInteger(i)) return "mal";
+      if (x.a === "va") { if (!this.movs(g, id).includes(i)) return "nollega"; const de = g.p[id]; g.p = { ...g.p, [id]: i }; g.ult = null; ev(g, "va", id, { de, i }); if (mu.META[g.k[id]](i)) { g.fin = { g: [id], k: "llego" }; g.turno = null; } else this.pasa(g, id); return; }
+      if (x.a !== "muro" || i < 0 || i > 63 || x.o !== 1 && x.o !== 2) return "mal"; const e = this.pone(g, id, i, x.o); if (e) return e; g.m = g.m.slice(); g.m[i] = x.o; g.d = g.d.slice(); g.d[i] = g.k[id]; g.w = { ...g.w, [id]: g.w[id] - 1 }; g.ult = i; ev(g, "muro", id, { i, o: x.o }); this.pasa(g, id);
+    },
+    piensa(g, id, niv, az) {
+      const az1 = L => L[az(L.length)], k = g.k[id], T = [...g.orden.slice(g.orden.indexOf(id)), ...g.orden.slice(0, g.orden.indexOf(id))], K0 = T.map(i => g.k[i]), P0 = T.map(i => g.p[i]), W0 = T.map(i => g.w[i]), n = T.length;
+      const jug = (m, P, W, q) => { const L = mu.pasos(m, K0[q]), M = mu.movs(m, P[q], P.filter((_, z) => z !== q)).sort((a, b) => L[a] - L[b]), r = M.slice(0, 3).map(i => ["va", i]); if (W[q]) { let R = -1, b = 99; for (let z = 0; z < n; z++) if (z !== q) { const d = mu.pasos(m, K0[z])[P[z]]; if (d < b) { b = d; R = z; } } for (const [i, o] of mu.estorba(m, K0[R], P[R], mu.pasos(m, K0[R]))) if (mu.cabe(m, i, o)) r.push(["muro", i, o]); } return r; };
+      const haz = (m, P, W, q, j) => { if (j[0] === "va") { const p = P.slice(); p[q] = j[1]; return [m, p, W]; } const M = m.slice(); M[j[1]] = j[2]; for (let z = 0; z < n; z++) if (mu.pasos(M, K0[z])[P[z]] > 98) return null; const w = W.slice(); w[q]--; return [M, P, w]; };
+      const nota = (m, P, W, q) => { const D = P.map((p, z) => mu.pasos(m, K0[z])[p]); if (n === 2) return (D[1 - q] - D[q]) * 10 + (W[q] - W[1 - q]) * 3; let b = 99, s = 0; D.forEach((d, z) => { if (z !== q) { b = Math.min(b, d); s += d; } }); return b * 9 + s - D[q] * 12 + W[q] * 3; };
+      if (niv < 2 && az(10) < 3) { const L = this.movs(g, id); if (L.length) return ["va", az1(L)]; }
+      const fin = Date.now() + 320, CORTA = {}, bus = (m, P, W, q, h, al, be) => { if (Date.now() > fin) throw CORTA; for (let z = 0; z < n; z++) if (mu.META[K0[z]](P[z])) return z === q ? 900 + h : -900 - h; if (!h) return nota(m, P, W, q) + 5; let v = -1e9; for (const j of jug(m, P, W, q)) { const s = haz(m, P, W, q, j); if (!s) continue; const r = -bus(...s, 1 - q, h - 1, -be, -al); if (r > v) v = r; if (v > al) al = v; if (al >= be) break; } return v < -1e8 ? nota(m, P, W, q) : v; };
+      const gana = j => j[0] === "va" && mu.META[k](j[1]); let V = []; for (const j of jug(g.m, P0, W0, 0)) { const s = haz(g.m, P0, W0, 0, j); if (s) V.push([j, gana(j) ? 1e6 : nota(...s, 0) - (j[0] === "muro" ? 4 : 0) + az(niv > 2 ? 2 : 5), s]); }
+      if (!V.length) { const q = this.movs(g, id); return q.length ? ["va", az1(q)] : null; } if (niv < 2) V.forEach(q => q[1] += q[1] > 1e5 ? 0 : az(24) - (q[0][0] === "muro" ? 8 : 0));
+      if (n === 2 && niv > 2 && !V.some(q => q[1] > 1e5)) try { for (let h = 1; h < 6; h++) { V.sort((a, b) => b[1] - a[1]); let al = -1e9; const N = []; for (const [j, , s] of V) { const r = -bus(...s, 1, h, -1e9, -al + 1); N.push([j, r, s]); if (r > al) al = r; } V = N; } } catch (e) { if (e !== CORTA) throw e; } // piensa cada vez más hondo mientras le alcance el tiempo
+      const b = Math.max(...V.map(q => q[1])); return az1(V.filter(q => q[1] === b).map(q => q[0]));
+    },
+    solo(g, id, az, niv = 2) { const j = this.piensa(g, id, niv, az); if (!j) { this.pasa(g, id); ev(g, "sale", null); return; } return this.mover(g, id, { a: j[0], i: j[1], o: j[2] }, az); },
+    salir(g, id) { if (g.orden.length < 3) return dos.salir(g, id); const t = g.turno === id; g.orden = quita(g.orden, id); if (t) g.turno = null; ev(g, "sale", id); if (t) { const L = Object.keys(g.k), q = L.indexOf(String(id)); g.turno = g.orden.find(i => L.indexOf(String(i)) > q) || g.orden[0]; } },
+    ver(g, id) { const t = g.turno; return { ...g, movs: t != null && !g.fin ? this.movs(g, t) : [], fa: Object.fromEntries(g.orden.map(i => [i, mu.pasos(g.m, g.k[i])[g.p[i]]])) }; }
+  };
+
+  /* ================= Subasta ================= */
+  // Un solo celular en la mesa. Se ofrece en voz alta cuántas cosas de un tema puede decir cada quien; cuando nadie sube, "¡Dilas!", y a contar contra el reloj
+  const subasta = { ...base, min: 2, max: 10, abierto: true, cfg: { me: 3, s: 30 }, ops: { me: [3, 5, 7], s: [20, 30, 45] },
+    crear(ids, cfg, az, da) { const g = { orden: [...ids], pts: Object.fromEntries(ids.map(i => [i, 0])), me: cfg.me || 3, s: cfg.s || 30, T: da && da.length ? [...da] : ["Frutas"], q: -1, ro: 0, fin: null }; this.ronda(g); return g; },
+    ronda(g) { g.ro++; g.q = (g.q + 1) % g.T.length; g.of = 0; g.de = g.ant = g.ret = null; g.van = 0; g.gan = null; g.fase = "puja"; ev(g, "tema", null, { ro: g.ro }); },
+    quien: g => g.fin ? [] : [g.orden[0]], clave: g => `${g.ro}${g.fase}`, auto: g => !g.fin && g.fase === "dilas" ? g.s * 1000 : 0, tic(g) { this.cierra(g, false, 1); },
+    cierra(g, ok, t) { g.ok = ok; g.gan = ok ? g.de : g.ret; g.pts[g.gan]++; g.fase = "res"; ev(g, "res", g.gan, { ok: ok ? 1 : 0, t: t ? 1 : 0 }); },
+    mover(g, id, x) {
+      if (g.fin) return "tarde"; const n = x.n, si = i => g.orden.includes(i);
+      if (x.a === "tema") { if (g.fase !== "puja" || g.de != null) return "tarde"; g.q = (g.q + 1) % g.T.length; return void ev(g, "tema", null, { otro: 1 }); }
+      if (x.a === "puja") { if (g.fase !== "puja") return "tarde"; if (!si(x.i) || !Number.isInteger(n) || n < 1 || n > 60) return "mal"; if (x.i !== g.de) { if (n <= g.of) return "subamas"; g.ant = g.de; g.de = x.i; } else if (n === g.of) return "mal"; g.of = n; return void ev(g, "puja", x.i, { q: n }); } // quien va ganando puede corregir su número
+      if (x.a === "dilas") { if (g.fase !== "puja" || g.de == null) return "sinoferta"; const r = g.orden.length === 2 ? g.orden.find(i => i !== g.de) : x.r; if (!si(r) || r === g.de) return "mal"; g.ret = r; g.fase = "dilas"; g.van = 0; return void ev(g, "dilas", g.de, { r }); }
+      if (x.a === "van") { if (g.fase !== "dilas") return "tarde"; if (x.d !== 1 && x.d !== -1 || g.van + x.d < 0) return "mal"; g.van += x.d; ev(g, "van", g.de, { q: g.van, d: x.d }); if (g.van >= g.of) this.cierra(g, true); return; }
+      if (x.a === "nopudo") { if (g.fase !== "dilas") return "tarde"; return void this.cierra(g, false); }
+      if (x.a === "seguir") { if (g.fase !== "res") return "tarde"; const m = Math.max(...g.orden.map(i => g.pts[i])); if (m >= g.me) { g.fin = { g: g.orden.filter(i => g.pts[i] === m), k: "" }; return void ev(g, "acaba", null); } return void this.ronda(g); } return "mal";
+    },
+    solo() {}, salir() {}, ver: g => ({ ...g, T: undefined, te: g.T[g.q] })
+  };
+
+  /* ================= Dos verdades y una mentira ================= */
+  // En sala escriben todos a la vez y después se pasa de uno en uno. Con un celular se cuentan en voz alta y solo se marca, a escondidas, cuál es la mentira
+  const verdades = { ...base, min: 2, max: 10, tapado: 1, cfg: { m: "sala", v: 1 }, ops: { v: [1, 2] },
+    crear(ids, cfg, az) { const m = cfg && cfg.m || "sala", q = az(ids.length), g = { m, orden: [...ids], fila: [...ids.slice(q), ...ids.slice(0, q)], v: cfg && cfg.v || 1, ci: 0, ro: 0, h: {}, ya: {}, pts: Object.fromEntries(ids.map(i => [i, 0])), vo: {}, pon: null, turno: null, fin: null }; this.ciclo(g); return g; },
+    tapa: g => g.fase === "marca" || g.fase === "vota", ciclo(g) { g.ci++; g.h = {}; g.ya = {}; if (g.m === "sala") { g.fase = "escribe"; ev(g, "escribe", null, { ci: g.ci }); } else { g.cola = [...g.fila]; this.otro(g); } },
+    tot: g => g.m === "sala" && g.fase === "escribe" ? null : g.ro + g.cola.length + (g.v - g.ci) * g.fila.length,
+    otro(g) { // le toca al siguiente que tenga algo que contar
+      const p = g.cola.shift(); if (p == null) return g.ci < g.v && g.orden.length > 1 ? this.ciclo(g) : this.acaba(g); g.pon = p; g.vo = {}; g.gan = null; g.ro++; if (g.m === "sala") { g.fase = "vota"; g.turno = null; ev(g, "cuenta", p); } else { g.fase = "marca"; g.turno = p; ev(g, "marca", p); }
+    },
+    acaba(g) { const m = Math.max(...g.orden.map(i => g.pts[i])), w = g.orden.filter(i => g.pts[i] === m); g.fin = { g: w.length === g.orden.length ? [] : w, k: "" }; g.turno = null; ev(g, "acaba", null); },
+    adi: g => g.orden.filter(i => i !== g.pon), faltan: g => g.fase === "escribe" ? g.orden.filter(i => !g.ya[i]) : g.fase === "vota" ? verdades.adi(g).filter(i => g.vo[i] == null) : [],
+    quien(g) { return g.fin ? [] : g.fase === "marca" ? [g.pon] : g.fase === "res" ? g.m === "sala" ? [] : [g.pon] : this.faltan(g); }, clave: g => `${g.ci}${g.ro}${g.fase}`, auto: g => g.fin || g.m !== "sala" ? 0 : { escribe: 180000, vota: 45000, res: 14000 }[g.fase] || 0, largo: () => true,
+    tic(g) { if (g.fase === "escribe") this.arranca(g); else if (g.fase === "vota") this.cierra(g, 1); else this.otro(g); },
+    arranca(g) { g.cola = g.fila.filter(i => g.h[i] && g.orden.includes(i)); if (!g.cola.length) return this.acaba(g); this.otro(g); },
+    cierra(g, t) { const me = g.m === "sala" ? g.h[g.pon].me : g.me, A = this.adi(g).filter(i => g.vo[i] != null), gan = {}; for (const i of A) if (g.vo[i] === me) gan[i] = 1; const c = A.filter(i => g.vo[i] !== me).length; if (c && g.orden.includes(g.pon)) gan[g.pon] = c; for (const i in gan) g.pts[i] += gan[i]; g.gan = gan; g.fase = "res"; g.turno = g.m === "sala" ? null : g.pon; ev(g, "res", g.pon, { me, c, t: t ? 1 : 0 }); },
+    mover(g, id, x, az) {
+      if (g.fin) return "tarde"; if (!g.orden.includes(id)) return "miras"; if (x.a === "seguir") return g.fase !== "res" ? "tarde" : void this.otro(g);
+      if (x.a === "pone") { if (g.fase !== "escribe") return "tarde"; if (g.ya[id]) return "yalisto"; if (!Array.isArray(x.f) || x.f.length !== 3 || x.f.some(t => typeof t !== "string" || t.length > 120)) return "mal"; const F = x.f.map(t => ag.limpia(t).slice(0, 80)); if (F.some(t => t.length < 3)) return "vdfalta"; if (new Set(F.map(ag.llano)).size < 3) return "vdigual"; const o = mez([0, 1, 2], az); g.h[id] = { f: o.map(i => F[i]), me: o.indexOf(2) }; g.ya[id] = 1; ev(g, "pone", id); if (!this.faltan(g).length) this.arranca(g); return; }
+      if (x.a === "paso") { if (g.fase !== "escribe") return "tarde"; if (g.ya[id]) return "yalisto"; g.ya[id] = 1; ev(g, "pone", id, { no: 1 }); if (!this.faltan(g).length) this.arranca(g); return; }
+      if (![0, 1, 2].includes(x.i)) return "mal"; if (x.a === "marca") { if (g.fase !== "marca" || g.pon !== id) return "noturno"; g.me = x.i; g.fase = "vota"; g.turno = this.adi(g)[0]; return void ev(g, "lista", id); }
+      if (x.a !== "vota") return "mal"; if (g.fase !== "vota") return "tarde"; if (id === g.pon) return "noturno"; if (g.vo[id] != null) return "yalisto"; if (g.m === "pasa" && g.turno !== id) return "noturno"; g.vo[id] = x.i; ev(g, "vota", id); const F = this.faltan(g); if (!F.length) this.cierra(g); else if (g.m === "pasa") g.turno = F[0];
+    },
+    solo(g, id, az) { return this.mover(g, id, g.fase === "escribe" ? { a: "paso" } : g.fase === "marca" ? { a: "marca", i: az(3) } : g.fase === "vota" ? { a: "vota", i: az(3) } : { a: "seguir" }, az); },
+    salir(g, id) {
+      const p = g.pon === id; g.orden = quita(g.orden, id); g.fila = quita(g.fila, id); if (g.cola) g.cola = quita(g.cola, id); delete g.h[id]; delete g.vo[id]; ev(g, "sale", id); if (g.orden.length < 2) { g.fin = { g: [...g.orden], k: "sale" }; g.turno = null; return; }
+      if (g.fase === "escribe") { if (!this.faltan(g).length) this.arranca(g); } else if (p && g.fase !== "res") this.otro(g); else if (g.fase === "vota") { const F = this.faltan(g); if (!F.length) this.cierra(g); else if (g.m === "pasa") g.turno = F[0]; }
+    },
+    ver(g, id) { const r = g.fase === "res" || g.fin, H = g.m === "sala" && g.fase !== "escribe" && g.pon != null && g.h[g.pon]; return { m: g.m, orden: g.orden, fase: g.fase, ci: g.ci, v: g.v, ro: g.ro, tot: g.fin ? g.ro : this.tot(g), pon: g.pon, turno: g.turno, pts: g.pts, fin: g.fin, ev: g.ev.k === "vota" && g.ev.id !== id ? { ...g.ev } : g.ev, f: H ? H.f : null, me: r && g.ev.k !== "acaba" || g.pon === id && g.fase !== "escribe" && g.fase !== "marca" ? H ? H.me : g.me : null, gan: r ? g.gan || {} : null, vo: r ? g.vo : id in g.vo ? { [id]: g.vo[id] } : {}, faltan: g.fin ? [] : this.faltan(g), mia: g.fase === "escribe" && g.h[id] ? g.h[id] : null, listo: !!g.ya[id] }; }
+  };
+
+  /* ================= Tutti Frutti ================= */
+  // Una letra y seis categorías. En sala escriben todos a la vez y el primero que llena todo grita ¡Stop!; con un celular se juega en papel y la app gira la letra, toma el tiempo y suma
+  const tf = {
+    LET: [..."ABCDEFGHIJLMNOPRSTUV"], CLA: ["Nombre", "Apellido", "Animal", "País o ciudad", "Comida", "Cosa"],
+    DIV: ["Algo de la refri", "Excusa para llegar tarde", "Nombre para un perro", "Algo que llevas a la playa", "Alguien famoso", "Algo que huele feo", "Regalo que nadie quiere", "Canción", "Película o serie", "Algo que da miedo", "Algo del colegio", "Algo que se rompe fácil", "Algo que vuela", "Algo redondo", "Algo del mercado", "Apodo", "Profesión", "Deporte o juego", "Marca", "Parte del cuerpo", "Ropa", "Algo de la mochila", "Dulce o postre", "Algo que hace ruido", "Algo de la cocina", "Algo que se pierde siempre", "Algo que crece", "Personaje de dibujos", "Algo pequeñito", "Algo que haces un domingo"],
+    cats: (ca, az) => ca === 1 ? [...tf.CLA] : ca === 2 ? mez([...tf.DIV], az).slice(0, 6) : [...mez([...tf.CLA], az).slice(0, 3), ...mez([...tf.DIV], az).slice(0, 3)],
+    pela: t => { const L = ag.llano(t).replace(/[^A-ZÑ0-9 ]/g, " ").trim().split(/ +/); while (L.length > 1 && ["EL", "LA", "LOS", "LAS", "UN", "UNA", "UNOS", "UNAS"].includes(L[0])) L.shift(); return L.join(" "); }, // sin artículo: "la mesa" vale con M
+    va: (t, l) => tf.pela(t)[0] === l, igual: t => { const p = tf.pela(t).replace(/ /g, ""); return p.length > 4 ? p.replace(/(ES|S)$/, "") : p; }
+  };
+  const tutti = { ...base, min: 2, max: 10, abierto: true, cfg: { m: "sala", ca: 1, ro: 3, s: 120 }, ops: { ca: [1, 2, 3], ro: [3, 5, 8, 0], s: [60, 90, 120, 180, 0] },
+    crear(ids, cfg, az) { const m = cfg && cfg.m || "sala", c = cfg || {}, g = { m, orden: [...ids], cat: tf.cats(c.ca || 1, az), tot: c.ro || (m === "sala" ? 3 : 0), s: c.s || (m === "sala" ? 120 : 0), ro: 0, bol: mez([...tf.LET], az), pts: Object.fromEntries(ids.map(i => [i, 0])), his: [], fin: null, turno: null }; this.ronda(g); return g; },
+    ronda(g) { g.ro++; g.l = g.bol[(g.ro - 1) % g.bol.length]; g.h = {}; g.vac = {}; g.du = {}; g.ok = {}; g.stop = null; g.gan = null; g.fase = "gira"; ev(g, "gira", null, { l: g.l }); },
+    quien: g => g.fin ? [] : g.m === "papel" ? [g.orden[0]] : tutti.faltan(g), faltan: g => g.fase === "alto" ? g.orden.filter(i => !g.h[i]) : g.fase === "revisa" ? g.orden.filter(i => !g.ok[i]) : [],
+    clave: g => `${g.ro}${g.fase}${g.ot || 0}`, largo: () => true, auto: g => g.fin ? 0 : g.fase === "gira" ? 3400 : g.fase === "escribe" ? g.s * 1000 : g.m === "papel" ? 0 : { alto: 3000, revisa: 120000, tabla: 15000 }[g.fase] || 0,
+    tic(g) { if (g.fase === "gira") { g.fase = "escribe"; ev(g, "escribe", null); } else if (g.fase === "escribe") this.alto(g, null); else if (g.fase === "alto") this.revisa(g); else if (g.fase === "revisa") this.cierra(g); else this.sigue(g); },
+    alto(g, id) { g.stop = id; g.fase = g.m === "papel" ? "anota" : "alto"; ev(g, "stop", id); }, revisa(g) { g.fase = "revisa"; for (const i of g.orden) if (!g.h[i]) { g.h[i] = g.cat.map(() => ""); g.vac[i] = 1; } ev(g, "revisa", null); },
+    hoja: (g, w) => !Array.isArray(w) || w.length !== g.cat.length || w.some(t => typeof t !== "string" || t.length > 80) ? null : w.map(t => ag.limpia(t).slice(0, 26)),
+    // Vale si empieza con la letra y no la tacharon más de la mitad de los demás. Diez si nadie más la puso, cinco si se repite
+    vale: (g, i, c) => { const w = g.h[i] && g.h[i][c]; return !!w && tf.va(w, g.l) && (g.du[`${c},${i}`] || []).filter(q => g.orden.includes(q)).length * 2 <= g.orden.length - 1; }, saca(g, i, c) { if (!this.vale(g, i, c)) return 0; const t = tf.igual(g.h[i][c]); return g.orden.some(q => q !== i && this.vale(g, q, c) && tf.igual(g.h[q][c]) === t) ? 5 : 10; }, suma(g, i) { return g.cat.reduce((a, _, c) => a + this.saca(g, i, c), 0); },
+    cierra(g) { const G = Object.fromEntries(g.orden.map(i => [i, this.suma(g, i)])); this.anota(g, G); }, anota(g, G) { for (const i in G) g.pts[i] += G[i]; g.gan = G; g.his.push(g.l); g.fase = "tabla"; ev(g, "tabla", null); },
+    acaba(g) { const m = Math.max(...g.orden.map(i => g.pts[i])), w = g.orden.filter(i => g.pts[i] === m); g.fin = { g: w.length === g.orden.length ? [] : w, k: "" }; ev(g, "acaba", null); }, sigue(g) { if (g.tot && g.ro >= g.tot || g.orden.length < 2 || g.ro >= 40) return this.acaba(g); this.ronda(g); },
+    mover(g, id, x) {
+      if (g.fin) return "tarde"; if (!g.orden.includes(id)) return "miras"; const F = g.fase, p = g.m === "papel";
+      if (x.a === "seguir") return F !== "tabla" ? "tarde" : void this.sigue(g);
+      if (p) {
+        if (x.a === "otra") { if (F !== "escribe") return "tarde"; g.bol.push(g.bol.splice(g.ro - 1, 1)[0]); g.l = g.bol[g.ro - 1]; g.ot = (g.ot || 0) + 1; g.fase = "gira"; return void ev(g, "gira", null, { l: g.l }); }
+        if (x.a === "stop") return F !== "escribe" ? "tarde" : void this.alto(g, null);
+        if (x.a === "anota") { if (F !== "anota") return "tarde"; const G = {}; for (const i of g.orden) { const n = x.p && x.p[i]; if (!Number.isInteger(n) || n < 0 || n > 200 || n % 5) return "tfcinco"; G[i] = n; } return void this.anota(g, G); }
+        if (x.a === "corrige") { if (F !== "tabla") return "tarde"; for (const i in g.gan) g.pts[i] -= g.gan[i]; g.his.pop(); g.ant = g.gan; g.gan = null; g.fase = "anota"; return void ev(g, "corrige", null); }
+        if (x.a === "acabar") return F !== "tabla" ? "tarde" : void this.acaba(g); return "mal";
+      }
+      if (x.a === "stop") { if (F !== "escribe") return "tarde"; const w = this.hoja(g, x.w); if (!w) return "mal"; if (w.some(t => !t)) return "tffalta"; if (w.some(t => !tf.va(t, g.l))) return "tfletra"; g.h[id] = w; return void this.alto(g, id); }
+      if (x.a === "hoja") { if (F !== "alto" && !(F === "revisa" && g.vac[id])) return "tarde"; if (g.h[id] && !g.vac[id]) return "yalisto"; const w = this.hoja(g, x.w); if (!w) return "mal"; g.h[id] = w; delete g.vac[id]; return void ev(g, "hoja", id); } // la que llega un poquito tarde, también vale
+      if (x.a === "duda") { if (F !== "revisa") return "tarde"; const { c, i } = x; if (!Number.isInteger(c) || c < 0 || c >= g.cat.length || !g.orden.includes(i) || i === id || !g.h[i][c] || !tf.va(g.h[i][c], g.l)) return "mal"; const k = `${c},${i}`, L = g.du[k] || []; g.du = { ...g.du, [k]: L.includes(id) ? quita(L, id) : [...L, id] }; return void ev(g, "duda", id, { c, i, on: L.includes(id) ? 0 : 1 }); }
+      if (x.a === "listo") { if (F !== "revisa") return "tarde"; if (g.ok[id]) return "yalisto"; g.ok[id] = 1; ev(g, "listo", id); if (!this.faltan(g).length) this.cierra(g); return; } return "mal";
+    },
+    solo(g, id, az) { if (g.fase === "alto") { g.h[id] = g.cat.map(() => ""); g.vac[id] = 1; ev(g, "hoja", id); } else if (g.fase === "revisa") return this.mover(g, id, { a: "listo" }); },
+    salir(g, id) { g.orden = quita(g.orden, id); delete g.h[id]; ev(g, "sale", id); if (g.orden.length < 2) { g.fin = { g: [...g.orden], k: "sale" }; return; } if (g.fase === "revisa" && !this.faltan(g).length) this.cierra(g); },
+    ver(g, id) { const ab = g.m === "sala" && (g.fase === "revisa" || g.fase === "tabla"); return { m: g.m, orden: g.orden, cat: g.cat, tot: g.tot, s: g.s, ro: g.ro, l: g.l, his: g.his, fase: g.fase, stop: g.stop, pts: g.pts, gan: g.gan, ant: g.ant, turno: null, fin: g.fin, ev: g.ev, listo: !!g.ok[id], di: !!g.h[id] && !g.vac[id], faltan: g.fin ? [] : g.m === "papel" ? [] : this.faltan(g), hs: ab ? Object.fromEntries(g.orden.map(i => [i, g.h[i].map((w, c) => ({ w, si: this.vale(g, i, c) ? 1 : 0, p: this.saca(g, i, c), du: g.du[`${c},${i}`] || [], mal: w && !tf.va(w, g.l) ? 1 : 0 }))])) : null }; }
+  };
+
+  Object.assign(M0, { cajas, agua, minas, fusion, simon, muros, subasta, verdades, tutti }); Object.assign(M0.U, { cj, ag, ABC, bm, fu, mu, tf });
 })();

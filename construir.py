@@ -6,7 +6,7 @@ NUM='2.3.0' # número de versión: se sube a mano cuando hay algo grande
 def protocolo(d='app'):
     import re
     L=lambda f:open(f'{d}/{f}',encoding='utf-8').read(); A,J,T,I,E=(L(f) for f in('app.js','juegos.js','letras.js','invita.js','espera.js')); rj=A[A.index('const RJ = {'):]; rj=rj[:rj.index('\n};')]
-    con=set(re.findall(r'^  alta\("(\w+)"','\n'.join(open(f,encoding='utf-8').read() for f in sorted(glob.glob(d+'/*.js'))),re.M))|set(re.findall(r'^  (\w+): \{ n:',rj,re.M))|set(re.findall(r'^RJ\.(\w+) = \{',A,re.M))
+    con=(lambda q:set(re.findall(r'^  alta\("(\w+)"',q,re.M))-{x[0] for x in re.findall(r'^  alta\("(\w+)"(.*?)^  \}\);',q,re.M|re.S) if 'sinsala: 1' in x[1]})('\n'.join(open(f,encoding='utf-8').read() for f in sorted(glob.glob(d+'/*.js'))))|set(re.findall(r'^  (\w+): \{ n:',rj,re.M))|set(re.findall(r'^RJ\.(\w+) = \{',A,re.M))
     gru=J[J.index('const GRU = '):]; gru=gru[:gru.index('\n')]; todos=set(re.findall(r'"(\w+)"',''.join(re.findall(r'\[("\w+"(?:, "\w+")*)\]\]',gru))))
     esc=lambda t:(lambda q:todos if 'Object.keys(EL)' in q else set(re.findall(r'"(\w+)"',q)))((lambda q:q[:q.index('\n    }')])(I[I.index('// '+t):])); el=I[I.index('EL = {'):]; el=set(re.findall(r'(\w+): \[\(?\w*\)? ?=>|(\w+): \[f =>',el[:el.index('\n  };')])); el={x or y for x,y in el}
     F=[f'{j}: falta {q}' for q,h,n in(('su invitación de sala (G en invita.js)',set(re.findall(r'^    (\w+): \{ f: \[',I,re.M)),con),('su pantalla de Conectando (E en espera.js)',set(re.findall(r'^    (\w+): \{ son:',E,re.M)),con),('su personaje (EL en invita.js)',el,todos),('salir en la imagen de la combi',esc('La combi'),todos),('salir en la imagen de Se fue la luz',esc('Se fue la luz'),todos)) for j in sorted(n-h)]
