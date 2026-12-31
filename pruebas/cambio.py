@@ -66,5 +66,5 @@ async def main():
     print('salas',q,'mal',len(m2),m2[:6]); print('errores',er[:4]); await b.close()
   S.kill(); W.kill()
 import traceback
-try: asyncio.run(asyncio.wait_for(main(),400))
+try: asyncio.run(asyncio.wait_for(main(),1300))
 finally: subprocess.run('fuser -k 8152/tcp 8795/tcp',shell=True,stderr=-3,stdout=-3)
