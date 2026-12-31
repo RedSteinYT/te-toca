@@ -51,7 +51,7 @@ window.TTCAR = K => {
   const DES = "M9 6L4 11l5 5M4 11h10.500a4.500 4.500 0 0 1 0 9H11", OTRA = "M4 12a8 8 0 1 0 2.500-5.800M4 4v5h5";
   // Los botones de abajo. En el reto del día no se deshace, y con «sd» tampoco se ofrece: en Nonogramas se borra con el dedo
   const botones = (v, e, o = {}) => `<div class="lbt cbt n${v.dia || o.sd ? 2 : 3}">${v.dia || o.sd ? "" : boton("crun", DES, "Deshacer", "", "", !e.hi)}${boton(o.rea || "crre", OTRA, o.re || "Reiniciar", "", "", !e.mv && !e.hi)}${boton("crin", BAND, "Me rindo")}</div>`;
-  const abajo = (v, x, e, t, s, o = {}) => cierra({ ...v, yo: v.yo && { ...v.yo, ok: v.yo.ok || !!e.j && e.j.n >= v.T.length } }, x, `<p class="ut"><b>${t}</b><span>${s}</span></p>${o.h || ""}${botones(v, e, o)}`, o);
+  const abajo = (v, x, e, t, s, o = {}) => cierra({ ...v, yo: v.yo && { ...v.yo, ok: v.yo.ok || !!e.j && e.j.n >= v.T.length } }, x, `<p class="ut"><b>${t}</b><span>${s}</span></p>${o.h || ""}${o.bt || botones(v, e, o)}`, o);
   const serie = (r, v) => `${Math.min(r.n + (r.ok ? 0 : 0), v.todo)} de ${v.todo}`, cuantos = (v, e) => v.todo > 1 ? `<span class="cse" aria-label="Tablero ${e.n + 1} de ${v.todo}">${Array.from({ length: v.todo }, (_, k) => `<i class="${k < e.n || e.sale && k === e.n ? "ya" : k === e.n ? "va" : ""}">${k < e.n || e.sale && k === e.n ? I(IC.ok, 14, "currentColor") : k + 1}</i>`).join("")}</span>` : "";
   // Lo que hacen igual los seis cuando llega una novedad: devuelve la jugada propia si toca que suene y se mueva (solo jugando sin sala)
   const llegaron = (v, x) => { const e = v.ev; cierraHoja(v); if (e.k === "abre") { loc = null; tan = []; return null; } if (ajeno(v, x) || v.m === "sala") return null; if (e.k === "rinde") SND.skip(); return e.k === "va" ? e : null; };

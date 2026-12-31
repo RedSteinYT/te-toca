@@ -1,8 +1,11 @@
 "use strict";
-// Los pixel arts de los nonogramas: lo que aparece al terminar cada uno. Aquí van solo los colores; qué casillas se pintan está en tableros.js, con el mismo nombre
+// Los pixel arts de los nonogramas: lo que aparece al terminar cada uno, y lo que se pinta cuando se juegan a color. El mismo archivo va en el celular y en el servidor. Aquí van solo los colores; qué casillas se pintan está en tableros.js, con el mismo nombre
 // Cada uno: nombre|fondo|filas. Cada letra es un color de la paleta y el punto es el fondo. Una casilla que no se pinta también puede llevar color (un ojo, una ventana, el cielo)
-window.TTPIX = {
+const TTPIX = {
   P: {"k": "#1F2A5A", "n": "#12183A", "w": "#FFFFFF", "g": "#CBD3E8", "G": "#7C89B0", "r": "#E8412F", "R": "#B02A1E", "o": "#FF8A2B", "O": "#CC5F12", "y": "#FFC531", "Y": "#D99A00", "v": "#3DBF7A", "V": "#12805A", "l": "#9BD84B", "c": "#5CC8EE", "C": "#CDEFFF", "b": "#2F5BEA", "B": "#1E3A9E", "m": "#8B5CF0", "M": "#5B33AE", "p": "#FF9CC0", "P": "#E0559B", "D": "#A62E6C", "h": "#FFE8C4", "H": "#EDB878", "t": "#A0622F", "T": "#6B3B18", "s": "#F0CE86", "e": "#1FB5A8", "a": "#E3F6FF", "i": "#D3C6F5"},
+  // A color: C dice, dibujo por dibujo, cuál de las listas de U usa para juntar los tonos parecidos; con "-", ese dibujo no se juega a color, porque habría que adivinar o sus pistas no entran. Lo arma y lo comprueba pruebas/motores2.js
+  U: ["nk aw iw", "nk aw iw Rr Oo Yy Vv Bb Mm DP Cc", "nk aw iw Rr Oo Yy Vv Bb Mm DP Cc Tt Hh Pp sh gw"],
+  C: { 5: "11010-1-10100001-00-0012211-12111-1-20202012020102012001010-02020000-0000--0200-", 10: "11111-0-0-01-2012-21110-1-22-0-1-00101---0--1-01--0102000-01-10100110-200---0-02-1-0-221--0-10022-0000000-2002-10-22--1-02022000-0", 15: "11--0------12---------1-0-20-001-2--10-22-2--2212---002-101120-0--0--101--010-111-11----11" },
   5: [
     "Corazón|FFE1EC|.r.r. rprrr rrrrR .rrR. ..R..",
     "Casa|BFE6FF|..r.. .rrr. RrrrR .hch. .hth.",
@@ -310,3 +313,4 @@ window.TTPIX = {
     "Casa|BFE6FF|..........OO... .......r..OO... ......rrr.OO... .....rrrrrOO... ....rrrrrrrr... ...rrrrrrrrr... ..rrrrrrrrrrr.. .RRRRRRRRRRRRR. ..hhhhhhhhhhh.. ..hcchhhhhcch.. ..hcchttthcch.. ..hhhhttthhhh.. ..hhhhttthhhh.. ..hhhhttthhhh.. vvvvvvvvvvvvvvv"
   ]
 };
+if (typeof module !== "undefined") module.exports = TTPIX; else window.TTPIX = TTPIX;
