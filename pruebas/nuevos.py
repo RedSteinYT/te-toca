@@ -265,9 +265,81 @@ async def main():
       for x in G[1:]: await x.locator(f'[data-a=tfd][data-v="0"][data-i="{y}"]').tap(); await x.wait_for_timeout(80)
       ok('tutti en sala: si más de la mitad duda, se tacha',await ev(G[0],"RS.d.b.hs[RS.d.yo][0].p")==0); [await x.locator('[data-v*=listo]').tap() for x in G]; await G[0].wait_for_function("RS.d.b.fase==='tabla'"); r=await ev(G[0],"Object.values(RS.d.b.pts).sort((a,b)=>b-a).join()"); ok('tutti en sala: los puntos',r=='50,20,0',r); await G[0].wait_for_timeout(200); await bien(G[0],'tutti en sala, la tabla','tutti_sala_t'); await cierra(G)
 
-    J=dict(cajas=cajas,agua=agua,minas=minas,fusion=fusion,simon=simon,muros=muros,subasta=subasta,verdades=verdades,tutti=tutti)
+    # ---------- los seis de tanda 3: se resuelven con el dedo, tal como los jugaría alguien
+    CEN="(q)=>{const e=document.querySelector(q),r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,r.width,r.height]}"
+    async def toque(g,q): x=await g.evaluate(CEN,q); await g.mouse.click(x[0],x[1])
+    async def arrastra(g,P):
+      await g.mouse.move(*P[0]); await g.mouse.down()
+      for a in P[1:]: await g.mouse.move(*a,steps=3)
+      await g.mouse.up(); await g.wait_for_timeout(15)
+    async def mueve(g,j,m): # un movimiento, con el gesto de verdad
+      if j=='hanoi': await toque(g,f'.hnb [data-v="{m[0]}"]'); await toque(g,f'.hnb [data-v="{m[1]}"]')
+      elif j=='desliza': await toque(g,f'.dzt [data-v="{m}"]')
+      elif j=='tubos': a,b=m.split(','); await toque(g,f'.tbt [data-v="{a}"]'); await toque(g,f'.tbt [data-v="{b}"]')
+      elif j=='atasco':
+        i=ord(m[0])-65; p=int(m[1:]); r=await g.evaluate("i=>{const b=document.querySelector(`.axc[data-v=\"${i}\"]`),r=b.getBoundingClientRect(),n=Math.max(r.width,r.height)/Math.min(r.width,r.height);return [r.x+r.width/2,r.y+r.height/2,(Math.min(r.width,r.height)),+b.dataset.p,b.dataset.o==='1',document.querySelector('.axp i').getBoundingClientRect().width]}",i); d=(p-r[3])*(r[5]+0.5)
+        await arrastra(g,[(r[0],r[1]),(r[0],r[1]+d/2) if r[4] else (r[0]+d/2,r[1]),(r[0],r[1]+d) if r[4] else (r[0]+d,r[1])])
+      elif j=='conecta':
+        L=[int(x) for x in m.split(',')][1:]; r=await g.evaluate("()=>{const r=document.querySelector('.cxt').getBoundingClientRect(),n=document.querySelector('.cxt').viewBox.baseVal.width;return [r.x,r.y,r.width,n]}"); z=r[2]/r[3]; l=await g.evaluate("Math.round((document.querySelector('.cxt').viewBox.baseVal.width-6)/ (document.querySelectorAll('.cxt>rect').length-1)**.5)"); n=round((r[3]-6)/l); await arrastra(g,[(r[0]+z*(3+(i%n+.5)*l),r[1]+z*(3+(i//n+.5)*l)) for i in L])
+      elif j=='nono':
+        q=[int(x) for x in m.split(',')]; r=await g.evaluate("()=>{const g=document.querySelector('.ngg'),r=g.getBoundingClientRect();return [r.x,r.y,r.width,Math.sqrt(g.querySelectorAll('i').length)]}"); z=r[2]/r[3]; P=[(r[0]+(i%r[3]+.5)*z,r[1]+(i//r[3]+.5)*z) for i in q[1:]]; await arrastra(g,[P[0],P[-1]])
+    TODO="""([j,sol])=>{const en=SS.scr==='rroom',U=MO.U,T=en?RS.d.b.T:SS.gm.g.T,y=en?RS.d.b.yo:SS.gm.g.j.uyo,n=Math.min(y.n||0,T.length-1),t=T[n],s=y.s;
+      if(j==='hanoi'){const tor=(n,a,b)=>n?[...tor(n-1,a,3-a-b),`${a}${b}`,...tor(n-1,3-a-b,b)]:[];return tor(t.d,0,2)}
+      if(j==='atasco')return U.at.sale(t,s); if(j==='tubos')return U.tb.sale(s).map(q=>q.join());
+      if(j==='conecta')return sol[n].map((q,c)=>c+','+q);
+      if(j==='nono'){const r=sol[n].r,l=t.l,L=[];for(let f=0;f<l;f++){let c=0;while(c<l){if(r[f*l+c]!=='1'){c++;continue}const q=[];while(c<l&&r[f*l+c]==='1')q.push(f*l+c++);L.push('1,'+q.join())}}return L}
+      const M=MO.desliza.J,V=new Map([[s.join(),null]]),Q=[s];for(let i=0;i<Q.length;i++)for(let k=0;k<t.l*t.l;k++){const r=M.pon(t,Q[i],String(k));if(!r)continue;const c=r[0].join();if(V.has(c))continue;V.set(c,[String(k),Q[i].join()]);if(M.lista(t,r[0])){const L=[];for(let z=c;V.get(z);z=V.get(z)[1])L.unshift(V.get(z)[0]);return L}Q.push(r[0])}}"""
+    CF=dict(hanoi=[dict(d=3),dict(d=5),dict(d=8)],desliza=[dict(l=3,im=1),dict(l=4,im=0),dict(l=5,im=1)],nono=[dict(l=5),dict(l=10),dict(l=15)],atasco=[dict(nv=1),dict(nv=2),dict(nv=3)],conecta=[dict(l=5),dict(l=6),dict(l=7),dict(l=8)],tubos=[dict(nv=1),dict(nv=2),dict(nv=3)])
+    MINI=dict(hanoi=('.hnb button',90),desliza=('.dzt button',44),nono=('.ngg i',16.200),atasco=('.axp i',38),conecta=('.cxt>rect+rect',31),tubos=('.tbt button',42)); DICE=dict(hanoi='mudada|Perfecto|marca',desliza='sitio|orden|marca|!',nono='.',atasco='afuera|Perfecto|marca',conecta='conectado|marca',tubos='frasco|marca')
+    async def listo6(j,g):
+      if j=='desliza': await g.evaluate("()=>{const g=SS.gm.g,l=g.cf.l;if(l>3){const s=Array.from({length:l*l},(_,i)=>(i+1)%(l*l)),M=MO.desliza.J;let q=s;for(const m of [l*l-2,l*l-2-l,l*l-3-l])q=M.pon(g.T[0],q,String(m))[0];g.j.uyo.s=q;DR()}}")
+    def seis(j):
+      async def f():
+        import re
+        for w,h in TAM:
+          for cf in CF[j]:
+            q=f'{j} {w} '+' '.join(f'{k}{v}' for k,v in cf.items()); g=await cel(w,h); await abre(g,j,**cf); await listo6(j,g); await g.wait_for_timeout(60); await bien(g,q,f'{j}_{w}_{list(cf.values())[0]}'); z=await g.evaluate(CEN,MINI[j][0]); lo=MINI[j][1]*(1 if w==320 else 1.05); ok(q+': se puede tocar',min(z[2],z[3])>=lo,z)
+            L=await g.evaluate(TODO,[j,await ev(g,"SS.gm.g.sol||0")])
+            await mueve(g,j,L[0]); a=await ev(g,"SS.gm.g.j.uyo.k||SS.gm.g.j.uyo.mv||0"); ok(q+': el gesto juega',a>=1,a)
+            if cf is CF[j][0]:
+              await recarga(g,q,'JSON.stringify(SS.gm.g.j.uyo.s)'); s0=await ev(g,'JSON.stringify(SS.gm.g.j.uyo.s)'); await g.locator('[data-a=crun]').tap(); s1=await ev(g,'JSON.stringify(SS.gm.g.j.uyo.s)'); ok(q+': deshacer vuelve atrás',s0!=s1); await mueve(g,j,L[0]); ok(q+': y se puede repetir',await ev(g,'JSON.stringify(SS.gm.g.j.uyo.s)')==s0)
+            for i,m in enumerate(L[1:],1):
+              if j=='hanoi' and len(L)>40 and i<len(L)-4: await ev(g,f"TM({{a:'va',L:['{m}']}})")
+              else: await mueve(g,j,m)
+              if await ev(g,"!!SS.gm.g.fin"): break
+            ok(q+': resuelto',await ev(g,"!!SS.gm.g.fin&&SS.gm.g.j.uyo.ok")); await g.screenshot(path=f'{O}{j}_{w}_ya.png'); t=await fin(g,q,f'{j}_fin_{w}'); ok(q+': dice cómo te fue',bool(re.search(DICE[j],t)),t[:120]); m=await ev(g,"[...document.querySelectorAll('.jfin b,.jfin strong,.jfin h1,.jfin .btn')].filter(e=>e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).display!=='inline').map(e=>e.textContent)"); ok(q+': nada cortado al final',not m,m); await g.context.close()
+        g=await cel(); await abre(g,j); await g.locator('[data-a=crin]').tap(); await g.locator('[data-a=crin2]').tap(); t=await fin(g,f'{j}: rendirse',f'{j}_rinde'); await g.context.close()
+        G=await sala(j,3,{**CF[j][0],'im':0} if j=='desliza' else CF[j][0]); ok(f'{j} en sala: todos con los mismos tableros',len({await ev(x,"JSON.stringify(RS.d.b.T)") for x in G})==1); ok(f'{j} en sala: la solución no viaja',not await ev(G[0],"!!RS.d.b.sol")); await bien(G[0],f'{j} en sala',f'{j}_sala')
+        sol=None
+        if j in('nono','conecta'): # las casillas que faltan se piensan con las reglas: la solución no llega al celular
+          pass
+        for x in (G[1],G[0]):
+          for k in range(3 if x is G[0] else 1):
+            if j in('nono','conecta'): sol=await x.evaluate(RAZ,j)
+            L=await x.evaluate(TODO,[j,sol]); n0=await ev(x,"RS.d.b.yo.n")
+            for m in L: await mueve(x,j,m)
+            await x.wait_for_function(f"RS.d.fase==='fin'||RS.d.b.yo.ok||RS.d.b.yo.n>{n0 or 0}",timeout=9000); await x.wait_for_timeout(2300 if k<2 else 200)
+            if await ev(x,"RS.d.fase==='fin'||!!RS.d.b.yo.ok"): break
+          if x is G[1]: ok(f'{j} en sala: el avance del otro se ve',await ev(G[0],"Object.values(RS.d.b.r||{}).some(r=>r.q>0||r.n>0||r.ok)"),await ev(G[0],"JSON.stringify(RS.d.b.r)"))
+          if x is G[1] and await ev(x,"!!RS.d.b.yo.ok"): break
+        await G[2].wait_for_timeout(300); r=await ev(G[2],"[RS.d.lim,RS.d.b.r[RS.d.b.pri]?.ok]"); ok(f'{j} en sala: cuando llega el primero quedan 3 minutos',r[1] is True and r[0]<=180000,r); await bien(G[2],f'{j} en sala, con uno que ya llegó',f'{j}_sala_3')
+        for x in G:
+          if await ev(x,"RS.d.fase!=='fin'&&!RS.d.b.yo.ok"): await x.locator('[data-a=crin]').tap(); await x.locator('[data-a=crin2]').tap()
+        await G[2].wait_for_function("RS.d.fase==='fin'"); await G[2].wait_for_timeout(400); await G[2].screenshot(path=f'{O}{j}_sala_fin.png'); m=await ev(G[2],"document.documentElement.scrollWidth>innerWidth"); ok(f'{j} en sala: el final no se sale',not m); ok(f'{j} en sala: sin quien ganó de más',await ev(G[2],"RS.d.b.fin.g.length")==1); await cierra(G)
+      return f
+    # la solución de un nonograma o de un Conecta, deducida desde lo que sí llega al celular
+    RAZ="""j=>{const T=RS.d.b.T;if(j==='nono')return T.map(t=>{const n=t.l,G=Array(n*n).fill('?'),todas=(n,p)=>{if(!p.length)return ['0'.repeat(n)];const r=[],re=p.slice(1).reduce((a,b)=>a+b+1,0);for(let a=0;a+p[0]+re<=n;a++){const i='0'.repeat(a)+'1'.repeat(p[0]);if(p.length>1)for(const q of todas(n-i.length-1,p.slice(1)))r.push(i+'0'+q);else r.push(i.padEnd(n,'0'))}return r};for(;;){let c=0;for(let q=0;q<2*n;q++){const ix=k=>q<n?q*n+k:k*n+q-n,s=Array.from({length:n},(_,k)=>G[ix(k)]),V=todas(n,t.P[q]).filter(z=>s.every((a,k)=>a==='?'||a===z[k]));for(let k=0;k<n;k++)if(s[k]==='?'&&V.every(z=>z[k]===V[0][k])){G[ix(k)]=V[0][k];c++}}if(!c)break}return {r:G.join('')}});
+      return T.map(t=>{const l=t.l,N=l*l,O=Array(N).fill(-1);t.p.forEach((P,c)=>P.forEach(i=>O[i]=c));const ady=i=>[i%l?i-1:-1,i%l<l-1?i+1:-1,i-l,i+l<N?i+l:-1].filter(x=>x>=0),L=t.p.map(P=>[P[0]]);let pasos=0;const va=c=>{if(pasos++>3e6)return false;if(c===t.p.length)return O.every(x=>x>=0);const f=L[c][L[c].length-1];for(const i of ady(f)){if(i===t.p[c][1]&&L[c].length>1||i===t.p[c][1]){L[c].push(i);if(va(c+1))return true;L[c].pop();continue}if(O[i]>=0)continue;if(ady(i).filter(x=>L[c].includes(x)).length>1)continue;O[i]=c;L[c].push(i);let bien=true;for(const v of ady(i).concat(ady(f)))if(O[v]<0&&ady(v).filter(x=>O[x]<0||x===i||t.p.some((P,q)=>q>=c&&P.includes(x))).length<2){bien=false;break}if(bien&&va(c))return true;L[c].pop();O[i]=-1}return false};return va(0)?L.map(q=>q.slice()):null})}"""
+    async def reto6(j): # el reto del día: el mismo para todos y anota la racha
+      g=await cel(); await ev(g,f"AA['{j}']()"); await g.wait_for_timeout(100); await g.screenshot(path=f'{O}{j}_menu.png'); await g.locator('[data-a=gdia],[data-a=ldia]').first.tap(); await g.wait_for_timeout(300); await bien(g,f'{j}, reto del día',f'{j}_dia'); L=await g.evaluate(TODO,[j,await ev(g,"SS.gm.g.sol")])
+      for m in L: await mueve(g,j,m)
+      t=await fin(g,f'{j}, reto del día',f'{j}_dia_fin'); ok(f'{j}, reto del día: cuenta la racha','1' in t and 'día' in t.lower(),t[:200]); await g.context.close()
+
+    J=dict(cajas=cajas,agua=agua,minas=minas,fusion=fusion,simon=simon,muros=muros,subasta=subasta,verdades=verdades,tutti=tutti,**{j:seis(j) for j in CF})
     for k,f in J.items():
-      if not QUE or k in QUE: await f()
+      if not QUE or k in QUE:
+        await f()
+        if k in("nono","conecta"): await reto6(k)
     print('MAL',mal,'errores',er); await b.close()
   finally: Z.kill(); W.kill()
 asyncio.run(main())

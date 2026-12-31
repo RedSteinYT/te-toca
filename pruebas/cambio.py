@@ -2,7 +2,7 @@
 import asyncio,subprocess,os,sys
 from playwright.async_api import async_playwright
 import todos # las tarjetas de todos los juegos, a la vista en el inicio
-J='locos pesca casino dados cuatro damas reversi backgammon ajedrez naval ludo bj pinta misterio cajas agua minas fusion simon muros'.split(); VIEJO='viejo' in sys.argv
+J='locos pesca casino dados cuatro damas reversi backgammon ajedrez naval ludo bj pinta misterio cajas agua minas fusion simon muros hanoi desliza nono atasco conecta tubos'.split(); VIEJO='viejo' in sys.argv
 async def main():
   ap='app' ; jf='respaldo_juegos_2210.js' if VIEJO else 'app/juegos.js'; af='respaldo_app_2210.js' if VIEJO else 'app/app.js'
   S=subprocess.Popen(['node','servidor/server.js'],env={**os.environ,'PORT':'8795','SECRETO':'p'},stdout=-3,stderr=-3); W=subprocess.Popen(['python3','-m','http.server','8152','-d','app'],stdout=-3,stderr=-3); await asyncio.sleep(1); er=[]; mal=[]; n=0
@@ -67,5 +67,5 @@ async def main():
     print('salas',q,'mal',len(m2),m2[:6]); print('errores',er[:4]); await b.close()
   S.kill(); W.kill()
 import traceback
-try: asyncio.run(asyncio.wait_for(main(),1300))
+try: asyncio.run(asyncio.wait_for(main(),2600))
 finally: subprocess.run('fuser -k 8152/tcp 8795/tcp',shell=True,stderr=-3,stdout=-3)

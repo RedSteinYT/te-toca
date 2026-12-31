@@ -1,6 +1,6 @@
 # Arma la página web (carpeta docs) a partir de app/: agrega configuración, instalación y copia sin conexión.
 import os,re,shutil,hashlib,json,sys,datetime,glob
-NUM='2.4.0' # número de versión: se sube a mano cuando hay algo grande
+NUM='2.5.0' # número de versión: se sube a mano cuando hay algo grande
 # ---------- Protocolo: ningún juego se publica incompleto ----------
 # Con sala: su invitación (imagen en las tres mesas y mensaje) y su pantalla de "Conectando". Todos: su personaje en las imágenes de compartir la app
 def protocolo(d='app'):
@@ -205,11 +205,13 @@ self.addEventListener("fetch", e => {
 
 // ---------- La notificación del reto del día ----------
 // El servidor solo dice "es la hora". Qué juego falta, cuántos días van y con qué dibujo se decide aquí, con lo que dejó anotado la app (avisos.js)
-const DIAS = [0, 3, 7, 14, 30, 60, 100, 365], JUEGO = { escalera: "Escalera", seis: "Seis intentos", sudoku: "Sudoku", sopa: "Sopa de letras" }, DICE = {
+const DIAS = [0, 3, 7, 14, 30, 60, 100, 365], JUEGO = { escalera: "Escalera", seis: "Seis intentos", sudoku: "Sudoku", sopa: "Sopa de letras", nono: "Nonogramas", conecta: "Conecta colores" }, DICE = {
   escalera: ["El reto de hoy ya está listo. ¿Subes?", "Desde el tejado se ve bonito, pero falta subir hoy.", "Aquí en las nubes todos preguntan por ti.", "Llegamos hasta la cumbre. ¡No me sueltes ahora!", "Astronauta llamando a la Tierra: ¿dónde estás?", "Las estrellas se quedan despiertas para verte jugar.", "Cruzamos una galaxia entera. No la perdamos hoy.", "Las leyendas nunca se saltan un día."],
   seis: ["La palabra de hoy sigue en secreto.", "Las letras ya están encendidas. Solo faltas tú.", "Tengo la varita lista. Me falta tu palabra.", "Las letras de cristal son delicadas: que no se rompa la racha.", "Si no juegas hoy, se viene la tormenta.", "El dragón tiene hambre de letras.", "Lo leí en las estrellas: hoy sí juegas.", "Hasta las leyendas tienen tarea hoy."],
   sudoku: ["El tablero de hoy ya te está esperando.", "Ya le saqué punta al lápiz. Solo faltas tú.", "Hay números escondidos y soy detective. ¿Vamos?", "Tic, tac: mi reloj dice que es hora de tu tablero.", "La pirámide no se abre sin el tablero de hoy.", "Tengo todas las luces prendidas para tu tablero.", "Di la vuelta al infinito y todavía falta el de hoy.", "Hasta los cerebros legendarios resuelven el de hoy."],
-  sopa: ["La sopa de hoy ya está servida.", "El agua ya hierve. Solo faltan tus palabras.", "El chef recomienda la sopa de hoy.", "El caldero burbujea y pregunta por ti.", "Está que arde: ven por tu sopa de hoy.", "Desde el fondo del mar te guardé unas letras.", "La mesa real está puesta y falta el invitado: tú.", "Hasta las leyendas se toman su sopa."] };
+  sopa: ["La sopa de hoy ya está servida.", "El agua ya hierve. Solo faltan tus palabras.", "El chef recomienda la sopa de hoy.", "El caldero burbujea y pregunta por ti.", "Está que arde: ven por tu sopa de hoy.", "Desde el fondo del mar te guardé unas letras.", "La mesa real está puesta y falta el invitado: tú.", "Hasta las leyendas se toman su sopa."],
+  nono: ["El dibujo de hoy sigue escondido.", "Los crayones ya tienen punta. Solo faltas tú.", "Puse el caballete en la plaza y nadie sabe qué pintar.", "El muro de hoy está en blanco. ¿Lo pintamos?", "Me falta una piececita del mosaico: la de hoy.", "En el museo hay un marco vacío con tu nombre.", "Mojé el pincel en una galaxia. ¿Qué dibujamos?", "Toda obra maestra necesita el dibujo de hoy."],
+  conecta: ["Los colores de hoy siguen sueltos.", "Se apagó un foco de la guirnalda: el de hoy.", "Estoy arriba del poste y me falta un cable.", "El faro está encendido y no te veo llegar.", "Toda la ciudad tiene luz, menos tu tablero.", "La aurora de hoy no se teje sola.", "Hay dos estrellas que solo tú puedes unir.", "Hasta la luz más legendaria se enciende cada día."] };
 const VIEJOS = { escalera: 1, seis: 1 }; // un juego que la app todavía no anotó en este celular es uno que nadie ha jugado aquí: no se recuerda
 const hoyN = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }, hoyK = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 // Siempre es una sola notificación, falten los retos que falten: manda el de la racha más larga y los demás van nombrados en el texto. Si llega otra, reemplaza a la anterior (tag "reto")

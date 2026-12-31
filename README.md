@@ -1,14 +1,14 @@
 # Te Toca
 
-Treinta y nueve juegos para reuniones familiares en un solo celular, o en varios a la vez.
+Cuarenta y cinco juegos para reuniones familiares en un solo celular, o en varios a la vez.
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **2.4.0**
+Versión actual: **2.5.0**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Respuesta popular, Dos verdades y una mentira, Subasta, Lobo, Dibuja y adivina, y Teléfono malogrado.
 - **Palabras:** Escalera, Seis intentos, Sopa de letras, ¡Al agua! y Tutti Frutti.
-- **Rompecabezas:** Sudoku, Buscaminas, Fusión numérica y Secuencia.
+- **Rompecabezas:** Sudoku, Nonogramas, Conecta colores, Buscaminas, Fusión numérica, Rompecabezas deslizante, Atasco, Ordenar colores, Torre de Hanói y Secuencia.
 - **Cartas:** Poker, La Burra, 8 locos, Blackjack, Ve a pescar y Casino.
 - **Clásicos de mesa:** Misterio en la mansión, Ludo, Dados mentirosos, Bingo, Cuatro en línea, Reversi, Puntos y cajas, Muros, Batalla naval, Damas, Ajedrez y Backgammon.
 
@@ -18,7 +18,7 @@ En el inicio hay nueve categorías, cada una con su mascota, y un juego puede es
 
 ## Retos diarios
 
-Escalera, Seis intentos, Sudoku y Sopa de letras tienen un reto por día, igual en todos los celulares. Cada día seguido suma a la racha, y con ella evoluciona todo lo del juego: la mascota, el fondo, su tarjeta en el inicio, la partida, el final y la imagen para compartir. Son ocho etapas: al empezar y a los 3, 7, 14, 30, 60, 100 y 365 días.
+Escalera, Seis intentos, Sudoku, Sopa de letras, Nonogramas y Conecta colores tienen un reto por día, igual en todos los celulares. Cada día seguido suma a la racha, y con ella evoluciona todo lo del juego: la mascota, el fondo, su tarjeta en el inicio, la partida, el final y la imagen para compartir. Son ocho etapas: al empezar y a los 3, 7, 14, 30, 60, 100 y 365 días.
 
 Si falta un reto, Te Toca lo recuerda al abrirse. En la campana del inicio, o en los ajustes de cada juego, se elige de qué juegos: el que no interesa no se nombra en la ventana ni en la notificación, y su racha no se toca. Quien quiera puede activar además la notificación: elige una hora en la misma campana (si no elige, las 7 p. m.) y la app calcula las demás, que salen solo si aún falta un reto y si valen la pena:
 
@@ -210,6 +210,21 @@ Fichas que se deslizan todas a la vez: dos iguales que chocan se juntan en la si
 
 Un coro de cuatro personajes canta una serie de colores y hay que repetirla. Las reglas están en `motores2.js` (`simon`) y las pantallas en `app/secuencia.js`. Solo, la serie crece y se acelera. Entre varios, cada quien la repite entera y le agrega uno: quien falla sale, y gana el último que queda. Se puede apagar la repetición para jugar de memoria.
 
+## Los que se juegan al toque
+
+Torre de Hanói, Rompecabezas deslizante, Nonogramas, Atasco, Conecta colores y Ordenar colores. En estos seis importa que la pieza siga al dedo, así que en una sala el celular no espera al servidor: juega con las mismas reglas y le manda las jugadas en tandas, y el servidor las repite y decide. Lo común está una sola vez: `rompe` en `motores2.js` y `pista` en `app/carrera.js`. Todos se pueden deshacer y reiniciar, menos en el reto del día, donde no se deshace.
+
+- **Torre de Hanói** (`app/hanoi.js`): de 3 a 8 aros, con el mínimo de movimientos a la vista.
+- **Rompecabezas deslizante** (`app/desliza.js`): de 3 × 3, 4 × 4 o 5 × 5, con números o con uno de seis dibujos propios. Al tocar una pieza se corren también las que estén en medio. Todo tablero tiene arreglo.
+- **Nonogramas** (`app/nonogramas.js`): cien dibujos propios de 5 × 5, 10 × 10 y 15 × 15. Cada uno tiene una sola solución y sale sin adivinar. El color y el nombre se ven recién al terminarlo.
+- **Atasco** (`app/atasco.js`): hay que sacar el taxi de un estacionamiento de 6 × 6. Son 300 tableros en tres niveles, y de cada uno se sabe el mínimo de jugadas.
+- **Conecta colores** (`app/conecta.js`): unir cada par sin cruzar los caminos y llenando todo el tablero, de 5 × 5 a 8 × 8. Una sola solución por tablero.
+- **Ordenar colores** (`app/tubos.js`): dejar en cada frasco los caramelos de un color, con 5, 7 o 9 colores. Se comprueba que cada tablero se puede ordenar antes de darlo.
+
+**En sala** son carreras: Atasco, Conecta, Ordenar y los nonogramas de 5 × 5 se corren a tres tableros. La solución no viaja a los celulares hasta el final. En Conecta y Ordenar, cada color lleva además su figura: nadie depende de distinguir bien los colores.
+
+Los tableros ya hechos están en `tableros.js`. Una parte de ellos se voltea o cambia de colores al salir, para que no se repitan.
+
 ## Muros
 
 Cada quien quiere llegar al lado de enfrente, y en cada turno avanza una casilla o pone un muro para alargarle el camino a otro. De 2 personas, con 10 muros cada una, o de 4, con 5. Las reglas están en `motores2.js` (`muros`) y las pantallas en `app/muros.js`.
@@ -308,7 +323,7 @@ Las mascotas y la bandeja están en `app/reacciones.js`, y sus sonidos en `app/f
 | `noche.py`, `noche-extra.css` | Los colores del modo noche |
 | `construir.py` | Arma `docs/` a partir de `app/` y revisa que ningún juego esté incompleto |
 
-Las reglas de los juegos de mesa y de palabras están en `motores.js`, un solo archivo que usan igual el celular y el servidor: `app/motores.js` y `servidor/motores.js` deben ser idénticos. `motores2.js` es lo mismo para los juegos que llegaron después. `construir.py` no arma la página si un archivo de reglas quedó distinto en un lado. Los tableros de Sudoku (`sudokus.js`) y los temas de la Sopa de letras (`sopas.js`) también se comparten, y las palabras de Escalera y Seis intentos, en `dicc.js`: una lista de 85 KB en lugar de un corrector completo.
+Las reglas de los juegos de mesa y de palabras están en `motores.js`, un solo archivo que usan igual el celular y el servidor: `app/motores.js` y `servidor/motores.js` deben ser idénticos. `motores2.js` es lo mismo para los juegos que llegaron después. `construir.py` no arma la página si un archivo de reglas quedó distinto en un lado. Los tableros de Sudoku (`sudokus.js`), los de Nonogramas, Atasco y Conecta colores (`tableros.js`) y los temas de la Sopa de letras (`sopas.js`) también se comparten, y las palabras de Escalera y Seis intentos, en `dicc.js`: una lista de 85 KB en lugar de un corrector completo.
 
 ## Armar la página
 
