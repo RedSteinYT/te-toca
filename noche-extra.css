@@ -50,3 +50,5 @@ input::placeholder,textarea::placeholder{color:#9AA5DF;opacity:1}.ncode input::p
 .lrs::before,.lrs i,.lrs .ho.no{background:#4A58AE}.lrs .ya{background:var(--sun)}.lrt.rn:not(.n0) .lrs::before,.lrt.rn:not(.n0) .lrs i:not(.ya):not(.ho){background:rgba(255,255,255,.42)}
 /* las letras que faltaron en ¡Al agua!, sobre el ocre del final */
 .jfin .agw .fal{color:#FFD9D4;border-color:#FF9A90}
+/* la bandeja de reacciones: felicitar en añil, molestar en ciruela y las del juego en azul de mar, que con el borde blanco dejan ver a todas las mascotas */
+.rxb{background:#454BA6}.rxb.rxm2{background:#6A3478}.rxb.rxo{background:#1C6480}

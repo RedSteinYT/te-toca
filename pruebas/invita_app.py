@@ -20,7 +20,7 @@ async def main(K):
   sueltas=bool(K); mal=[]; er=[]; ok=lambda c,m:(None if c else mal.append(m)); W=subprocess.Popen(['python3','-m','http.server','8183','-d','app'],stdout=-3,stderr=-3); await asyncio.sleep(.8)
   aj=cambia(lee('app/app.js'),'const rurl =','window.XX={get C(){return CONVITE},get FE(){return FE},get A(){return A},cvlib:()=>cvlib(),prepapp:()=>prepapp(),get iapp(){return iapp},otra(){iapp=null}}; const rurl =')
   iv=cambia(lee('app/invita.js'),'const pj = (k, cx, cy, w, r = 0, o = {}) => {','const pj = (k, cx, cy, w, r = 0, o = {}) => { (window.PJ ??= []).push(k);')
-  cv=cambia(cambia(lee('app/convites.js'),'P2.forEach(([a, b], i) => pj(','if (sal === "pos") return P2; P2.forEach(([a, b], i) => pj('),'  return { UNI, FES, APPX, FAPP };','  window.DEG = (...a) => deGente(...a, "pos"); return { UNI, FES, APPX, FAPP };')
+  cv=cambia(cambia(lee('app/convites.js'),'P2.forEach(([a, b], i) => pj(','if (sal === "pos") return P2; P2.forEach(([a, b], i) => pj('),'  return { UNI, FES, APPX, FAPP, OBJ };','  window.DEG = (...a) => deGente(...a, "pos"); return { UNI, FES, APPX, FAPP, OBJ };')
   MAS=cambia(iv,'  // cx,cy es el centro de la cabeza\n','  for (let i = 0; i < +(window.MAS || 0); i++) EL["nuevo" + i] = [() => T([RED, BLUE, GREEN, SUN][i % 4], "yay"), ""];\n  // cx,cy es el centro de la cabeza\n')
   try:
    async with async_playwright() as p:
