@@ -881,6 +881,78 @@ svg.av{--tx:#F7F0DF;--t2:#B9C1EE;background:var(--s1);box-shadow:inset 0 0 0 2px
 .lzs{background:linear-gradient(#2E4874,#405074)}
 .lzs::before{background:linear-gradient(#0E1440,#3A46A6)}
 .lza{box-shadow:inset 0 0 0 5px var(--bo),inset 0 0 0 9px var(--s1)}
+.cjv>div{--tx:#F7F0DF;--t2:#B9C1EE;background:rgba(255,255,255,.13);color:var(--tx)}
+.cjv .now{--tx:#F7F0DF;--t2:#B9C1EE;background:var(--s1);box-shadow:0 0 0 4px var(--bo);color:var(--tx)}
+.cjh{background:#FFFDF6 linear-gradient(#DDE6F5 1.500px,transparent 1.500px) 0 34px/100% 17px;box-shadow:0 6px 0 #C9701C,0 12px 0 rgba(31,42,107,.16)}
+.cjh s{background:linear-gradient(90deg,#8B96C2,#EDF0FB 45%,#6D79AB);box-shadow:0 14px 0 -1px #C6CFE6}
+.cjh i{background:var(--q)}
+.cjh button{background:none}
+.cjh button::after{background:#C3CCE4}
+.cjh.mia button:active::after{background:var(--t);box-shadow:0 0 0 2px var(--t)}
+@media(max-height:660px){.cjh s{box-shadow:0 10px 0 -1px #C6CFE6}
+}.agp{background:linear-gradient(#3E4D74,var(--s2) 74%)}
+.aga u{background:linear-gradient(#8BE0F2,#8BE0F2) 0 13px/100% 100% no-repeat}
+.aga u.b{background:linear-gradient(#35B9D8,#1E9CC0) 0 13px/100% 100% no-repeat}
+.aga p span{color:#fff}
+.aga p b{background:var(--ink)}
+.aga p .tu b{background:var(--sun);color:var(--ink)}
+.aga p em{background:#fff;color:var(--ink)}
+.agw b{border-bottom:4px solid var(--bo)}
+.agw .fal{color:#FF9A90;border-color:#B32A21}
+.agm.fin{--tx:#F7F0DF;--t2:#B9C1EE;background:rgba(255,255,255,.13);color:var(--tx)}
+.agf input{--tx:#F7F0DF;--t2:#B9C1EE;background:var(--s2);color:var(--tx)}
+.agc button{--tx:#F7F0DF;--t2:#B9C1EE;background:var(--s2);color:var(--tx)}
+.agc button:active{--tx:#1F2A6B;--t2:#4A5487;background:var(--sun);color:#1F2A6B}
+.agg span{--tx:#F7F0DF;--t2:#B9C1EE;background:var(--s2);color:var(--tx)}
+.agg em{--tx:#1F2A6B;--t2:#4A5487;background:var(--sun);color:#1F2A6B}
+.j-minas .lfi>div{--tx:#F7F0DF;--t2:#B9C1EE;color:var(--tx);background:rgba(255,255,255,.13)}
+:is(.j-agua,.j-fusion,.j-cajas) .jpt b.low{color:#FF9A90}
+.crh{color:#fff;background:rgba(31,42,107,.8)}
+.bmw{background:#5560A8;box-shadow:0 7px 0 #1C2050}
+.bmt button,.bmt span{border:1px solid #5560A8;background:#A9B2EC;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -3px 0 #7C87CC}
+.bmt .b{background:#9CA6E6}
+.bmt.ju .ta:active{background:var(--sun)}
+.bmt .ab{background:#F3F5FE;box-shadow:none}
+.bmt .ab.b{background:#E7EBFB}
+:is(.bmt,.bmh) .n1{color:#2F5BEA}
+:is(.bmt,.bmh) .n2{color:#0B7A4F}
+:is(.bmt,.bmh) .n3{color:#D22E24}
+:is(.bmt,.bmh) .n4{color:#6A2FB8}
+:is(.bmt,.bmh) .n5{color:#A24A00}
+:is(.bmt,.bmh) .n6{color:#0B7F92}
+:is(.bmt,.bmh) .n7{color:#1F2A6B}
+:is(.bmt,.bmh) .n8{color:#59628F}
+.bmt .ha{background:#fff;box-shadow:inset 0 0 0 3px var(--c)}
+.bmt .pi{background:#FF9A3D;box-shadow:inset 0 0 0 3px #D9702A}
+.bmt .bi{background:#8FE3C4;box-shadow:none}
+.bmq svg{background:#fff}
+.bmo button{--tx:#F7F0DF;--t2:#B9C1EE;background:var(--s2);color:var(--tx)}
+.bmo svg{background:#fff}
+.bmo [aria-pressed=true]{--tx:#1F2A6B;--t2:#4A5487;background:var(--sun);box-shadow:inset 0 0 0 3px var(--bo);color:#1F2A6B}
+.bmp{background:linear-gradient(135deg,#8E99DD 50%,var(--s1) 50%);box-shadow:0 0 0 2.500px var(--bo)}
+.bmu .agq{color:var(--t2)}
+.bmh b{background:#fff;box-shadow:0 0 0 2px var(--ink)}
+.bmh svg{background:#fff;box-shadow:0 0 0 2px var(--ink)}
+.bmv{color:var(--tx)}
+.bmv>div{--tx:#F7F0DF;--t2:#B9C1EE;background:rgba(255,255,255,.13);color:var(--tx)}
+@media(max-height:660px){.bmw{box-shadow:0 4px 0 #1C2050}
+}.fsp>div{--tx:#F7F0DF;--t2:#B9C1EE;background:rgba(255,255,255,.13);color:var(--tx)}
+.fsb{background:#C08F2E;box-shadow:0 7px 0 #96691A}
+.fsb>i{background:rgba(255,255,255,.26)}
+.fst b{background:var(--f);color:var(--x);box-shadow:inset 0 -5px 0 var(--s)}
+.fst.ch b{box-shadow:inset 0 -3px 0 var(--s)}
+.fsh .fst.ch b{box-shadow:inset 0 -3px 0 var(--s),0 0 0 2px var(--ink)}
+.smb button{background:var(--o);box-shadow:0 8px 0 rgba(0,0,0,.38),inset 0 0 0 4px var(--c)}
+.smb button::before{background:radial-gradient(circle at 50% 62%,#fff,var(--l) 58%)}
+.smb .on{box-shadow:0 8px 0 rgba(0,0,0,.38),0 0 0 5px var(--l),0 0 46px 6px var(--c)}
+.smb .er{background:#fff;box-shadow:0 8px 0 rgba(0,0,0,.38),inset 0 0 0 7px var(--red)}
+.smp i{--tx:#F7F0DF;--t2:#B9C1EE;background:var(--s2);color:var(--tx)}
+.smp .ya{background:#4C5CD9}
+.smp .mas{background:none;box-shadow:inset 0 0 0 3px #C9A019}
+.smg>div{background:rgba(255,255,255,.14)}
+.smg .now{--tx:#F7F0DF;--t2:#B9C1EE;background:var(--s1);color:var(--tx);box-shadow:0 0 0 4px var(--sun)}
+.smf i{background:var(--q);box-shadow:0 0 0 2.500px var(--ink),inset 0 -4px 0 rgba(0,0,0,.18)}
+.smf .aq{outline:4px solid var(--ink)}
 /* ---------- Retoques de la noche ---------- */
 body{background-color:var(--fnn)}
 /* el cielo del inicio */
@@ -895,7 +967,7 @@ svg[stroke="#1F2A6B"]{stroke:var(--tx)}
 /* detalles azul noche de las mascotas, sobre tarjetas que ahora son oscuras */
 .mz-a path{stroke:#B9C4FF}.mz-a rect[fill="#1F2A6B"]{fill:#B9C4FF}.mz-n path{stroke:#B9C4FF}.mz-n ellipse{fill:#B9C4FF}
 /* tableros: los mismos, con menos brillo */
-.jtb,.jrv,.jlu,.jbg{filter:brightness(.84) saturate(1.05)}
+.jtb,.jrv,.jlu,.jbg,.cjh,.bmw{filter:brightness(.84) saturate(1.05)}
 /* fiestas: las de cielo claro también anochecen */
 [data-fes] .hero::before{display:none}[data-fes].fmen body{background-image:linear-gradient(rgba(14,20,64,.84),rgba(14,20,64,.84)),var(--fpat)!important}
 #fes[data-claro] .fcie{filter:brightness(.46) saturate(1.25)}#fes[data-claro] .fcie::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(10,14,120,.62),rgba(20,24,110,.2) 78%,transparent)}#fes[data-claro]::after{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--fpy)*.62);background:radial-gradient(circle at 14% 58px,#FFE7A0 0 17px,rgba(255,231,160,.28) 18px,transparent 46px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='200'%3E%3Cg fill='%23FFF6D8'%3E%3Ccircle cx='32' cy='38' r='1.6'/%3E%3Ccircle cx='96' cy='22' r='1'/%3E%3Ccircle cx='150' cy='54' r='1.3'/%3E%3Ccircle cx='214' cy='18' r='1.7'/%3E%3Ccircle cx='262' cy='66' r='1'/%3E%3Ccircle cx='18' cy='126' r='1.1'/%3E%3Ccircle cx='58' cy='152' r='1.4'/%3E%3Ccircle cx='368' cy='134' r='1.3'/%3E%3C/g%3E%3C/svg%3E") 50% 0/390px 200px repeat-x}
@@ -929,3 +1001,5 @@ input::placeholder,textarea::placeholder{color:#9AA5DF;opacity:1}.ncode input::p
 .copa{transform-origin:60px 41px}@media(max-height:850px),(min-width:420px) and (max-height:920px){.copa{transform:scale(1,.82)}}@media(max-height:790px),(min-width:420px) and (max-height:860px){.copa{transform:scale(1,.68)}}@media(max-height:560px),(min-width:440px) and (max-height:860px),(min-width:560px) and (max-height:920px){.gorro{display:none}}
 /* el camino de la racha: los días que faltan se distinguen de su tarjeta */
 .lrs::before,.lrs i,.lrs .ho.no{background:#4A58AE}.lrs .ya{background:var(--sun)}.lrt.rn:not(.n0) .lrs::before,.lrt.rn:not(.n0) .lrs i:not(.ya):not(.ho){background:rgba(255,255,255,.42)}
+/* las letras que faltaron en ¡Al agua!, sobre el ocre del final */
+.jfin .agw .fal{color:#FFD9D4;border-color:#FF9A90}

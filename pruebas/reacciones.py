@@ -4,7 +4,7 @@
 import asyncio,subprocess,sys,os
 from playwright.async_api import async_playwright
 import todos # las tarjetas de todos los juegos, a la vista en el inicio
-O='pruebas/fotos/rea_'; J='locos burra bj poker pesca casino misterio ludo dados bingo cuatro reversi naval damas ajedrez backgammon escalera seis sudoku sopa impostor probable trivia popular pinta tele'.split()
+O='pruebas/fotos/rea_'; J='locos burra bj poker pesca casino misterio ludo dados bingo cuatro reversi naval damas ajedrez backgammon escalera seis sudoku sopa impostor probable trivia popular pinta tele cajas agua minas fusion simon'.split()
 # La barra de arriba: todo dentro de la pantalla, nada encimado, y el nombre del juego se lee
 BARRA="""()=>{const t=document.querySelector('.top'),o=[];if(!t)return['sin barra'];const B=[...t.querySelectorAll('button')].map(b=>b.getBoundingClientRect()),v=t.querySelector('.vh').getBoundingClientRect(),r=t.querySelector('.rxa');if(!r)o.push('sin botón');for(const b of B){if(b.left<0||b.right>innerWidth+.5)o.push('fuera');if(b.width<40.5||b.height<40.5)o.push('chico '+b.width)}B.sort((a,b)=>a.left-b.left);for(let i=1;i<B.length;i++)if(B[i].left<B[i-1].right+3)o.push('encimados');const g=document.createRange();for(const e of t.querySelectorAll('.vh b,.vh span')){g.selectNodeContents(e);const q=g.getBoundingClientRect();if(q.width&&B.some(b=>q.right>b.left+1&&q.left<b.left&&b.left>v.left))o.push('tapa: '+e.textContent)}if(t.getBoundingClientRect().height>74)o.push('barra alta '+t.getBoundingClientRect().height);return o}"""
 async def main():

@@ -1,6 +1,6 @@
 # Arma la página web (carpeta docs) a partir de app/: agrega configuración, instalación y copia sin conexión.
 import os,re,shutil,hashlib,json,sys,datetime,glob
-NUM='2.2.0' # número de versión: se sube a mano cuando hay algo grande
+NUM='2.3.0' # número de versión: se sube a mano cuando hay algo grande
 # ---------- Protocolo: ningún juego se publica incompleto ----------
 # Con sala: su invitación (imagen en las tres mesas y mensaje) y su pantalla de "Conectando". Todos: su personaje en las imágenes de compartir la app
 def protocolo(d='app'):
@@ -8,7 +8,7 @@ def protocolo(d='app'):
     L=lambda f:open(f'{d}/{f}',encoding='utf-8').read(); A,J,T,I,E=(L(f) for f in('app.js','juegos.js','letras.js','invita.js','espera.js')); rj=A[A.index('const RJ = {'):]; rj=rj[:rj.index('\n};')]
     con=set(re.findall(r'^  alta\("(\w+)"','\n'.join(open(f,encoding='utf-8').read() for f in sorted(glob.glob(d+'/*.js'))),re.M))|set(re.findall(r'^  (\w+): \{ n:',rj,re.M))|set(re.findall(r'^RJ\.(\w+) = \{',A,re.M))
     gru=J[J.index('const GRU = '):]; gru=gru[:gru.index('\n')]; todos=set(re.findall(r'"(\w+)"',''.join(re.findall(r'\[("\w+"(?:, "\w+")*)\]\]',gru))))
-    esc=lambda t:(lambda q:set(re.findall(r'"(\w+)"',q[:q.index('\n    }')])))(I[I.index('// '+t):]); el=I[I.index('EL = {'):]; el=set(re.findall(r'(\w+): \[\(?\w*\)? ?=>|(\w+): \[f =>',el[:el.index('\n  };')])); el={x or y for x,y in el}
+    esc=lambda t:(lambda q:todos if 'Object.keys(EL)' in q else set(re.findall(r'"(\w+)"',q)))((lambda q:q[:q.index('\n    }')])(I[I.index('// '+t):])); el=I[I.index('EL = {'):]; el=set(re.findall(r'(\w+): \[\(?\w*\)? ?=>|(\w+): \[f =>',el[:el.index('\n  };')])); el={x or y for x,y in el}
     F=[f'{j}: falta {q}' for q,h,n in(('su invitación de sala (G en invita.js)',set(re.findall(r'^    (\w+): \{ f: \[',I,re.M)),con),('su pantalla de Conectando (E en espera.js)',set(re.findall(r'^    (\w+): \{ son:',E,re.M)),con),('su personaje (EL en invita.js)',el,todos),('salir en la imagen de la combi',esc('La combi'),todos),('salir en la imagen de Se fue la luz',esc('Se fue la luz'),todos)) for j in sorted(n-h)]
     # Lo que comparten los juegos se explica una sola vez, en la guía. Cada ayuda dice arriba cuántos juegan y cómo, y cuenta solo lo suyo
     U=L("guia.js"); de=U[U.index("const DE = {"):]; de=set(re.findall(r'(\w+): "',de[:de.index("\n  const DATO")])); F+=[f'{j}: falta cuántos juegan y cómo, para su "Cómo se juega" (DE en guia.js)' for j in sorted(todos-de)]
@@ -40,6 +40,8 @@ def protocolo(d='app'):
     # Un celular que aún no se actualizó no puede entrar a la sala de un juego que no conoce: el servidor le pide actualizar (PIDE en server.js)
     V=open(d+'/../servidor/server.js',encoding='utf-8').read(); pide=dict(re.findall(r'(\w+): (\d+)',re.search(r'PIDE = \{([^}]*)\}',V)[1])); mio=int(re.search(r'JSON\.stringify\(\{ ver: (\d+),',A)[1]); VIE={'bingo','probable','impostor','trivia','poker','burra','locos','dados','cuatro','damas','ajedrez','naval','ludo','bj','pinta'}
     F+=[f'{j}: falta en PIDE, en servidor/server.js, con la versión mínima del celular (y súbela en app.js: ver)' for j in sorted(con-VIE-set(pide))]+[f'{j}: PIDE pide la versión {n} y app.js dice que es la {mio}' for j,n in pide.items() if int(n)>mio]
+    # Las reglas son las mismas en el celular y en el servidor: si un archivo cambia en un lado y no en el otro, la sala juega distinto que la app
+    F+=[f'{b}: app/{b} y servidor/{b} tienen que ser iguales' for f in sorted(glob.glob(d+'/../servidor/*.js')) if (b:=os.path.basename(f)) not in('juegos.js','reacciones.js') and os.path.exists(f'{d}/{b}') and open(f,'rb').read()!=open(f'{d}/{b}','rb').read()]
     if len(pro)<200: F.append(f'no pude leer las acciones: {len(pro)}')
     if len(con)<18 or len(todos)<22: F.append(f'no pude leer la lista de juegos: {len(con)} con sala, {len(todos)} en total')
     return con,todos,F
@@ -118,7 +120,7 @@ def convites(con,fes,d='app',raiz='.'):
         for n,t in enumerate(L,1):
             if not re.search(r'\brotulo\(|\bCOD\b|Código de la sala',t): F.append(f'{q}, invitación {n}: falta que diga "Código de la sala" junto a las letras')
             if not re.search(r'\bdi: ',t): F.append(f'{q}, invitación {n}: falta su mensaje (di)')
-            if re.search(r'[a-zá-úñA-Z,:¡¿] 20[2-9]\d(?!\d)|["`>¡¿]20[2-9]\d["`<!?,.]',t): F.append(f'{q}, invitación {n}: hay un año escrito a mano; sale de la fecha (f.y)')
+            if re.search(r'[a-zá-úñA-Z,:¡¿] (?!2048)20[2-9]\d(?!\d)|["`>¡¿](?!2048)20[2-9]\d["`<!?,.]',t): F.append(f'{q}, invitación {n}: hay un año escrito a mano; sale de la fecha (f.y)')
     # Una fiesta de varios días empieza antes de su fecha: un "hoy" escrito fijo mentiría. Solo vale si depende de f.falta
     for k,L in X.items():
         if k in('lima','pisco','ceviche'): continue # duran un solo día
@@ -155,7 +157,7 @@ def comparte(todos,fes,d='app',raiz='.'):
             if not re.search(r'\bdi: ',t): F.append(f'{q}: falta su mensaje (di)')
             elif not re.search(r'[\wáéíóúñ:,] ["`]$',c): F.append(f'{q}: su mensaje tiene que terminar en un espacio y leerse seguido de "charadas, Impostor…"')
             if not re.search(r'[Tt]e [Tt]oca|\bpieA\(',t): F.append(f'{q}: falta el nombre de la app')
-            if re.search(r'[a-zá-úñA-Z,:¡¿] 20[2-9]\d(?!\d)|["`>¡¿]20[2-9]\d["`<!?,.]',t): F.append(f'{q}: hay un año escrito a mano; sale de la fecha (f.y)')
+            if re.search(r'[a-zá-úñA-Z,:¡¿] (?!2048)20[2-9]\d(?!\d)|["`>¡¿](?!2048)20[2-9]\d["`<!?,.]',t): F.append(f'{q}: hay un año escrito a mano; sale de la fecha (f.y)')
             if re.search(r'\b[Hh]oy\b',re.sub(r'//.*','',t)) and k not in UN_DIA and 'f.falta' not in t: F.append(f'{q}: dice "hoy" y no siempre es ese día; que dependa de la fecha (f.falta)')
             if re.search(r'\bpj\("',t): F.append(f'{q}: pone un personaje a mano; que salgan de TODOS o de quien(), así un juego nuevo entra solo')
     # Dibujada no basta: alguien la miró con los juegos que hay

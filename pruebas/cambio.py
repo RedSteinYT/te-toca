@@ -2,7 +2,7 @@
 import asyncio,subprocess,os,sys
 from playwright.async_api import async_playwright
 import todos # las tarjetas de todos los juegos, a la vista en el inicio
-J='locos pesca casino dados cuatro damas reversi backgammon ajedrez naval ludo bj pinta misterio'.split(); VIEJO='viejo' in sys.argv
+J='locos pesca casino dados cuatro damas reversi backgammon ajedrez naval ludo bj pinta misterio cajas agua minas fusion simon'.split(); VIEJO='viejo' in sys.argv
 async def main():
   ap='app' ; jf='respaldo_juegos_2210.js' if VIEJO else 'app/juegos.js'; af='respaldo_app_2210.js' if VIEJO else 'app/app.js'
   S=subprocess.Popen(['node','servidor/server.js'],env={**os.environ,'PORT':'8795','SECRETO':'p'},stdout=-3,stderr=-3); W=subprocess.Popen(['python3','-m','http.server','8152','-d','app'],stdout=-3,stderr=-3); await asyncio.sleep(1); er=[]; mal=[]; n=0

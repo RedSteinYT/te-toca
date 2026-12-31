@@ -1,4 +1,23 @@
 {
+"agua": [
+"anio",
+"carnaval",
+"ceviche",
+"halloween",
+"inti",
+"lima",
+"madre",
+"navidad",
+"nino",
+"padre",
+"pascua",
+"patrias",
+"pisco",
+"primavera",
+"reyes",
+"unicas",
+"valentin"
+],
 "ajedrez": [
 "anio",
 "carnaval",
@@ -76,6 +95,25 @@
 "valentin"
 ],
 "burra": [
+"anio",
+"carnaval",
+"ceviche",
+"halloween",
+"inti",
+"lima",
+"madre",
+"navidad",
+"nino",
+"padre",
+"pascua",
+"patrias",
+"pisco",
+"primavera",
+"reyes",
+"unicas",
+"valentin"
+],
+"cajas": [
 "anio",
 "carnaval",
 "ceviche",
@@ -189,6 +227,25 @@
 "unicas",
 "valentin"
 ],
+"fusion": [
+"anio",
+"carnaval",
+"ceviche",
+"halloween",
+"inti",
+"lima",
+"madre",
+"navidad",
+"nino",
+"padre",
+"pascua",
+"patrias",
+"pisco",
+"primavera",
+"reyes",
+"unicas",
+"valentin"
+],
 "impostor": [
 "anio",
 "carnaval",
@@ -228,6 +285,25 @@
 "valentin"
 ],
 "ludo": [
+"anio",
+"carnaval",
+"ceviche",
+"halloween",
+"inti",
+"lima",
+"madre",
+"navidad",
+"nino",
+"padre",
+"pascua",
+"patrias",
+"pisco",
+"primavera",
+"reyes",
+"unicas",
+"valentin"
+],
+"minas": [
 "anio",
 "carnaval",
 "ceviche",
@@ -399,6 +475,25 @@
 "valentin"
 ],
 "seis": [
+"anio",
+"carnaval",
+"ceviche",
+"halloween",
+"inti",
+"lima",
+"madre",
+"navidad",
+"nino",
+"padre",
+"pascua",
+"patrias",
+"pisco",
+"primavera",
+"reyes",
+"unicas",
+"valentin"
+],
+"simon": [
 "anio",
 "carnaval",
 "ceviche",

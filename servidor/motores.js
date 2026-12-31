@@ -823,6 +823,6 @@ const MO = (() => {
       const y = g.j[id]; return { m: g.m, dia: g.dia, nv: g.nv, t: SOP.T[g.t][0], n: g.n, b: g.b, orden: g.orden, turno: null, fin: g.fin, ev: g.ev, w: g.w.map((q, i) => ({ x: q.x, q: g.h[i], ...(g.h[i] != null || g.fin ? { a: q.a, z: q.z } : {}) })), yo: y ? { p: y.p, ya: y.ya, pi: y.pi != null && g.h[y.pi] == null ? g.w[y.pi].a : null } : null, r: Object.fromEntries(g.orden.map(i => [i, { q: this.lleva(g, i), fn: g.j[i].ya }])), tot: g.w.length, lim: g.lim };
     }
   };
-  return { locos, pesca, casino, dados, cuatro, damas, ajedrez, reversi, backgammon, naval, ludo, bj, pinta, misterio, escalera, seis, popular, tele, sudoku, sopa: sopaL, U: { varias, subida, sopa, lineas, mayus, FEAS, SOP, suerte, VEC, tablero, DI, HOJA, dicho, llana, limpia, iguales, veci, camino, difs, cam, marca, R, S, val, palo, num, BAR, celdas, cabe, SEG, abs, PTA, PAS, DIR, MAPA, ANC, VES, INI, esPas, TODAS, aj, dam, rv, bgm, cas, llano, suma } };
+  return { locos, pesca, casino, dados, cuatro, damas, ajedrez, reversi, backgammon, naval, ludo, bj, pinta, misterio, escalera, seis, popular, tele, sudoku, sopa: sopaL, U: { varias, subida, sopa, lineas, mayus, FEAS, SOP, suerte, VEC, tablero, DI, HOJA, dicho, llana, limpia, iguales, veci, camino, difs, cam, marca, R, S, val, palo, num, BAR, celdas, cabe, SEG, abs, PTA, PAS, DIR, MAPA, ANC, VES, INI, esPas, TODAS, aj, dam, rv, bgm, cas, llano, suma, base, dos, mez, uno, quita, sig, ev } };
 })();
-if (typeof module !== "undefined") module.exports = MO;
+if (typeof module !== "undefined") { module.exports = MO; require("./motores2"); } // en el celular, motores2.js se carga justo después

@@ -122,6 +122,9 @@ window.TTF = ({ on, T, cols, buzz }) => {
     letra: L((r = 0, i = 0) => { const f = [523, 587, 659, 784, 880][i] || 523; if (r === 2) { mar(f, 0, .27); cam(f * 2, .02, .06, .4); } else if (r === 1) { mar(f * .75, 0, .2, .22); mad(f, 0, .12); } else { mad(330, 0, .32); golpe(0, .03, .4, 800, { q: .9 }); } }),
     nop: L(() => { for (const [f, t, d] of [[311, 0, .1], [247, .13, .16]]) { voz(f, t, d, .24, { w: "triangle", f2: f * .82 }); voz(f * 2, t, d * .8, .13, { w: "square", f2: f * 1.64, lp: 1500 }); golpe(t, .025, .3, 900); } }),
     tecla: L((i = 0) => { const f = [880, 988, 1109, 1175, 1319][Math.max(0, Math.min(4, i))]; voz(f, 0, .045, .13, { f2: f * .8 }); golpe(0, .016, .5, 2700, { q: 1.2 }); golpe(0, .03, .16, 700, { t: "lowpass" }); }),
+    // El coro de Secuencia: cuatro voces, una por color. d: cuánto dura
+    canta: L((i = 0, d = .4, v = 1) => { const f = [261.63, 329.63, 392, 523.25][i]; voz(f, 0, d, .26 * v, { w: "triangle", a: .02, eco: .18 }); voz(f * 2, 0, d * .8, .09 * v, { a: .03 }); voz(f * 3.01, .01, d * .5, .035 * v, { a: .02 }); }),
+    desafina: L(() => { for (const [f, k] of [[277, 0], [294, .02], [207, .05]]) voz(f, k, .62, .2, { w: "sawtooth", f2: f * .72, a: .01, lp: 900 }); }),
     clac: L((i = 0, v = 1) => { mad(520 + i * 70, 0, .3 * v); golpe(0, .03, .4 * v, 1300, { q: .9 }); voz(200, 0, .05, .2 * v, { f2: 110 }); }),
     nota: L((i = 0, v = 1) => { const e = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24], f = 523 * 2 ** (e[Math.min(10, Math.max(0, i))] / 12); mar(f, 0, .22 * v, .3); golpe(0, .014, .1 * v, 3000); }),
     acierta: L(() => { cam(1568, 0, .1, .35); cam(2093, .07, .12, .55); }),

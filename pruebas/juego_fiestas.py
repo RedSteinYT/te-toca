@@ -45,7 +45,7 @@ async def revisa(js):
   FES=list(vestidos()); srv=[subprocess.Popen(['python3','-m','http.server','8214','-d','app'],stdout=-3,stderr=-3)]; await asyncio.sleep(.8); R={}
   s=open('app/festivos.js',encoding='utf-8').read(); COL={k:(re.search(r'fon: "(#\w{6})"',s[s.index(f'\n    {k}: {{'):])[1]) for k in FES}
   fj=s.replace('const pide = new','let pide = new',1).replace('  const API = {','  window.__fes = f => { pide = f || null; dia = -1; med = ""; monta(); };\n  const API = {',1); assert '__fes' in fj and 'let pide' in fj
-  aj=open('app/app.js',encoding='utf-8').read().replace('const rurl =','window.SS=S;window.DR=draw;window.RSS=RS;const rurl =',1); ju=open('app/juegos.js',encoding='utf-8').read().replace('function sigue() {','window.TM=x=>mover(x); function sigue() {',1)
+  aj=open('app/app.js',encoding='utf-8').read().replace('const rurl =','window.SS=S;window.DR=draw;window.RSS=RS;const rurl =',1); ju=open('app/juegos.js',encoding='utf-8').read().replace('function sigue() {','window.TM=x=>mover(x); function sigue() {',1); ju=ju.replace('if (m.app) { const b = q.find(','if (m.app) { return; const b = q.find(',1); assert 'return; const b = q.find(' in ju # el rival no juega mientras se toman las fotos: la pantalla tiene que ser la misma en todas
   PAT=lambda k:list(dict.fromkeys(re.findall(r'#[0-9A-Fa-f]{6}',PATS[k])))
   DIA=re.findall(r'(\w+): "',re.search(r'const DIARIO = \{([^}]*)\}',open('app/letras.js',encoding='utf-8').read())[1]); RAC=[int(x) for x in re.search(r'UMB = \[0, ([^\]]*)\]',open('app/racha.js',encoding='utf-8').read())[1].split(',')]
   letra=ImageFont.truetype(next(iter(glob.glob('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf')+glob.glob('/usr/share/fonts/**/*Bold*.ttf',recursive=True))),15)

@@ -33,7 +33,7 @@ window.TTJ = K => {
   const mih = (h, k, cls = "") => `<i class="mi ${cls}" style="background-image:url(hojas/mis-${h}.webp);background-position:${k % 3 * 50}% ${(k / 3 | 0) * 50}%"></i>`;
 
   /* ---------- lo común ---------- */
-  const J = {}, sx = S.set, cf = j => { sx.gset = sx.gset || {}; return sx.gset[j] = { modo: J[j].solo2 ? "pasa" : "app", riv: J[j].riv ? J[j].riv[1] : 1, niv: 2, ...sx.gset[j] }; }, gm = () => S.gm, D = {}; // D: lo que se elige antes de confirmar una jugada
+  const J = {}, sx = S.set, cf = j => { sx.gset = sx.gset || {}; return sx.gset[j] = { modo: J[j].solo2 ? "pasa" : "app", riv: J[j].riv ? J[j].riv0 || J[j].riv[1] : 1, niv: 2, ...sx.gset[j] }; }, gm = () => S.gm, D = {}; // D: lo que se elige antes de confirmar una jugada
   let gt, gr; const para = () => { clearTimeout(gt); clearInterval(gr); };
   const alAire = m => MO[m.j].tapa ? !MO[m.j].tapa(m.g) : MO[m.j].abierto; // no hay nada que esconder al pasar el celular
   const vista = (m = gm()) => { const M = MO[m.j], q = M.quien(m.g)[0], yo = m.app ? "uyo" : alAire(m) ? (m.ve = q || m.ve) : m.ve; return [M.ver(m.g, yo), { yo, app: m.app, nue: m.nue, cfg: m.cfg, off: [], uno: 1, gm: m }]; };
@@ -100,7 +100,7 @@ window.TTJ = K => {
       const c = cf(j), ap = c.modo === "app" && !o.solo2, n = here().length, mn = Math.max(o.minp || 2, M.min), f = Math.max(0, mn - n), so = !ap && n > M.max;
       app.innerHTML = `<div class="scr"><div class="top"><button class="ico" data-a="home" aria-label="Volver">${I(IC.back)}</button><h1>${o.n}</h1></div>${helpBtn("ghow")}${modoSeg(j, o.modos || o.solo1 ? o.txt(ap) : o.solo2 ? o.solo2 : ap ? "Juegas contra la app." : M.abierto ? "Juegan con el mismo celular." : "El celular pasa de mano en mano.")}
         ${enSala(j) ? rpanel(j, o.hat, `<section class="sec opts">${RJ[j].conf(rcget(j), "rcs0")}</section>`) : `${o.antes ? o.antes(ap) : ""}<section class="sec opts">${o.solo2 || o.solo1 ? "" : `<div><span class="lb">Se juega</span>${seg2(j, "modo", c.modo, o.modos || [["app", "Contra la app"], ["pasa", "Entre nosotros"]])}</div>`}
-          ${ap && M.max === 2 ? `<div><span class="lb">Nivel de la app</span>${seg2(j, "niv", c.niv, [[1, "Fácil"], [2, "Normal"], [3, "Difícil"]])}</div>` : ""}${ap && o.riv ? `<div><span class="lb">Rivales</span>${seg2(j, "riv", c.riv, o.riv.map(r => [r, r]))}</div>` : ""}${o.conf ? o.conf(rcget(j), "rcs0", ap ? "solo" : "pasa") : ""}${o.previa ? o.previa(c, ap) : ""}
+          ${ap && (M.max === 2 || o.niveles) ? `<div><span class="lb">Nivel de la app</span>${seg2(j, "niv", c.niv, [[1, "Fácil"], [2, "Normal"], [3, "Difícil"]])}</div>` : ""}${ap && o.riv ? `<div><span class="lb">Rivales</span>${seg2(j, "riv", c.riv, o.riv.map(r => [r, r]))}</div>` : ""}${o.conf ? o.conf(rcget(j), "rcs0", ap ? "solo" : "pasa") : ""}${o.previa ? o.previa(c, ap) : ""}
           ${ap ? "" : `<p>${f ? `Marca al menos ${mn} jugadores en el inicio.` : so ? `Hay ${n} marcados y se juega ${M.max === 2 ? "de a dos" : `hasta con ${M.max}`}. Cambia quiénes juegan en el inicio.` : `Juegan ${n}: ${ly(here().map(p => esc(p.name)))}.`}</p>`}</section><div class="foot"><button class="btn" data-a="gstart" ${so ? 'aria-disabled="true"' : ""}>${!ap && f ? `Falta${f > 1 ? "n" : ""} ${pl(f, "jugador", "jugadores")}: agregar` : typeof o.empieza === "function" ? o.empieza(ap) : o.empieza || "Empezar"}</button></div>`}</div>`;
     };
     A[j] = () => { if (enSala(j)) rwake(); olvida(); go(sc); }; A[sc] = () => { olvida(); go(sc); };
@@ -544,10 +544,17 @@ window.TTJ = K => {
   const casi = window.TTCAS({ ...K, alta, D, U, gm, vista, mover, toca, tit, panel, miro, uev, bt, Q, V, E, NOM, pl, cap, ORO, todas, PLU, espe }); // casino.js
   const bac = window.TTBAC({ ...K, alta, D, U, gm, vista, mover, toca, tit, panel, miro, lados, dado, bt, Q, V, E, NOM, pl, cap, ORO }); // backgammon.js
   const rev = window.TTREV({ ...K, alta, toca, pie2, Q, E, todas, NOM, pl, ORO }); // reversi.js
+  const KN = { ...K, alta, J, D, U, gm, vista, mover, toca, tit, panel, miro, uev, bt, seg2, cf, Q, V, E, NOM, pl, cap, ORO, todas, gente, az, barraU, reloj, para, sigue, sx, kit: reto.kit };
+  const pyc = window.TTCAJ(KN); // cajas.js
+  const agu = window.TTAGU(KN); // agua.js
+  KN.CAR = window.TTCAR(KN); // carrera.js: lo común de los que se corren en las salas
+  const min = window.TTMIN(KN); // minas.js
+  const fus = window.TTFUS(KN); // fusion.js
+  const sec = window.TTSEC(KN); // secuencia.js
 
   // Al abrir la app a media partida se sigue donde estaba
   if (["gmesa", "gpasa", "gfin"].includes(S.scr) && (!S.gm || !J[S.gm.j])) S.scr = "home"; if (S.scr === "gmesa") { const m = S.gm; if (!m.app && !alAire(m) && MO[m.j].quien(m.g)[0]) S.scr = "gpasa"; else setTimeout(() => { m.ck = null; sigue(); }, 700); }
-  const GRU = [["fiesta", "De fiesta", ["charadas", "impostor", "bomba", "tabu", "probable", "trivia", "popular", "lobo", "pinta", "tele"]], ["letras", "Ingenio", ["escalera", "seis", "sudoku", "sopa"]], ["cartas", "Cartas", ["poker", "burra", "locos", "bj", "pesca", "casino"]], ["mesa", "Clásicos de mesa", ["misterio", "ludo", "dados", "bingo", "cuatro", "reversi", "naval", "damas", "ajedrez", "backgammon"]]];
+  const GRU = [["fiesta", "De fiesta", ["charadas", "impostor", "bomba", "tabu", "probable", "trivia", "popular", "lobo", "pinta", "tele"]], ["letras", "Palabras", ["escalera", "seis", "sopa", "agua"]], ["ingenio", "Rompecabezas", ["sudoku", "minas", "fusion", "simon"]], ["cartas", "Cartas", ["poker", "burra", "locos", "bj", "pesca", "casino"]], ["mesa", "Clásicos de mesa", ["misterio", "ludo", "dados", "bingo", "cuatro", "reversi", "cajas", "naval", "damas", "ajedrez", "backgammon"]]];
   const GUI = window.TTGUI({ ...K, RA: reto.RA, retos: reto.lista, nombre: j => (J[j] || RJ[j] || { n: { charadas: "Charadas", bomba: "Bomba", tabu: "Palabra prohibida", lobo: "Lobo" }[j] }).n });
-  return { J, hoja: ayu, juegan: GUI.juegan, solo: j => { cf(j).modo = "app"; }, pokerApp: K.pokerApp, GRU, tel, reto, rev, pes, bac, pieza, dado, ficha, peon, cambio, traza, olvida, tarjeta: j => { const o = J[j], [b, s, c] = o.card; if (o.tarjeta && o.tarjeta()) return o.tarjeta(); return `<button class="gamecard nu nu-${j}" style="--gb:${b};--gs:${s};--gc:${c}" data-a="${j}"><div><h3>${o.n}</h3><p>${o.lema}</p></div>${o.fig()}</button>`; } };
+  return { J, hoja: ayu, juegan: GUI.juegan, solo: j => { cf(j).modo = "app"; }, pokerApp: K.pokerApp, GRU, tel, reto, rev, pes, bac, pyc, agu, min, fus, sec, pieza, dado, ficha, peon, cambio, traza, olvida, tarjeta: j => { const o = J[j], [b, s, c] = o.card; if (o.tarjeta && o.tarjeta()) return o.tarjeta(); return `<button class="gamecard nu nu-${j}" style="--gb:${b};--gs:${s};--gc:${c}" data-a="${j}"><div><h3>${o.n}</h3><p>${o.lema}</p></div>${o.fig()}</button>`; } };
 };

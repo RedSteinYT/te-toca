@@ -1588,7 +1588,7 @@ function rcon(req) { // req: crear o entrar. Sin req, vuelve a la sala guardada
   if (req) { TJ.olvida(); RS.req = req; RS.d = null; RS.t0 = Date.now(); RS.n = 0; } else if (!RS.t0 || RS.st === "on") RS.t0 = Date.now();
   rstop(); RS.st = "con"; let ws; try { ws = new WebSocket(rurl().replace(/^http/, "ws") + "/ws"); } catch { return rback(); } RS.ws = ws;
   const lim = setTimeout(() => { if (ws.readyState !== 1) try { ws.close(); } catch {} }, 20000);
-  ws.onopen = () => { clearTimeout(lim); RS.ult = Date.now(); const m = S.rm; ws.send(JSON.stringify({ ver: 16, ...(RS.req || { t: "entrar", sala: m.sala, id: m.id, tok: m.tok, k: m.k, ...m.j === "tele" && TJ.tel.saluda(m.sala) }) })); };
+  ws.onopen = () => { clearTimeout(lim); RS.ult = Date.now(); const m = S.rm; ws.send(JSON.stringify({ ver: 17, ...(RS.req || { t: "entrar", sala: m.sala, id: m.id, tok: m.tok, k: m.k, ...m.j === "tele" && TJ.tel.saluda(m.sala) }) })); };
   ws.onmessage = e => { RS.ult = Date.now(); let m; try { m = JSON.parse(e.data); } catch { return; } rmsg(m); };
   ws.onclose = () => { clearTimeout(lim); if (RS.ws === ws) { RS.ws = null; rback(); } };
   RS.pg = setInterval(() => { if (Date.now() - RS.ult > 22000 && ws.readyState === 1) { ws.onclose = null; RS.ws = null; try { ws.close(); } catch {} return rback(); } renv({ t: "p" }); }, 9000);
@@ -1602,8 +1602,8 @@ const rfuera = msg => { rstop(); RS.st = "off"; RS.d = RS.req = null; S.rm = nul
 const YEMA = { on: 0 }; addEventListener("pointerdown", () => { clearTimeout(YEMA.t); YEMA.on = 1; }, true); ["pointerup", "pointercancel"].forEach(e => addEventListener(e, () => { clearTimeout(YEMA.t); YEMA.t = setTimeout(() => { YEMA.on = 0; if (RS.sucio && !RS.hold) rdraw(); }, 60); }, true));
 const rsets = () => { const q = $(".sh"), y = q ? q.scrollTop : 0; SH.rset(); if ($(".sh")) $(".sh").scrollTop = y; };
 const rdraw = () => { // redibuja sin perder lo que alguien está escribiendo ni la palabra que está mirando
-  if (S.scr !== "rroom") return; if (RS.hold || YEMA.on) { RS.sucio = 1; return; } RS.sucio = 0; const y = scrollY, e = document.activeElement, t = e && e.id === "rgu" ? [e.value, e.selectionStart] : null; draw(); scrollTo(0, y);
-  if (t && $("#rgu")) { const n = $("#rgu"); n.value = t[0]; n.focus({ preventScroll: true }); n.setSelectionRange(t[1], t[1]); } if (sheet.dataset.k === "rjug") SH.rjug(); if (sheet.dataset.k === "rset" && !/INPUT/.test((document.activeElement || {}).tagName)) rsets();
+  if (S.scr !== "rroom") return; if (RS.hold || YEMA.on) { RS.sucio = 1; return; } RS.sucio = 0; const y = scrollY, e = document.activeElement, t = e && (e.id === "rgu" || e.id === "rgu2") ? [e.value, e.selectionStart, "#" + e.id] : null; draw(); scrollTo(0, y);
+  if (t && $(t[2])) { const n = $(t[2]); n.value = t[0]; n.focus({ preventScroll: true }); n.setSelectionRange(t[1], t[1]); } if (sheet.dataset.k === "rjug") SH.rjug(); if (sheet.dataset.k === "rset" && !/INPUT/.test((document.activeElement || {}).tagName)) rsets();
 };
 function rmsg(m) {
   if (m.t === "yo") { const o = S.rm; S.rm = { sala: m.sala, id: m.id, tok: m.tok, j: o && o.sala === m.sala ? o.j : null, k: o && o.sala === m.sala ? o.k : null, ck: o && o.sala === m.sala && o.id === m.id ? o.ck : null, nb: o && o.sala === m.sala && o.id === m.id ? o.nb : null, sn: o && o.sala === m.sala && o.id === m.id ? o.sn : null, m: o && o.sala === m.sala && o.id === m.id ? o.m : {} }; RS.req = null; RS.st = "on"; RS.n = 0; RS.vol = 1; save(); return; }
@@ -2076,7 +2076,7 @@ if (["umesa", "upasa", "ufin"].includes(S.scr) && !S.ug) S.scr = "home"; if (S.s
 /* ================= JUEGOS DE MESA (juegos.js) ================= */
 const FORMAS = {}; document.addEventListener("submit", e => { const f = FORMAS[e.target.dataset.f]; if (f) { e.preventDefault(); f(e.target); } });
 let AVI = null; const TJ = window.TTJ({ pkr: { kmueve, kresIn, soles, FELT, brilla: () => LL.kres(), fon: () => FON }, AVI: () => AVI, AN, DORSO, mini, monedas, LL, $, app, S, A, SH, SCR, RV, RJ, RE, PANT, RS, T, I, IC, HAT, FACE, AV, INK, RED, SUN, MINT, BLUE, GREEN, P, XP, UBOT, esc, big, usvg, rcara, go, save, keep, open, close, shutSheet, theme, stayOn, wake, bigScreen, helpBtn, endBtns, modoSeg, enSala, rpanel, rcget, rcput, rcmod, ropt, rcabe, rpill, rfull, rpie, rbarra, ract, toast, SND, buzz, gana, rcorte, here, ly, lightBg, rwake, renv, CATS, sheet, shuffle, compartir, formas: FORMAS, dedo: () => YEMA.on });
-const CONVITE = window.TTINV({ T, FACE, HAT, SUIT, RJ, BOMB, pieza: TJ.pieza, moneda: TJ.rev.moneda, pez: TJ.pes.pez, disco: TJ.bac.disco, INK, RED, SUN, BLUE, GREEN, MINT }); // invita.js
+const CONVITE = window.TTINV({ T, FACE, HAT, SUIT, RJ, BOMB, pieza: TJ.pieza, moneda: TJ.rev.moneda, vive: TJ.pyc.vive, plumon: TJ.pyc.plumon, globo: TJ.agu.globo, GLOB: TJ.agu.GL, bandera: TJ.min.bandera, mina: TJ.min.mina, tono: TJ.fus.tono, CORO: TJ.sec.CO, pez: TJ.pes.pez, disco: TJ.bac.disco, INK, RED, SUN, BLUE, GREEN, MINT }); // invita.js
 NO = window.TTNO({ S, A, I, HAT, SND, AN, save, draw, pinta: () => { if (theme.c) { theme(theme.c); FE.viste(SCR[S.scr] ? S.scr : "home"); const d = app.querySelector(".home .duo"); if (d) d.innerHTML = pareja(); } } }); // noche.js
 const REA = window.TTREA({ A, S, T, HAT, FACE, I, AV, RS, INK, RED, SUN, BLUE, GREEN, MINT, app, sheet, $, open, close, shutSheet, rdraw, save, keep, esc, renv, toast, SND, AN, buzz }); // reacciones.js
 INI = window.TTINI({ A, S, SCR, T, HAT, FACE, I, IC, SUIT, CARD, TJ, RJ, PANT, CONVITE, app, $, go, save, draw, esc, here, SND, AN, INK, RED, SUN, MINT, BLUE, GREEN }); // inicio.js

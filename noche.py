@@ -27,7 +27,7 @@ def ambar(H): h=math.degrees(H)%360; return math.radians(h-(h-52)*.75) if 60<h<1
 def tarjeta(c): L,C,H=lch(c); H=ambar(H); return deLch(max(.25,L) if L<.36 else min(.5,.235+L*.31),min(C,.15),H)
 def sombra(c): L,C,H=lch(c); H=ambar(H); return deLch(max(.15,min(.36,L*.5)),min(C,.12),H)
 VARS={'var(--sun)':'#FFC531','var(--red)':'#D93A30','var(--blue)':'#2F5BEA','var(--green)':'#12805A'}
-TARJETA=re.compile(r'\.gamecard(?!\.nu|\.rn)'); TABLERO=re.compile(r'\.j[dabr]\b|\.jrv|\.jbg|\.jtb|\.pz\b|\.jlu|\.jna|\.mca|\.mtr|\.es[lwh]\b|\.lmin>div::|\.mfi|\.mha|\.mpt|\.jcu|\.rvv|\.pc\.chip|\.fcin|#fcin')
+TARJETA=re.compile(r'\.gamecard(?!\.nu|\.rn)'); TABLERO=re.compile(r'\.j[dabr]\b|\.jrv|\.jbg|\.jtb|\.pz\b|\.jlu|\.jna|\.mca|\.mtr|\.es[lwh]\b|\.lmin>div::|\.mfi|\.mha|\.mpt|\.jcu|\.rvv|\.cjh|\.bmw|\.bmt|\.bmh|\.bmq|\.bmo svg|\.aga|\.fsb|\.fst|\.smb|\.smf|\.pc\.chip|\.fcin|#fcin')
 def reglas(s,i=0,fin=None):
   L=[]; n=len(s)
   while i<n:

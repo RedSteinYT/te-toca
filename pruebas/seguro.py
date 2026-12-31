@@ -6,7 +6,7 @@ def arma(cambia=lambda:None):
   shutil.rmtree(D,ignore_errors=True); os.makedirs(D+'/pruebas')
   for f in('app','iconos'): shutil.copytree(f'{RAIZ}/{f}',f'{D}/{f}')
   os.makedirs(D+'/servidor',exist_ok=True)
-  for f in('servidor/server.js','construir.py','noche.py','noche-extra.css','pruebas/noche_vistas.json','pruebas/rachas.py','pruebas/festivos.py','pruebas/vestidos.py','pruebas/fiestas_vistas.json','pruebas/dibujos_aviso.sha256','pruebas/convites_vistos.json','pruebas/comparte_vistos.json'): shutil.copy(f'{RAIZ}/{f}',f'{D}/{f}')
+  for f in('servidor/server.js','servidor/motores2.js','construir.py','noche.py','noche-extra.css','pruebas/noche_vistas.json','pruebas/rachas.py','pruebas/festivos.py','pruebas/vestidos.py','pruebas/fiestas_vistas.json','pruebas/dibujos_aviso.sha256','pruebas/convites_vistos.json','pruebas/comparte_vistos.json'): shutil.copy(f'{RAIZ}/{f}',f'{D}/{f}')
   cambia(); r=subprocess.run(['python3','construir.py','','',D+'/sale'],cwd=D,capture_output=True,text=True); return r.returncode,r.stdout+r.stderr
 def edita(f,a,b,n=1):
   def x():
@@ -31,7 +31,7 @@ for q,c,dice in (('una fiesta sin tonada',edita('app/fiesta.js',r'\n    inti: \(
 for q,c,dice in (('un juego nuevo que nadie miró con las fiestas',edita('pruebas/fiestas_vistas.json',r'"dados": \{[^}]*\},?',''),'dados: falta mirarlo con todas las fiestas'),('un juego al que le falta una fiesta',edita('pruebas/fiestas_vistas.json',r'("ludo": \{[^}]*?)"inti": "\w+",?\s*',r'\1'),'ludo: falta mirarlo con inti'),
   ('una fiesta que cambió de color',edita('app/festivos.js',r'(\n    padre: \{.*?fon: ")#\w{6}',r'\1#D3E7FA'),'ajedrez: falta mirarlo con padre')):
   r,s=arma(c); ok(f'{q}: no la arma y dice por qué',r!=0 and dice in s,f'{r} {s}')
-for q,c,dice in (('una clase que ya es otra cosa',edita('app/letras.js',r'\$\{tic \? "tic" : ""\}','${tic ? "lle" : ""}'),'.lle ya es otra cosa'),('dos animaciones con el mismo nombre',lambda:open(D+'/app/app.css','a').write('@keyframes pum{to{opacity:0}}\n'),'pum: hay dos animaciones'),('un estilo nuevo sin su noche',lambda:open(D+'/app/app.css','a').write('.nuevo{background:#fff}\n'),'la noche quedó atrás'),('un juego que nadie miró de noche',edita('pruebas/noche_vistas.json',r'"ludo",\s*',''),'ludo: falta mirarlo de noche'),('la noche que se enciende tarde',edita('app/index.html',r'media="not all">\n<script>.*?</script>','media="not all">'),'antes de dibujar')):
+for q,c,dice in (('una clase que ya es otra cosa',edita('app/letras.js',r'\$\{tic \? "tic" : ""\}','${tic ? "lle" : ""}'),'.lle ya es otra cosa'),('reglas distintas en el celular y en el servidor',lambda:open(D+'/app/motores2.js','a').write('// x\n'),'app/motores2.js y servidor/motores2.js tienen que ser iguales'),('dos animaciones con el mismo nombre',lambda:open(D+'/app/app.css','a').write('@keyframes pum{to{opacity:0}}\n'),'pum: hay dos animaciones'),('un estilo nuevo sin su noche',lambda:open(D+'/app/app.css','a').write('.nuevo{background:#fff}\n'),'la noche quedó atrás'),('un juego que nadie miró de noche',edita('pruebas/noche_vistas.json',r'"ludo",\s*',''),'ludo: falta mirarlo de noche'),('la noche que se enciende tarde',edita('app/index.html',r'media="not all">\n<script>.*?</script>','media="not all">'),'antes de dibujar')):
   r,s=arma(c); ok(f'{q}: no la arma y dice por qué',r!=0 and dice in s,f'{r} {s}')
 # Las invitaciones para compartir una sala: 2 únicas por juego, 3 por fiesta, el código con su letrero, nada escrito a mano que caduque
 I='app/convites.js'

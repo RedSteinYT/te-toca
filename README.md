@@ -1,19 +1,20 @@
 # Te Toca
 
-Treinta juegos para reuniones familiares en un solo celular, o en varios a la vez.
+Treinta y cinco juegos para reuniones familiares en un solo celular, o en varios a la vez.
 
 **Jugar:** https://redsteinyt.github.io/te-toca/
 
-Versión actual: **2.2.0**
+Versión actual: **2.3.0**
 
 - **De fiesta:** Charadas, Impostor, Bomba, Palabra prohibida, ¿Quién es más probable?, Trivia, Respuesta popular, Lobo, Dibuja y adivina, y Teléfono malogrado.
-- **Ingenio:** Escalera, Seis intentos, Sudoku y Sopa de letras.
+- **Palabras:** Escalera, Seis intentos, Sopa de letras y ¡Al agua!
+- **Rompecabezas:** Sudoku, Buscaminas, Fusión numérica y Secuencia.
 - **Cartas:** Poker, La Burra, 8 locos, Blackjack, Ve a pescar y Casino.
-- **Clásicos de mesa:** Misterio en la mansión, Ludo, Dados mentirosos, Bingo, Cuatro en línea, Reversi, Batalla naval, Damas, Ajedrez y Backgammon.
+- **Clásicos de mesa:** Misterio en la mansión, Ludo, Dados mentirosos, Bingo, Cuatro en línea, Reversi, Puntos y cajas, Batalla naval, Damas, Ajedrez y Backgammon.
 
 Los juegos de mesa y de cartas también se pueden jugar contra la app.
 
-En el inicio hay ocho categorías, cada una con su mascota, y un juego puede estar en varias. El interruptor **Todos** muestra la lista completa. El buscador no necesita internet, perdona los errores de dedo y entiende otros nombres: "Wordle" encuentra Seis intentos y "Clue", Misterio en la mansión. Los tres últimos juegos quedan siempre a la mano.
+En el inicio hay nueve categorías, cada una con su mascota, y un juego puede estar en varias. El interruptor **Todos** muestra la lista completa. El buscador no necesita internet, perdona los errores de dedo y entiende otros nombres: "Wordle" encuentra Seis intentos y "Clue", Misterio en la mansión. Los tres últimos juegos quedan siempre a la mano.
 
 ## Retos diarios
 
@@ -175,6 +176,46 @@ Una lista de palabras escondidas entre letras, siempre en línea recta. Las regl
 
 `node pruebas/sopa.js` revisa miles de sopas y juega miles de partidas, y `python3 pruebas/sopa.py` la juega con el dedo en celulares de verdad.
 
+## Puntos y cajas
+
+Una hoja de cuaderno llena de puntos: en cada turno se raya entre dos vecinos, y quien pone el cuarto lado se queda con la caja y juega otra vez. De 2 a 4 personas y en tres tamaños. Las reglas están en `motores2.js` (`cajas`) y las pantallas en `app/cajas.js`.
+
+- **La app** tiene tres niveles. El difícil cuenta las filas de cajas que quedan, regala siempre la más corta y calcula entero el final.
+- **Empate:** si dos o más juntan las mismas cajas, comparten la victoria.
+
+## ¡Al agua!
+
+El ahorcado, pero mojado: cada letra equivocada revienta un globo y al sexto hay chapuzón. Las reglas y las 750 palabras de la app están en `motores2.js` (`agua`) y las pantallas en `app/agua.js`.
+
+- **Yo solo:** la app esconde una palabra y dice de qué trata.
+- **Un celular:** una persona escribe la palabra a escondidas y las demás dicen letras por turnos. Quien acierta sigue; quien falla pierde un globo y pasa. El punto es de quien la completa.
+- **En sala**, de 2 a 5 personas: una pone la palabra y las demás la adivinan a la vez, cada una en su celular. Un punto por sacarla y otro por ser la primera; quien la puso gana uno por cada persona que se cae. Hay 45 segundos para escribirla y 90 para adivinarla, para que nadie espere mucho.
+- **La palabra** acepta solo letras, con sus tildes y su ñ, que es una letra aparte. La pista no puede decir la palabra.
+- **La palabra no viaja a los celulares** de los demás hasta que termina la ronda, y de los otros se ven los globos, no las letras.
+
+## Buscaminas
+
+Una luna llena de casillas, con minas escondidas. Las reglas están en `motores2.js` (`minas`) y las pantallas en `app/minas.js`.
+
+- **Nunca hay que adivinar.** El primer toque abre siempre un claro, y cada tablero se comprueba antes de salir: se puede limpiar entero solo pensando.
+- **En sala** es una carrera: el mismo tablero para todos, pisar una mina congela 10 segundos y gana quien lo limpia primero.
+- **Un celular, entre varios,** es al revés: por turnos se *buscan* las minas. Quien encuentra una suma y sigue; gana quien junta más.
+- **Dónde están las minas no viaja a los celulares** hasta el final.
+
+## Fusión numérica
+
+Fichas que se deslizan todas a la vez: dos iguales que chocan se juntan en la siguiente, y la meta es 2048, aunque se puede seguir. En tablero de 4 × 4 o de 5 × 5. Las reglas están en `motores2.js` (`fusion`) y las pantallas en `app/fusion.js`. **En sala** juegan todos a la vez durante 2, 3 o 5 minutos, con las mismas fichas nuevas para cada quien, y gana el que hace más puntos.
+
+## Secuencia
+
+Un coro de cuatro personajes canta una serie de colores y hay que repetirla. Las reglas están en `motores2.js` (`simon`) y las pantallas en `app/secuencia.js`. Solo, la serie crece y se acelera. Entre varios, cada quien la repite entera y le agrega uno: quien falla sale, y gana el último que queda. Se puede apagar la repetición para jugar de memoria.
+
+## Carreras en sala
+
+En los juegos que se resuelven solos, una sala es una carrera: el mismo tablero para todos, se ve cuánto lleva cada quien y nunca qué hizo. Hay un tiempo máximo por tablero, y **cuando alguien termina, a los demás les quedan 3 minutos**. Lo común está una sola vez: las reglas en `motores2.js` (`carrera`) y las pantallas en `app/carrera.js`. Un juego nuevo solo dice cuánto lleva cada quien y cuánto falta.
+
+`node pruebas/motores2.js` juega miles de partidas de estos cinco juegos y `python3 pruebas/nuevos.py` los juega en celulares de verdad.
+
 ## Modo noche
 
 Al final del inicio, en **Apariencia**, hay un cielo con tres partes iguales: el sol, mitad y mitad, y la luna. El elegido está despierto. De fábrica está en el del medio, que sigue al celular: se oscurece cuando el celular pasa a modo oscuro. Al cambiarlo, la noche se abre como un círculo desde el botón.
@@ -238,7 +279,7 @@ Las mascotas y la bandeja están en `app/reacciones.js`, y sus sonidos en `app/f
 | `noche.py`, `noche-extra.css` | Los colores del modo noche |
 | `construir.py` | Arma `docs/` a partir de `app/` y revisa que ningún juego esté incompleto |
 
-Las reglas de los juegos de mesa y de palabras están en `motores.js`, un solo archivo que usan igual el celular y el servidor: `app/motores.js` y `servidor/motores.js` deben ser idénticos. Los tableros de Sudoku (`sudokus.js`) y los temas de la Sopa de letras (`sopas.js`) también se comparten, y las palabras de Escalera y Seis intentos, en `dicc.js`: una lista de 85 KB en lugar de un corrector completo.
+Las reglas de los juegos de mesa y de palabras están en `motores.js`, un solo archivo que usan igual el celular y el servidor: `app/motores.js` y `servidor/motores.js` deben ser idénticos. `motores2.js` es lo mismo para los juegos que llegaron después. `construir.py` no arma la página si un archivo de reglas quedó distinto en un lado. Los tableros de Sudoku (`sudokus.js`) y los temas de la Sopa de letras (`sopas.js`) también se comparten, y las palabras de Escalera y Seis intentos, en `dicc.js`: una lista de 85 KB en lugar de un corrector completo.
 
 ## Armar la página
 
@@ -255,7 +296,7 @@ Un juego nuevo no se publica hasta cumplir con todo esto:
 1. Las reglas reales del juego, sin inventar ninguna.
 2. Si tiene sala, sus invitaciones: su imagen en las tres mesas y su mensaje (`G`, en `app/invita.js`), sus **2 únicas** (`UNI`), y sus 3 objetos y su frase (`OBJ` y `FR`) para las 3 de cada fiesta. Está todo en "Invitaciones para compartir una sala".
 3. Si tiene sala, su pantalla de carga en `app/espera.js`: su personaje, su escena, sus frases y su sonido.
-4. Su personaje en las imágenes para compartir la app: a mano en la combi y en "Se fue la luz"; en todas las demás entra solo. Después se miran las 15 de un día normal y las 48 de fiesta con él adentro. Está en "Imágenes para compartir la app".
+4. Su personaje en las imágenes para compartir la app (`EL`, en `app/invita.js`): entra solo en todas y los demás se acomodan. Después se miran las 15 de un día normal y las 48 de fiesta con él adentro. Está en "Imágenes para compartir la app".
 5. Animaciones, sonidos y diseño al nivel de los demás, y la revisión de que nada más se rompió.
 6. Que se vea bien en todas las fechas: un día normal y con cada festividad.
 7. Si tiene sala, la versión mínima del celular en `PIDE` (`servidor/server.js`) y la nueva en `ver` (`app/app.js`): un celular que todavía no se actualizó recibe el aviso de hacerlo, en lugar de entrar a un juego que no conoce.
