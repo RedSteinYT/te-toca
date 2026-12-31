@@ -30,7 +30,7 @@ window.TTCAR = K => {
   const tabla = { det: (v, i) => { const r = v.r[i]; return vez(r) || `Llegó a ${r.q} de ${v.todo}`; }, orden: (v, i) => v.r[i].ok ? 1e9 - v.r[i].ms : v.r[i].q, tu: t => t.replace(/^Terminó/, "Terminaste").replace(/^Llegó/, "Llegaste").replace(/^Resolvió/, "Resolviste"), fin: v => { const w = v.fin.g[0]; return !w ? "Nadie avanzó" : v.r[w].ok ? `En ${dura(Math.round(v.r[w].ms / 1000))}` : "Fue quien más avanzó"; }, nadie: () => "Nadie terminó" };
   // Los avisos de los demás suenan igual en todas las carreras. Devuelve si ya se encargó
   const ajeno = (v, x) => { const e = v.ev, yo = e.id === x.yo; if (yo || v.m !== "sala") return false; if (e.llega) { SND.aviso(); if (e.pri && !v.fin) K.toast(`${P(e.id).name} terminó. ¡Quedan 3 minutos!`, 1); } else if (e.k === "rinde" || e.k === "sale") SND.tap(); else if (e.k === "tiempo") SND.tick(); return true; };
-  const cierraHoja = v => { if (sheet.dataset.k === "crin" && !sheet.hidden && (v.fin || !activo(v))) K.shutSheet(); };
+  const cierraHoja = v => { if (["crin", "ngre"].includes(sheet.dataset.k) && !sheet.hidden && (v.fin || !activo(v))) K.shutSheet(); };
   /* ---------- los que se juegan al toque: en la sala, este celular lleva su propia cuenta y le manda las jugadas al servidor en tandas ---------- */
   // Cada juego pone en pista(j, o): suena(e, v) y anima(e, v), lo de una jugada; no(m, v, y), cuando no se puede; y espera, cuánto se ve un tablero resuelto antes de pasar al siguiente
   const { pi } = MO.U, PIS = {}; let loc = null, tan = [], cron = 0;
@@ -49,8 +49,8 @@ window.TTCAR = K => {
   addEventListener("pagehide", envia); document.addEventListener("visibilitychange", () => { if (document.hidden) envia(); });
   A.crun = () => { juega("u"); }; A.crre = () => { juega("r"); };
   const DES = "M9 6L4 11l5 5M4 11h10.500a4.500 4.500 0 0 1 0 9H11", OTRA = "M4 12a8 8 0 1 0 2.500-5.800M4 4v5h5";
-  // Los botones de abajo. En el reto del día no se deshace
-  const botones = (v, e, o = {}) => `<div class="lbt cbt n${v.dia ? 2 : 3}">${v.dia ? "" : boton("crun", DES, "Deshacer", "", "", !e.hi)}${boton("crre", OTRA, o.re || "Reiniciar", "", "", !e.mv && !e.hi)}${boton("crin", BAND, "Me rindo")}</div>`;
+  // Los botones de abajo. En el reto del día no se deshace, y con «sd» tampoco se ofrece: en Nonogramas se borra con el dedo
+  const botones = (v, e, o = {}) => `<div class="lbt cbt n${v.dia || o.sd ? 2 : 3}">${v.dia || o.sd ? "" : boton("crun", DES, "Deshacer", "", "", !e.hi)}${boton(o.rea || "crre", OTRA, o.re || "Reiniciar", "", "", !e.mv && !e.hi)}${boton("crin", BAND, "Me rindo")}</div>`;
   const abajo = (v, x, e, t, s, o = {}) => cierra({ ...v, yo: v.yo && { ...v.yo, ok: v.yo.ok || !!e.j && e.j.n >= v.T.length } }, x, `<p class="ut"><b>${t}</b><span>${s}</span></p>${o.h || ""}${botones(v, e, o)}`, o);
   const serie = (r, v) => `${Math.min(r.n + (r.ok ? 0 : 0), v.todo)} de ${v.todo}`, cuantos = (v, e) => v.todo > 1 ? `<span class="cse" aria-label="Tablero ${e.n + 1} de ${v.todo}">${Array.from({ length: v.todo }, (_, k) => `<i class="${k < e.n || e.sale && k === e.n ? "ya" : k === e.n ? "va" : ""}">${k < e.n || e.sale && k === e.n ? I(IC.ok, 14, "currentColor") : k + 1}</i>`).join("")}</span>` : "";
   // Lo que hacen igual los seis cuando llega una novedad: devuelve la jugada propia si toca que suene y se mueva (solo jugando sin sala)

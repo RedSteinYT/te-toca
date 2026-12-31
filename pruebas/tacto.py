@@ -24,7 +24,12 @@ async def main():
         for q in P[1:]:
           for k in range(1,9): await t('touchMove',[L[0]+(q[0]-L[0])*k/8,L[1]+(q[1]-L[1])*k/8]); await g.wait_for_timeout(9)
           L=q
-        await t('touchEnd',None); await g.wait_for_timeout(500); si=await g.evaluate(f"typeof SS==='object'&&{est}!=={a!r}"); print('bien ' if si else 'MAL  ',j,w); si or mal.append((j,w)); await c.close()
+        await t('touchEnd',None); await g.wait_for_timeout(500); si=await g.evaluate(f"typeof SS==='object'&&{est}!=={a!r}")
+        if j=='nono' and si: # la goma borra lo que encuentra en el camino, aunque empiece en una casilla vacía
+          await g.locator('[data-a=ngm][data-v="0"]').tap(); await g.wait_for_timeout(120); Q=await g.evaluate("['93','3'].map(i=>{const r=document.querySelector(`.ngg [data-i=\"${i}\"]`).getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})"); n="(SS.gm.g.j.uyo.s.match(/1/g)||[]).length"; n0=await g.evaluate(n); await t('touchStart',Q[0])
+          for k in range(1,13): await t('touchMove',[Q[0][0],Q[0][1]+(Q[1][1]-Q[0][1])*k/12]); await g.wait_for_timeout(9)
+          await t('touchEnd',None); await g.wait_for_timeout(400); n1=await g.evaluate(n); si=n0>=6 and n1==0; print('bien ' if si else 'MAL  ','nono borrar',w,n0,n1)
+        print('bien ' if si else 'MAL  ',j,w); si or mal.append((j,w)); await c.close()
     await b.close()
   finally: W.kill()
   print('MAL',mal,'errores',er)
