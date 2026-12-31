@@ -1037,6 +1037,7 @@ svg.av{--tx:#F7F0DF;--t2:#B9C1EE;background:var(--s1);box-shadow:inset 0 0 0 2px
 .cse .ya{background:#1E9E63;color:#fff}
 .hnb.ju>button[aria-pressed=true] i{box-shadow:0 0 0 4px var(--bo)}
 .hnb.ju:has([aria-pressed=true])>button[aria-pressed=false] i{box-shadow:inset 0 0 0 3px rgba(3,6,26,0.67)}
+.hnf{--tx:#F7F0DF;--t2:#B9C1EE;background:var(--s2);box-shadow:0 0 0 4px var(--bo);color:var(--tx)}
 .dzt::before{background:#8A3417;box-shadow:0 7px 0 #672410}
 .dzt>*{border:0;background:none}
 .dzt b{background:#fff;box-shadow:inset 0 calc(var(--w)/var(--l)*-.07) 0 #D9DEEE;color:var(--c)}

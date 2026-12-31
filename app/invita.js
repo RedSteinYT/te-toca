@@ -215,7 +215,7 @@ window.TTINV = K => {
     // El mensaje combina con la imagen que salió. Los asteriscos son las negritas de WhatsApp
     texto: (j, cod, n, f) => { const q = f || n >= MESA.length ? una(j, n, f) : { t: MESA[n].t, di: G[j].di }; return `*${dice(q.t, f)} Vamos a jugar ${RJ[j].n}*\n${dice(q.di, f)}\n\n*Sala ${cod}*\nToca el link y entra, sin instalar nada:`; },
     // Compartir la app: un día normal, una de quince (las 5 de aquí y las 10 de convites.js). En una fiesta (f), una de las tres suyas
-    napp: f => f ? CO().FAPP[f.id].length : APP.length + (window.TTCONV ? CO().APPX.length : 0), elenco: Object.keys(EL), cara: k => EL[k][0](),
+    napp: f => f ? CO().FAPP[f.id].length : APP.length + (window.TTCONV ? CO().APPX.length : 0), elenco: Object.keys(EL), conLetras: h => !!LET[h], cara: k => EL[k][0](),
     fotoApp: (n, f) => archivo(pinta(f ? () => CO().FAPP[f.id][n].d(f) : APP[n] || CO().APPX[n - APP.length].d)),
     textoApp: (n, f) => `*¡Te Toca!*\n${f ? dice(CO().FAPP[f.id][n].di, f) : DICE[n] || CO().APPX[n - APP.length].di}charadas, Impostor, La Burra, poker, bingo, trivia y muchos juegos más.\n\n*Tú eliges el juego*\nCon un celular para todos o cada uno con el suyo, con o sin internet.\n\nGratis y sin instalar nada:`
   };
