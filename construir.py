@@ -102,7 +102,34 @@ def denoche(todos,d='app',raiz='.'):
     if not re.search(r'href="app\.css"><link rel="stylesheet" href="noche\.css" id="noche" media="not all">\n<script>',H): F.append('index.html: noche.css va justo después de app.css, apagada, y con la línea que la enciende antes de dibujar')
     f=raiz+'/pruebas/noche_vistas.json'; V=json.load(open(f,encoding='utf-8')) if os.path.exists(f) else []
     return F+[f'{j}: falta mirarlo de noche (python3 pruebas/noche.py {j}, y ver pruebas/fotos/noche_{j}.png)' for j in sorted(set(todos)-set(V))]
-_c,_t,_f=protocolo(); _r,_g=rachas(); _f+=_g; _d,_g=fiestas(); _f+=_g; _f+=vistas(_t)+denoche(_t)
+# ---------- Invitaciones a una sala ----------
+# Un día normal salen al azar 5 por juego: las 3 mesas y sus 2 únicas. En una fiesta solo salen las 3 de esa fiesta, que sirven para todos los juegos.
+# Si a un juego o a una fiesta le faltara una, compartir fallaría ese día. Está en el README, en "Invitaciones para compartir una sala"
+def convites(con,fes,d='app',raiz='.'):
+    S='\n'.join(open(f,encoding='utf-8').read() for f in sorted(glob.glob(d+'/*.js')) if os.path.basename(f)!='festivos.js'); F=[]
+    def trozos(ini,fin,item): # las invitaciones de cada lista, una por una
+        R={}
+        for m in re.finditer(ini,S,re.M):
+            t=S[m.end():]; t=t[:t.index(fin)]; p=[x.start() for x in re.finditer(item,t,re.M)]; R[m[1]]=[t[a:b] for a,b in zip(p,p[1:]+[len(t)])]
+        return R
+    U=trozos(r'^    (\w+): \[$','\n    ]',r'^      \{ t: '); X=trozos(r'^  FES\.(\w+) = \[$','\n  ];',r'^    \{ t: ')
+    F+=[f'{j}: tiene {len(U.get(j,[]))} de sus 2 invitaciones únicas (UNI)' for j in sorted(con) if len(U.get(j,[]))!=2]+[f'{k}: tiene {len(X.get(k,[]))} de sus 3 invitaciones de fiesta (FES)' for k in sorted(fes) if len(X.get(k,[]))!=3]+[f'{k}: hay invitaciones de una fiesta que no existe' for k in sorted(set(X)-set(fes))]
+    for q,L in list(U.items())+list(X.items()):
+        for n,t in enumerate(L,1):
+            if not re.search(r'\brotulo\(|\bCOD\b|Código de la sala',t): F.append(f'{q}, invitación {n}: falta que diga "Código de la sala" junto a las letras')
+            if not re.search(r'\bdi: ',t): F.append(f'{q}, invitación {n}: falta su mensaje (di)')
+            if re.search(r'(?<![\d.#])20[2-9]\d(?!\d)(?=[^"\n]{0,40}["`!])',t) and re.search(r'["`][^"`\n]*(?<![\d.#])20[2-9]\d(?!\d)[^"`\n]*["`]',re.sub(r'<[^>]*>| d="[^"]*"','',t)): F.append(f'{q}, invitación {n}: hay un año escrito a mano; sale de la fecha (f.y)')
+    for q,ini,fin,que in(('OBJ',r'^    return \{$','\n    };','sus 3 objetos para las escenas de fiesta (OBJ)'),('FR','','','su frase al pie de las de fiesta (FR)')):
+        if q=='OBJ': m=re.search(r'const OBJ = [\s\S]*?\n    return \{\n([\s\S]*?)\n    \};',S); h=set(re.findall(r'^      (\w+): \[',m[1],re.M)) if m else set()
+        else: m=re.search(r'const FR = \{(.*)\};',S); h=set(re.findall(r'(\w+): "[^"]+"',m[1])) if m else set()
+        F+=[f'{j}: falta {que}' for j in sorted(set(con)-h)]
+    # Dibujada no basta: alguien la miró, con cada juego y en cada fiesta
+    f=raiz+'/pruebas/convites_vistos.json'; V=json.load(open(f,encoding='utf-8')) if os.path.exists(f) else {}
+    for j in sorted(con):
+        no=[k for k in ['unicas',*sorted(fes)] if k not in V.get(j,[])]
+        if no: F.append(f'{j}: falta mirar sus invitaciones de {", ".join(no)} (python3 pruebas/convites.py, y ver pruebas/fotos/convites_*.png)')
+    return F
+_c,_t,_f=protocolo(); _r,_g=rachas(); _f+=_g; _d,_g=fiestas(); _f+=_g; _f+=vistas(_t)+denoche(_t)+convites(_c,_d)
 if _f: sys.exit('NO SE PUBLICA. Protocolo incompleto:\n  '+'\n  '.join(_f))
 print(f'protocolo completo: {len(_t)} juegos, {len(_c)} con sala, {len(_r)} con racha, {len(_d)} festividades')
 AVI=os.environ.get('TT_AVISOS','https://te-toca-avisos.netlify.app') # quién envía la notificación del reto del día (carpeta avisos)
